@@ -31,24 +31,31 @@ export const handler: Handler = async (
 	try {
 		// Card fields only - roster/coach/gm/arena stay off this response so
 		// listing a user's teams doesn't pull every saved roster over the wire.
-		const queryCommand = new QueryCommand({
-			TableName: mainTable,
-			KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
-			ExpressionAttributeValues: {
-				":pk": `userUUID#${userUUID}`,
-				":sk": "team#",
-			},
-			ProjectionExpression:
-				"teamUUID, userUUID, username, title, description, city, country, logoUrl, jerseyUrl, playerCount, favorited, #lbl, lastViewed, createdAt, updatedAt, #pub, cardUrl",
-			ExpressionAttributeNames: {
-				"#lbl": "label",
-				"#pub": "public",
-			},
-		});
-
-		const dbResponse = await docClient.send(queryCommand);
-
-		const teams = (dbResponse.Items || []) as TeamSummary[];
+		// The projection doesn't shrink what a page reads, though: a page stops
+		// at 1 MB of whole items, so this follows LastEvaluatedKey to the end.
+		const teams: TeamSummary[] = [];
+		let startKey: Record<string, unknown> | undefined;
+		do {
+			const page = await docClient.send(
+				new QueryCommand({
+					TableName: mainTable,
+					KeyConditionExpression: "PK = :pk AND begins_with(SK, :sk)",
+					ExpressionAttributeValues: {
+						":pk": `userUUID#${userUUID}`,
+						":sk": "team#",
+					},
+					ProjectionExpression:
+						"teamUUID, userUUID, username, title, description, city, country, logoUrl, jerseyUrl, playerCount, favorited, #lbl, lastViewed, createdAt, updatedAt, #pub, cardUrl",
+					ExpressionAttributeNames: {
+						"#lbl": "label",
+						"#pub": "public",
+					},
+					ExclusiveStartKey: startKey,
+				}),
+			);
+			teams.push(...((page.Items ?? []) as TeamSummary[]));
+			startKey = page.LastEvaluatedKey;
+		} while (startKey);
 
 		const response: ListTeamsResponse = {
 			success: true,

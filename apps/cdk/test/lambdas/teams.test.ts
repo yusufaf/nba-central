@@ -82,6 +82,44 @@ describe("listTeams", () => {
 		expect(body).toEqual({ success: true, data: { teams: items } });
 	});
 
+	it("follows LastEvaluatedKey past the first 1 MB page", async () => {
+		const lastKey = { PK: "userUUID#user-1", SK: "team#t2" };
+		send
+			.mockResolvedValueOnce({
+				Items: [{ teamUUID: "t1" }, { teamUUID: "t2" }],
+				LastEvaluatedKey: lastKey,
+			})
+			.mockResolvedValueOnce({ Items: [{ teamUUID: "t3" }] });
+
+		const result: any = await listTeamsHandler(authorizerEvent(), {} as any, {} as any);
+
+		expect(send).toHaveBeenCalledTimes(2);
+		expect(send.mock.calls[0][0].input.ExclusiveStartKey).toBeUndefined();
+		const second = send.mock.calls[1][0].input;
+		expect(second.ExclusiveStartKey).toEqual(lastKey);
+		expect(second.ExpressionAttributeValues[":pk"]).toBe("userUUID#user-1");
+		expect(second.ProjectionExpression).toContain("#pub");
+		expect(parseBody(result).data.teams.map((t: { teamUUID: string }) => t.teamUUID)).toEqual([
+			"t1",
+			"t2",
+			"t3",
+		]);
+	});
+
+	it("returns a 500, not a partial list, when a later page fails", async () => {
+		send
+			.mockResolvedValueOnce({
+				Items: [{ teamUUID: "t1" }],
+				LastEvaluatedKey: { PK: "userUUID#user-1", SK: "team#t1" },
+			})
+			.mockRejectedValueOnce(new Error("ProvisionedThroughputExceededException"));
+
+		const result: any = await listTeamsHandler(authorizerEvent(), {} as any, {} as any);
+
+		expect(result.statusCode).toBe(500);
+		expect(parseBody(result).success).toBe(false);
+	});
+
 	it("returns an empty list rather than querying when unauthenticated", async () => {
 		const event = authorizerEvent();
 		delete (event as any).requestContext.authorizer.lambda;
