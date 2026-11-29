@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5
+        id: release
         with:
           # Manifest mode. `release-type` now lives in release-please-config.json
           # alongside bump-minor-pre-major, which keeps this pre-1.0 project in
@@ -22,3 +23,9 @@ jobs:
           # 1.0.0. Cutting 1.0.0 should be a deliberate decision, not a default.
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      - uses: yusufaf/release-credits@18bb10f170071ca718f3bf7b392289738fe204e9 # v1.0.0
+        continue-on-error: true
+        if: steps.release.outputs.releases_created == 'true'
+        with:
+          release-outputs: ${{ toJSON(steps.release.outputs) }}
+          token: ${{ github.token }}
