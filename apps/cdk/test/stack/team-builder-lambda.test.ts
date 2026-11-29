@@ -88,7 +88,51 @@ describe("TeamBuilderLambda", () => {
 				},
 			],
 		});
+		template.hasResourceProperties("AWS::Logs::MetricFilter", {
+			MetricTransformations: [Match.objectLike({ DefaultValue: Match.absent() })],
+		});
 		template.resourceCountIs("AWS::CloudWatch::Alarm", 1);
+	});
+
+	it("emails when soft failures persist for softFailureAlarm's hours", () => {
+		// Distinct numbers, so this proves which field is which.
+		const template = build({
+			monitor: {
+				softFailurePattern: '"Kept the previous"',
+				softFailureAlarm: { hours: 4, hoursToAlarm: 3 },
+			},
+		});
+		template.resourceCountIs("AWS::CloudWatch::Alarm", 2);
+		template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+			AlarmName: "team-builder-development-fetchNewsCron-soft-failures",
+			Namespace: "TeamBuilder/SoftFailures",
+			MetricName: "team-builder-development-fetchNewsCron",
+			Statistic: "Sum",
+			Period: 3600,
+			EvaluationPeriods: 4,
+			DatapointsToAlarm: 3,
+			Threshold: 1,
+			ComparisonOperator: "GreaterThanOrEqualToThreshold",
+			TreatMissingData: "notBreaching",
+			AlarmActions: [{ Ref: Match.stringLikeRegexp("AlertsTopic") }],
+			OKActions: Match.absent(),
+		});
+		template.resourceCountIs("AWS::Logs::MetricFilter", 1);
+		template.hasResourceProperties("AWS::Logs::MetricFilter", {
+			MetricTransformations: [
+				Match.objectLike({
+					MetricNamespace: "TeamBuilder/SoftFailures",
+					MetricValue: "1",
+					DefaultValue: 0,
+				}),
+			],
+		});
+	});
+
+	it("refuses softFailureAlarm without softFailurePattern", () => {
+		expect(() =>
+			build({ monitor: { softFailureAlarm: { hours: 4, hoursToAlarm: 3 } } }),
+		).toThrow("softFailureAlarm needs softFailurePattern");
 	});
 
 	it("adds no metric filter without softFailurePattern", () => {

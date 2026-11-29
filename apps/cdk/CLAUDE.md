@@ -160,17 +160,31 @@ with an error or a non-ok response (a renamed Bluesky handle, a retired feed)
 logs `<source> Fetch Error` and the run succeeds, so it can't hold the alarm
 in ALARM. A source that hangs past the 30 s Lambda timeout still fails the
 run (the fetches have no timeout of their own). `monitor.softFailurePattern`
-counts those lines in the `TeamBuilder/SoftFailures` metric named after the
-function (one custom metric per stage, so 2 of the free tier's 10; no
-alarm), so check that metric or search the logs for `Fetch Error` to find a
-source that stays dead. There is no OK email, and CloudWatch emails only on a
-state change, so an alarm that stays in ALARM sends nothing new until it
-clears. `setPlayerStatsData` and `setSeasonContextData` alarm only when a run
-throws or times out (DynamoDB or S3 errors, crashes): a BBRef block or a streak of failed careers pauses the
-stats scraper and the run returns normally, and an ESPN dataset that fails
-keeps the previous file, so those show only in the logs (`stoppedBy` in the
-stats run summary, `Kept the previous …` lines). Six alarms in production and
-four in development fill the free tier's 10; another monitored Lambda costs
+counts matching log events in the `TeamBuilder/SoftFailures` metric named
+after the function (one custom metric per filter). fetchNewsCron's has no
+alarm, so check that metric or search the logs for `Fetch Error` to find a
+source that stays dead.
+
+`monitor.softFailureAlarm` adds a `<prefix>-<name>-soft-failures` alarm on
+that metric (hourly Sum of at least 1 in `hoursToAlarm` of the last `hours`),
+separate from the errors alarm so a soft failure that lasts can't hide a
+crash. Its filter reports 0 for every minute with logs but no match, so each
+hour with a run counts. `setPlayerStatsData` emails when BBRef stops two runs
+(`stoppedBy` `blocked` or `failures` in the run summary) within 28 hours: a
+block that outlasts its day-long pause, or a failure streak that keeps coming
+back. `setSeasonContextData` emails when a `Kept the previous …` line appears
+in three of the last four hours; the spare hour stops a dataset that fails
+once an hour from flapping the alarm, since the hourly windows slide by the
+minute. A rosters failure logs once a day, so it never trips that alarm and
+shows only in the logs. A block that never clears re-emails about once a day
+(each day-long pause leaves one stop in the 28-hour window, so the alarm drops
+back to OK silently between stops), while a failure streak or a kept ESPN
+dataset holds the alarm in ALARM until it clears.
+
+There is no OK email, and CloudWatch emails only on a state change, so an
+alarm that stays in ALARM sends nothing new until it clears. Eight alarms in
+production and four in development, two past the free tier's 10 ($0.20 a
+month); four custom metrics of the free 10. Another monitored Lambda costs
 $0.10 a month.
 
 Every `TeamBuilderLambda` logs to its own CDK-managed log group with 30-day

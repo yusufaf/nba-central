@@ -200,6 +200,18 @@ const ctx = (remaining: number[] = [600_000]) => {
 	} as any;
 };
 
+// The soft-failure metric filter reads `stoppedBy` from the run's JSON summary
+// line (etl-monitoring.test.ts pins the pattern).
+const loggedStops = () =>
+	vi.mocked(console.log).mock.calls.flatMap(([line]) => {
+		try {
+			const value = JSON.parse(line);
+			return typeof value?.stoppedBy === "string" ? [value.stoppedBy] : [];
+		} catch {
+			return [];
+		}
+	});
+
 // Both handlers go on before the clock loop, so a run that rejects is never
 // an unhandled rejection that fails the vitest process.
 const run = async (context = ctx()) => {
@@ -376,6 +388,7 @@ describe("setPlayerStatsData handler", () => {
 		pages.set("b", page);
 
 		const first = await run();
+		expect(loggedStops()).toEqual(["blocked"]);
 
 		expect(fetched).toEqual(["a", "b"]);
 		expect(first).toEqual({ due: 3, attempted: 2, saved: 1, failed: 1, stoppedBy: "blocked" });
@@ -469,6 +482,7 @@ describe("setPlayerStatsData handler", () => {
 
 		expect(fetched).toHaveLength(5);
 		expect(summary.stoppedBy).toBe("failures");
+		expect(loggedStops()).toEqual(["failures"]);
 		expect(control()!.cooldownUntil).toBe(requestS(4) + FAILURES_COOLDOWN_SECONDS);
 	});
 

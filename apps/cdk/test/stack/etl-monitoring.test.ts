@@ -32,7 +32,11 @@ vi.mock("../../service/constructs/TeamBuilderLambda", async (importOriginal) => 
 });
 
 type MonitorConfig = {
-	monitor?: { failuresToAlarm?: number; softFailurePattern?: string };
+	monitor?: {
+		failuresToAlarm?: number;
+		softFailurePattern?: string;
+		softFailureAlarm?: { hours: number; hoursToAlarm: number };
+	};
 	functionProps?: { retryAttempts?: number };
 };
 
@@ -71,6 +75,22 @@ describe("scheduled Lambda monitoring", () => {
 		const config = configOf(fetchNewsCron);
 		expect(config.monitor).toEqual({ failuresToAlarm: 3, softFailurePattern: '"Fetch Error"' });
 		expect(config.functionProps?.retryAttempts).toBe(0);
+	});
+
+	// Each pattern has to match the handler's line, which
+	// setPlayerStatsData.test.ts and setSeasonContextData.test.ts pin.
+	it("setPlayerStatsData emails when BBRef stops two runs within 28 hours", () => {
+		expect(configOf(setPlayerStatsData).monitor).toEqual({
+			softFailurePattern: '{ $.stoppedBy = "blocked" || $.stoppedBy = "failures" }',
+			softFailureAlarm: { hours: 28, hoursToAlarm: 2 },
+		});
+	});
+
+	it("setSeasonContextData emails when ESPN data is kept in three of four hours", () => {
+		expect(configOf(setSeasonContextData).monitor).toEqual({
+			softFailurePattern: '"Kept the previous"',
+			softFailureAlarm: { hours: 4, hoursToAlarm: 3 },
+		});
 	});
 
 	it.each(wrappers.filter(([name]) => name !== "fetchNewsCron"))(
