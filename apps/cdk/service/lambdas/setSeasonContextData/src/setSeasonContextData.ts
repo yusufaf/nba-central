@@ -47,6 +47,7 @@ import {
 	type PoolPlayer,
 } from "utilities/player-names";
 import { isRecord } from "utilities/type-guards";
+import { KEPT_PREVIOUS } from "./logText";
 
 /**
  * Hourly: copies ESPN's standings and a week of schedule into live/ in the
@@ -347,7 +348,7 @@ const refreshInjuries = async (espnJson: (url: string) => Promise<unknown>) => {
 		if (skipped) console.warn(`Skipped ${skipped} unreadable injury entries`);
 		return "saved";
 	})();
-	if (result !== "saved") console.error(`Kept the previous injuries: ${result.slice("kept: ".length)}`);
+	if (result !== "saved") console.error(`${KEPT_PREVIOUS} injuries: ${result.slice("kept: ".length)}`);
 	console.log(JSON.stringify({ injuries: result }));
 	return { statusCode: 200, body: JSON.stringify({ injuries: result }) };
 };
@@ -375,7 +376,7 @@ export const handler: Handler = async (event, context) => {
 	};
 	const kept = (dataset: "standings" | "schedule" | "rosters", reason: string) => {
 		summary[dataset] = `kept: ${reason}`;
-		console.error(`Kept the previous ${dataset}: ${reason}`);
+		console.error(`${KEPT_PREVIOUS} ${dataset}: ${reason}`);
 	};
 
 	const [prevStandings, prevSchedule, prevHeadshots] = await Promise.all([

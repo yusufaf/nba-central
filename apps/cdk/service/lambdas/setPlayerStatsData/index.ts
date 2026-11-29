@@ -20,7 +20,15 @@ export default ({ props, construct }: LambdaProps) => {
 	const { lambdaFunction } = new TeamBuilderLambda(construct, functionName, {
 		functionName,
 		stackProps: props,
-		monitor: {},
+		// A BBRef block pauses the scraper for a day and a failure streak for
+		// an hour, and the run returns normally with that `stoppedBy` in its
+		// JSON summary line. One stop is a pause doing its job; a second within
+		// 28 hours (the day-long pause, plus a slot, plus the top-of-hour
+		// evaluation of an alarm over a day long) means it didn't clear.
+		monitor: {
+			softFailurePattern: '{ $.stoppedBy = "blocked" || $.stoppedBy = "failures" }',
+			softFailureAlarm: { hours: 28, hoursToAlarm: 2 },
+		},
 		memorySize: 1024,
 		timeout: SNAPSHOT_TIMEOUT,
 		// A development copy would run in the same :00/:20/:40 slots as

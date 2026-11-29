@@ -313,6 +313,10 @@ describe("setSeasonContextData", () => {
 		const summary = await run();
 
 		expect(summary.standings).toBe("kept: ESPN 500 for https://espn.test/standings");
+		// The soft-failure metric filter counts this line (etl-monitoring.test.ts).
+		expect(console.error).toHaveBeenCalledWith(
+			"Kept the previous standings: ESPN 500 for https://espn.test/standings",
+		);
 		expect(storedJson<any>(STANDINGS_KEY).generatedAt).toBe("earlier");
 	});
 
@@ -688,6 +692,9 @@ describe("injuries run", () => {
 		override = (url) => (INJURIES.test(url.href) ? response() : undefined);
 
 		expect(await runInjuries()).toEqual({ injuries: result });
+		expect(console.error).toHaveBeenCalledWith(
+			`Kept the previous injuries: ${result.slice("kept: ".length)}`,
+		);
 		expect(objects.get(objectKey("assets", INJURIES_KEY))!.body).toBe(before);
 		expect(puts).not.toContain(objectKey("assets", INJURIES_KEY));
 	});

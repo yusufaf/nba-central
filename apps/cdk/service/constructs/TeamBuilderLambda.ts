@@ -12,7 +12,7 @@ import {
 	NodejsFunctionProps,
 } from "aws-cdk-lib/aws-lambda-nodejs";
 import { SqsDestination } from "aws-cdk-lib/aws-lambda-destinations";
-import { FilterPattern, LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
+import { FilterPattern, LogGroup, MetricFilter, RetentionDays } from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
 import path from "path";
 import { ExtendedStackProps, LambdaAlerts } from "../../models/stack";
@@ -29,6 +29,12 @@ export const ERROR_ALARM_PERIOD = Duration.minutes(5);
 export const ERROR_ALARM_EVALUATION_PERIODS = 24;
 
 export const SOFT_FAILURE_NAMESPACE = "TeamBuilder/SoftFailures";
+export const SOFT_FAILURE_ALARM_PERIOD = Duration.hours(1);
+
+export interface SoftFailureAlarm {
+	hours: number;
+	hoursToAlarm: number;
+}
 
 export type LambdaSchedule = { rate: Duration } | { cron: CronOptions };
 
@@ -72,9 +78,20 @@ export interface TeamBuilderLambdaConfig {
 	 *
 	 * `softFailurePattern` is a CloudWatch Logs filter pattern for a failure
 	 * the handler logs and survives. Each matching event adds 1 to
-	 * `SOFT_FAILURE_NAMESPACE` / `<function name>`: a metric only, no alarm.
+	 * `SOFT_FAILURE_NAMESPACE` / `<function name>`: no alarm unless
+	 * `softFailureAlarm` is set.
+	 *
+	 * `softFailureAlarm` emails the alerts topic when that metric is at least 1
+	 * in `hoursToAlarm` of the last `hours` one-hour periods. The filter then
+	 * reports 0 for every minute that has logs but no match, so each hour with
+	 * a run is a real datapoint. It is its own alarm, so a soft failure that
+	 * persists never holds the errors alarm.
 	 */
-	monitor?: { failuresToAlarm?: number; softFailurePattern?: string };
+	monitor?: {
+		failuresToAlarm?: number;
+		softFailurePattern?: string;
+		softFailureAlarm?: SoftFailureAlarm;
+	};
 }
 
 export class TeamBuilderLambda extends Construct {
@@ -108,6 +125,9 @@ export class TeamBuilderLambda extends Construct {
 
 		if (config.monitor && !config.stackProps.alerts) {
 			throw new Error(`${config.functionName}: monitor needs stackProps.alerts`);
+		}
+		if (config.monitor?.softFailureAlarm && !config.monitor.softFailurePattern) {
+			throw new Error(`${config.functionName}: softFailureAlarm needs softFailurePattern`);
 		}
 
 		const functionName = this.getResourceName(config.functionName);
@@ -185,12 +205,25 @@ export class TeamBuilderLambda extends Construct {
 		}
 
 		if (config.monitor?.softFailurePattern) {
-			logGroup.addMetricFilter(`${functionName}-soft-failures`, {
+			const filter = logGroup.addMetricFilter(`${functionName}-soft-failures`, {
 				filterPattern: FilterPattern.literal(config.monitor.softFailurePattern),
 				metricNamespace: SOFT_FAILURE_NAMESPACE,
 				metricName: functionName,
 				metricValue: "1",
+				// Zero fill gives every hour with a run a real datapoint, so the
+				// alarm reads exactly the last `hours` hours instead of reaching
+				// back past the gaps for older matches.
+				defaultValue: config.monitor.softFailureAlarm ? 0 : undefined,
 			});
+			if (config.monitor.softFailureAlarm) {
+				this.addSoftFailureAlarm(
+					functionName,
+					filter,
+					config.monitor.softFailurePattern,
+					config.monitor.softFailureAlarm,
+					config.stackProps.alerts!,
+				);
+			}
 		}
 
 		// Add CloudWatch Event Rule if schedule is specified
@@ -226,6 +259,28 @@ export class TeamBuilderLambda extends Construct {
 				comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
 				evaluationPeriods: ERROR_ALARM_EVALUATION_PERIODS,
 				datapointsToAlarm: failuresToAlarm,
+				treatMissingData: TreatMissingData.NOT_BREACHING,
+			})
+			.addAlarmAction(new SnsAction(topic));
+	}
+
+	// No OK action either, as above.
+	private addSoftFailureAlarm(
+		functionName: string,
+		filter: MetricFilter,
+		pattern: string,
+		{ hours, hoursToAlarm }: SoftFailureAlarm,
+		{ topic }: LambdaAlerts,
+	) {
+		filter
+			.metric({ period: SOFT_FAILURE_ALARM_PERIOD, statistic: "Sum" })
+			.createAlarm(this, `${functionName}-soft-failures-alarm`, {
+				alarmName: `${functionName}-soft-failures`,
+				alarmDescription: `${functionName} logged a soft failure (log events matching ${pattern}) in ${hoursToAlarm} of the last ${hours} hours. Its runs still succeed, so the errors alarm stays quiet; search its log group for the pattern.`,
+				threshold: 1,
+				comparisonOperator: ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+				evaluationPeriods: hours,
+				datapointsToAlarm: hoursToAlarm,
 				treatMissingData: TreatMissingData.NOT_BREACHING,
 			})
 			.addAlarmAction(new SnsAction(topic));
