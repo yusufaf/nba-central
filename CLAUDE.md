@@ -42,6 +42,7 @@ pnpm --filter cdk refresh-historical-jerseys  # rewrite historicalJerseys.json, 
 pnpm --filter cdk refresh-current-logos     # rewrite currentTeamLogos.json, upload images to S3
 pnpm --filter cdk refresh-daily-era         # crop Daily Era puzzle images, append them to the puzzle list
 pnpm --filter cdk refresh-team-seasons      # publish finished seasons' rosters to S3 (only seasons not yet published)
+pnpm --filter cdk refresh-league-env        # publish every finished season's league averages for the game sim (private static-data)
 pnpm --filter cdk run refresh-<name> -- --check  # validate against the live source, write nothing
 pnpm --filter cdk upload-hero-video             # upload apps/web's hero clip, rewrite heroMedia.json
 pnpm --filter cdk run upload-hero-video -- --check  # validate the local file, upload nothing
@@ -340,9 +341,12 @@ Partition key patterns use UUIDs (userUUID#..., teamUUID#...).
   season ends), the current season at `live/team-seasons/current.json`
   (`setPlayersData`, weekly)
 - **static-data**: External data cache (`players.json`, `player-ratings.json`),
-  the private Daily Era puzzle list (`daily-era-puzzles.json`) and the Cap
+  the private Daily Era puzzle list (`daily-era-puzzles.json`), the Cap
   Five puzzles (`cap-five/<date>.json`, one per day, immutable, written only
-  by `publishCapFive`)
+  by `publishCapFive`) and the game sim's league averages
+  (`sim/league-env.json`, `refresh-league-env`, run by hand once a season
+  ends). That file stays private: the sim serves only numbers derived from
+  it, per Basketball-Reference's Data Use page
 
 All CORS-enabled, public access blocked.
 

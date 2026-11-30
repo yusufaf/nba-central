@@ -25,6 +25,7 @@ pnpm refresh-historical-jerseys  # rewrite historicalJerseys.json, upload images
 pnpm refresh-current-logos     # rewrite currentTeamLogos.json, upload images to S3/CloudFront
 pnpm refresh-daily-era         # crop Daily Era puzzle images, append them to the puzzle list
 pnpm refresh-team-seasons      # publish finished seasons' rosters to S3 (only seasons not yet published)
+pnpm refresh-league-env        # publish finished seasons' league averages to static-data, for the game sim
 pnpm run refresh-team-seasons -- --only NBA-1996  # re-publish just these seasons
 pnpm run refresh-daily-era -- --check  # build the images and contact sheet, upload nothing
 pnpm run refresh-<name> -- --check  # validate against the live source, write nothing
@@ -33,13 +34,15 @@ pnpm run upload-hero-video -- --check  # validate the local file, upload nothing
 ```
 
 `refresh-historical-logos --check`, `refresh-historical-jerseys --check`,
-`refresh-current-logos --check`, `refresh-daily-era --check`, `refresh-team-seasons --check` and `upload-hero-video --check` need no AWS
-access - they only fetch/parse. A real (non-`--check`) run of any of them
-uploads to the `assets` S3 bucket and needs `TeamBuilderAssetsCdn` already
+`refresh-current-logos --check`, `refresh-daily-era --check`, `refresh-team-seasons --check`, `refresh-league-env --check` and `upload-hero-video --check` need no AWS
+access - they only fetch/parse. A real (non-`--check`) run of any of them but
+`refresh-league-env` uploads to the `assets` S3 bucket and needs `TeamBuilderAssetsCdn` already
 deployed (`cdk deploy`) plus AWS credentials able to write to that bucket.
-All of them share that upload/CloudFront-lookup logic via
+Those uploaders share that upload/CloudFront-lookup logic via
 `scripts/lib/assetsCdn.ts`. `refresh-daily-era` also reads and writes
-`daily-era-puzzles.json` in the `static-data` bucket.
+`daily-era-puzzles.json` in the `static-data` bucket. `refresh-league-env`
+writes only `sim/league-env.json` there, so it needs no CDN, just
+credentials for that bucket.
 
 Requires a `.env` file with: `account`, `region`, `appName`, `deploymentType`.
 `deploymentType` (`"development"` or `"production"`) is not optional for a
