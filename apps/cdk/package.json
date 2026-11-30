@@ -21,6 +21,7 @@
         "refresh-current-logos": "ts-node -r tsconfig-paths/register scripts/refresh-current-logos.ts",
         "refresh-daily-era": "ts-node -r tsconfig-paths/register scripts/refresh-daily-era.ts",
         "refresh-team-seasons": "ts-node -r tsconfig-paths/register scripts/refresh-team-seasons.ts",
+        "refresh-league-env": "ts-node -r tsconfig-paths/register scripts/refresh-league-env.ts",
         "upload-hero-video": "ts-node -r tsconfig-paths/register scripts/upload-hero-video.ts",
         "cdk": "cdk"
     },

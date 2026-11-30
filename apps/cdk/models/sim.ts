@@ -1,0 +1,126 @@
+// The game sim's inputs. sim/league-env.json sits in the private static-data
+// bucket: refresh-league-env writes it, and the sim profiles endpoint reads
+// it. Browsers only ever get numbers derived from it (one era's baseline
+// rates and each player's indices against his own era), never the table.
+
+import type { League } from "./team-seasons";
+
+export type { League };
+
+/**
+ * One league season's per-team-game averages, from Basketball-Reference's
+ * League Averages page. null means the league didn't record it that season.
+ */
+export interface LeagueSeasonAverages {
+	league: League;
+	// Season end year, e.g. 1996 for 1995-96.
+	year: number;
+	// Team minutes per game, 240 plus overtime.
+	mp: number | null;
+	fg: number;
+	fga: number;
+	fg3: number | null;
+	fg3a: number | null;
+	ft: number;
+	fta: number;
+	orb: number | null;
+	drb: number | null;
+	trb: number | null;
+	ast: number | null;
+	stl: number | null;
+	blk: number | null;
+	tov: number | null;
+	pf: number | null;
+	pts: number;
+	// Possessions per 48 minutes.
+	pace: number | null;
+}
+
+export interface LeagueEnvFile {
+	version: 1;
+	generatedAt: string;
+	// Finished seasons only, newest first.
+	seasons: LeagueSeasonAverages[];
+}
+
+/**
+ * The baseline rates of one league season, with every gap filled in. The
+ * engine plays a game in this environment: a player's indices scale these.
+ */
+export interface SimEnv {
+	league: League;
+	year: number;
+	// Possessions per team per 48 minutes.
+	pace: number;
+	// Team points per game, for calibration.
+	ppg: number;
+	// Team minutes per game (240 plus overtime) and field-goal attempts per
+	// game, which with the rates below rebuild a league-average team-game.
+	minutes: number;
+	fga: number;
+	fg2Pct: number;
+	// null when the season had no 3-point line.
+	fg3Pct: number | null;
+	// Share of field-goal attempts that are threes; 0 without a line.
+	fg3Share: number;
+	ftPct: number;
+	// Free-throw attempts per field-goal attempt.
+	ftRate: number;
+	// Turnovers per play, a play being a field-goal attempt, a trip to the
+	// line (0.44 FTA) or a turnover; an offensive rebound starts a new play,
+	// not a new possession.
+	tovRate: number;
+	// Share of rebounds that are offensive: the engine's chance that a miss
+	// goes back to the shooting team.
+	orbPct: number;
+	// Rebounds credited per missed field goal (team rebounds and missed free
+	// throws are why it isn't 1).
+	rebPerMiss: number;
+	// Assists per made field goal.
+	astRate: number;
+	// Steals per play.
+	stlRate: number;
+	// Blocks per 2-point attempt.
+	blkRate: number;
+	// Personal fouls per play.
+	pfRate: number;
+	// True for any value imputed from another season, not recorded in this one.
+	imputed: boolean;
+}
+
+/**
+ * One player-season as the sim sees it. Each index is 1 for that season's
+ * league-average player, so a profile carries no era: the engine applies it
+ * to the host season's SimEnv.
+ */
+export interface SimProfile {
+	id: string;
+	// The season it was built from (end year), or null for a replacement-level
+	// stand-in.
+	season: { league: League; year: number } | null;
+	// Minutes a game, the cap on his court time.
+	mpg: number;
+	indices: Record<IndexStat, number>;
+}
+
+export type IndexStat =
+	| "usage"
+	| "fg2"
+	| "fg3"
+	| "fg3Share"
+	| "ft"
+	| "ftRate"
+	| "tov"
+	| "orb"
+	| "drb"
+	| "ast"
+	| "stl"
+	| "blk"
+	| "pf";
+
+/**
+ * How an index turns a host baseline into the player's rate.
+ * - odds: a probability, scaled on the odds scale (log5), so it stays in 0-1.
+ * - ratio: a rate, multiplied straight through.
+ */
+export type IndexKind = "odds" | "ratio";
