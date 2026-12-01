@@ -11,8 +11,7 @@ on:
     branches: [main]
     paths:
       - "apps/web/**"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
+      - "bun.lock"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
@@ -31,22 +30,27 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # No `version:` here — action-setup reads the pnpm version from the
-      # "packageManager" field in package.json. Specifying both errors with
-      # ERR_PNPM_BAD_PM_VERSION.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      # Node still runs Vite, Vitest, tsc and the CDK app (their bins have a node
+      # shebang); Bun is only the package manager and script runner. setup-bun
+      # reads the version from package.json#packageManager.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      # --frozen-lockfile fails if package.json and bun.lock have drifted apart,
+      # but installs unlocked when bun.lock is missing, so check that first.
+      # (No --lockfile-only drift check: release-please bumps member versions,
+      # which bun.lock records, so it would fail after every release.)
+      - run: test -f bun.lock && bun install --frozen-lockfile
 
       # VITE_API_BASE_URL is deliberately NOT set here — leaving it unset
       # makes axios calls relative, and CloudFront's /api/* behavior routes
       # them same-origin. Setting it would break that.
-      - run: pnpm --filter web build
+      - run: bun run --filter @team-builder/web build
         env:
           VITE_LOGTO_ENDPOINT: ${{ vars.VITE_LOGTO_ENDPOINT }}
           VITE_LOGTO_APP_ID: ${{ vars.VITE_LOGTO_APP_ID }}

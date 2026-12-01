@@ -7,7 +7,7 @@ import { gamePageHtml, type GamePageHead } from "./gamePageHtml.ts";
 export const CAP_FIVE_HEAD = {
     title: "Cap Five",
     description: `A new pool of ${CAP_FIVE_POOL_SIZE} NBA players every day. Pick five and stay under the cap. Ratings stay hidden until you lock in.`,
-    // Rendered from CapFivePreviewCard.vue by `pnpm --filter web render:og`.
+    // Rendered from CapFivePreviewCard.vue by `bun run --filter @team-builder/web render:og`.
     // The same every day, so it never shows a puzzle.
     image: "https://nba.yusufaf.dev/og-image-cap-five.png",
     url: "https://nba.yusufaf.dev/cap-five",

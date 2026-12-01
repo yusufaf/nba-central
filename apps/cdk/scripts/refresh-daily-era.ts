@@ -1,8 +1,8 @@
 /**
  * Builds the Daily Era puzzle images and appends them to the puzzle list.
  *
- *   pnpm run refresh-daily-era -- --check    # build and review, upload nothing
- *   pnpm run refresh-daily-era               # upload new puzzles
+ *   bun run refresh-daily-era --check    # build and review, upload nothing
+ *   bun run refresh-daily-era               # upload new puzzles
  *
  * Reads the home/road jerseys in historicalJerseys.json, downloads each image
  * from the assets CDN, crops away everything that names the answer (year

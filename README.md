@@ -28,15 +28,15 @@ Fan-made project. Not affiliated with or endorsed by the NBA.
 - **apps/web**: Vue 3 + Vite + TypeScript, Pinia, Tailwind v4, shadcn-vue
 - **apps/cdk**: AWS CDK (TypeScript): API Gateway, Lambda, DynamoDB, S3, CloudFront
 
-pnpm workspace, one lockfile. Each package versions and deploys independently.
+Bun workspace, one lockfile. Each package versions and deploys independently.
 
 ### Quickstart
 
 ```bash
-pnpm install
+bun install
 
-pnpm --filter web start          # dev server on :3000
-pnpm --filter cdk exec cdk synth # generate CloudFormation
+bun run --filter @team-builder/web start # dev server on :3000
+bun run --filter @team-builder/cdk cdk synth # generate CloudFormation
 ```
 
 The dev server proxies `/api` to the deployed API, so the frontend runs

@@ -4,7 +4,7 @@
  * src/components/Home/HomePreviewCard.vue, public/og-image-daily.png from
  * src/components/DailyEra/DailyEraPreviewCard.vue, and
  * public/og-image-cap-five.png from src/components/CapFive/CapFivePreviewCard.vue.
- * Run with `pnpm render:og` after changing a card, and commit the image: the
+ * Run with `bun run render:og` after changing a card, and commit the image: the
  * card and this script are its source, the image is what ships. A new card
  * needs a card, a dev entry under scripts/og/ and a TARGETS row.
  *
@@ -13,7 +13,7 @@
  * same machine renders the same bytes; another OS rasterises fonts slightly
  * differently, so expect a near-identical file there, not an identical one.
  *
- * If Chromium is missing: `pnpm exec playwright install chromium`.
+ * If Chromium is missing: `bunx playwright install chromium`.
  */
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';

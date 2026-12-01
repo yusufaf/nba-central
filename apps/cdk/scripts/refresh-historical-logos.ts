@@ -5,8 +5,8 @@
  * hundred distinct logo eras, and uploading one keyed-out PNG per era to the
  * assets S3 bucket that TeamBuilderAssetsCdn fronts with CloudFront.
  *
- *   pnpm run refresh-historical-logos
- *   pnpm run refresh-historical-logos -- --check    # verify only, upload/write nothing
+ *   bun run refresh-historical-logos
+ *   bun run refresh-historical-logos --check    # verify only, upload/write nothing
  *
  * The images are NOT checked into the repo - same model as
  * refresh-historical-jerseys.ts and upload-hero-video.ts. Each row's `logo`

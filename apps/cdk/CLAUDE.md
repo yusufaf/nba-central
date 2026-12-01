@@ -6,31 +6,31 @@ for the infrastructure/backend; the root CLAUDE.md covers the whole monorepo
 
 ## Commands
 
-Run from the repo root with `pnpm --filter cdk <script>`, or `cd apps/cdk` and
+Run from the repo root with `bun run --filter @team-builder/cdk <script>`, or `cd apps/cdk` and
 drop the filter — both work, the workspace has one lockfile.
 
 ```bash
-pnpm build                 # tsc
-pnpm watch                 # tsc -w
-pnpm test                  # vitest
-pnpm exec cdk synth        # generate CloudFormation
-pnpm exec cdk diff         # compare with deployed
-pnpm exec cdk deploy       # deploy to AWS
+bun run build              # tsc
+bun run watch              # tsc -w
+bun run test               # vitest
+bunx cdk synth             # generate CloudFormation
+bunx cdk diff              # compare with deployed
+bunx cdk deploy            # deploy to AWS
 
-pnpm refresh-arenas            # rewrite apps/web's arenas.json from Wikipedia
-pnpm refresh-coaches           # rewrite coaches.json from Basketball-Reference
-pnpm refresh-execs             # rewrite execs.json from Basketball-Reference
-pnpm refresh-historical-logos  # rewrite historicalLogos.json, upload images to S3/CloudFront
-pnpm refresh-historical-jerseys  # rewrite historicalJerseys.json, upload images to S3/CloudFront
-pnpm refresh-current-logos     # rewrite currentTeamLogos.json, upload images to S3/CloudFront
-pnpm refresh-daily-era         # crop Daily Era puzzle images, append them to the puzzle list
-pnpm refresh-team-seasons      # publish finished seasons' rosters to S3 (only seasons not yet published)
-pnpm refresh-league-env        # publish finished seasons' league averages to static-data, for the game sim
-pnpm run refresh-team-seasons -- --only NBA-1996  # re-publish just these seasons
-pnpm run refresh-daily-era -- --check  # build the images and contact sheet, upload nothing
-pnpm run refresh-<name> -- --check  # validate against the live source, write nothing
-pnpm upload-hero-video          # upload apps/web's hero clip, rewrite heroMedia.json
-pnpm run upload-hero-video -- --check  # validate the local file, upload nothing
+bun run refresh-arenas         # rewrite apps/web's arenas.json from Wikipedia
+bun run refresh-coaches        # rewrite coaches.json from Basketball-Reference
+bun run refresh-execs          # rewrite execs.json from Basketball-Reference
+bun run refresh-historical-logos # rewrite historicalLogos.json, upload images to S3/CloudFront
+bun run refresh-historical-jerseys # rewrite historicalJerseys.json, upload images to S3/CloudFront
+bun run refresh-current-logos  # rewrite currentTeamLogos.json, upload images to S3/CloudFront
+bun run refresh-daily-era      # crop Daily Era puzzle images, append them to the puzzle list
+bun run refresh-team-seasons   # publish finished seasons' rosters to S3 (only seasons not yet published)
+bun run refresh-league-env     # publish finished seasons' league averages to static-data, for the game sim
+bun run refresh-team-seasons --only NBA-1996      # re-publish just these seasons
+bun run refresh-daily-era --check      # build the images and contact sheet, upload nothing
+bun run refresh-<name> --check      # validate against the live source, write nothing
+bun run upload-hero-video       # upload apps/web's hero clip, rewrite heroMedia.json
+bun run upload-hero-video --check      # validate the local file, upload nothing
 ```
 
 `refresh-historical-logos --check`, `refresh-historical-jerseys --check`,
@@ -54,25 +54,25 @@ running `cdk synth` with only `account`/`region`/`appName` set, as the CI
 dummy-env pattern might tempt you to abbreviate) fails with `Role not in the
 lookup` deep in Lambda construction — set all four env vars, always.
 
-## esbuild / pnpm gotcha
+## esbuild hoisting gotcha
 
 `aws-cdk-lib` resolves `esbuild` from its own package location to decide
-whether it can bundle Lambdas locally. Under pnpm's default strict
-`node_modules`, it can't see this package's `esbuild`, silently falls back to
-Docker bundling, and every Lambda fails with `Could not resolve "<package>"`
-— because pnpm's symlinked deps don't resolve inside that Docker context
-either. The root `.npmrc`'s `public-hoist-pattern[]=esbuild` is what keeps
-bundling local and fast; if `cdk synth` starts failing that way, check that
-line survived whatever change you're reviewing. `pnpm-workspace.yaml`'s
-`onlyBuiltDependencies: [esbuild, vue-demi]` is the second half of this — pnpm
-ignores dependency postinstall scripts by default, so without it `esbuild`
-never fetches its platform binary in the first place.
+whether it can bundle Lambdas locally. Under an isolated `node_modules` (Bun's
+default for workspaces, as pnpm's was), it can't see this package's `esbuild`,
+silently falls back to Docker bundling, and every Lambda fails with
+`Could not resolve "<package>"` because the symlinked deps don't resolve inside
+that Docker context either. The root `bunfig.toml`'s
+`publicHoistPattern = ["esbuild"]` is what keeps bundling local and fast; if
+`cdk synth` starts failing that way, check that line survived whatever change
+you're reviewing. The root `trustedDependencies: [esbuild, vue-demi]` is the
+second half of this: Bun runs no dependency install scripts outside that list,
+so without it `esbuild` never runs its postinstall.
 
-The third half is the root `pnpm.overrides` entry for `esbuild`. Hoisting only
+The third half is the root `overrides` entry for `esbuild`. Hoisting only
 picks one version, so it is only well-defined while the tree holds one; the
 override is what enforces that. This tree previously carried both 0.20.2 (this
 package's pin) and 0.21.5 (via the old `vitest@2` → `vite@5` chain), and synth
-kept working only because pnpm happened to hoist the right one. Bump the
+kept working only because bun run happened to hoist the right one. Bump the
 override and this package's `esbuild` together, never one alone.
 
 ## SES (sendFeedback)

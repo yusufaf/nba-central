@@ -18,7 +18,7 @@ export default defineConfig({
         include: ["test/**/*.test.ts"],
         // CDK's Template.fromStack(...) synth is CPU-heavy enough that it can
         // miss the 5s default when this package's tests run concurrently with
-        // apps/web's (as the pre-commit hook's `pnpm -r test` does) - seen
+        // apps/web's (as the pre-commit hook's `bun run --workspaces test` does) - seen
         // intermittently timing out team-builder-dynamo/-web/-assets-cdn's
         // construct tests, none of which are otherwise slow in isolation.
         // 15s was still not enough on a loaded machine — the first synth in a

@@ -2,8 +2,8 @@
  * Regenerates nba-central's checked-in execs.json, the only writer of that
  * file.
  *
- *   pnpm run refresh-execs
- *   pnpm run refresh-execs -- --check    # verify only, write nothing
+ *   bun run refresh-execs
+ *   bun run refresh-execs --check    # verify only, write nothing
  */
 import { parseExecs } from "./lib/execs";
 import {

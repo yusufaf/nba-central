@@ -3,8 +3,8 @@
  * ABA season's per-team-game averages, from Basketball-Reference's two League
  * Averages pages, as `sim/league-env.json` in the static-data bucket.
  *
- *   pnpm run refresh-league-env
- *   pnpm run refresh-league-env -- --check  # fetch + validate, upload nothing
+ *   bun run refresh-league-env
+ *   bun run refresh-league-env --check  # fetch + validate, upload nothing
  *
  * Run it once a season ends, like refresh-team-seasons. A season counts as
  * finished from the Oct 1 rollover (utilities/season.ts), so a run between

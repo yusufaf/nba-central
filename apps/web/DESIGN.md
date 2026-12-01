@@ -132,7 +132,7 @@ should not reach past the wrapper layer.
 
 ## Rules
 
-Enforced by `pnpm check:styles`, in CI and in the pre-commit hook. Every one of
+Enforced by `bun run check:styles`, in CI and in the pre-commit hook. Every one of
 these corresponds to a defect this app actually shipped.
 
 1. **No Tailwind class ending in a bare rem value.** `px-1rem` and
@@ -156,21 +156,21 @@ with a comment saying why.
 ## Verifying a change
 
 ```bash
-pnpm type-check
-pnpm check:styles
-pnpm test
-pnpm test:visual            # screenshot every route, both viewports
-pnpm test:visual:update     # accept intended visual changes
-pnpm start                  # then look at the page
+bun run type-check
+bun run check:styles
+bun run test
+bun run test:visual         # screenshot every route, both viewports
+bun run test:visual:update  # accept intended visual changes
+bun run start               # then look at the page
 ```
 
 Look at the result before calling a UI change done. Tokens fix colour and
 `check:styles` catches CSS that does not exist, but neither can tell you whether
 the spacing rhythm reads correctly. Only a screenshot can.
 
-`pnpm test:visual` starts its own dev server on a dedicated port and never
+`bun run test:visual` starts its own dev server on a dedicated port and never
 reuses one already running. Another worktree's server was once picked up, and
 the screenshots were wrong in a way nothing flagged.
 
-Committed baselines are win32. `pnpm test:visual:ci` runs the same suite in the
+Committed baselines are win32. `bun run test:visual:ci` runs the same suite in the
 official Playwright container for Linux baselines.

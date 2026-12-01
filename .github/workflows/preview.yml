@@ -11,10 +11,9 @@ on:
     types: [opened, reopened, synchronize]
     paths:
       - 'apps/web/**'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
+      - 'bun.lock'
       - 'package.json'
-      - '.npmrc'
+      - 'bunfig.toml'
       - '.github/workflows/preview.yml'
 
 concurrency: preview-${{ github.event.number }}
@@ -34,16 +33,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      # Node still runs Vite, Vitest, tsc and the CDK app (their bins have a node
+      # shebang); Bun is only the package manager and script runner. setup-bun
+      # reads the version from package.json#packageManager.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
 
-      - run: pnpm --filter web build
+      # --frozen-lockfile fails if package.json and bun.lock have drifted apart,
+      # but installs unlocked when bun.lock is missing, so check that first.
+      # (No --lockfile-only drift check: release-please bumps member versions,
+      # which bun.lock records, so it would fail after every release.)
+      - run: test -f bun.lock && bun install --frozen-lockfile
+
+      - run: bun run --filter @team-builder/web build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
           VITE_PREVIEW: '1'
