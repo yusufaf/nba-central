@@ -13,9 +13,9 @@ drop the filter — both work, the workspace has one lockfile.
 bun run build              # tsc
 bun run watch              # tsc -w
 bun run test               # vitest
-bunx cdk synth             # generate CloudFormation
-bunx cdk diff              # compare with deployed
-bunx cdk deploy            # deploy to AWS
+bun run cdk synth         # generate CloudFormation
+bun run cdk diff          # compare with deployed
+bun run cdk deploy        # deploy to AWS
 
 bun run refresh-arenas         # rewrite apps/web's arenas.json from Wikipedia
 bun run refresh-coaches        # rewrite coaches.json from Basketball-Reference
@@ -72,7 +72,7 @@ The third half is the root `overrides` entry for `esbuild`. Hoisting only
 picks one version, so it is only well-defined while the tree holds one; the
 override is what enforces that. This tree previously carried both 0.20.2 (this
 package's pin) and 0.21.5 (via the old `vitest@2` → `vite@5` chain), and synth
-kept working only because bun run happened to hoist the right one. Bump the
+kept working only because the install happened to hoist the right one. Bump the
 override and this package's `esbuild` together, never one alone.
 
 ## SES (sendFeedback)

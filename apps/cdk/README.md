@@ -10,9 +10,9 @@ repo root with `bun run --filter @team-builder/cdk <script>`, or `cd` here and d
 ```bash
 bun run build
 bun run test
-bunx cdk synth        # generate CloudFormation
-bunx cdk diff         # compare with deployed
-bunx cdk deploy       # deploy to AWS
+bun run cdk synth    # generate CloudFormation
+bun run cdk diff     # compare with deployed
+bun run cdk deploy   # deploy to AWS
 
 bun run refresh-arenas # rewrite apps/web's static data from source
 bun run refresh-coaches
