@@ -7,8 +7,8 @@
  * never load these images from ESPN. Run by hand when a team rebrands
  * (roughly once a decade) - never from a browser or per user request.
  *
- *   pnpm run refresh-current-logos
- *   pnpm run refresh-current-logos -- --check    # verify only, upload/write nothing
+ *   bun run refresh-current-logos
+ *   bun run refresh-current-logos --check    # verify only, upload/write nothing
  *
  * Uploading (running without --check) requires apps/cdk's .env to name the
  * target bucket and find its CloudFront distribution, plus AWS credentials

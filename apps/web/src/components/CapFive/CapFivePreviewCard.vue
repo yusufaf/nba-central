@@ -7,7 +7,7 @@ import { UserRound } from 'lucide-vue-next';
         data-testid="og-card"
         class="dark flex h-[39.375rem] w-[75rem] gap-12 overflow-hidden bg-background p-12 text-foreground">
         <!-- /cap-five's link preview, rendered to public/og-image-cap-five.png
-             by `pnpm --filter web render:og`. It is the same every day, so it
+             by `bun run --filter @team-builder/web render:og`. It is the same every day, so it
              must never show a player, a cap or a rating: any of them could
              match a real puzzle. Sized in rem because it is only ever
              rendered on that script's page, at the default 16px root

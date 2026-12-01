@@ -1,0 +1,11 @@
+[install]
+# aws-cdk-lib resolves esbuild from its own location to decide whether it can
+# bundle locally. Under an isolated node_modules it can't see our esbuild, so
+# it silently falls back to Docker bundling, where the symlinked deps don't
+# resolve at all and every Lambda fails with "Could not resolve <package>".
+# Hoisting esbuild keeps bundling local, which is also much faster.
+#
+# This hoists whichever esbuild the install picks, so it is only safe while
+# the tree holds exactly one version. The root `overrides` entry for esbuild is
+# what guarantees that; keep the two in step.
+publicHoistPattern = ["esbuild"]

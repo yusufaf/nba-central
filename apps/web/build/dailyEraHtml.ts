@@ -7,7 +7,7 @@ import { gamePageHtml, type GamePageHead } from "./gamePageHtml.ts";
 export const DAILY_ERA_HEAD = {
     title: "Which Era?",
     description: `A new NBA jersey every day. Guess the season it was worn in ${DAILY_ERA_MAX_ATTEMPTS} tries.`,
-    // Rendered from DailyEraPreviewCard.vue by `pnpm --filter web render:og`.
+    // Rendered from DailyEraPreviewCard.vue by `bun run --filter @team-builder/web render:og`.
     // The same every day, so it never shows a puzzle.
     image: "https://nba.yusufaf.dev/og-image-daily.png",
     url: "https://nba.yusufaf.dev/daily",

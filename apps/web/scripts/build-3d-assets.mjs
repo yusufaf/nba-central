@@ -5,7 +5,7 @@
 //   node scripts/build-3d-assets.mjs "<path to Universal Base Characters[Standard]>"
 //
 // The output is committed; this only needs running when the source changes.
-// It uses @gltf-transform/cli through pnpm dlx, so the repo takes no new
+// It uses @gltf-transform/cli through bunx, so the repo takes no new
 // dependency: prune, meshopt compression, WebP textures at 1024 px.
 //
 // The hair GLBs in src/three/assets/hair/ were not produced by this script:
@@ -42,14 +42,11 @@ for (const { source, output } of BODIES) {
         if (!existsSync(wanted) && existsSync(shipped)) copyFileSync(shipped, wanted);
     }
     const target = join(outDir, output);
-    // On Windows pnpm is a .cmd, which needs a shell, and the shell doesn't
-    // quote arguments: the pack's folders have spaces in their names.
-    const quote = (arg) => (process.platform === 'win32' ? `"${arg}"` : arg);
     execFileSync(
-        'pnpm',
-        ['dlx', CLI, 'optimize', quote(gltfPath), quote(target), '--compress', 'meshopt', '--texture-compress', 'webp',
+        'bun',
+        ['x', CLI, 'optimize', gltfPath, target, '--compress', 'meshopt', '--texture-compress', 'webp',
             '--texture-size', '1024', '--simplify', 'false', '--join', 'false', '--flatten', 'false', '--instance', 'false'],
-        { stdio: 'inherit', shell: process.platform === 'win32' },
+        { stdio: 'inherit' },
     );
     console.log(`${output}: ${Math.round(statSync(target).size / 1024)} KB`);
 }

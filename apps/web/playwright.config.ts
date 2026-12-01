@@ -3,12 +3,12 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Visual regression for the design system.
  *
- * Screenshots catch what the token layer and `pnpm check:styles` cannot:
+ * Screenshots catch what the token layer and `bun run check:styles` cannot:
  * spacing rhythm, alignment drift and hierarchy. Those are exactly the failures
  * that made this UI look broken while every individual value was defensible.
  *
  * Baselines are platform-specific because font rasterisation differs, so they
- * are generated and compared in a container. See `pnpm test:visual`.
+ * are generated and compared in a container. See `bun run test:visual`.
  */
 // Outside 3100-3199: Windows reserves that range on some machines, and vite
 // then fails with `listen EACCES` under --strictPort.
@@ -60,7 +60,7 @@ export default defineConfig({
     ],
 
     webServer: {
-        command: `pnpm exec vite --port ${PORT} --strictPort --host 127.0.0.1`,
+        command: `bunx --no-install vite --port ${PORT} --strictPort --host 127.0.0.1`,
         url: `http://127.0.0.1:${PORT}`,
         // Never reuse. A server already listening on a shared port is not
         // necessarily this worktree, and a stale one yields screenshots that

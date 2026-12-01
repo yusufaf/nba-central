@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Monorepo with 2 packages, managed as a pnpm workspace:
+Monorepo with 2 packages, managed as a Bun workspace:
 - **apps/web**: Vue 3 frontend (TypeScript)
 - **apps/cdk**: AWS CDK infrastructure (TypeScript)
 
@@ -15,39 +15,39 @@ Each package versions and releases independently via release-please
 
 ## Commands
 
-Run from the repo root; pnpm's `--filter` scopes a command to one package.
+Run from the repo root; `bun run --filter <package name>` scopes a command to one package (the full scoped name, e.g. `@team-builder/web`: a bare `web` matches nothing). Node still runs every tool; Bun only installs and runs scripts.
 
 ```bash
-pnpm install                    # installs both packages, one lockfile
+bun install                     # installs both packages, one lockfile
 
-pnpm --filter web start         # dev server on :3000
-pnpm --filter web build         # production build
-pnpm --filter web type-check    # vue-tsc
-pnpm --filter web check:styles  # design-system guard
-pnpm --filter web lint          # ESLint
-pnpm --filter web render:og     # re-render the link previews: public/og-image-home.jpg, og-image-daily.png, og-image-cap-five.png (local, Playwright Chromium)
+bun run --filter @team-builder/web start # dev server on :3000
+bun run --filter @team-builder/web build # production build
+bun run --filter @team-builder/web type-check # vue-tsc
+bun run --filter @team-builder/web check:styles # design-system guard
+bun run --filter @team-builder/web lint # ESLint
+bun run --filter @team-builder/web render:og # re-render the link previews: public/og-image-home.jpg, og-image-daily.png, og-image-cap-five.png (local, Playwright Chromium)
 
-pnpm --filter cdk build         # tsc
-pnpm --filter cdk test          # vitest
-pnpm --filter cdk lint          # ESLint
-pnpm --filter cdk exec cdk synth   # generate CloudFormation
-pnpm --filter cdk exec cdk diff    # compare with deployed
-pnpm --filter cdk exec cdk deploy  # deploy to AWS
+bun run --filter @team-builder/cdk build # tsc
+bun run --filter @team-builder/cdk test # vitest
+bun run --filter @team-builder/cdk lint # ESLint
+bun run --filter @team-builder/cdk cdk synth # generate CloudFormation
+bun run --filter @team-builder/cdk cdk diff # compare with deployed
+bun run --filter @team-builder/cdk cdk deploy # deploy to AWS
 
-pnpm --filter cdk refresh-arenas            # rewrite apps/web's arenas.json from Wikipedia
-pnpm --filter cdk refresh-coaches           # rewrite coaches.json from Basketball-Reference
-pnpm --filter cdk refresh-execs             # rewrite execs.json from Basketball-Reference
-pnpm --filter cdk refresh-historical-logos  # rewrite historicalLogos.json, upload images to S3
-pnpm --filter cdk refresh-historical-jerseys  # rewrite historicalJerseys.json, upload images to S3
-pnpm --filter cdk refresh-current-logos     # rewrite currentTeamLogos.json, upload images to S3
-pnpm --filter cdk refresh-daily-era         # crop Daily Era puzzle images, append them to the puzzle list
-pnpm --filter cdk refresh-team-seasons      # publish finished seasons' rosters to S3 (only seasons not yet published)
-pnpm --filter cdk refresh-league-env        # publish every finished season's league averages for the game sim (private static-data)
-pnpm --filter cdk run refresh-<name> -- --check  # validate against the live source, write nothing
-pnpm --filter cdk upload-hero-video             # upload apps/web's hero clip, rewrite heroMedia.json
-pnpm --filter cdk run upload-hero-video -- --check  # validate the local file, upload nothing
+bun run --filter @team-builder/cdk refresh-arenas # rewrite apps/web's arenas.json from Wikipedia
+bun run --filter @team-builder/cdk refresh-coaches # rewrite coaches.json from Basketball-Reference
+bun run --filter @team-builder/cdk refresh-execs # rewrite execs.json from Basketball-Reference
+bun run --filter @team-builder/cdk refresh-historical-logos # rewrite historicalLogos.json, upload images to S3
+bun run --filter @team-builder/cdk refresh-historical-jerseys # rewrite historicalJerseys.json, upload images to S3
+bun run --filter @team-builder/cdk refresh-current-logos # rewrite currentTeamLogos.json, upload images to S3
+bun run --filter @team-builder/cdk refresh-daily-era # crop Daily Era puzzle images, append them to the puzzle list
+bun run --filter @team-builder/cdk refresh-team-seasons # publish finished seasons' rosters to S3 (only seasons not yet published)
+bun run --filter @team-builder/cdk refresh-league-env # publish every finished season's league averages for the game sim (private static-data)
+bun run --filter @team-builder/cdk refresh-<name> --check # validate against the live source, write nothing
+bun run --filter @team-builder/cdk upload-hero-video # upload apps/web's hero clip, rewrite heroMedia.json
+bun run --filter @team-builder/cdk upload-hero-video --check # validate the local file, upload nothing
 
-pnpm -r test                    # both packages' test suites
+bun run --workspaces test       # both packages' test suites
 ```
 
 Each `refresh-*` script runs the same parser as its Lambda, validates every row,
@@ -195,7 +195,7 @@ config or `<q-*>` component remains.
 
 For anything touching the UI, read `apps/web/CLAUDE.md` and
 `apps/web/DESIGN.md` first. They carry the design tokens, the layout rules,
-and the constraints enforced by `pnpm --filter web check:styles`.
+and the constraints enforced by `bun run --filter @team-builder/web check:styles`.
 
 **Key Directories** (all under `apps/web/`):
 - `src/views/`: Page components (Home, TeamBuilder, Scores, Standings, News, Teams, PublicTeam, DailyEra, CapFive, Settings, Login, SignUp)
@@ -217,7 +217,7 @@ writers: there is no Lambda or S3 copy of any of them. Their parsers live in
 `apps/cdk/scripts/lib/`. Regenerating is a deliberate, reviewable step — do
 not hand-edit them.
 
-`historicalLogos.json` is generated by `pnpm --filter cdk refresh-historical-logos`,
+`historicalLogos.json` is generated by `bun run --filter @team-builder/cdk refresh-historical-logos`,
 which crawls every NBA/BAA/ABA franchise Basketball-Reference tracks and hashes
 each season's logo image to collapse ~1,700 team-seasons into a few hundred
 distinct logo eras. The PNGs themselves are *not* checked in: the script
@@ -237,7 +237,7 @@ A keying change only reaches browsers after bumping `LOGO_KEYING_VERSION` in
 `apps/cdk/scripts/lib/historicalLogos.ts` and re-running the refresh — the
 S3 keys hash the source image plus that version, not the keyed output.
 
-`historicalJerseys.json` is generated by `pnpm --filter cdk refresh-historical-jerseys`,
+`historicalJerseys.json` is generated by `bun run --filter @team-builder/cdk refresh-historical-jerseys`,
 which crawls the Basketball Jersey Database (bballjerseys.com) for every
 team's and All-Star game's jersey designs since 1946-47, trimmed to home/road
 and primary alternates (one-off Christmas/City/commemorative designs are
@@ -246,7 +246,7 @@ dropped). As with historicalLogos, the images are *not* checked into the repo
 `assets` S3 bucket via `TeamBuilderAssetsCdn`; uploading requires `cdk deploy`
 first (see apps/cdk/CLAUDE.md).
 
-`pnpm --filter cdk refresh-daily-era` turns the home/road jerseys into Daily
+`bun run --filter @team-builder/cdk refresh-daily-era` turns the home/road jerseys into Daily
 Era puzzle images: it crops away the year labels, watermark, era caption and
 handle, merges look-alike jerseys into one puzzle, and uploads each image to
 the `assets` bucket under a random key (`daily-era/<16 chars>.webp`), so the
@@ -274,7 +274,7 @@ Its reveal links to `/teambuilder?players=<id>,…` with the visitor's five,
 and with the perfect five when that differs; the builder places them in the
 starting five by position.
 
-`currentTeamLogos.json` is generated by `pnpm --filter cdk refresh-current-logos`
+`currentTeamLogos.json` is generated by `bun run --filter @team-builder/cdk refresh-current-logos`
 from ESPN's public teams endpoint. It holds the 30 current teams'
 `{ name, slug, logo }` rows for the logo dialog's Current tab and `/standings`.
 The script downloads each team's 500px PNG and uploads it byte-identical to
@@ -352,7 +352,7 @@ All CORS-enabled, public access blocked.
 
 ## Development Workflow
 
-1. **CDK changes**: Edit in `apps/cdk/`, run `pnpm --filter cdk build`, `pnpm --filter cdk exec cdk synth`, `pnpm --filter cdk exec cdk diff`, `pnpm --filter cdk exec cdk deploy`
+1. **CDK changes**: Edit in `apps/cdk/`, run `bun run --filter @team-builder/cdk build`, `bun run --filter @team-builder/cdk cdk synth`, `bun run --filter @team-builder/cdk cdk diff`, `bun run --filter @team-builder/cdk cdk deploy`
 2. **Lambda changes**: Edit in `apps/cdk/service/lambdas/*/src/`, CDK handles bundling via esbuild
 3. **Frontend changes**: Edit in `apps/web/src/`, dev server hot-reloads
 4. **API integration**: Update `apps/web/src/network/api.ts` for new endpoints
@@ -435,7 +435,7 @@ own manifest entry and its own PR. Tags: `web-vX.Y.Z`, `cdk-vX.Y.Z`.
 ## Development Guidelines
 
 ### General
-- Use **pnpm** instead of npm for all package management commands, run from the repo root with `--filter <web|cdk>` to scope to one package
+- Use **Bun** (`bun install`, `bun run`, `bunx`), never npm or pnpm, run from the repo root with `--filter @team-builder/<web|cdk>` to scope to one package
 
 ### Frontend (apps/web)
 

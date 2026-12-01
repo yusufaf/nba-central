@@ -20,22 +20,20 @@ jobs:
           filters: |
             web:
               - 'apps/web/**'
-              - 'pnpm-lock.yaml'
-              - 'pnpm-workspace.yaml'
+              - 'bun.lock'
               - 'package.json'
-              - '.npmrc'
+              - 'bunfig.toml'
               - '.github/workflows/ci.yml'
             cdk:
               - 'apps/cdk/**'
-              - 'pnpm-lock.yaml'
-              - 'pnpm-workspace.yaml'
+              - 'bun.lock'
               # Both of these decide which esbuild gets hoisted, and dropping
               # either changes no lockfile. Without them here a PR that
               # deletes the hoist line or the override skips the cdk job
               # entirely and merges green, never running the synth that
               # catches the Docker-bundling fallback.
               - 'package.json'
-              - '.npmrc'
+              - 'bunfig.toml'
               - '.github/workflows/ci.yml'
 
   web:
@@ -45,43 +43,45 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # No `version:` here — action-setup reads the pnpm version from the
-      # "packageManager" field in package.json. Specifying both errors with
-      # ERR_PNPM_BAD_PM_VERSION.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # Matches local dev (v24.x). Node 20 is EOL as of April 2026.
           node-version: 24
-          cache: pnpm
 
-      # --frozen-lockfile is the guard that matters: it fails if package.json
-      # and pnpm-lock.yaml have drifted apart, which is exactly how a stale
-      # lockfile silently reintroduced a bad `typescript` pin before.
-      - run: pnpm install --frozen-lockfile
+      # Node still runs Vite, Vitest, tsc and the CDK app (their bins have a node
+      # shebang); Bun is only the package manager and script runner. setup-bun
+      # reads the version from package.json#packageManager.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      # --frozen-lockfile fails if package.json and bun.lock have drifted apart,
+      # but installs unlocked when bun.lock is missing, so check that first.
+      # (No --lockfile-only drift check: release-please bumps member versions,
+      # which bun.lock records, so it would fail after every release.)
+      - run: test -f bun.lock && bun install --frozen-lockfile
 
       # Cheapest gate, so it runs first. Warnings do not fail the job — the
       # remaining no-explicit-any backlog is tracked in #43.
-      - run: pnpm --filter web lint
+      - run: bun run --filter @team-builder/web lint
 
-      - run: pnpm --filter web type-check
+      - run: bun run --filter @team-builder/web type-check
 
       # Guards the design system against the defects that made the UI look
       # broken: Tailwind classes that compile to nothing, invalid token alpha
       # syntax, !important, and global styling by ARIA role.
-      - run: pnpm --filter web check:styles
+      - run: bun run --filter @team-builder/web check:styles
 
       # Runs before build: a failing unit test should fail the job without
       # waiting on the slower Vite production build.
-      - run: pnpm --filter web test
+      - run: bun run --filter @team-builder/web test
 
-      - run: pnpm --filter web build
+      - run: bun run --filter @team-builder/web build
 
       # The JS that loads with the page stays within its gzipped budget (so
       # route views stay lazy), three.js stays out of it, and the lazy 3D
       # chunk stays within its own budget (scripts/check-bundle.mjs).
-      - run: pnpm --filter web check:bundle --require-3d
+      - run: bun run --filter @team-builder/web check:bundle --require-3d
 
   cdk:
     needs: changes
@@ -90,29 +90,37 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      # Node still runs Vite, Vitest, tsc and the CDK app (their bins have a node
+      # shebang); Bun is only the package manager and script runner. setup-bun
+      # reads the version from package.json#packageManager.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      # --frozen-lockfile fails if package.json and bun.lock have drifted apart,
+      # but installs unlocked when bun.lock is missing, so check that first.
+      # (No --lockfile-only drift check: release-please bumps member versions,
+      # which bun.lock records, so it would fail after every release.)
+      - run: test -f bun.lock && bun install --frozen-lockfile
 
       # Same arrangement as the web job: cheapest gate first, warnings do not
       # fail the job (no-explicit-any backlog tracked in #43).
-      - run: pnpm --filter cdk lint
+      - run: bun run --filter @team-builder/cdk lint
 
-      - run: pnpm --filter cdk build
+      - run: bun run --filter @team-builder/cdk build
 
-      - run: pnpm --filter cdk test
+      - run: bun run --filter @team-builder/cdk test
 
       # Synth is the real integration check: it type-checks the stack and runs
-      # esbuild over every Lambda, which is where pnpm's strict node_modules has
-      # broken bundling before (see .npmrc). No AWS credentials are needed —
+      # esbuild over every Lambda, which is where an isolated node_modules has
+      # broken bundling before (see bunfig.toml). No AWS credentials are needed —
       # nothing in the stack does a context lookup — so dummy env values are
       # enough to construct it.
-      - run: pnpm --filter cdk exec cdk synth --quiet
+      - run: bun run --filter @team-builder/cdk cdk synth --quiet
         env:
           account: "000000000000"
           region: us-east-1

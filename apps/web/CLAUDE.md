@@ -20,21 +20,21 @@ UI is **Tailwind v4 + reka-ui primitives wrapped by shadcn-vue components** in
 
 ## Commands
 
-Run from the repo root with `pnpm --filter web <script>`, or `cd apps/web` and
+Run from the repo root with `bun run --filter @team-builder/web <script>`, or `cd apps/web` and
 drop the filter — both work, the workspace has one lockfile.
 
 ```bash
-pnpm start           # dev server on :3000
-pnpm build
-pnpm type-check      # vue-tsc
-pnpm test            # vitest
-pnpm check:styles    # design-system guard
-pnpm test:visual     # Playwright screenshots of every route
-pnpm render:og       # re-render the link previews, public/og-image-home.jpg + og-image-daily.png + og-image-cap-five.png
+bun run start        # dev server on :3000
+bun run build
+bun run type-check   # vue-tsc
+bun run test         # vitest
+bun run check:styles # design-system guard
+bun run test:visual  # Playwright screenshots of every route
+bun run render:og    # re-render the link previews, public/og-image-home.jpg + og-image-daily.png + og-image-cap-five.png
 ```
 
-`pnpm lint` works and is gated in CI. The config is flat
-(`eslint.config.mjs`); `pnpm lint` checks and `pnpm lint:fix` writes.
+`bun run lint` works and is gated in CI. The config is flat
+(`eslint.config.mjs`); `bun run lint` checks and `bun run lint:fix` writes.
 
 Two things it deliberately does not fail on:
 
@@ -49,9 +49,9 @@ Two things it deliberately does not fail on:
   are the convention.
 
 Two earlier breakages are both fixed and worth not reintroducing: the `ajv`
-pnpm override that crashed ESLint before it parsed a file, and the
+override that crashed ESLint before it parsed a file, and the
 `brace-expansion` override that did the same through `minimatch` (#42). A
-blanket entry in root `pnpm.overrides` is applied to every transitive
+blanket entry in root `overrides` is applied to every transitive
 dependency — check the declared range before adding one.
 
 The pre-commit hook runs `type-check` and `check:styles`. Commits use
@@ -157,7 +157,7 @@ to put classes on.
 
 ## Verifying UI work
 
-Run `pnpm test:visual` and look at the app. `check:styles` catches classes that
+Run `bun run test:visual` and look at the app. `check:styles` catches classes that
 compile to nothing and tokens used wrongly, but it cannot tell you whether a
 layout reads correctly — only a screenshot can. If a visual diff is intended,
-`pnpm test:visual:update` accepts it; review the new images before committing.
+`bun run test:visual:update` accepts it; review the new images before committing.

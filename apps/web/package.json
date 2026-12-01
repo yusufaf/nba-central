@@ -3,7 +3,6 @@
   "version": "0.4.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "start": "vite",
     "preview": "vite preview",
@@ -16,7 +15,7 @@
     "render:og": "node scripts/render-og-image.mjs",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
-    "test:visual:ci": "podman run --rm -it -v ../..:/w -w /w --network host mcr.microsoft.com/playwright:v1.62.1-noble sh -c \"corepack enable && pnpm install --frozen-lockfile && pnpm --filter web test:visual\"",
+    "test:visual:ci": "podman run --rm -it -v ../..:/w -w /w --network host mcr.microsoft.com/playwright:v1.62.1-noble sh -c \"npm install -g bun@1.4.5 && bun install --frozen-lockfile && bun run --filter @team-builder/web test:visual\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "check:bundle": "node scripts/check-bundle.mjs"
