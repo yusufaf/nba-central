@@ -26,6 +26,8 @@ bun run refresh-current-logos  # rewrite currentTeamLogos.json, upload images to
 bun run refresh-daily-era      # crop Daily Era puzzle images, append them to the puzzle list
 bun run refresh-team-seasons   # publish finished seasons' rosters to S3 (only seasons not yet published)
 bun run refresh-league-env     # publish finished seasons' league averages to static-data, for the game sim
+bun run refresh-team-ratings   # publish finished seasons' team records and ratings to static-data, for the game sim
+bun run calibrate-sim          # play real seasons with apps/web's sim engine, compare with real standings (read-only)
 bun run refresh-team-seasons --only NBA-1996      # re-publish just these seasons
 bun run refresh-daily-era --check      # build the images and contact sheet, upload nothing
 bun run refresh-<name> --check      # validate against the live source, write nothing
@@ -42,7 +44,17 @@ Those uploaders share that upload/CloudFront-lookup logic via
 `scripts/lib/assetsCdn.ts`. `refresh-daily-era` also reads and writes
 `daily-era-puzzles.json` in the `static-data` bucket. `refresh-league-env`
 writes only `sim/league-env.json` there, so it needs no CDN, just
-credentials for that bucket.
+credentials for that bucket. `refresh-team-ratings` writes only
+`sim/team-ratings.json` there, but reads each season's team-season file
+from the assets bucket for its rosters, so even its `--check` needs AWS
+credentials, and the seasons published first.
+
+`calibrate-sim` imports apps/web's engine (`apps/web/src/sim`, relative
+imports only), so it runs through an esbuild bundle in `cdk.out/` rather
+than ts-node, which can't load an ES module package from here. It reads
+the sim files, rosters, `players.json` and the stats snapshot, writes
+nothing, and prints how far the sim's standings are from the real ones.
+Rerun it after any change to the engine or to `utilities/sim-profiles.ts`.
 
 Requires a `.env` file with: `account`, `region`, `appName`, `deploymentType`.
 `deploymentType` (`"development"` or `"production"`) is not optional for a

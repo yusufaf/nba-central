@@ -21,6 +21,8 @@
         "refresh-daily-era": "ts-node -r tsconfig-paths/register scripts/refresh-daily-era.ts",
         "refresh-team-seasons": "ts-node -r tsconfig-paths/register scripts/refresh-team-seasons.ts",
         "refresh-league-env": "ts-node -r tsconfig-paths/register scripts/refresh-league-env.ts",
+        "refresh-team-ratings": "ts-node -r tsconfig-paths/register scripts/refresh-team-ratings.ts",
+        "calibrate-sim": "esbuild scripts/calibrate-sim.ts --bundle --platform=node --format=cjs --packages=external --log-level=warning --outfile=cdk.out/calibrate-sim.cjs && node cdk.out/calibrate-sim.cjs",
         "upload-hero-video": "ts-node -r tsconfig-paths/register scripts/upload-hero-video.ts",
         "cdk": "cdk"
     },

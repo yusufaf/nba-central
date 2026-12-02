@@ -15,6 +15,7 @@ import type {
 	LeagueSeasonAverages,
 	SimEnv,
 	SimProfile,
+	TeamRatingsFile,
 } from "../models/sim";
 
 /** Player stats that a league's box scores don't carry in every season. */
@@ -63,6 +64,8 @@ export const INDEX_KIND: Record<IndexStat, IndexKind> = {
 	stl: "ratio",
 	blk: "ratio",
 	pf: "ratio",
+	def: "ratio",
+	off: "ratio",
 };
 
 export const isTracked = (league: League, year: number, stat: TrackedStat): boolean =>
@@ -317,6 +320,20 @@ export const estimateMinutes = (stats: SeasonStats, env: SimEnv): number => {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+/** A player's teams' ratings against the league's, 1 = average. */
+export interface TeamRatings {
+	off: number;
+	def: number;
+}
+
+/** Looks a player-season up in sim/team-ratings.json. */
+export const teamRatingsResolver =
+	(file: TeamRatingsFile) =>
+	(id: string, year: number): TeamRatings | null => {
+		const entry = file.players[`${id}:${year}`];
+		return entry ? { off: entry[0], def: entry[1] } : null;
+	};
+
 /**
  * The profile of one career season in its own environment, or null for a
  * season with no games or minutes.
@@ -326,6 +343,7 @@ export const profileFromSeason = (
 	season: CareerSeason,
 	env: SimEnv,
 	position: string | null,
+	team: TeamRatings | null = null,
 ): SimProfile | null => {
 	const { league, year, stats: s } = season;
 	const pos = coarsePosition(position);
@@ -379,6 +397,8 @@ export const profileFromSeason = (
 	indices.stl = isTracked(league, year, "stl") ? perMinute("stl", s.stl, lg.stl) : prior("stl", pos);
 	indices.blk = isTracked(league, year, "blk") ? perMinute("blk", s.blk, lg.blk) : prior("blk", pos);
 	indices.pf = perMinute("pf", s.pf, lg.pf);
+	indices.off = team?.off ?? 1;
+	indices.def = team?.def ?? 1;
 
 	return { id, season: { league, year }, mpg, indices };
 };
@@ -516,6 +536,8 @@ export const REPLACEMENT_INDICES: Record<IndexStat, number> = {
 	stl: 0.9,
 	blk: 0.9,
 	pf: 1.15,
+	def: 1,
+	off: 1,
 };
 export const REPLACEMENT_MPG = 12;
 
@@ -546,6 +568,9 @@ export const buildProfile = (
 	envFor: (league: League, year: number) => SimEnv,
 	abaSeasons: ReadonlySet<string>,
 	currentEndYear: number,
+	// His teams' offense and defense that season (the off and def indices),
+	// when known.
+	teamFor: (id: string, year: number) => TeamRatings | null = () => null,
 ): SimProfile => {
 	const { id, stats, pick, position } = request;
 	const seasons = careerSeasons(id, stats ?? [], abaSeasons).filter((s) => s.stats.games_played > 0);
@@ -556,6 +581,6 @@ export const buildProfile = (
 			: (seasons
 					.filter((s) => s.year <= pick)
 					.sort((a, b) => b.year - a.year)[0] ?? null);
-	const profile = season && profileFromSeason(id, season, own(season), position);
+	const profile = season && profileFromSeason(id, season, own(season), position, teamFor(id, season.year));
 	return profile ?? replacementProfile(id);
 };
