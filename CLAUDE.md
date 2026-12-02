@@ -43,6 +43,8 @@ bun run --filter @team-builder/cdk refresh-current-logos # rewrite currentTeamLo
 bun run --filter @team-builder/cdk refresh-daily-era # crop Daily Era puzzle images, append them to the puzzle list
 bun run --filter @team-builder/cdk refresh-team-seasons # publish finished seasons' rosters to S3 (only seasons not yet published)
 bun run --filter @team-builder/cdk refresh-league-env # publish every finished season's league averages for the game sim (private static-data)
+bun run --filter @team-builder/cdk refresh-team-ratings # publish every finished season's team records and ratings for the game sim (private static-data)
+bun run --filter @team-builder/cdk calibrate-sim # play real seasons with the game sim and compare with real standings (local, read-only)
 bun run --filter @team-builder/cdk refresh-<name> --check # validate against the live source, write nothing
 bun run --filter @team-builder/cdk upload-hero-video # upload apps/web's hero clip, rewrite heroMedia.json
 bun run --filter @team-builder/cdk upload-hero-video --check # validate the local file, upload nothing
@@ -344,9 +346,11 @@ Partition key patterns use UUIDs (userUUID#..., teamUUID#...).
   the private Daily Era puzzle list (`daily-era-puzzles.json`), the Cap
   Five puzzles (`cap-five/<date>.json`, one per day, immutable, written only
   by `publishCapFive`) and the game sim's league averages
-  (`sim/league-env.json`, `refresh-league-env`, run by hand once a season
-  ends). That file stays private: the sim serves only numbers derived from
-  it, per Basketball-Reference's Data Use page
+  (`sim/league-env.json`, `refresh-league-env`) and team records and ratings
+  (`sim/team-ratings.json`, `refresh-team-ratings`, after
+  `refresh-team-seasons`), each run by hand once a season ends. Those files
+  stay private: the sim serves only numbers derived from them, per
+  Basketball-Reference's Data Use page
 
 All CORS-enabled, public access blocked.
 

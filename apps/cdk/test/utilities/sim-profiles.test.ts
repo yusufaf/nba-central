@@ -12,6 +12,7 @@ import {
 	profileFromSeason,
 	REPLACEMENT_INDICES,
 	teamGame,
+	teamRatingsResolver,
 	toIndex,
 	type CareerSeason,
 } from "../../utilities/sim-profiles";
@@ -245,7 +246,23 @@ const near = (indices: Record<IndexStat, number>, stats: IndexStat[], digits = 6
 };
 
 describe("profileFromSeason", () => {
-	const ALL: IndexStat[] = ["usage", "fg2", "fg3", "fg3Share", "ft", "ftRate", "tov", "orb", "drb", "ast", "stl", "blk", "pf"];
+	const ALL: IndexStat[] = [
+		"usage",
+		"fg2",
+		"fg3",
+		"fg3Share",
+		"ft",
+		"ftRate",
+		"tov",
+		"orb",
+		"drb",
+		"ast",
+		"stl",
+		"blk",
+		"pf",
+		"off",
+		"def",
+	];
 
 	it("scores a league-average player 1 on every index", () => {
 		const e = env("NBA", 2016);
@@ -349,6 +366,20 @@ describe("buildProfile", () => {
 		const profile = buildProfile({ id: "p", stats, pick: 2027, position: "G" }, resolve, new Set(), 2027);
 		expect(profile.season).toEqual({ league: "NBA", year: 2027 });
 		expect(profile.indices.usage).toBeCloseTo(1, 6);
+	});
+
+	it("carries his teams' ratings for the season it picks, and average ones where none are known", () => {
+		const stats = [averageLine(e, 30, 2014), averageLine(e, 30, 2012)];
+		const teamFor = teamRatingsResolver({
+			version: 1,
+			generatedAt: "",
+			seasons: [],
+			players: { "p:2015": [1.04, 0.97], "p:2013": [0.9, 1.1] },
+		});
+		const picked = buildProfile({ id: "p", stats, pick: 2015, position: "G" }, resolve, new Set(), 2027, teamFor);
+		expect(picked.indices).toMatchObject({ off: 1.04, def: 0.97 });
+		const unknown = buildProfile({ id: "q", stats, pick: 2015, position: "G" }, resolve, new Set(), 2027, teamFor);
+		expect(unknown.indices).toMatchObject({ off: 1, def: 1 });
 	});
 
 	it("gives a player with no career the replacement profile under his id", () => {

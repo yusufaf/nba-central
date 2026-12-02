@@ -116,7 +116,13 @@ export type IndexStat =
 	| "ast"
 	| "stl"
 	| "blk"
-	| "pf";
+	| "pf"
+	// Team defense: points his teams allowed per possession against the
+	// league's, below 1 for a better defense.
+	| "def"
+	// Team offense: points his teams scored per possession against the
+	// league's, above 1 for a better offense.
+	| "off";
 
 /**
  * How an index turns a host baseline into the player's rate.
@@ -124,3 +130,38 @@ export type IndexStat =
  * - ratio: a rate, multiplied straight through.
  */
 export type IndexKind = "odds" | "ratio";
+
+/** One team-season's record and ratings, from its league season page. */
+export interface TeamSeasonRatings {
+	// Basketball-Reference team code for that season.
+	code: string;
+	// null where the season page leaves the record blank (a team that folded
+	// partway through, such as the 1954-55 Baltimore Bullets).
+	wins: number | null;
+	losses: number | null;
+	// Points scored and allowed per 100 possessions; null where the season
+	// page has none.
+	ortg: number | null;
+	drtg: number | null;
+}
+
+export interface TeamRatingsSeason {
+	league: League;
+	year: number;
+	teams: TeamSeasonRatings[];
+}
+
+/**
+ * sim/team-ratings.json in the private static-data bucket, written by
+ * refresh-team-ratings. Box scores say little about defense (and less than
+ * they could about offense), so each player also carries his teams' ratings.
+ */
+export interface TeamRatingsFile {
+	version: 1;
+	generatedAt: string;
+	// Finished seasons only, newest first.
+	seasons: TeamRatingsSeason[];
+	// "id:year" to [off, def]: his teams' ratings that season against the
+	// league's (1 = average), over every team-season roster he's on.
+	players: Record<string, [number, number]>;
+}
