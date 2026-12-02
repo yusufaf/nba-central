@@ -1,0 +1,132 @@
+// The game sim. Everything under src/sim uses relative imports only, so
+// apps/cdk's calibration script can import the same engine the browser runs.
+//
+// SimEnv and SimProfile mirror apps/cdk/models/sim.ts, the shape the sim
+// profiles endpoint returns. Change the two together.
+
+export type League = 'NBA' | 'BAA' | 'ABA';
+
+export type IndexStat =
+    | 'usage'
+    | 'fg2'
+    | 'fg3'
+    | 'fg3Share'
+    | 'ft'
+    | 'ftRate'
+    | 'tov'
+    | 'orb'
+    | 'drb'
+    | 'ast'
+    | 'stl'
+    | 'blk'
+    | 'pf'
+    | 'def'
+    | 'off';
+
+/** One league season's baseline rates: the host era a game is played in. */
+export interface SimEnv {
+    league: League;
+    year: number;
+    // Possessions per team per 48 minutes.
+    pace: number;
+    ppg: number;
+    minutes: number;
+    fga: number;
+    fg2Pct: number;
+    // null when the season had no 3-point line.
+    fg3Pct: number | null;
+    fg3Share: number;
+    ftPct: number;
+    // Free-throw attempts per field-goal attempt.
+    ftRate: number;
+    // Turnovers per play (a shot, a trip to the line or a turnover).
+    tovRate: number;
+    // Share of rebounds that are offensive.
+    orbPct: number;
+    // Rebounds credited per missed field goal.
+    rebPerMiss: number;
+    // Assists per made field goal.
+    astRate: number;
+    // Steals per play.
+    stlRate: number;
+    // Blocks per 2-point attempt.
+    blkRate: number;
+    // Personal fouls per play.
+    pfRate: number;
+    imputed: boolean;
+}
+
+/** A player-season as indices against his own league-season (1 = average). */
+export interface SimProfile {
+    id: string;
+    season: { league: League; year: number } | null;
+    mpg: number;
+    indices: Record<IndexStat, number>;
+}
+
+export interface SimPlayer {
+    profile: SimProfile;
+    name: string;
+}
+
+export interface SimTeam {
+    name: string;
+    // Roster order: the first five start, and when 240 minutes run out the
+    // players earlier in the list keep theirs.
+    players: SimPlayer[];
+    // Fills the minutes nobody on the roster can play.
+    replacement: SimProfile;
+}
+
+export interface GameInput {
+    home: SimTeam;
+    away: SimTeam;
+    // The host season: every player's indices are applied to it.
+    env: SimEnv;
+    seed: number;
+    neutral?: boolean;
+}
+
+export interface BoxLine {
+    min: number;
+    pts: number;
+    fgm: number;
+    fga: number;
+    fg3m: number;
+    fg3a: number;
+    ftm: number;
+    fta: number;
+    orb: number;
+    drb: number;
+    ast: number;
+    stl: number;
+    blk: number;
+    tov: number;
+    pf: number;
+}
+
+export interface PlayerResult extends BoxLine {
+    id: string;
+    name: string;
+    starter: boolean;
+    // True for a replacement-level filler, not a player on the roster.
+    filler: boolean;
+}
+
+export interface TeamResult {
+    name: string;
+    score: number;
+    // Points per period, overtimes included.
+    periods: number[];
+    players: PlayerResult[];
+    totals: BoxLine;
+    possessions: number;
+}
+
+export interface GameResult {
+    engineVersion: number;
+    seed: number;
+    home: TeamResult;
+    away: TeamResult;
+    overtimes: number;
+}

@@ -1,4 +1,5 @@
 import type { CourtDesign } from '@/models/api';
+import { seededRandom } from './seededRandom';
 
 // Court colours are user content, not design tokens: they're the same in
 // both themes, and they're hex because that's what CourtDesign stores. This
@@ -155,18 +156,6 @@ export interface PlankArea {
 const PLANK_ROW = 10;
 const PLANK_MIN = 80;
 const PLANK_MAX = 240;
-
-// mulberry32: tiny, seedable, and good enough to scatter planks.
-const seededRandom = (seed: number) => {
-    let state = seed >>> 0;
-    return () => {
-        state = (state + 0x6d2b79f5) >>> 0;
-        let t = state;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-};
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
