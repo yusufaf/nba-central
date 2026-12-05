@@ -139,20 +139,27 @@ export interface SimPlayerProfile {
     profile: SimProfile;
 }
 
+/** A real team-season's side of an exhibition game, in its own season. */
+export interface SimSeasonSide {
+    code: string;
+    name: string;
+    league: League;
+    year: number;
+    label: string;
+    players: SimPlayerProfile[];
+    // Roster spots the stats snapshot couldn't fill.
+    missing: number;
+}
+
 /** GET /api/data/get-sim-profiles, mirroring apps/cdk/models/sim.ts. */
 export interface SimProfilesResponse {
     version: 1;
+    // The opponent's season: the host, except for a real team side at home.
     env: SimEnv;
     replacement: SimProfile;
+    // The visitor's; empty when `team` is set.
     players: SimPlayerProfile[];
-    opponent: {
-        code: string;
-        name: string;
-        league: League;
-        year: number;
-        label: string;
-        players: SimPlayerProfile[];
-        // Roster spots the stats snapshot couldn't fill.
-        missing: number;
-    };
+    opponent: SimSeasonSide;
+    // The user's side as a real team-season, with its own season's env.
+    team?: SimSeasonSide & { env: SimEnv };
 }

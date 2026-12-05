@@ -1195,6 +1195,7 @@ const playGame = (opp: string) => {
     }
     const game = {
         players: simTokens.value,
+        team: null,
         opp,
         seed: randomSeed(),
         court: "home" as const,

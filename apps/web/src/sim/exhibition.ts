@@ -1,6 +1,8 @@
-import type { GameInput, SimProfilesResponse, SimTeam } from './types';
+import type { GameInput, SimProfilesResponse, SimSeasonSide, SimTeam } from './types';
 
 // An exhibition game as a link: /sim/game?sim=<tokens>&opp=CHI-1996&seed=..&court=home&v=1&name=..
+// or, with a real team-season on the user's side,
+// /sim/game?team=CHI-1996&opp=GSW-2016&seed=..&court=home&v=1
 // The link carries the inputs, not the result, so it replays the game; the
 // profiles behind it can still move (weekly for current players).
 
@@ -19,7 +21,11 @@ const MAX_SEED = 2 ** 32 - 1;
 
 export interface SimQuery {
     // Player ids or CUSTOM_TOKEN, in roster order: the first five start.
+    // Empty when `team` is set.
     players: string[];
+    // A team-season playing the user's side in its own season, instead of
+    // `players`.
+    team: string | null;
     // A team-season, e.g. "CHI-1996".
     opp: string;
     // null when the link has none yet: the page picks one and writes it back.
@@ -40,9 +46,16 @@ const single = (value: QueryValue): string | null => {
 
 /** The game a link asks for, or null when it doesn't name one. */
 export const parseSimQuery = (query: Record<string, QueryValue>): SimQuery | null => {
-    const players = (single(query.sim) ?? '').split(',').map((t) => t.trim());
-    if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) return null;
-    if (players.some((t) => t !== CUSTOM_TOKEN && !ID_PATTERN.test(t))) return null;
+    // A real team side names itself, so it ignores sim and name.
+    const team = single(query.team);
+    let players: string[] = [];
+    if (team !== null) {
+        if (!OPPONENT_PATTERN.test(team)) return null;
+    } else {
+        players = (single(query.sim) ?? '').split(',').map((t) => t.trim());
+        if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) return null;
+        if (players.some((t) => t !== CUSTOM_TOKEN && !ID_PATTERN.test(t))) return null;
+    }
     const opp = single(query.opp) ?? '';
     if (!OPPONENT_PATTERN.test(opp)) return null;
 
@@ -52,23 +65,27 @@ export const parseSimQuery = (query: Record<string, QueryValue>): SimQuery | nul
     const court = single(query.court) as Court | null;
     return {
         players,
+        team,
         opp,
         seed: seed !== null && seed <= MAX_SEED ? seed : null,
         court: court && COURTS.includes(court) ? court : 'home',
         version: versionText && /^\d{1,4}$/.test(versionText) ? Number(versionText) : null,
-        name: (single(query.name) ?? '').trim().slice(0, MAX_NAME_LENGTH) || DEFAULT_TEAM_NAME,
+        name: (team === null && (single(query.name) ?? '').trim().slice(0, MAX_NAME_LENGTH)) || DEFAULT_TEAM_NAME,
     };
 };
 
 /** The link's query for `game`, in a stable order. */
-export const simQuery = (game: SimQuery & { seed: number }, version: number): Record<string, string> => ({
-    sim: game.players.join(','),
-    opp: game.opp,
-    seed: String(game.seed),
-    court: game.court,
-    v: String(version),
-    ...(game.name === DEFAULT_TEAM_NAME ? {} : { name: game.name }),
-});
+export const simQuery = (game: SimQuery & { seed: number }, version: number): Record<string, string> =>
+    game.team !== null
+        ? { team: game.team, opp: game.opp, seed: String(game.seed), court: game.court, v: String(version) }
+        : {
+              sim: game.players.join(','),
+              opp: game.opp,
+              seed: String(game.seed),
+              court: game.court,
+              v: String(version),
+              ...(game.name === DEFAULT_TEAM_NAME ? {} : { name: game.name }),
+          };
 
 export const randomSeed = (): number => Math.floor(Math.random() * MAX_SEED);
 
@@ -84,30 +101,37 @@ export interface ExhibitionTeams {
     visitorSide: 'home' | 'away';
 }
 
-/** The engine's input for the game a link asks for. */
+/**
+ * The engine's input for the game a link asks for. A real team side hosts
+ * its home games in its own season; every other game is in the opponent's.
+ */
 export const exhibitionInput = (response: SimProfilesResponse, game: SimQuery): ExhibitionTeams => {
-    const visitor: SimTeam = {
-        name: game.name,
+    const seasonTeam = (side: SimSeasonSide): SimTeam => ({
+        name: side.name,
         replacement: response.replacement,
-        players: response.players.map((p, i) => ({
-            name: p.id === CUSTOM_TOKEN ? 'Custom player' : (p.name ?? p.id),
-            profile: { ...p.profile, id: spotId(i, p.id) },
-        })),
-    };
-    const opponent: SimTeam = {
-        name: response.opponent.name,
-        replacement: response.replacement,
-        players: response.opponent.players.map((p, i) => ({
+        players: side.players.map((p, i) => ({
             name: p.name ?? p.id,
             profile: { ...p.profile, id: spotId(i, p.id) },
         })),
-    };
+    });
+    const real = response.team ?? null;
+    const visitor: SimTeam = real
+        ? seasonTeam(real)
+        : {
+              name: game.name,
+              replacement: response.replacement,
+              players: response.players.map((p, i) => ({
+                  name: p.id === CUSTOM_TOKEN ? 'Custom player' : (p.name ?? p.id),
+                  profile: { ...p.profile, id: spotId(i, p.id) },
+              })),
+          };
+    const opponent = seasonTeam(response.opponent);
     const visitorSide = game.court === 'away' ? 'away' : 'home';
     return {
         input: {
             home: visitorSide === 'home' ? visitor : opponent,
             away: visitorSide === 'home' ? opponent : visitor,
-            env: response.env,
+            env: real && game.court === 'home' ? real.env : response.env,
             neutral: game.court === 'neutral',
         },
         visitorSide,
