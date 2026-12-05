@@ -48,7 +48,7 @@ import type {
 } from '@/models/api';
 import type { SettingsMap } from '@/constants/settings';
 import type { PersonAppearance, StaffAppearance } from '@/constants/appearance';
-import type { SimProfilesResponse } from '@/sim/types';
+import type { SimProfilesResponse, SimSeasonProfilesResponse } from '@/sim/types';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -254,6 +254,14 @@ export const dataApi = {
     getSimProfiles: async (opp: string, players: string[], team: string | null = null): Promise<SimProfilesResponse> => {
         const response = await api.get<SimProfilesResponse>('/api/data/get-sim-profiles', {
             params: team ? { opp, team } : { opp, players: players.join(',') },
+        });
+        return response.data;
+    },
+    // A whole season: every other team of `season` (a team-season, e.g.
+    // "CHI-1996") and the visitor's `players` in that team's place.
+    getSimSeason: async (season: string, players: string[]): Promise<SimSeasonProfilesResponse> => {
+        const response = await api.get<SimSeasonProfilesResponse>('/api/data/get-sim-profiles', {
+            params: { season, players: players.join(',') },
         });
         return response.data;
     },

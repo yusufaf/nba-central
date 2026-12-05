@@ -30,6 +30,7 @@ import {
     History,
     Image,
     Play,
+    CalendarDays,
 } from 'lucide-vue-next';
 
 /* 2-Way Bound Props */
@@ -70,6 +71,7 @@ const emit = defineEmits<{
     downloadCard: [];
     realTeam: [];
     playGame: [];
+    playSeason: [];
 }>();
 
 const { shouldConfirm } = useTeamBuilderPreferences();
@@ -263,6 +265,18 @@ const toggleCustomizationDialog = () => {
                     >
                         <Play class="h-4 w-4 mr-2" />
                         Play a game
+                    </Button>
+                    <Button
+                        data-testid="play-season-button"
+                        @click="emit('playSeason')"
+                        size="sm"
+                        variant="outline"
+                        :aria-disabled="!canPlay"
+                        :class="!canPlay && 'opacity-50'"
+                        :title="canPlay ? 'Play a season in place of a real team' : 'Add 5 players to play a season'"
+                    >
+                        <CalendarDays class="h-4 w-4 mr-2" />
+                        Play a season
                     </Button>
                     <Button
                         data-testid="reset-button"

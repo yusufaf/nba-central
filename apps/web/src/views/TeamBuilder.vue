@@ -88,6 +88,8 @@ import {
     simQuery,
 } from "@/sim/exhibition";
 import { ENGINE_VERSION } from "@/sim/engine";
+import { DEFAULT_SEASON_LENGTH } from "@/sim/schedule";
+import { seasonQuery } from "@/sim/seasonLink";
 import { parseAppearance } from "@/utils/appearance";
 import type { PersonAppearance, StaffAppearance } from "@/constants/appearance";
 import { track } from "@/lib/analytics";
@@ -1164,6 +1166,7 @@ const loadPlayersFromRoute = async (param: string) => {
 
 const showRealTeamPicker = ref(false);
 const showOpponentPicker = ref(false);
+const showSeasonPicker = ref(false);
 
 // The roster as a sim game's players: slot order, so the first five start,
 // with a custom player as a stand-in token (the sim has no stats for one).
@@ -1182,17 +1185,32 @@ const openOpponentPicker = () => {
     showOpponentPicker.value = true;
 };
 
-// A game against the picked team-season. The link carries the roster, so the
-// team doesn't have to be saved first. Coming back remounts the builder, which
-// would reload a ?real= or ?players= team from its URL and drop the edits, so
-// an unsaved team is kept as the draft first; the game page's way back opens
-// the bare builder, which restores it. A saved team reloads from the server.
-const playGame = (opp: string) => {
-    track("sim_game_started", { opp, players: simTokens.value.length });
+const openSeasonPicker = () => {
+    if (simTokens.value.length < SIM_MIN_PLAYERS) {
+        toast.info(`Add ${SIM_MIN_PLAYERS} players to play a season`);
+        return;
+    }
+    showSeasonPicker.value = true;
+};
+
+const simTeamName = () => teamName.value.trim().slice(0, SIM_MAX_NAME_LENGTH) || SIM_DEFAULT_TEAM_NAME;
+
+// Coming back from a sim page remounts the builder, which would reload a
+// ?real= or ?players= team from its URL and drop the edits, so an unsaved
+// team is kept as the draft first; the sim page's way back opens the bare
+// builder, which restores it. A saved team reloads from the server.
+const keepDraftForSim = () => {
     if (loadedTeamUUID.value === null) {
         draftDirty = true;
         writeDraftNow();
     }
+};
+
+// A game against the picked team-season. The link carries the roster, so the
+// team doesn't have to be saved first.
+const playGame = (opp: string) => {
+    track("sim_game_started", { opp, players: simTokens.value.length });
+    keepDraftForSim();
     const game = {
         players: simTokens.value,
         team: null,
@@ -1200,9 +1218,25 @@ const playGame = (opp: string) => {
         seed: randomSeed(),
         court: "home" as const,
         version: null,
-        name: teamName.value.trim().slice(0, SIM_MAX_NAME_LENGTH) || SIM_DEFAULT_TEAM_NAME,
+        name: simTeamName(),
     };
     router.push({ path: "/sim/game", query: simQuery(game, ENGINE_VERSION) });
+};
+
+// A season in the picked team-season's place, carried by its link like a game.
+const playSeason = (season: string) => {
+    track("sim_season_started", { season, players: simTokens.value.length });
+    keepDraftForSim();
+    const link = {
+        season,
+        players: simTokens.value,
+        seed: randomSeed(),
+        games: DEFAULT_SEASON_LENGTH,
+        version: null,
+        name: simTeamName(),
+        days: null,
+    };
+    router.push({ path: "/sim/season", query: seasonQuery(link, ENGINE_VERSION) });
 };
 
 // The picker's choice goes through the URL so the link can be shared. Picking
@@ -1454,6 +1488,7 @@ watch(
                     @realTeam="showRealTeamPicker = true"
                     :can-play="simTokens.length >= SIM_MIN_PLAYERS"
                     @playGame="openOpponentPicker"
+                    @playSeason="openSeasonPicker"
                 />
                 <RealTeamPicker
                     v-model:open="showRealTeamPicker"
@@ -1465,6 +1500,12 @@ watch(
                     mode="play"
                     :has-roster="false"
                     @pick="playGame"
+                />
+                <RealTeamPicker
+                    v-model:open="showSeasonPicker"
+                    mode="season"
+                    :has-roster="false"
+                    @pick="playSeason"
                 />
             </div>
 

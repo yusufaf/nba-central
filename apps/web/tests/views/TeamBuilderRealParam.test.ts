@@ -131,6 +131,7 @@ const makeRouter = () =>
             { path: '/teambuilder', name: 'teamBuilder', component: { template: '<div />' } },
             { path: '/', component: { template: '<div />' } },
             { path: '/sim/game', name: 'simGame', component: { template: '<div />' } },
+            { path: '/sim/season', name: 'simSeason', component: { template: '<div />' } },
         ],
     });
 
@@ -299,6 +300,36 @@ describe('Play a game', () => {
         expect(query.seed).toMatch(/^\d+$/);
         expect(track).toHaveBeenCalledWith('sim_game_started', { opp: 'SEA-2008', players: slots.length });
         // Kept as the draft, since coming back to ?real= would load the Bulls afresh.
+        const kept = Object.keys(localStorage).map((key) => localStorage.getItem(key) ?? '');
+        expect(kept.some((value) => value.includes('harpero01'))).toBe(true);
+    });
+});
+
+describe('Play a season', () => {
+    const seasonPicker = () => wrapper!.findAllComponents({ name: 'RealTeamPicker' })[2];
+
+    it('waits for five players', async () => {
+        await mountAt('/teambuilder');
+        header().vm.$emit('playSeason');
+        await flushPromises();
+        expect(seasonPicker().props('open')).toBe(false);
+        expect(toast.info).toHaveBeenCalledWith('Add 5 players to play a season');
+    });
+
+    it('picks a team to replace and opens the season with the roster in slot order', async () => {
+        const { router } = await mountAt('/teambuilder?real=CHI-1996');
+        header().vm.$emit('playSeason');
+        await flushPromises();
+        expect(seasonPicker().props()).toMatchObject({ open: true, mode: 'season', hasRoster: false });
+
+        seasonPicker().vm.$emit('pick', 'SEA-2008');
+        await flushPromises();
+        const { path, query } = router.currentRoute.value;
+        expect(path).toBe('/sim/season');
+        const slots = rosterIds().map((entry) => entry.split(':')[1]);
+        expect(query).toMatchObject({ season: 'SEA-2008', sim: slots.join(','), games: '82', v: '1', name: '1995-96 Chicago Bulls' });
+        expect(query.seed).toMatch(/^\d+$/);
+        expect(track).toHaveBeenCalledWith('sim_season_started', { season: 'SEA-2008', players: slots.length });
         const kept = Object.keys(localStorage).map((key) => localStorage.getItem(key) ?? '');
         expect(kept.some((value) => value.includes('harpero01'))).toBe(true);
     });

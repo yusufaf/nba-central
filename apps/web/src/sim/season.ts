@@ -1,7 +1,7 @@
 import { playGame } from './engine';
 import { sideTeam, visitorTeam } from './exhibition';
 import type { ScheduledGame } from './schedule';
-import type { GameScore } from './standings';
+import { standings, type GameScore, type StandingRow } from './standings';
 import type { GameInput, SimEnv, SimSeasonProfilesResponse, SimTeam } from './types';
 
 // A season played from one seed: the schedule comes from it, and each game
@@ -68,3 +68,40 @@ export const endOfDays = (schedule: ScheduledGame[], from: number, days: number)
     while (end < schedule.length && schedule[end].day < stop) end += 1;
     return end;
 };
+
+// A played game with its day and matchup, so a stored season still shows its
+// standings and schedule after the schedule it was played on changes.
+export type PlayedGame = [day: number, home: number, away: number, homeScore: number, awayScore: number];
+
+/** `scores[k]` is the result of `schedule[from + k]`. */
+export const withMatchups = (schedule: ScheduledGame[], from: number, scores: GameScore[]): PlayedGame[] =>
+    scores.map(([homeScore, awayScore], k) => {
+        const { day, home, away } = schedule[from + k];
+        return [day, home, away, homeScore, awayScore];
+    });
+
+export const playedStandings = (teamCount: number, played: PlayedGame[]): StandingRow[] =>
+    standings(
+        teamCount,
+        played.map(([day, home, away]) => ({ day, home, away })),
+        played.map(([, , , homeScore, awayScore]): GameScore => [homeScore, awayScore]),
+    );
+
+/** Whether `played` is the start of `schedule`, day and matchup alike. */
+export const matchesSchedule = (played: PlayedGame[], schedule: ScheduledGame[]): boolean =>
+    played.length <= schedule.length &&
+    played.every(
+        ([day, home, away], i) => schedule[i].day === day && schedule[i].home === home && schedule[i].away === away,
+    );
+
+/** How many days the played games cover. */
+export const playedDays = (played: PlayedGame[]): number =>
+    played.length === 0 ? 0 : played[played.length - 1][0] + 1;
+
+/**
+ * Where a replay of `played` on `schedule` stops: as many days, or the end
+ * when the season was finished, since another schedule can pack the same
+ * games into more days.
+ */
+export const replayEnd = (schedule: ScheduledGame[], played: PlayedGame[]): number =>
+    played.length >= schedule.length ? schedule.length : endOfDays(schedule, 0, playedDays(played));

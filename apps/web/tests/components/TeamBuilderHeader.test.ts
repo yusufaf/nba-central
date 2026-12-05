@@ -143,3 +143,21 @@ describe("TeamBuilderHeader Play a game", () => {
         expect(on.find('[data-testid="play-game-button"]').attributes("aria-disabled")).toBe("false");
     });
 });
+
+describe("TeamBuilderHeader Play a season", () => {
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    it("reads as unavailable until the roster can field a team, but stays focusable", async () => {
+        const off = mountHeader({});
+        const button = off.find('[data-testid="play-season-button"]');
+        expect(button.attributes("aria-disabled")).toBe("true");
+        expect(button.attributes("disabled")).toBeUndefined();
+        await button.trigger("click");
+        expect(off.emitted("playSeason")).toHaveLength(1);
+
+        const on = mountHeader({ canPlay: true });
+        expect(on.find('[data-testid="play-season-button"]').attributes("aria-disabled")).toBe("false");
+    });
+});
