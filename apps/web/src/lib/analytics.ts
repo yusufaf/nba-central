@@ -26,6 +26,7 @@ export const ACTION_EVENTS: ReadonlySet<string> = new Set([
     "creator_saved",
     "remix_clicked",
     "real_team_clicked",
+    "sim_team_picked",
     "daily_era_guessed",
     "daily_era_builder_clicked",
     "daily_era_shared",

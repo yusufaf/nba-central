@@ -250,9 +250,10 @@ export const dataApi = {
         }),
     // Both sides of an exhibition game. `players` holds 5-15 player ids or
     // "custom", in roster order; `opp` names a team-season, e.g. "CHI-1996".
-    getSimProfiles: async (opp: string, players: string[]): Promise<SimProfilesResponse> => {
+    // A `team`, also a team-season, plays the user's side instead of `players`.
+    getSimProfiles: async (opp: string, players: string[], team: string | null = null): Promise<SimProfilesResponse> => {
         const response = await api.get<SimProfilesResponse>('/api/data/get-sim-profiles', {
-            params: { opp, players: players.join(',') },
+            params: team ? { opp, team } : { opp, players: players.join(',') },
         });
         return response.data;
     },

@@ -31,25 +31,35 @@ const props = withDefaults(
     defineProps<{
         // The builder already holds players, so picking replaces them.
         hasRoster: boolean;
-        // "play" picks an opponent for a sim game and leaves the team alone.
-        mode?: 'real' | 'play';
+        // "play" picks an opponent for a sim game and leaves the team alone;
+        // "team" picks the user's side of a sim game.
+        mode?: 'real' | 'play' | 'team';
     }>(),
     { mode: 'real' },
 );
 
-const copy = computed(() =>
-    props.mode === 'play'
-        ? {
-              title: 'Pick an opponent',
-              description: 'Play your team against any NBA, BAA or ABA team-season, in that season.',
-              confirm: 'Play',
-          }
-        : {
-              title: 'Start from a real team',
-              description: 'Pick any NBA, BAA or ABA season. Its roster, coach, arena, logo and jersey fill the builder.',
-              confirm: props.hasRoster ? 'Replace team' : 'Start team',
-          },
-);
+const copy = computed(() => {
+    switch (props.mode) {
+        case 'play':
+            return {
+                title: 'Pick an opponent',
+                description: 'Play your team against any NBA, BAA or ABA team-season, in that season.',
+                confirm: 'Play',
+            };
+        case 'team':
+            return {
+                title: 'Pick your team',
+                description: 'Play any NBA, BAA or ABA team-season, in its own season.',
+                confirm: 'Play',
+            };
+        default:
+            return {
+                title: 'Start from a real team',
+                description: 'Pick any NBA, BAA or ABA season. Its roster, coach, arena, logo and jersey fill the builder.',
+                confirm: props.hasRoster ? 'Replace team' : 'Start team',
+            };
+    }
+});
 
 const emit = defineEmits<{
     // `?real=` value, e.g. "CHI-1996".

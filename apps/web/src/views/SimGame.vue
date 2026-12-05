@@ -3,20 +3,29 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
 import { toast } from 'vue-sonner';
-import { ArrowLeft, Copy, RefreshCw, Share2 } from 'lucide-vue-next';
+import { ArrowLeft, Copy, RefreshCw, Share2, Shuffle } from 'lucide-vue-next';
 import PageShell from '@/layouts/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import QuarterScores from '@/components/BoxScore/QuarterScores.vue';
+import RealTeamPicker from '@/components/TeamBuilder/RealTeamPicker.vue';
 import PlayerStatsTable from '@/components/BoxScore/PlayerStatsTable.vue';
 import historicalLogosData from '@/assets/data/historicalLogos.json';
 import { dataApi } from '@/network/api';
 import { track } from '@/lib/analytics';
 import { ENGINE_VERSION, playGame } from '@/sim/engine';
-import { exhibitionInput, parseSimQuery, randomSeed, simQuery, type Court, type SimQuery } from '@/sim/exhibition';
+import {
+    DEFAULT_TEAM_NAME,
+    exhibitionInput,
+    parseSimQuery,
+    randomSeed,
+    simQuery,
+    type Court,
+    type SimQuery,
+} from '@/sim/exhibition';
 import { ODDS_GAMES, playOdds } from '@/sim/odds';
-import type { SimProfilesResponse } from '@/sim/types';
+import type { SimProfilesResponse, SimSeasonSide } from '@/sim/types';
 import { competitors, playerStatistics, teamInfo, type SimTeamDisplay } from '@/utils/simBoxScore';
 
 const route = useRoute();
@@ -41,12 +50,15 @@ watch(
     { immediate: true },
 );
 
-// Profiles depend only on the players and the opponent: a new seed or court
-// replays without a request.
+// Profiles depend only on the two sides: a new seed or court replays without
+// a request (a real team side's own season env comes with them).
 const profiles = shallowRef<SimProfilesResponse | null>(null);
 const loadError = ref<string | null>(null);
 const loading = ref(false);
-const profilesKey = computed(() => (game.value ? `${game.value.players.join(',')}|${game.value.opp}` : null));
+const profilesKey = computed(() => {
+    const g = game.value;
+    return g ? `${g.team ? `team:${g.team}` : g.players.join(',')}|${g.opp}` : null;
+});
 
 const loadProfiles = async () => {
     const g = game.value;
@@ -55,7 +67,7 @@ const loadProfiles = async () => {
     loading.value = true;
     loadError.value = null;
     try {
-        const response = await dataApi.getSimProfiles(g.opp, g.players);
+        const response = await dataApi.getSimProfiles(g.opp, g.players, g.team);
         if (profilesKey.value !== key) return;
         profiles.value = response;
     } catch (err) {
@@ -83,6 +95,10 @@ watch(
 
 const teams = computed(() => (profiles.value && game.value ? exhibitionInput(profiles.value, game.value) : null));
 
+// The user's side when it is a real team-season, not a builder roster.
+const userSide = computed(() => profiles.value?.team ?? null);
+const userSideTitle = computed(() => (userSide.value ? `${userSide.value.label} ${userSide.value.name}` : null));
+
 const result = computed(() => {
     const seed = game.value?.seed;
     if (!teams.value || seed == null) return null;
@@ -92,9 +108,13 @@ const result = computed(() => {
 const display = computed((): { home: SimTeamDisplay; away: SimTeamDisplay } | null => {
     const response = profiles.value;
     if (!response || !teams.value || !game.value) return null;
-    const { code, year, name, label } = response.opponent;
-    const visitor = { name: game.value.name, abbreviation: 'YOU', logo: '' };
-    const opponent = { name: `${name} (${label})`, abbreviation: code, logo: logoFor(code, year) };
+    const seasonDisplay = ({ code, year, name, label }: SimSeasonSide) => ({
+        name: `${name} (${label})`,
+        abbreviation: code,
+        logo: logoFor(code, year),
+    });
+    const visitor = userSide.value ? seasonDisplay(userSide.value) : { name: game.value.name, abbreviation: 'YOU', logo: '' };
+    const opponent = seasonDisplay(response.opponent);
     return teams.value.visitorSide === 'home' ? { home: visitor, away: opponent } : { home: opponent, away: visitor };
 });
 
@@ -168,6 +188,7 @@ watch(result, (r) => {
         won: visitorWon.value,
         court: g.court,
         source: cameFromBuilder() ? 'builder' : 'link',
+        ...(g.team ? { team: g.team } : {}),
     });
 });
 
@@ -181,12 +202,22 @@ const setCourt = (value: unknown) => {
     }
 };
 
+// A real team on the user's side replaces the picked game's whole entry, like
+// Play again, so the page's way back still finds the builder behind it.
+const showTeamPicker = ref(false);
+const pickTeam = (param: string) => {
+    const g = game.value;
+    if (!g) return;
+    track('sim_team_picked', { team: param, opp: g.opp });
+    void settle({ ...g, team: param, players: [], name: DEFAULT_TEAM_NAME, seed: randomSeed() });
+};
+
 const shareText = computed(() => {
     const v = visitorResult.value;
     const o = opponentResult.value;
     if (!v || !o || !profiles.value) return '';
     const { name, label } = profiles.value.opponent;
-    return `${v.name} ${v.score}, ${label} ${name} ${o.score}`;
+    return `${userSideTitle.value ?? v.name} ${v.score}, ${label} ${name} ${o.score}`;
 });
 
 const canShareNatively = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -228,23 +259,33 @@ const notes = computed(() => {
     const g = game.value;
     if (!response || !g) return [];
     const { opponent, env } = response;
-    const lines = [`Each of your players plays his best season, adjusted to the ${opponent.label} league.`];
-    const custom = response.players.filter((p) => p.id === 'custom').length;
-    const unknown = response.players.filter((p) => p.id !== 'custom' && p.profile.season === null).length;
-    if (custom > 0) lines.push('Custom players have no stats, so they play as an average bench player.');
-    if (unknown > 0) {
-        lines.push(
-            `${unknown} of your players ${unknown === 1 ? "isn't" : "aren't"} in our stats yet, so ${unknown === 1 ? 'he plays' : 'they play'} as an average bench player.`,
-        );
+    const user = userSide.value;
+    const hostLabel = user && g.court === 'home' ? user.label : opponent.label;
+    const hostEnv = user && g.court === 'home' ? user.env : env;
+    const missingNote = (side: SimSeasonSide) =>
+        `${side.missing} of the ${side.name}' players aren't in our stats yet, so reserves play their minutes.`;
+    const lines: string[] = [];
+    if (user) {
+        lines.push(`Each team plays its own season, adjusted to the ${hostLabel} league.`);
+    } else {
+        lines.push(`Each of your players plays his best season, adjusted to the ${opponent.label} league.`);
+        const custom = response.players.filter((p) => p.id === 'custom').length;
+        const unknown = response.players.filter((p) => p.id !== 'custom' && p.profile.season === null).length;
+        if (custom > 0) lines.push('Custom players have no stats, so they play as an average bench player.');
+        if (unknown > 0) {
+            lines.push(
+                `${unknown} of your players ${unknown === 1 ? "isn't" : "aren't"} in our stats yet, so ${unknown === 1 ? 'he plays' : 'they play'} as an average bench player.`,
+            );
+        }
     }
-    if (env.fg3Pct === null) lines.push(`Played under ${opponent.label} rules: no 3-point line.`);
-    if (opponent.year > env.year) {
+    if (hostEnv.fg3Pct === null) lines.push(`Played under ${hostLabel} rules: no 3-point line.`);
+    if (opponent.year > env.year || (user && user.year > user.env.year)) {
         lines.push('Current-season players play their stats so far, so results shift from week to week.');
     }
-    if (opponent.missing > 0) {
-        lines.push(
-            `${opponent.missing} of the ${opponent.name}' players aren't in our stats yet, so reserves play their minutes.`,
-        );
+    if (opponent.missing > 0) lines.push(missingNote(opponent));
+    // A mirror match's two sides are one team-season, with one note.
+    if (user && user.missing > 0 && !(user.code === opponent.code && user.year === opponent.year)) {
+        lines.push(missingNote(user));
     }
     if (g.version !== null && g.version !== ENGINE_VERSION) {
         lines.push('This link was made with an older version of the sim, so the game may play out differently.');
@@ -265,7 +306,7 @@ const notes = computed(() => {
                     type="single"
                     variant="outline"
                     size="sm"
-                    aria-label="Where your team plays"
+                    :aria-label="userSide ? `Where the ${userSide.name} play` : 'Where your team plays'"
                     :model-value="game?.court"
                     @update:model-value="setCourt"
                 >
@@ -273,6 +314,10 @@ const notes = computed(() => {
                     <ToggleGroupItem value="away">Away</ToggleGroupItem>
                     <ToggleGroupItem value="neutral">Neutral</ToggleGroupItem>
                 </ToggleGroup>
+                <Button size="sm" variant="outline" data-testid="sim-pick-team" @click="showTeamPicker = true">
+                    <Shuffle class="h-4 w-4 mr-2" />
+                    {{ userSide ? 'Change team' : 'Play as a real team' }}
+                </Button>
                 <Button size="sm" variant="outline" data-testid="sim-play-again" @click="playAgain">
                     <RefreshCw class="h-4 w-4 mr-2" />
                     Play again
@@ -302,7 +347,7 @@ const notes = computed(() => {
                 <CardContent class="p-4 flex flex-col items-center gap-1 text-center">
                     <span class="text-xs font-bold uppercase tracking-[0.08em] text-foreground/60">{{ finalLabel }}</span>
                     <div class="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1" data-testid="sim-score">
-                        <span class="text-lg font-semibold">{{ visitorResult.name }}</span>
+                        <span class="text-lg font-semibold">{{ display?.[teams!.visitorSide].name }}</span>
                         <span
                             class="text-4xl font-bold tabular-nums"
                             :class="visitorWon ? 'text-primary-strong' : ''"
@@ -316,7 +361,8 @@ const notes = computed(() => {
                     </div>
                     <p class="text-sm text-foreground/80" aria-live="polite" data-testid="sim-odds">
                         <template v-if="odds !== null">
-                            Your team wins {{ Math.round(odds * 100) }}% of {{ ODDS_GAMES.toLocaleString('en-US') }} games
+                            {{ userSideTitle ? `The ${userSideTitle} win` : 'Your team wins' }}
+                            {{ Math.round(odds * 100) }}% of {{ ODDS_GAMES.toLocaleString('en-US') }} games
                             against them.
                         </template>
                         <template v-else>Playing {{ ODDS_GAMES.toLocaleString('en-US') }} more games…</template>
@@ -339,5 +385,7 @@ const notes = computed(() => {
                 <li v-for="line in notes" :key="line">{{ line }}</li>
             </ul>
         </template>
+
+        <RealTeamPicker v-model:open="showTeamPicker" mode="team" :has-roster="false" @pick="pickTeam" />
     </PageShell>
 </template>
