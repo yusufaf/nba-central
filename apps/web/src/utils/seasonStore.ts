@@ -1,5 +1,6 @@
 import { ENGINE_VERSION } from '@/sim/engine';
 import { SCHEDULE_VERSION, type ScheduledGame } from '@/sim/schedule';
+import type { PlayoffGame } from '@/sim/playoffs';
 import { matchesSchedule, type PlayedGame } from '@/sim/season';
 
 // Played seasons, so a reload resumes one. Only the scores are kept: box
@@ -22,12 +23,15 @@ export interface StoredSeason {
     engineVersion: number;
     scheduleVersion: number;
     played: PlayedGame[];
+    // Whole rounds only. Absent from seasons saved before the playoffs: read as none.
+    playoffs?: PlayoffGame[];
     updatedAt: number;
 }
 
 const isIndex = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
-const isPlayedGame = (value: unknown): value is PlayedGame =>
+// A PlayoffGame has the same shape, its series index in place of the day.
+const isPlayedGame = (value: unknown): value is PlayedGame & PlayoffGame =>
     Array.isArray(value) && value.length === 5 && value.every(isIndex) && value[1] !== value[2];
 
 export const isStoredSeason = (value: unknown): value is StoredSeason => {
@@ -45,6 +49,7 @@ export const isStoredSeason = (value: unknown): value is StoredSeason => {
         isIndex(r.scheduleVersion) &&
         Array.isArray(r.played) &&
         r.played.every(isPlayedGame) &&
+        (r.playoffs === undefined || (Array.isArray(r.playoffs) && r.playoffs.every(isPlayedGame))) &&
         typeof r.updatedAt === 'number'
     );
 };
@@ -142,18 +147,21 @@ export const saveSeason = async (
 
 export type Resume =
     | { kind: 'fresh' }
-    | { kind: 'resume'; played: PlayedGame[] }
-    | { kind: 'stale'; reason: 'engine' | 'schedule'; played: PlayedGame[] };
+    | { kind: 'resume'; played: PlayedGame[]; playoffs: PlayoffGame[] }
+    | { kind: 'stale'; reason: 'engine' | 'schedule'; played: PlayedGame[]; playoffs: PlayoffGame[] };
 
 /** What to do with a stored season on opening its link. */
 export const resumeState = (record: StoredSeason | null, schedule: ScheduledGame[], teamCount: number): Resume => {
     if (!record) return { kind: 'fresh' };
     // The league changed under it: its team indices no longer name the same teams.
-    if (record.played.some(([, home, away]) => home >= teamCount || away >= teamCount)) return { kind: 'fresh' };
     const { played } = record;
-    if (record.engineVersion !== ENGINE_VERSION) return { kind: 'stale', reason: 'engine', played };
-    if (record.scheduleVersion !== SCHEDULE_VERSION || !matchesSchedule(played, schedule)) {
-        return { kind: 'stale', reason: 'schedule', played };
+    const playoffs = record.playoffs ?? [];
+    if ([...played, ...playoffs].some(([, home, away]) => home >= teamCount || away >= teamCount)) {
+        return { kind: 'fresh' };
     }
-    return { kind: 'resume', played };
+    if (record.engineVersion !== ENGINE_VERSION) return { kind: 'stale', reason: 'engine', played, playoffs };
+    if (record.scheduleVersion !== SCHEDULE_VERSION || !matchesSchedule(played, schedule)) {
+        return { kind: 'stale', reason: 'schedule', played, playoffs };
+    }
+    return { kind: 'resume', played, playoffs };
 };

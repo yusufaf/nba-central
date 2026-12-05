@@ -10,9 +10,9 @@ import {
 } from './exhibition';
 import { DEFAULT_SEASON_LENGTH, SEASON_LENGTHS } from './schedule';
 
-// A season as a link: /sim/season?season=CHI-1996&sim=<tokens>&seed=..&games=82&v=1&name=..[&days=34]
-// Like /sim/game it carries the inputs, so it replays the season. `days`
-// carries the sharer's progress: the page plays that far, then drops it.
+// A season as a link: /sim/season?season=CHI-1996&sim=<tokens>&seed=..&games=82&v=1&name=..[&days=34][&rounds=3]
+// Like /sim/game it carries the inputs, so it replays the season. `days` and
+// `rounds` carry the sharer's progress: the page plays that far, then drops them.
 
 export interface SeasonLink {
     // The team-season the user's team replaces, e.g. "CHI-1996".
@@ -28,6 +28,8 @@ export interface SeasonLink {
     name: string;
     // Days to play on opening the link.
     days: number | null;
+    // Playoff rounds to play on opening the link, after the regular season.
+    rounds: number | null;
 }
 
 /** The season a link asks for, or null when it doesn't name one. */
@@ -39,6 +41,8 @@ export const parseSeasonQuery = (query: Record<string, QueryValue>): SeasonLink 
     const games = Number(single(query.games));
     const daysText = single(query.days);
     const days = daysText !== null && /^\d{1,4}$/.test(daysText) ? Number(daysText) : 0;
+    const roundsText = single(query.rounds);
+    const rounds = roundsText !== null && /^\d{1,2}$/.test(roundsText) ? Number(roundsText) : 0;
     return {
         season,
         players,
@@ -47,6 +51,7 @@ export const parseSeasonQuery = (query: Record<string, QueryValue>): SeasonLink 
         version: parseVersion(single(query.v)),
         name: cleanName(single(query.name)),
         days: days >= 1 ? days : null,
+        rounds: rounds >= 1 ? rounds : null,
     };
 };
 
@@ -55,6 +60,7 @@ export const seasonQuery = (
     link: SeasonLink & { seed: number },
     version: number,
     days: number | null = null,
+    rounds: number | null = null,
 ): Record<string, string> => ({
     season: link.season,
     sim: link.players.join(','),
@@ -63,11 +69,12 @@ export const seasonQuery = (
     v: String(version),
     ...(link.name === DEFAULT_TEAM_NAME ? {} : { name: link.name }),
     ...(days === null ? {} : { days: String(days) }),
+    ...(rounds === null ? {} : { rounds: String(rounds) }),
 });
 
 /**
  * Where a season is stored: what decides its games. A new name, engine
- * version or day count finds the same season.
+ * version, day or round count finds the same season.
  */
 export const seasonKey = (link: Pick<SeasonLink, 'season' | 'players' | 'games'> & { seed: number }): string =>
     `${link.season}|${link.players.join(',')}|${link.seed}|${link.games}`;

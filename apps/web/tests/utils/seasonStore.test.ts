@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { ENGINE_VERSION } from '@/sim/engine';
 import { SCHEDULE_VERSION, scheduleSeason } from '@/sim/schedule';
+import type { PlayoffGame } from '@/sim/playoffs';
 import type { PlayedGame } from '@/sim/season';
 import {
     loadSeason,
@@ -15,6 +16,10 @@ import {
 
 const schedule = scheduleSeason(6, 20, 9);
 const played: PlayedGame[] = schedule.slice(0, 4).map(({ day, home, away }, i) => [day, home, away, 100 + i, 95]);
+const playoffs: PlayoffGame[] = [
+    [0, 2, 5, 101, 99],
+    [0, 5, 2, 98, 104],
+];
 
 const record = (overrides: Partial<StoredSeason> = {}): StoredSeason => ({
     key: 'CHI-1996|a,b,c,d,e|9|20',
@@ -62,6 +67,19 @@ describe('loadSeason and saveSeason', () => {
         expect(await loadSeason(record().key, factory)).toEqual(record());
     });
 
+    it('round-trip a season with its playoff games', async () => {
+        await saveSeason(record({ playoffs }), factory);
+        expect((await loadSeason(record().key, factory))!.playoffs).toEqual(playoffs);
+    });
+
+    it('load a season saved before the playoffs, with no playoffs field', async () => {
+        await putRaw(factory, record());
+        const loaded = await loadSeason(record().key, factory);
+        expect(loaded).not.toBeNull();
+        expect(loaded).not.toHaveProperty('playoffs');
+        expect(resumeState(loaded, schedule, 6)).toEqual({ kind: 'resume', played, playoffs: [] });
+    });
+
     it('find nothing under an unknown key', async () => {
         await saveSeason(record(), factory);
         expect(await loadSeason('nope', factory)).toBeNull();
@@ -85,6 +103,13 @@ describe('loadSeason and saveSeason', () => {
         ['a team playing itself', [0, 1, 1, 100, 90]],
     ])('ignore a stored season with %s', async (_, game) => {
         await putRaw(factory, { ...record(), played: [game] });
+        expect(await loadSeason(record().key, factory)).toBeNull();
+        await putRaw(factory, { ...record(), playoffs: [game] });
+        expect(await loadSeason(record().key, factory)).toBeNull();
+    });
+
+    it('ignore a stored season whose playoffs are not a list', async () => {
+        await putRaw(factory, { ...record(), playoffs: 'none' });
         expect(await loadSeason(record().key, factory)).toBeNull();
     });
 
@@ -117,14 +142,16 @@ describe('resumeState', () => {
     });
 
     it('resumes a season played on this engine and schedule', () => {
-        expect(resumeState(record(), schedule, 6)).toEqual({ kind: 'resume', played });
+        expect(resumeState(record(), schedule, 6)).toEqual({ kind: 'resume', played, playoffs: [] });
+        expect(resumeState(record({ playoffs }), schedule, 6)).toEqual({ kind: 'resume', played, playoffs });
     });
 
     it('keeps a season from another engine read-only', () => {
-        expect(resumeState(record({ engineVersion: ENGINE_VERSION + 1 }), schedule, 6)).toEqual({
+        expect(resumeState(record({ engineVersion: ENGINE_VERSION + 1, playoffs }), schedule, 6)).toEqual({
             kind: 'stale',
             reason: 'engine',
             played,
+            playoffs,
         });
     });
 
@@ -145,5 +172,7 @@ describe('resumeState', () => {
 
     it('starts fresh when the league no longer has its teams', () => {
         expect(resumeState(record(), schedule, 3)).toEqual({ kind: 'fresh' });
+        const outside: PlayoffGame[] = [[0, 1, 6, 100, 90]];
+        expect(resumeState(record({ playoffs: outside }), schedule, 6)).toEqual({ kind: 'fresh' });
     });
 });
