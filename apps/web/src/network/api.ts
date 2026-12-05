@@ -48,6 +48,7 @@ import type {
 } from '@/models/api';
 import type { SettingsMap } from '@/constants/settings';
 import type { PersonAppearance, StaffAppearance } from '@/constants/appearance';
+import type { SimProfilesResponse } from '@/sim/types';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -247,6 +248,14 @@ export const dataApi = {
             );
             return response.data;
         }),
+    // Both sides of an exhibition game. `players` holds 5-15 player ids or
+    // "custom", in roster order; `opp` names a team-season, e.g. "CHI-1996".
+    getSimProfiles: async (opp: string, players: string[]): Promise<SimProfilesResponse> => {
+        const response = await api.get<SimProfilesResponse>('/api/data/get-sim-profiles', {
+            params: { opp, players: players.join(',') },
+        });
+        return response.data;
+    },
 };
 
 // News API

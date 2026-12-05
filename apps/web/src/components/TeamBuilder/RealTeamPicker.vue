@@ -27,10 +27,29 @@ import { franchiseChoices, realParam, seasonChoices, type FranchiseChoice } from
 
 const open = defineModel<boolean>('open', { default: false });
 
-defineProps<{
-    // The builder already holds players, so picking replaces them.
-    hasRoster: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        // The builder already holds players, so picking replaces them.
+        hasRoster: boolean;
+        // "play" picks an opponent for a sim game and leaves the team alone.
+        mode?: 'real' | 'play';
+    }>(),
+    { mode: 'real' },
+);
+
+const copy = computed(() =>
+    props.mode === 'play'
+        ? {
+              title: 'Pick an opponent',
+              description: 'Play your team against any NBA, BAA or ABA team-season, in that season.',
+              confirm: 'Play',
+          }
+        : {
+              title: 'Start from a real team',
+              description: 'Pick any NBA, BAA or ABA season. Its roster, coach, arena, logo and jersey fill the builder.',
+              confirm: props.hasRoster ? 'Replace team' : 'Start team',
+          },
+);
 
 const emit = defineEmits<{
     // `?real=` value, e.g. "CHI-1996".
@@ -85,10 +104,8 @@ const start = () => {
     <Dialog v-model:open="open">
         <DialogContent>
             <DialogHeader>
-                <DialogTitle>Start from a real team</DialogTitle>
-                <DialogDescription>
-                    Pick any NBA, BAA or ABA season. Its roster, coach, arena, logo and jersey fill the builder.
-                </DialogDescription>
+                <DialogTitle>{{ copy.title }}</DialogTitle>
+                <DialogDescription>{{ copy.description }}</DialogDescription>
             </DialogHeader>
 
             <p v-if="loading" class="text-sm text-foreground/60">Loading teams…</p>
@@ -164,7 +181,7 @@ const start = () => {
                     </ScrollArea>
                 </div>
 
-                <p v-if="hasRoster && selected" class="text-sm text-foreground/80">
+                <p v-if="mode === 'real' && hasRoster && selected" class="text-sm text-foreground/80">
                     This replaces the team you're building, and it can't be undone.
                 </p>
             </div>
@@ -172,7 +189,7 @@ const start = () => {
             <DialogFooter>
                 <Button variant="outline" @click="open = false">Cancel</Button>
                 <Button data-testid="real-team-start" :disabled="!selected" @click="start">
-                    {{ hasRoster ? 'Replace team' : 'Start team' }}
+                    {{ copy.confirm }}
                 </Button>
             </DialogFooter>
         </DialogContent>

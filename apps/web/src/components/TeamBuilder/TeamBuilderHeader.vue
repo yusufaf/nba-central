@@ -29,6 +29,7 @@ import {
     Download,
     History,
     Image,
+    Play,
 } from 'lucide-vue-next';
 
 /* 2-Way Bound Props */
@@ -54,6 +55,8 @@ withDefaults(
         cardUrl: string | null;
         cardStyle: CardStyle;
         roster?: RosterRow[];
+        // Enough players on the roster to play a sim game.
+        canPlay?: boolean;
     }>(),
     { roster: () => [] },
 );
@@ -66,6 +69,7 @@ const emit = defineEmits<{
     share: [method: 'copy' | 'native'];
     downloadCard: [];
     realTeam: [];
+    playGame: [];
 }>();
 
 const { shouldConfirm } = useTeamBuilderPreferences();
@@ -247,6 +251,18 @@ const toggleCustomizationDialog = () => {
                     >
                         <History class="h-4 w-4 mr-2" />
                         Real team
+                    </Button>
+                    <Button
+                        data-testid="play-game-button"
+                        @click="emit('playGame')"
+                        size="sm"
+                        variant="outline"
+                        :aria-disabled="!canPlay"
+                        :class="!canPlay && 'opacity-50'"
+                        :title="canPlay ? 'Play a game against a real team' : 'Add 5 players to play a game'"
+                    >
+                        <Play class="h-4 w-4 mr-2" />
+                        Play a game
                     </Button>
                     <Button
                         data-testid="reset-button"

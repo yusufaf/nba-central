@@ -3,6 +3,7 @@
         <CardHeader class="pb-2 py-3 border-b-2 border-b-primary/30">
             <div class="flex items-center gap-2">
                 <img
+                    v-if="team.logo"
                     :src="team.logo"
                     :alt="team.abbreviation"
                     class="object-contain shrink-0 w-8 h-8"
@@ -63,7 +64,7 @@
                                     <div class="flex flex-col">
                                         <span class="leading-tight text-[0.8rem] font-semibold">{{ player.athlete.displayName }}</span>
                                         <span class="leading-tight text-[0.65rem] text-foreground/40">
-                                            {{ player.athlete.position?.abbreviation }} · #{{ player.athlete.jersey }}
+                                            {{ [player.athlete.position?.abbreviation, player.athlete.jersey && `#${player.athlete.jersey}`].filter(Boolean).join(' · ') }}
                                         </span>
                                     </div>
                                 </div>
@@ -106,7 +107,7 @@
                                     <div class="flex flex-col">
                                         <span class="leading-tight text-[0.8rem] font-semibold">{{ player.athlete.displayName }}</span>
                                         <span class="leading-tight text-[0.65rem] text-foreground/40">
-                                            {{ player.athlete.position?.abbreviation }} · #{{ player.athlete.jersey }}
+                                            {{ [player.athlete.position?.abbreviation, player.athlete.jersey && `#${player.athlete.jersey}`].filter(Boolean).join(' · ') }}
                                         </span>
                                     </div>
                                 </div>

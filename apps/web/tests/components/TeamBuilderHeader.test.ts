@@ -124,3 +124,22 @@ describe("TeamBuilderHeader team logos", () => {
         expect(get.mock.calls.filter(([url]) => String(url).includes("espn"))).toEqual([]);
     });
 });
+
+describe("TeamBuilderHeader Play a game", () => {
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    it("reads as unavailable until the roster can field a team, but stays focusable", async () => {
+        const off = mountHeader({});
+        const button = off.find('[data-testid="play-game-button"]');
+        expect(button.attributes("aria-disabled")).toBe("true");
+        expect(button.attributes("disabled")).toBeUndefined();
+        // The builder answers the click with what's missing.
+        await button.trigger("click");
+        expect(off.emitted("playGame")).toHaveLength(1);
+
+        const on = mountHeader({ canPlay: true });
+        expect(on.find('[data-testid="play-game-button"]').attributes("aria-disabled")).toBe("false");
+    });
+});

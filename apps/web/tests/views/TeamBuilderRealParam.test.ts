@@ -130,6 +130,7 @@ const makeRouter = () =>
         routes: [
             { path: '/teambuilder', name: 'teamBuilder', component: { template: '<div />' } },
             { path: '/', component: { template: '<div />' } },
+            { path: '/sim/game', name: 'simGame', component: { template: '<div />' } },
         ],
     });
 
@@ -267,5 +268,38 @@ describe('the real-team picker', () => {
         picker().vm.$emit('pick', 'SEA-2008');
         await flushPromises();
         expect(header().props('teamName')).toBe('2007-08 Seattle SuperSonics');
+    });
+});
+
+describe('Play a game', () => {
+    const opponentPicker = () => wrapper!.findAllComponents({ name: 'RealTeamPicker' })[1];
+
+    it('waits for five players', async () => {
+        await mountAt('/teambuilder');
+        expect(header().props('canPlay')).toBe(false);
+        header().vm.$emit('playGame');
+        await flushPromises();
+        expect(opponentPicker().props('open')).toBe(false);
+        expect(toast.info).toHaveBeenCalledWith('Add 5 players to play a game');
+    });
+
+    it('picks an opponent and opens the game with the roster in slot order', async () => {
+        const { router } = await mountAt('/teambuilder?real=CHI-1996');
+        expect(header().props('canPlay')).toBe(true);
+        header().vm.$emit('playGame');
+        await flushPromises();
+        expect(opponentPicker().props()).toMatchObject({ open: true, mode: 'play', hasRoster: false });
+
+        opponentPicker().vm.$emit('pick', 'SEA-2008');
+        await flushPromises();
+        const { path, query } = router.currentRoute.value;
+        expect(path).toBe('/sim/game');
+        const slots = rosterIds().map((entry) => entry.split(':')[1]);
+        expect(query).toMatchObject({ sim: slots.join(','), opp: 'SEA-2008', court: 'home', v: '1', name: '1995-96 Chicago Bulls' });
+        expect(query.seed).toMatch(/^\d+$/);
+        expect(track).toHaveBeenCalledWith('sim_game_started', { opp: 'SEA-2008', players: slots.length });
+        // Kept as the draft, since coming back to ?real= would load the Bulls afresh.
+        const kept = Object.keys(localStorage).map((key) => localStorage.getItem(key) ?? '');
+        expect(kept.some((value) => value.includes('harpero01'))).toBe(true);
     });
 });
