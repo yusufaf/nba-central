@@ -118,9 +118,12 @@ Entry point: `bin/team-builder-cdk.ts` loads env vars from dotenv.
   `?opp=CHI-1996&players=<5-15 ids or "custom">`: the visitor's players at
   their peaks and the opponent's roster in its season (alternates swapped in
   for players the stats snapshot lacks), measured against the opponent's
-  season. It reads the private `sim/*` files, `players.json`, the team-season
-  files and the snapshot, and sends only that season's baseline rates and
-  each player's indices. The dev stage has none of that data, so a PR
+  season. `team=GSW-2016` in place of `players=` makes the user's side a
+  real team-season too, in its own season; the response then carries that
+  season's env as well, for its home games (both given is a 400). It reads
+  the private `sim/*` files, `players.json`, the team-season files and the
+  snapshot, and sends only those seasons' baseline rates and each player's
+  indices. The dev stage has none of that data, so a PR
   preview's game page shows its error state
 - `getNews`: reads news articles fetched by `fetchNewsCron`
 - `sendFeedback`: emails the site owner via SES (sending identity is in

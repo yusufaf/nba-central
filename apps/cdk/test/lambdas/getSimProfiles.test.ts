@@ -71,8 +71,10 @@ const line = (season: number) => ({
 });
 
 const roster = ["aa01", "bb01", "cc01", "dd01", "ee01", "ff01"];
+// aa01 plays for both, so a real-vs-real batch must still name him once.
+const warriors = ["gg01", "hh01", "ii01", "jj01", "kk01", "aa01"];
 const files: Record<string, unknown> = {
-	"static/sim/league-env.json": { version: 1, generatedAt: "", seasons: [average(1996)] },
+	"static/sim/league-env.json": { version: 1, generatedAt: "", seasons: [average(1996), average(2016)] },
 	"static/sim/team-ratings.json": { version: 1, generatedAt: "", seasons: [], players: {} },
 	"static/players.json": { data: roster.map((id) => ({ id, first_name: "First", last_name: id, position: "G" })) },
 	"assets/live/team-seasons/index.json": {
@@ -80,6 +82,7 @@ const files: Record<string, unknown> = {
 		generatedAt: "",
 		seasons: [
 			{ league: "NBA", year: 1996, label: "1995-96", path: "team-seasons/NBA-1996.json", teams: [{ code: "CHI", franchise: "CHI", name: "Chicago" }] },
+			{ league: "NBA", year: 2016, label: "2015-16", path: "team-seasons/NBA-2016.json", teams: [{ code: "GSW", franchise: "GSW", name: "Golden State" }] },
 		],
 	},
 	"assets/team-seasons/NBA-1996.json": {
@@ -89,6 +92,14 @@ const files: Record<string, unknown> = {
 		label: "1995-96",
 		generatedAt: "",
 		teams: [{ code: "CHI", franchise: "CHI", name: "Chicago", coachId: null, arena: null, roster: roster.slice(0, 5), starters: 5, alternates: ["ff01"] }],
+	},
+	"assets/team-seasons/NBA-2016.json": {
+		version: 1,
+		league: "NBA",
+		year: 2016,
+		label: "2015-16",
+		generatedAt: "",
+		teams: [{ code: "GSW", franchise: "GSW", name: "Golden State", coachId: null, arena: null, roster: warriors.slice(0, 5), starters: 5, alternates: ["aa01"] }],
 	},
 };
 
@@ -151,6 +162,39 @@ describe("getSimProfiles", () => {
 		// cc01 has no career, so the alternate takes his spot.
 		expect(body.opponent).toMatchObject({ code: "CHI", league: "NBA", year: 1996, missing: 0 });
 		expect(body.opponent.players.map((p: { id: string }) => p.id)).toEqual(["aa01", "bb01", "ff01", "dd01", "ee01"]);
+	});
+
+	it("plays a real team-season against another", async () => {
+		const { status, body } = await call({ opp: "GSW-2016", team: "CHI-1996" });
+		expect(status).toBe(200);
+		const keys = batchKeys();
+		expect(keys).toHaveLength(new Set(keys).size);
+		expect(new Set(keys)).toEqual(new Set([...roster, ...warriors]));
+		expect(body.players).toEqual([]);
+		expect(body.env).toMatchObject({ year: 2016 });
+		expect(body.team).toMatchObject({ code: "CHI", year: 1996, env: { year: 1996 } });
+		expect(body.team.players.map((p: { id: string }) => p.id)).toEqual(["aa01", "bb01", "ff01", "dd01", "ee01"]);
+		expect(body.opponent).toMatchObject({ code: "GSW", year: 2016 });
+	});
+
+	it("plays a mirror match, reading the season once", async () => {
+		const { status, body } = await call({ opp: "CHI-1996", team: "CHI-1996" });
+		expect(status).toBe(200);
+		const reads = s3Send.mock.calls.filter(([command]) => command.input.Key === "team-seasons/NBA-1996.json");
+		expect(reads).toHaveLength(1);
+		expect(body.team.players.map((p: { id: string }) => p.id)).toEqual(body.opponent.players.map((p: { id: string }) => p.id));
+	});
+
+	it("refuses an unknown team side with a 400", async () => {
+		const { status, body } = await call({ opp: "CHI-1996", team: "BOS-1996" });
+		expect(status).toBe(400);
+		expect(body.error).toContain("BOS-1996");
+	});
+
+	it("refuses players and team together before reading anything", async () => {
+		const { status } = await call({ opp: "CHI-1996", team: "CHI-1996", players: "aa01,bb01,cc01,dd01,ee01" });
+		expect(status).toBe(400);
+		expect(s3Send).not.toHaveBeenCalled();
 	});
 
 	it("retries the keys DynamoDB leaves unprocessed", async () => {
