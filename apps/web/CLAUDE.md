@@ -129,6 +129,12 @@ to put classes on.
   standings.json is loaded when the first tooltip opens, shared by all of
   them, and refetched on the next open after `STANDINGS_REFRESH_MS`.
   They can lag live results, so the page says it is unofficial.
+- Seasons at `/sim/season` are the app's only IndexedDB use
+  (`src/utils/seasonStore.ts`, DB `nba-central-sim`, store `seasons`, the
+  newest 20 kept), keyed by the link minus its name, `v` and `days`. A stored
+  season whose `ENGINE_VERSION` or `SCHEDULE_VERSION` differs is shown
+  read-only with a replay button, so bump `SCHEDULE_VERSION` whenever the same
+  seed would schedule differently.
 - Scores (`/scores`, its calendar counts, `/game/:id`) read `/api/scores/*`
   through `src/network/scores.ts`, which CloudFront caches by game state, so
   ESPN is never called from the browser for them. A live day or game polls

@@ -32,8 +32,9 @@ const props = withDefaults(
         // The builder already holds players, so picking replaces them.
         hasRoster: boolean;
         // "play" picks an opponent for a sim game and leaves the team alone;
-        // "team" picks the user's side of a sim game.
-        mode?: 'real' | 'play' | 'team';
+        // "team" picks the user's side of a sim game; "season" picks the
+        // team-season whose place the user's team takes in a sim season.
+        mode?: 'real' | 'play' | 'team' | 'season';
     }>(),
     { mode: 'real' },
 );
@@ -45,6 +46,12 @@ const copy = computed(() => {
                 title: 'Pick an opponent',
                 description: 'Play your team against any NBA, BAA or ABA team-season, in that season.',
                 confirm: 'Play',
+            };
+        case 'season':
+            return {
+                title: 'Pick a team to replace',
+                description: 'Your team takes its place in that season and plays the rest of the league.',
+                confirm: 'Play season',
             };
         case 'team':
             return {

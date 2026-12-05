@@ -53,6 +53,12 @@ const router = createRouter({
             name: 'simGame',
             component: () => import('@/views/SimGame.vue'),
         },
+        // A season with the builder's roster in a real team-season's place.
+        {
+            path: '/sim/season',
+            name: 'simSeason',
+            component: () => import('@/views/SimSeason.vue'),
+        },
         {
             path: '/news',
             name: 'news',

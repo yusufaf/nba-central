@@ -5,10 +5,16 @@ import {
     DAYS_PER_WEEK,
     endOfDays,
     gameSeed,
+    matchesSchedule,
+    playedDays,
+    playedStandings,
     playSeasonGames,
+    replayEnd,
     seasonGameInput,
     seasonLeague,
     USER_TEAM,
+    withMatchups,
+    type PlayedGame,
 } from '../../src/sim/season';
 import { standings } from '../../src/sim/standings';
 import type { SimSeasonProfilesResponse, SimSeasonSide } from '../../src/sim/types';
@@ -117,5 +123,57 @@ describe('endOfDays', () => {
 
         expect(endOfDays(schedule, 0, 10_000)).toBe(schedule.length);
         expect(endOfDays(schedule, schedule.length, 1)).toBe(schedule.length);
+    });
+});
+
+describe('played games', () => {
+    const whole = playSeasonGames(league, schedule, SEED, 0, schedule.length);
+    const played = withMatchups(schedule, 0, whole);
+
+    it('carries each game its day and matchup, from any offset', () => {
+        const from = 7;
+        const tail = withMatchups(schedule, from, whole.slice(from, from + 3));
+        tail.forEach(([day, home, away, hs, as], k) => {
+            expect({ day, home, away }).toEqual(schedule[from + k]);
+            expect([hs, as]).toEqual(whole[from + k]);
+        });
+    });
+
+    it('stands the same as the schedule and scores they came from', () => {
+        expect(playedStandings(league.teams.length, played)).toEqual(standings(league.teams.length, schedule, whole));
+        expect(playedStandings(league.teams.length, played.slice(0, 9))).toEqual(
+            standings(league.teams.length, schedule, whole.slice(0, 9)),
+        );
+    });
+
+    it('match the schedule only game for game', () => {
+        expect(matchesSchedule(played, schedule)).toBe(true);
+        expect(matchesSchedule(played.slice(0, 5), schedule)).toBe(true);
+        const swapped: PlayedGame[] = played.map((g, i) => (i === 3 ? [g[0], g[2], g[1], g[3], g[4]] : g));
+        expect(matchesSchedule(swapped, schedule)).toBe(false);
+        const moved: PlayedGame[] = played.map((g, i) => (i === 3 ? [g[0] + 1, g[1], g[2], g[3], g[4]] : g));
+        expect(matchesSchedule(moved, schedule)).toBe(false);
+        expect(matchesSchedule([...played, played[0]], schedule)).toBe(false);
+    });
+
+    it('count the days they cover', () => {
+        expect(playedDays([])).toBe(0);
+        const mid = endOfDays(schedule, 0, 3);
+        expect(playedDays(played.slice(0, mid))).toBe(3);
+        expect(playedDays(played)).toBe(schedule[schedule.length - 1].day + 1);
+    });
+
+    it('replay as many days, or to the end of a finished season', () => {
+        const mid = played.slice(0, endOfDays(schedule, 0, 3));
+        expect(replayEnd(schedule, mid)).toBe(endOfDays(schedule, 0, 3));
+
+        // A full season whose last game falls on an earlier day than the
+        // new schedule's last: replaying by days would stop short.
+        const other = scheduleSeason(league.teams.length, 20, SEED + 1);
+        const lastDay = other[other.length - 1].day;
+        const early: PlayedGame[] = played.map(([, home, away, hs, as]) => [0, home, away, hs, as]);
+        expect(lastDay).toBeGreaterThan(0);
+        expect(endOfDays(other, 0, playedDays(early))).toBeLessThan(other.length);
+        expect(replayEnd(other, early)).toBe(other.length);
     });
 });

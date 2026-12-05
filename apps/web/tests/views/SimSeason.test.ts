@@ -1,0 +1,371 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { mount, flushPromises, type VueWrapper } from '@vue/test-utils';
+
+vi.mock('@/network/api', () => ({ dataApi: { getSimSeason: vi.fn() } }));
+vi.mock('vue-sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
+// A Map stands in for IndexedDB, so these tests don't wait on its events;
+// resumeState stays real.
+vi.mock('@/utils/seasonStore', async (importActual) => ({
+    ...(await importActual<typeof import('@/utils/seasonStore')>()),
+    loadSeason: vi.fn(),
+    saveSeason: vi.fn(),
+}));
+
+import { createRouter, createMemoryHistory, type Router } from 'vue-router';
+import { toast } from 'vue-sonner';
+import { dataApi } from '@/network/api';
+import { track } from '@/lib/analytics';
+import { loadSeason, saveSeason, type StoredSeason } from '@/utils/seasonStore';
+import SimSeason from '@/views/SimSeason.vue';
+import { ENGINE_VERSION } from '@/sim/engine';
+import { scheduleSeason } from '@/sim/schedule';
+import { DAYS_PER_WEEK, endOfDays, playSeasonGames, seasonLeague, USER_TEAM, withMatchups } from '@/sim/season';
+import type { SimSeasonProfilesResponse, SimSeasonSide } from '@/sim/types';
+import { modernEnv, profile } from '../sim/fixtures';
+
+const getSimSeason = vi.mocked(dataApi.getSimSeason);
+const load = vi.mocked(loadSeason);
+const save = vi.mocked(saveSeason);
+
+const side = (code: string, skill: number): SimSeasonSide => ({
+    code,
+    name: `Team ${code}`,
+    league: 'NBA',
+    year: 2016,
+    label: '2015-16',
+    players: [34, 33, 32, 31, 30, 30, 26, 24].map((mpg, i) => ({
+        id: `${code.toLowerCase()}${i}`,
+        name: `${code} ${i}`,
+        profile: profile(`${code.toLowerCase()}${i}`, mpg, { off: skill, def: 2 - skill }),
+    })),
+    missing: 0,
+});
+
+const TOKENS = ['a01', 'b01', 'c01', 'd01', 'e01'];
+const response = (): SimSeasonProfilesResponse => ({
+    version: 1,
+    env: modernEnv,
+    replacement: { ...profile('replacement', 12), season: null },
+    players: TOKENS.map((id) => ({ id, name: `Player ${id}`, profile: profile(id, 40) })),
+    replaced: { code: 'CHI', name: 'Chicago Bulls', league: 'NBA', year: 2016, label: '2015-16' },
+    teams: [side('BOS', 1.05), side('LAL', 1), side('NYK', 0.95), side('SAS', 1.1), side('GSW', 0.9)],
+});
+
+const SEED = 11;
+const BASE = `/sim/season?season=CHI-2016&sim=${TOKENS.join(',')}`;
+const LINK = `${BASE}&seed=${SEED}&games=20&v=1&name=Dream`;
+const KEY = `CHI-2016|${TOKENS.join(',')}|${SEED}|20`;
+const schedule = scheduleSeason(6, 20, SEED);
+const league = seasonLeague(response(), 'Dream');
+const playedTo = (to: number) => withMatchups(schedule, 0, playSeasonGames(league, schedule, SEED, 0, to));
+
+let store: Map<string, StoredSeason>;
+let wrapper: VueWrapper | null = null;
+let router: Router;
+
+const mountPage = async (path = LINK) => {
+    router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+            { path: '/sim/season', name: 'simSeason', component: SimSeason },
+            { path: '/teambuilder', component: { template: '<div />' } },
+        ],
+    });
+    await router.push(path);
+    await router.isReady();
+    wrapper = mount(SimSeason, {
+        global: { plugins: [router], stubs: { PageShell: { template: '<div><slot /></div>' } } },
+    });
+    await flushPromises();
+    return wrapper;
+};
+
+const click = async (w: VueWrapper, testId: string) => {
+    await w.get(`[data-testid="${testId}"]`).trigger('click');
+    await flushPromises();
+};
+
+// W and L of every standings row, user's included.
+const records = (w: VueWrapper) =>
+    w.findAll('[data-testid^="season-standings-"]').map((row) => {
+        const cells = row.findAll('td');
+        return [Number(cells[2].text()), Number(cells[3].text())];
+    });
+const winsTotal = (w: VueWrapper) => records(w).reduce((sum, [wins]) => sum + wins, 0);
+const standingsText = (w: VueWrapper) => w.findAll('[data-testid^="season-standings-"]').map((r) => r.text());
+const simButtonsDisabled = (w: VueWrapper) =>
+    ['season-sim-day', 'season-sim-week', 'season-sim-all'].map(
+        (id) => w.get(`[data-testid="${id}"]`).attributes('disabled') !== undefined,
+    );
+const lastSaved = () => save.mock.calls[save.mock.calls.length - 1][0];
+const stored = (over: Partial<StoredSeason> = {}): StoredSeason => ({
+    key: KEY,
+    season: 'CHI-2016',
+    tokens: TOKENS,
+    name: 'Dream',
+    seed: SEED,
+    games: 20,
+    engineVersion: ENGINE_VERSION,
+    scheduleVersion: 1,
+    played: playedTo(endOfDays(schedule, 0, 3)),
+    updatedAt: 1,
+    ...over,
+});
+
+const writeText = vi.fn();
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    store = new Map();
+    getSimSeason.mockResolvedValue(response());
+    load.mockImplementation(async (key) => store.get(key) ?? null);
+    save.mockImplementation(async (record) => {
+        store.set(record.key, structuredClone(record));
+        return true;
+    });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+});
+
+afterEach(() => {
+    wrapper?.unmount();
+    wrapper = null;
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+});
+
+describe('SimSeason', () => {
+    it('writes a seed and version into a link without them, and shows a blank table', async () => {
+        const w = await mountPage(`${BASE}&games=20`);
+        const query = router.currentRoute.value.query;
+        expect(query).toMatchObject({ season: 'CHI-2016', games: '20', v: String(ENGINE_VERSION) });
+        expect(query.seed).toMatch(/^\d+$/);
+        expect(getSimSeason).toHaveBeenCalledWith('CHI-2016', TOKENS);
+        const table = w.findAll('[data-testid^="season-standings-"]');
+        expect(table).toHaveLength(6);
+        expect(table[0].text()).toContain('—');
+        expect(w.text()).not.toContain('NaN');
+        expect(w.get('[data-testid="season-status"]').text()).toContain('Day 0 of');
+    });
+
+    it("plays one day's games and saves them", async () => {
+        const w = await mountPage();
+        await click(w, 'season-sim-day');
+        const dayOne = endOfDays(schedule, 0, 1);
+        expect(winsTotal(w)).toBe(dayOne);
+        expect(lastSaved()).toMatchObject({ key: KEY, engineVersion: ENGINE_VERSION, scheduleVersion: 1 });
+        expect(lastSaved().played).toEqual(playedTo(dayOne));
+        expect(track).toHaveBeenCalledWith('sim_season_simmed', { season: 'CHI-2016', span: 'day', games: dayOne });
+    });
+
+    it('plays the season to its end', async () => {
+        const w = await mountPage();
+        expect(w.find('[data-testid="season-length"]').exists()).toBe(true);
+        await click(w, 'season-sim-all');
+        expect(records(w).every(([wins, losses]) => wins + losses === 20)).toBe(true);
+        expect(vi.mocked(track).mock.calls.filter(([event]) => event === 'sim_season_finished')).toHaveLength(1);
+        expect(track).toHaveBeenCalledWith(
+            'sim_season_finished',
+            expect.objectContaining({ season: 'CHI-2016', teams: 6, games: 20, source: 'link' }),
+        );
+        expect(simButtonsDisabled(w)).toEqual([true, true, true]);
+        expect(w.find('[data-testid="season-length"]').exists()).toBe(false);
+        expect(w.get('[data-testid="season-status"]').text()).toContain('Final standings');
+    });
+
+    it('resumes a season where it was left', async () => {
+        let w = await mountPage();
+        await click(w, 'season-sim-week');
+        const week = endOfDays(schedule, 0, DAYS_PER_WEEK);
+        const before = standingsText(w);
+        const saves = save.mock.calls.length;
+        w.unmount();
+
+        w = await mountPage();
+        expect(standingsText(w)).toEqual(before);
+        expect(save.mock.calls).toHaveLength(saves);
+        await click(w, 'season-sim-day');
+        expect(lastSaved().played).toEqual(playedTo(endOfDays(schedule, week, 1)));
+    });
+
+    it("opens a played game's box score, replayed from its seed", async () => {
+        store.set(KEY, stored());
+        const w = await mountPage();
+        await click(w, 'season-game');
+        const [, , , homeScore, awayScore] = stored().played.find(([, h, a]) => h === USER_TEAM || a === USER_TEAM)!;
+        const dialog = document.body.querySelector('[data-testid="season-box-score"]')!;
+        expect(dialog.textContent).toContain(`${awayScore}-${homeScore}`);
+        expect(dialog.textContent).toContain('Player a01');
+        expect(document.body.querySelector('[data-testid="season-box-mismatch"]')).toBeNull();
+    });
+
+    it("says so when a box score no longer matches the game's stored score", async () => {
+        const record = stored();
+        const i = record.played.findIndex(([, h, a]) => h === USER_TEAM || a === USER_TEAM);
+        record.played[i] = [...record.played[i]];
+        record.played[i][3] += 1;
+        record.played[i][4] = record.played[i][3] + 5;
+        store.set(KEY, record);
+        const w = await mountPage();
+        await click(w, 'season-game');
+        expect(document.body.querySelector('[data-testid="season-box-mismatch"]')).not.toBeNull();
+    });
+
+    it('keeps a season from an older engine read-only until it is replayed', async () => {
+        const record = stored({ engineVersion: ENGINE_VERSION + 1 });
+        store.set(KEY, record);
+        const w = await mountPage(LINK.replace('v=1', `v=${ENGINE_VERSION + 1}`));
+        expect(w.find('[data-testid="season-stale"]').exists()).toBe(true);
+        expect(simButtonsDisabled(w)).toEqual([true, true, true]);
+        expect(w.find('button[data-testid="season-game"]').exists()).toBe(false);
+        expect(w.findAll('[data-testid="season-game"][aria-disabled="true"]').length).toBeGreaterThan(0);
+        expect(winsTotal(w)).toBe(record.played.length);
+
+        await click(w, 'season-replay');
+        expect(w.find('[data-testid="season-stale"]').exists()).toBe(false);
+        expect(lastSaved()).toMatchObject({ engineVersion: ENGINE_VERSION, scheduleVersion: 1 });
+        expect(lastSaved().played).toEqual(playedTo(endOfDays(schedule, 0, 3)));
+        expect(router.currentRoute.value.query.v).toBe(String(ENGINE_VERSION));
+        expect(simButtonsDisabled(w)).toEqual([false, false, false]);
+    });
+
+    it('changes the length before the first game, keeping the seed and the profiles', async () => {
+        const w = await mountPage();
+        await w.get('[data-testid="season-length"]').findAll('button').find((b) => b.text() === '40')!.trigger('click');
+        await flushPromises();
+        expect(router.currentRoute.value.query).toMatchObject({ games: '40', seed: String(SEED) });
+        expect(getSimSeason).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for the stored season before offering a length', async () => {
+        let finish: (value: StoredSeason | null) => void = () => {};
+        load.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+        const w = await mountPage();
+        expect(w.find('[data-testid="season-length"]').exists()).toBe(false);
+        expect(simButtonsDisabled(w)).toEqual([true, true, true]);
+        finish(null);
+        await flushPromises();
+        expect(w.find('[data-testid="season-length"]').exists()).toBe(true);
+    });
+
+    it("explains a season it doesn't have, and tries again", async () => {
+        getSimSeason.mockRejectedValueOnce(Object.assign(new Error('Bad'), { isAxiosError: true, response: { status: 400 } }));
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const w = await mountPage();
+        expect(w.get('[data-testid="season-error"]').text()).toContain("We don't have that team-season");
+        await w.get('[data-testid="season-error"] button').trigger('click');
+        await flushPromises();
+        expect(getSimSeason).toHaveBeenCalledTimes(2);
+        expect(w.find('[data-testid="season-standings-user"]').exists()).toBe(true);
+    });
+
+    it("plays a shared link as far as the sharer had, then drops days", async () => {
+        const w = await mountPage(`${LINK}&days=2`);
+        const two = endOfDays(schedule, 0, 2);
+        expect(winsTotal(w)).toBe(two);
+        expect(lastSaved().played).toHaveLength(two);
+        expect(router.currentRoute.value.query.days).toBeUndefined();
+
+        await click(w, 'season-copy-link');
+        expect(writeText.mock.calls[0][0]).toContain('days=2');
+        expect(track).toHaveBeenCalledWith('sim_season_shared', { method: 'copy' });
+    });
+
+    it("says when this browser isn't saving", async () => {
+        save.mockResolvedValue(false);
+        const w = await mountPage();
+        await click(w, 'season-sim-day');
+        expect(w.text()).toContain("This browser isn't saving seasons");
+    });
+
+    it("keeps unsaved games through its own URL changes", async () => {
+        save.mockResolvedValue(false);
+        load.mockResolvedValue(null);
+        let w = await mountPage(`${LINK}&days=2`);
+        expect(router.currentRoute.value.query.days).toBeUndefined();
+        expect(winsTotal(w)).toBe(endOfDays(schedule, 0, 2));
+        expect(load).toHaveBeenCalledTimes(1);
+        w.unmount();
+
+        load.mockClear();
+        w = await mountPage(LINK.replace('v=1', 'v=0'));
+        await click(w, 'season-sim-day');
+        expect(router.currentRoute.value.query.v).toBe(String(ENGINE_VERSION));
+        expect(winsTotal(w)).toBe(endOfDays(schedule, 0, 1));
+        expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('still opens the season when replaying a shared link fails', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.stubGlobal(
+            'Worker',
+            class {
+                onerror: ((event: { message: string }) => void) | null = null;
+                terminate = vi.fn();
+                postMessage() {
+                    this.onerror?.({ message: 'boom' });
+                }
+            },
+        );
+        const w = await mountPage(`${LINK}&days=2`);
+        expect(toast.error).toHaveBeenCalledWith("Couldn't play those games");
+        expect(router.currentRoute.value.query.days).toBeUndefined();
+        expect(simButtonsDisabled(w)).toEqual([false, false, false]);
+        expect(winsTotal(w)).toBe(0);
+    });
+
+    it('notes that a shared link from an older engine may not match', async () => {
+        const w = await mountPage(`${LINK.replace('v=1', 'v=0')}&days=2`);
+        expect(winsTotal(w)).toBe(endOfDays(schedule, 0, 2));
+        expect(w.text()).toContain('these games may not match the ones that were shared');
+        expect(router.currentRoute.value.query).toMatchObject({ v: String(ENGINE_VERSION) });
+        expect(router.currentRoute.value.query.days).toBeUndefined();
+    });
+
+    it('stops a run that a new link replaces', async () => {
+        const terminate = vi.fn();
+        vi.stubGlobal(
+            'Worker',
+            class {
+                onmessage = null;
+                onerror = null;
+                terminate = terminate;
+                postMessage() {}
+            },
+        );
+        const w = await mountPage();
+        await click(w, 'season-sim-week');
+        expect(simButtonsDisabled(w)).toEqual([true, true, true]);
+        await router.replace(LINK.replace(`seed=${SEED}`, 'seed=12'));
+        await flushPromises();
+        expect(terminate).toHaveBeenCalled();
+        expect(simButtonsDisabled(w)).toEqual([false, false, false]);
+        expect(winsTotal(w)).toBe(0);
+    });
+
+    it('closes an open box score when the link changes', async () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        store.set(KEY, stored());
+        const w = await mountPage();
+        await click(w, 'season-game');
+        expect(document.body.querySelector('[data-testid="season-box-score"]')).not.toBeNull();
+        await router.replace(LINK.replace(`seed=${SEED}`, 'seed=12'));
+        await flushPromises();
+        expect(document.body.querySelector('[data-testid="season-box-score"]')).toBeNull();
+        expect(error).not.toHaveBeenCalled();
+        expect(w.find('[data-testid="season-standings-user"]').exists()).toBe(true);
+    });
+
+    it("leaves the sharer's progress out of a stale season's link", async () => {
+        store.set(KEY, stored({ engineVersion: ENGINE_VERSION + 1 }));
+        const w = await mountPage();
+        await click(w, 'season-copy-link');
+        expect(writeText.mock.calls[0][0]).not.toContain('days=');
+    });
+
+    it('never loads a season before the link has its seed', async () => {
+        await mountPage(`${BASE}&games=20`);
+        expect(load).toHaveBeenCalled();
+        for (const [key] of load.mock.calls) expect(key).toMatch(/\|\d+\|\d+$/);
+    });
+});
