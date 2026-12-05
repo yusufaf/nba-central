@@ -83,6 +83,16 @@ export const seasonLeaders = (
     return { points: leader('pts'), rebounds: leader('reb'), assists: leader('ast') };
 };
 
+/** The leaders as shown on the page and the card: per game to one decimal. */
+export const leaderRows = (leaders: SeasonLeaders): { stat: string; value: string; name: string }[] =>
+    (
+        [
+            ['Points', leaders.points],
+            ['Rebounds', leaders.rebounds],
+            ['Assists', leaders.assists],
+        ] as const
+    ).flatMap(([stat, leader]) => (leader ? [{ stat, value: leader.perGame.toFixed(1), name: leader.name }] : []));
+
 export const finishText = (finish: Finish): string => {
     switch (finish.kind) {
         case 'champion':

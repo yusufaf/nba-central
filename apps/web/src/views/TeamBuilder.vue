@@ -1235,6 +1235,7 @@ const playSeason = (season: string) => {
         version: null,
         name: simTeamName(),
         days: null,
+        rounds: null,
     };
     router.push({ path: "/sim/season", query: seasonQuery(link, ENGINE_VERSION) });
 };

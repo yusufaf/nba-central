@@ -131,10 +131,18 @@ to put classes on.
   They can lag live results, so the page says it is unofficial.
 - Seasons at `/sim/season` are the app's only IndexedDB use
   (`src/utils/seasonStore.ts`, DB `nba-central-sim`, store `seasons`, the
-  newest 20 kept), keyed by the link minus its name, `v` and `days`. A stored
+  newest 20 kept), keyed by the link minus its name, `v`, `days` and
+  `rounds` (a shared link's progress: the page plays that many days and
+  playoff rounds, then drops both). A stored
   season whose `ENGINE_VERSION` or `SCHEDULE_VERSION` differs is shown
   read-only with a replay button, so bump `SCHEDULE_VERSION` whenever the same
-  seed would schedule differently.
+  seed would schedule differently. A stored season also keeps its playoff
+  games (`playoffs`, whole rounds; absent from seasons saved before them, read
+  as none). Playoff formats are a per-league-season table in
+  `src/sim/playoffs.ts` (`PLAYOFF_FORMATS`), seeded league-wide since the
+  season files have no conferences; a stored bracket that no longer fits the
+  table is dropped (the regular season is kept, and the playoffs replay from
+  the Sim buttons or a link's `rounds`).
 - Scores (`/scores`, its calendar counts, `/game/:id`) read `/api/scores/*`
   through `src/network/scores.ts`, which CloudFront caches by game state, so
   ESPN is never called from the browser for them. A live day or game polls
