@@ -114,6 +114,14 @@ Entry point: `bin/team-builder-cdk.ts` loads env vars from dotenv.
 - `getPlayerStats`: one player's career from the stats snapshot (main table,
   PK `PLAYERSTATS`) plus their 2K rating; never calls Basketball-Reference,
   and answers `available: false` for a player the snapshot hasn't reached
+- `getSimProfiles`: both sides of an exhibition game as sim profiles,
+  `?opp=CHI-1996&players=<5-15 ids or "custom">`: the visitor's players at
+  their peaks and the opponent's roster in its season (alternates swapped in
+  for players the stats snapshot lacks), measured against the opponent's
+  season. It reads the private `sim/*` files, `players.json`, the team-season
+  files and the snapshot, and sends only that season's baseline rates and
+  each player's indices. The dev stage has none of that data, so a PR
+  preview's game page shows its error state
 - `getNews`: reads news articles fetched by `fetchNewsCron`
 - `sendFeedback`: emails the site owner via SES (sending identity is in
   us-east-1, not this stack's own us-west-2 — see apps/cdk/CLAUDE.md)

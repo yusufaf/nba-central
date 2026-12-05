@@ -165,3 +165,36 @@ export interface TeamRatingsFile {
 	// league's (1 = average), over every team-season roster he's on.
 	players: Record<string, [number, number]>;
 }
+
+/** A player in a sim profiles response. */
+export interface SimPlayerProfile {
+	// The token asked for (a BBRef id or "custom") for the visitor's players;
+	// a BBRef id for the opponent's.
+	id: string;
+	// players.json's name, or null for "custom" and ids it doesn't know.
+	name: string | null;
+	profile: SimProfile;
+}
+
+/** GET /api/data/get-sim-profiles: both sides of an exhibition game. */
+export interface SimProfilesResponse {
+	version: 1;
+	// The host season's environment: the opponent's season, or for the
+	// current season, the league's latest finished one.
+	env: SimEnv;
+	replacement: SimProfile;
+	// The visitor's, in the order asked for.
+	players: SimPlayerProfile[];
+	opponent: {
+		code: string;
+		name: string;
+		league: League;
+		year: number;
+		label: string;
+		// Roster order, alternates already swapped in.
+		players: SimPlayerProfile[];
+		// Roster spots with no career in the snapshot even after alternates,
+		// which play at replacement level.
+		missing: number;
+	};
+}

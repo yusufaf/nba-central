@@ -136,6 +136,11 @@ export const DATA_ROUTES: ApiRoute[] = [
 		lambdaName: "getPlayerStats",
 		methods: [HttpMethod.GET],
 	},
+	{
+		route: `${DATA_PREFIX}/get-sim-profiles`,
+		lambdaName: "getSimProfiles",
+		methods: [HttpMethod.GET],
+	},
 ];
 
 export const NEWS_ROUTES: ApiRoute[] = [

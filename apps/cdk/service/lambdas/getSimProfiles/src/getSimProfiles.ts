@@ -1,0 +1,160 @@
+import { Handler } from "aws-lambda";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { BatchGetCommand, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
+import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import type { LeagueEnvFile, TeamRatingsFile } from "models/sim";
+import type { TeamSeasonFile, TeamSeasonsIndex } from "models/team-seasons";
+import { PLAYER_STATS_PK, PlayerStatsItem, SeasonStats, servableStats } from "utilities/player-stats";
+import { buildSimEnvs, envResolver, teamRatingsResolver } from "utilities/sim-profiles";
+import {
+	buildExhibition,
+	CUSTOM_TOKEN,
+	findOpponentSeason,
+	parseExhibitionQuery,
+	type ExhibitionData,
+} from "utilities/sim-exhibition";
+import { CURRENT_TEAM_SEASON_KEY, TEAM_SEASONS_INDEX_KEY, teamSeasonKey } from "utilities/live-data";
+import { currentSeasonEndYear } from "utilities/season";
+
+// Both sides of an exhibition game as sim profiles: the visitor's players at
+// their peaks, and a real team-season's roster in that season, all measured
+// against the opponent's season. The sim files stay in the private bucket;
+// only one season's baseline rates and each player's indices leave.
+// Refusals are 400, never 403/404, which CloudFront turns into index.html.
+
+const { MAIN_TABLE_NAME = "", staticDataBucket = "", assetsBucket = "" } = process.env;
+
+const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const s3Client = new S3Client();
+
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const ABA_YEARS = Array.from({ length: 9 }, (_, i) => 1968 + i);
+const BATCH_GET_LIMIT = 100;
+const BATCH_GET_RETRIES = 3;
+
+const readJson = async <T>(bucket: string, key: string): Promise<T> => {
+	const { Body } = await s3Client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+	return JSON.parse(await Body!.transformToString()) as T;
+};
+
+const readJsonIfAny = <T>(bucket: string, key: string): Promise<T | null> =>
+	readJson<T>(bucket, key).catch((err: { name?: string }) => {
+		if (err?.name === "NoSuchKey") return null;
+		throw err;
+	});
+
+interface Shared {
+	envFor: ExhibitionData["envFor"];
+	teamFor: ExhibitionData["teamFor"];
+	abaSeasons: Set<string>;
+	people: Map<string, { name: string; position: string | null }>;
+	index: TeamSeasonsIndex;
+	current: TeamSeasonFile | null;
+}
+
+const loadShared = async (): Promise<Shared> => {
+	const [leagueEnv, ratings, players, index, current, abaFiles] = await Promise.all([
+		readJson<LeagueEnvFile>(staticDataBucket, "sim/league-env.json"),
+		readJson<TeamRatingsFile>(staticDataBucket, "sim/team-ratings.json"),
+		readJson<{ data: { id: string; first_name?: string; last_name?: string; position?: string }[] }>(
+			staticDataBucket,
+			"players.json",
+		),
+		readJson<TeamSeasonsIndex>(assetsBucket, TEAM_SEASONS_INDEX_KEY),
+		readJsonIfAny<TeamSeasonFile>(assetsBucket, CURRENT_TEAM_SEASON_KEY),
+		Promise.all(ABA_YEARS.map((year) => readJsonIfAny<TeamSeasonFile>(assetsBucket, teamSeasonKey("ABA", year)))),
+	]);
+	const abaSeasons = new Set<string>();
+	for (const file of abaFiles) {
+		for (const team of file?.teams ?? []) for (const id of team.roster) abaSeasons.add(`${id}:${file!.year}`);
+	}
+	const people = new Map(
+		players.data.map((p) => [
+			p.id,
+			{ name: [p.first_name, p.last_name].filter(Boolean).join(" "), position: p.position ?? null },
+		]),
+	);
+	return {
+		envFor: envResolver(buildSimEnvs(leagueEnv)),
+		teamFor: teamRatingsResolver(ratings),
+		abaSeasons,
+		people,
+		index,
+		current,
+	};
+};
+
+// Held in the warm container: the files change once a season (players.json
+// and current.json weekly).
+let shared: { at: number; value: Promise<Shared> } | null = null;
+const getShared = () => {
+	if (!shared || Date.now() - shared.at > CACHE_TTL_MS) {
+		const value = loadShared();
+		shared = { at: Date.now(), value };
+		value.catch(() => {
+			if (shared?.value === value) shared = null;
+		});
+	}
+	return shared.value;
+};
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const readCareers = async (ids: string[]): Promise<Map<string, SeasonStats[] | null>> => {
+	const careers = new Map<string, SeasonStats[] | null>();
+	for (let i = 0; i < ids.length; i += BATCH_GET_LIMIT) {
+		let keys: Record<string, unknown>[] | undefined = ids
+			.slice(i, i + BATCH_GET_LIMIT)
+			.map((id) => ({ PK: PLAYER_STATS_PK, SK: id }));
+		for (let attempt = 0; keys?.length; attempt += 1) {
+			if (attempt > BATCH_GET_RETRIES) throw new Error(`${keys.length} careers left unread`);
+			if (attempt > 0) await sleep(100 * 2 ** attempt);
+			const response = await docClient.send(
+				new BatchGetCommand({ RequestItems: { [MAIN_TABLE_NAME]: { Keys: keys } } }),
+			);
+			for (const item of (response.Responses?.[MAIN_TABLE_NAME] ?? []) as PlayerStatsItem[]) {
+				careers.set(item.SK, servableStats(item));
+			}
+			keys = response.UnprocessedKeys?.[MAIN_TABLE_NAME]?.Keys;
+		}
+	}
+	return careers;
+};
+
+const badRequest = (error: string) => ({ statusCode: 400, body: JSON.stringify({ error }) });
+
+export const handler: Handler = async (event, context): Promise<any> => {
+	console.log(JSON.stringify({ event, context }, null, 4));
+
+	const request = parseExhibitionQuery(event?.queryStringParameters);
+	if ("error" in request) return badRequest(request.error);
+
+	try {
+		const { envFor, teamFor, abaSeasons, people, index, current } = await getShared();
+		const season = findOpponentSeason(index, current, request.code, request.year);
+		const file = season && (season.path === null ? current : await readJson<TeamSeasonFile>(assetsBucket, season.path));
+		const team = file?.teams.find((t) => t.code === request.code);
+		if (!file || !team) return badRequest(`No team-season ${request.code}-${request.year}`);
+
+		// One key per player: DynamoDB refuses a batch that names one twice, and
+		// the visitor's team can share players with the opponent.
+		const ids = new Set([
+			...request.tokens.filter((t) => t !== CUSTOM_TOKEN),
+			...team.roster,
+			...team.alternates,
+		]);
+		const careers = await readCareers([...ids]);
+		const body = buildExhibition(request, file, team, {
+			envFor,
+			teamFor,
+			abaSeasons,
+			currentEndYear: currentSeasonEndYear(),
+			people,
+			careers,
+		});
+		return { statusCode: 200, body: JSON.stringify(body) };
+	} catch (err) {
+		console.error(err);
+		return { statusCode: 500, body: JSON.stringify({ error: "Failed to build the sim profiles" }) };
+	}
+};

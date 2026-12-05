@@ -555,6 +555,9 @@ export interface ProfileRequest {
 	pick: number | "peak";
 	// players.json's coarse position, e.g. "G-F".
 	position: string | null;
+	// For a year pick: pass over seasons with fewer games than this for an
+	// earlier one, unless none has enough (a current season a few weeks old).
+	minGames?: number;
 }
 
 /**
@@ -572,15 +575,14 @@ export const buildProfile = (
 	// when known.
 	teamFor: (id: string, year: number) => TeamRatings | null = () => null,
 ): SimProfile => {
-	const { id, stats, pick, position } = request;
+	const { id, stats, pick, position, minGames = 0 } = request;
 	const seasons = careerSeasons(id, stats ?? [], abaSeasons).filter((s) => s.stats.games_played > 0);
 	const own = (s: CareerSeason) => envFor(s.league, s.year);
+	const upTo = pick === "peak" ? [] : seasons.filter((s) => s.year <= pick).sort((a, b) => b.year - a.year);
 	const season =
 		pick === "peak"
 			? pickPeakSeason(seasons, own, currentEndYear)
-			: (seasons
-					.filter((s) => s.year <= pick)
-					.sort((a, b) => b.year - a.year)[0] ?? null);
+			: (upTo.find((s) => s.stats.games_played >= minGames) ?? upTo[0] ?? null);
 	const profile = season && profileFromSeason(id, season, own(season), position, teamFor(id, season.year));
 	return profile ?? replacementProfile(id);
 };
