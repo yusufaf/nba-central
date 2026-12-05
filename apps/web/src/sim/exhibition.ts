@@ -16,8 +16,8 @@ export type Court = 'home' | 'away' | 'neutral';
 const COURTS: readonly Court[] = ['home', 'away', 'neutral'];
 
 const ID_PATTERN = /^[a-z0-9.'-]+$/i;
-const OPPONENT_PATTERN = /^[A-Z]{3}-\d{4}$/;
-const MAX_SEED = 2 ** 32 - 1;
+export const TEAM_SEASON_PATTERN = /^[A-Z]{3}-\d{4}$/;
+export const MAX_SEED = 2 ** 32 - 1;
 
 export interface SimQuery {
     // Player ids or CUSTOM_TOKEN, in roster order: the first five start.
@@ -37,12 +37,31 @@ export interface SimQuery {
     name: string;
 }
 
-type QueryValue = string | null | (string | null)[] | undefined;
+export type QueryValue = string | null | (string | null)[] | undefined;
 
-const single = (value: QueryValue): string | null => {
+export const single = (value: QueryValue): string | null => {
     const first = Array.isArray(value) ? value[0] : value;
     return typeof first === 'string' ? first : null;
 };
+
+/** A link's roster tokens, or null unless there are 5 to 15 valid ones. */
+export const parseTokens = (text: string | null): string[] | null => {
+    const tokens = (text ?? '').split(',').map((t) => t.trim());
+    if (tokens.length < MIN_PLAYERS || tokens.length > MAX_PLAYERS) return null;
+    if (tokens.some((t) => t !== CUSTOM_TOKEN && !ID_PATTERN.test(t))) return null;
+    return tokens;
+};
+
+export const parseSeed = (text: string | null): number | null => {
+    const seed = text !== null && /^\d{1,10}$/.test(text) ? Number(text) : null;
+    return seed !== null && seed <= MAX_SEED ? seed : null;
+};
+
+export const parseVersion = (text: string | null): number | null =>
+    text && /^\d{1,4}$/.test(text) ? Number(text) : null;
+
+export const cleanName = (text: string | null): string =>
+    (text ?? '').trim().slice(0, MAX_NAME_LENGTH) || DEFAULT_TEAM_NAME;
 
 /** The game a link asks for, or null when it doesn't name one. */
 export const parseSimQuery = (query: Record<string, QueryValue>): SimQuery | null => {
@@ -50,27 +69,24 @@ export const parseSimQuery = (query: Record<string, QueryValue>): SimQuery | nul
     const team = single(query.team);
     let players: string[] = [];
     if (team !== null) {
-        if (!OPPONENT_PATTERN.test(team)) return null;
+        if (!TEAM_SEASON_PATTERN.test(team)) return null;
     } else {
-        players = (single(query.sim) ?? '').split(',').map((t) => t.trim());
-        if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) return null;
-        if (players.some((t) => t !== CUSTOM_TOKEN && !ID_PATTERN.test(t))) return null;
+        const tokens = parseTokens(single(query.sim));
+        if (tokens === null) return null;
+        players = tokens;
     }
     const opp = single(query.opp) ?? '';
-    if (!OPPONENT_PATTERN.test(opp)) return null;
+    if (!TEAM_SEASON_PATTERN.test(opp)) return null;
 
-    const seedText = single(query.seed);
-    const seed = seedText !== null && /^\d{1,10}$/.test(seedText) ? Number(seedText) : null;
-    const versionText = single(query.v);
     const court = single(query.court) as Court | null;
     return {
         players,
         team,
         opp,
-        seed: seed !== null && seed <= MAX_SEED ? seed : null,
+        seed: parseSeed(single(query.seed)),
         court: court && COURTS.includes(court) ? court : 'home',
-        version: versionText && /^\d{1,4}$/.test(versionText) ? Number(versionText) : null,
-        name: (team === null && (single(query.name) ?? '').trim().slice(0, MAX_NAME_LENGTH)) || DEFAULT_TEAM_NAME,
+        version: parseVersion(single(query.v)),
+        name: team === null ? cleanName(single(query.name)) : DEFAULT_TEAM_NAME,
     };
 };
 

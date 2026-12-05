@@ -8,10 +8,9 @@ import PageShell from '@/layouts/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import QuarterScores from '@/components/BoxScore/QuarterScores.vue';
 import RealTeamPicker from '@/components/TeamBuilder/RealTeamPicker.vue';
-import PlayerStatsTable from '@/components/BoxScore/PlayerStatsTable.vue';
-import historicalLogosData from '@/assets/data/historicalLogos.json';
+import SimBoxScore from '@/components/Sim/SimBoxScore.vue';
+import { useBuilderBack } from '@/composables/useBuilderBack';
 import { dataApi } from '@/network/api';
 import { track } from '@/lib/analytics';
 import { ENGINE_VERSION, playGame } from '@/sim/engine';
@@ -26,14 +25,12 @@ import {
 } from '@/sim/exhibition';
 import { ODDS_GAMES, playOdds } from '@/sim/odds';
 import type { SimProfilesResponse, SimSeasonSide } from '@/sim/types';
-import { competitors, playerStatistics, teamInfo, type SimTeamDisplay } from '@/utils/simBoxScore';
+import { findLogo } from '@/utils/historicalLogoUrl';
+import type { SimTeamDisplay } from '@/utils/simBoxScore';
 
 const route = useRoute();
 const router = useRouter();
-
-const logos = historicalLogosData as { team: string; startYear: number; endYear: number; logo: string }[];
-const logoFor = (code: string, year: number) =>
-    logos.find((row) => row.team === code && row.startYear <= year && year <= row.endYear)?.logo ?? '';
+const { cameFromBuilder, goBack } = useBuilderBack();
 
 const game = computed(() => parseSimQuery(route.query));
 
@@ -111,7 +108,7 @@ const display = computed((): { home: SimTeamDisplay; away: SimTeamDisplay } | nu
     const seasonDisplay = ({ code, year, name, label }: SimSeasonSide) => ({
         name: `${name} (${label})`,
         abbreviation: code,
-        logo: logoFor(code, year),
+        logo: findLogo(code, year),
     });
     const visitor = userSide.value ? seasonDisplay(userSide.value) : { name: game.value.name, abbreviation: 'YOU', logo: '' };
     const opponent = seasonDisplay(response.opponent);
@@ -123,20 +120,6 @@ const opponentResult = computed(
     () => result.value && teams.value && result.value[teams.value.visitorSide === 'home' ? 'away' : 'home'],
 );
 const visitorWon = computed(() => !!visitorResult.value && visitorResult.value.score > opponentResult.value!.score);
-
-// ESPN lists the away team first; so does this page.
-const boxScores = computed(() => {
-    if (!result.value || !teams.value || !display.value) return [];
-    return (['away', 'home'] as const).map((side) => ({
-        side,
-        team: teamInfo(display.value![side]),
-        statistics: playerStatistics(teams.value!.input[side], result.value![side]),
-    }));
-});
-
-const lineScore = computed(() =>
-    result.value && display.value ? competitors(result.value.home, result.value.away, display.value) : [],
-);
 
 const finalLabel = computed(() => {
     const overtimes = result.value?.overtimes ?? 0;
@@ -168,12 +151,6 @@ watch(
     },
     { immediate: true },
 );
-
-const builderBehind = (): string | null => {
-    const back = window.history.state?.back;
-    return typeof back === 'string' && back.startsWith('/teambuilder') ? back : null;
-};
-const cameFromBuilder = () => builderBehind() !== null;
 
 // Once per game shown, not per re-render.
 const finishedKey = ref<string | null>(null);
@@ -242,16 +219,6 @@ const shareNatively = async () => {
         console.error('Sharing the game failed:', err);
         toast.error("Couldn't open the share sheet");
     }
-};
-
-// A saved team reloads from its ?team= URL. An unsaved one was kept as the
-// draft when the game started, and the bare builder restores it, where going
-// back to a ?real= or ?players= URL would load that team afresh.
-const goBack = () => {
-    const back = builderBehind();
-    if (back && new URLSearchParams(back.split('?')[1] ?? '').has('team')) router.back();
-    else if (back) void router.replace('/teambuilder');
-    else void router.push('/teambuilder');
 };
 
 const notes = computed(() => {
@@ -370,16 +337,7 @@ const notes = computed(() => {
                 </CardContent>
             </Card>
 
-            <QuarterScores :competitors="lineScore" class="mb-2" />
-
-            <div class="space-y-2">
-                <PlayerStatsTable
-                    v-for="box in boxScores"
-                    :key="box.side"
-                    :team="box.team"
-                    :statistics="box.statistics"
-                />
-            </div>
+            <SimBoxScore v-if="teams && display" :input="teams.input" :result="result" :display="display" />
 
             <ul class="mt-4 space-y-1 text-xs text-foreground/60">
                 <li v-for="line in notes" :key="line">{{ line }}</li>
