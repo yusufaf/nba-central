@@ -205,3 +205,21 @@ export interface SimProfilesResponse {
 	// instead of players=. Its env hosts the game when it plays at home.
 	team?: SimSeasonSide & { env: SimEnv };
 }
+
+/**
+ * GET /api/data/get-sim-profiles?season=CHI-1996&players=..: a whole season,
+ * with the user's team in CHI's place.
+ */
+export interface SimSeasonProfilesResponse {
+	version: 1;
+	// The season's environment, or for the current season, the league's
+	// latest finished one. It hosts every game.
+	env: SimEnv;
+	replacement: SimProfile;
+	// The visitor's players at their peaks, in the order asked for.
+	players: SimPlayerProfile[];
+	// The team-season the user's team replaces; its players don't play.
+	replaced: { code: string; name: string; league: League; year: number; label: string };
+	// Every other team in the season file, in file order.
+	teams: SimSeasonSide[];
+}

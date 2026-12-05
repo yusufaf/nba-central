@@ -6,6 +6,7 @@ import type { LeagueEnvFile, TeamRatingsFile } from "models/sim";
 import type { TeamSeasonFile, TeamSeasonsIndex } from "models/team-seasons";
 import { PLAYER_STATS_PK, PlayerStatsItem, SeasonStats, servableStats } from "utilities/player-stats";
 import { buildSimEnvs, envResolver, teamRatingsResolver } from "utilities/sim-profiles";
+import { buildSeason, parseSeasonQuery, seasonCareerIds } from "utilities/sim-season";
 import {
 	buildExhibition,
 	CUSTOM_TOKEN,
@@ -21,7 +22,9 @@ import { currentSeasonEndYear } from "utilities/season";
 // their peaks, or a second real team-season's roster in its own season, and
 // the opponent's roster in its season. The visitor's players are measured
 // against the opponent's season; a real visitor's season env ships too, for
-// its home games. The sim files stay in the private bucket;
+// its home games. With season= instead of opp=, every other team of that
+// season in its own season, the visitor's players in the named team's place,
+// all measured against that season. The sim files stay in the private bucket;
 // only one season's baseline rates and each player's indices leave.
 // Refusals are 400, never 403/404, which CloudFront turns into index.html.
 
@@ -126,30 +129,67 @@ const readCareers = async (ids: string[]): Promise<Map<string, SeasonStats[] | n
 
 const badRequest = (error: string) => ({ statusCode: 400, body: JSON.stringify({ error }) });
 
+/**
+ * A team-season and its file. `files` holds one read per file for the
+ * request: a mirror match, or two teams of one season, share it.
+ */
+const readSeason = async (
+	{ index, current }: Shared,
+	files: Map<string, Promise<TeamSeasonFile>>,
+	code: string,
+	year: number,
+): Promise<SeasonPick | null> => {
+	const season = findTeamSeason(index, current, code, year);
+	if (!season) return null;
+	let file: TeamSeasonFile | null = current;
+	if (season.path !== null) {
+		if (!files.has(season.path)) files.set(season.path, readJson<TeamSeasonFile>(assetsBucket, season.path));
+		file = await files.get(season.path)!;
+	}
+	const team = file?.teams.find((t) => t.code === code);
+	return file && team ? { file, team } : null;
+};
+
+const exhibitionData = (
+	{ envFor, teamFor, abaSeasons, people }: Shared,
+	careers: ExhibitionData["careers"],
+): ExhibitionData => ({ envFor, teamFor, abaSeasons, currentEndYear: currentSeasonEndYear(), people, careers });
+
+const failed = (err: unknown) => {
+	console.error(err);
+	return { statusCode: 500, body: JSON.stringify({ error: "Failed to build the sim profiles" }) };
+};
+
+const handleSeason = async (query: Record<string, string | undefined>) => {
+	const request = parseSeasonQuery(query);
+	if ("error" in request) return badRequest(request.error);
+
+	try {
+		const data = await getShared();
+		const replaced = await readSeason(data, new Map(), request.code, request.year);
+		if (!replaced) return badRequest(`No team-season ${request.code}-${request.year}`);
+		const careers = await readCareers(seasonCareerIds(request, replaced.file, replaced.team.code));
+		const body = buildSeason(request, replaced.file, replaced.team, exhibitionData(data, careers));
+		return { statusCode: 200, body: JSON.stringify(body) };
+	} catch (err) {
+		return failed(err);
+	}
+};
+
 export const handler: Handler = async (event, context): Promise<any> => {
 	console.log(JSON.stringify({ event, context }, null, 4));
+
+	if (event?.queryStringParameters?.season !== undefined) return handleSeason(event.queryStringParameters);
 
 	const request = parseExhibitionQuery(event?.queryStringParameters);
 	if ("error" in request) return badRequest(request.error);
 
 	try {
-		const { envFor, teamFor, abaSeasons, people, index, current } = await getShared();
-		// One read per file: a mirror match, or two teams of one season, share it.
+		const data = await getShared();
 		const files = new Map<string, Promise<TeamSeasonFile>>();
-		const readSeason = async (code: string, year: number): Promise<SeasonPick | null> => {
-			const season = findTeamSeason(index, current, code, year);
-			if (!season) return null;
-			let file: TeamSeasonFile | null = current;
-			if (season.path !== null) {
-				if (!files.has(season.path)) files.set(season.path, readJson<TeamSeasonFile>(assetsBucket, season.path));
-				file = await files.get(season.path)!;
-			}
-			const team = file?.teams.find((t) => t.code === code);
-			return file && team ? { file, team } : null;
-		};
 		const [opp, visitor] = await Promise.all([
-			readSeason(request.code, request.year),
-			request.team ? readSeason(request.team.code, request.team.year) : null,
+			readSeason(data, files, request.code, request.year),
+			request.team ? readSeason(data, files, request.team.code, request.team.year) : null,
 		]);
 		if (!opp) return badRequest(`No team-season ${request.code}-${request.year}`);
 		if (request.team && !visitor) return badRequest(`No team-season ${request.team.code}-${request.team.year}`);
@@ -164,17 +204,9 @@ export const handler: Handler = async (event, context): Promise<any> => {
 			...(visitor?.team.alternates ?? []),
 		]);
 		const careers = await readCareers([...ids]);
-		const body = buildExhibition(request, opp.file, opp.team, {
-			envFor,
-			teamFor,
-			abaSeasons,
-			currentEndYear: currentSeasonEndYear(),
-			people,
-			careers,
-		}, visitor);
+		const body = buildExhibition(request, opp.file, opp.team, exhibitionData(data, careers), visitor);
 		return { statusCode: 200, body: JSON.stringify(body) };
 	} catch (err) {
-		console.error(err);
-		return { statusCode: 500, body: JSON.stringify({ error: "Failed to build the sim profiles" }) };
+		return failed(err);
 	}
 };
