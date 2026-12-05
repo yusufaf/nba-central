@@ -47,6 +47,12 @@ const router = createRouter({
             component: () => import('@/views/BoxScore.vue'),
             props: true,
         },
+        // An exhibition game between the builder's roster and a real team-season.
+        {
+            path: '/sim/game',
+            name: 'simGame',
+            component: () => import('@/views/SimGame.vue'),
+        },
         {
             path: '/news',
             name: 'news',

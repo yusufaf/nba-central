@@ -130,3 +130,29 @@ export interface GameResult {
     away: TeamResult;
     overtimes: number;
 }
+
+/** A player in the sim profiles endpoint's answer. */
+export interface SimPlayerProfile {
+    // The visitor's token (a player id or "custom"), or the opponent's player id.
+    id: string;
+    name: string | null;
+    profile: SimProfile;
+}
+
+/** GET /api/data/get-sim-profiles, mirroring apps/cdk/models/sim.ts. */
+export interface SimProfilesResponse {
+    version: 1;
+    env: SimEnv;
+    replacement: SimProfile;
+    players: SimPlayerProfile[];
+    opponent: {
+        code: string;
+        name: string;
+        league: League;
+        year: number;
+        label: string;
+        players: SimPlayerProfile[];
+        // Roster spots the stats snapshot couldn't fill.
+        missing: number;
+    };
+}

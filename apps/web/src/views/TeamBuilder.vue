@@ -78,6 +78,16 @@ import { getCurrentTeamSeason, getTeamSeasonFile, getTeamSeasonsIndex } from "@/
 import { findSeasonChoice, parseRealParam, realTeamDetails, rosterSlots, seasonChoices } from "@/utils/realTeam";
 import { toBuilderPlayer } from "@/utils/builderPlayer";
 import { parsePlayersParam, starterSlots } from "@/utils/builderLineup";
+import {
+    CUSTOM_TOKEN as SIM_CUSTOM_TOKEN,
+    DEFAULT_TEAM_NAME as SIM_DEFAULT_TEAM_NAME,
+    MAX_NAME_LENGTH as SIM_MAX_NAME_LENGTH,
+    MAX_PLAYERS as SIM_MAX_PLAYERS,
+    MIN_PLAYERS as SIM_MIN_PLAYERS,
+    randomSeed,
+    simQuery,
+} from "@/sim/exhibition";
+import { ENGINE_VERSION } from "@/sim/engine";
 import { parseAppearance } from "@/utils/appearance";
 import type { PersonAppearance, StaffAppearance } from "@/constants/appearance";
 import { track } from "@/lib/analytics";
@@ -1153,6 +1163,46 @@ const loadPlayersFromRoute = async (param: string) => {
 };
 
 const showRealTeamPicker = ref(false);
+const showOpponentPicker = ref(false);
+
+// The roster as a sim game's players: slot order, so the first five start,
+// with a custom player as a stand-in token (the sim has no stats for one).
+const simTokens = computed(() =>
+    [...selectedPlayersData.value]
+        .sort(([a], [b]) => a - b)
+        .flatMap(([, player]) => (player?.isCustom === true ? [SIM_CUSTOM_TOKEN] : player?.id ? [player.id] : []))
+        .slice(0, SIM_MAX_PLAYERS),
+);
+
+const openOpponentPicker = () => {
+    if (simTokens.value.length < SIM_MIN_PLAYERS) {
+        toast.info(`Add ${SIM_MIN_PLAYERS} players to play a game`);
+        return;
+    }
+    showOpponentPicker.value = true;
+};
+
+// A game against the picked team-season. The link carries the roster, so the
+// team doesn't have to be saved first. Coming back remounts the builder, which
+// would reload a ?real= or ?players= team from its URL and drop the edits, so
+// an unsaved team is kept as the draft first; the game page's way back opens
+// the bare builder, which restores it. A saved team reloads from the server.
+const playGame = (opp: string) => {
+    track("sim_game_started", { opp, players: simTokens.value.length });
+    if (loadedTeamUUID.value === null) {
+        draftDirty = true;
+        writeDraftNow();
+    }
+    const game = {
+        players: simTokens.value,
+        opp,
+        seed: randomSeed(),
+        court: "home" as const,
+        version: null,
+        name: teamName.value.trim().slice(0, SIM_MAX_NAME_LENGTH) || SIM_DEFAULT_TEAM_NAME,
+    };
+    router.push({ path: "/sim/game", query: simQuery(game, ENGINE_VERSION) });
+};
 
 // The picker's choice goes through the URL so the link can be shared. Picking
 // the team already in the URL changes nothing there, so it reloads directly.
@@ -1401,11 +1451,19 @@ watch(
                     @share="shareTeam"
                     @downloadCard="downloadCard"
                     @realTeam="showRealTeamPicker = true"
+                    :can-play="simTokens.length >= SIM_MIN_PLAYERS"
+                    @playGame="openOpponentPicker"
                 />
                 <RealTeamPicker
                     v-model:open="showRealTeamPicker"
                     :has-roster="selectedPlayersData.size > 0"
                     @pick="pickRealTeam"
+                />
+                <RealTeamPicker
+                    v-model:open="showOpponentPicker"
+                    mode="play"
+                    :has-roster="false"
+                    @pick="playGame"
                 />
             </div>
 
