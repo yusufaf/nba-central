@@ -1,4 +1,4 @@
-import type { GameInput, SimProfilesResponse, SimSeasonSide, SimTeam } from './types';
+import type { GameInput, SimPlayerProfile, SimProfile, SimProfilesResponse, SimSeasonSide, SimTeam } from './types';
 
 // An exhibition game as a link: /sim/game?sim=<tokens>&opp=CHI-1996&seed=..&court=home&v=1&name=..
 // or, with a real team-season on the user's side,
@@ -95,6 +95,26 @@ export const randomSeed = (): number => Math.floor(Math.random() * MAX_SEED);
  */
 export const spotId = (index: number, token: string) => `${index}-${token}`;
 
+/** A real team-season's side, each player in its roster spot. */
+export const sideTeam = (side: SimSeasonSide, replacement: SimProfile): SimTeam => ({
+    name: side.name,
+    replacement,
+    players: side.players.map((p, i) => ({
+        name: p.name ?? p.id,
+        profile: { ...p.profile, id: spotId(i, p.id) },
+    })),
+});
+
+/** The visitor's players as a team named `name`. */
+export const visitorTeam = (players: SimPlayerProfile[], replacement: SimProfile, name: string): SimTeam => ({
+    name,
+    replacement,
+    players: players.map((p, i) => ({
+        name: p.id === CUSTOM_TOKEN ? 'Custom player' : (p.name ?? p.id),
+        profile: { ...p.profile, id: spotId(i, p.id) },
+    })),
+});
+
 export interface ExhibitionTeams {
     input: Omit<GameInput, 'seed'>;
     // Which side of the game is the visitor's.
@@ -106,26 +126,11 @@ export interface ExhibitionTeams {
  * its home games in its own season; every other game is in the opponent's.
  */
 export const exhibitionInput = (response: SimProfilesResponse, game: SimQuery): ExhibitionTeams => {
-    const seasonTeam = (side: SimSeasonSide): SimTeam => ({
-        name: side.name,
-        replacement: response.replacement,
-        players: side.players.map((p, i) => ({
-            name: p.name ?? p.id,
-            profile: { ...p.profile, id: spotId(i, p.id) },
-        })),
-    });
     const real = response.team ?? null;
-    const visitor: SimTeam = real
-        ? seasonTeam(real)
-        : {
-              name: game.name,
-              replacement: response.replacement,
-              players: response.players.map((p, i) => ({
-                  name: p.id === CUSTOM_TOKEN ? 'Custom player' : (p.name ?? p.id),
-                  profile: { ...p.profile, id: spotId(i, p.id) },
-              })),
-          };
-    const opponent = seasonTeam(response.opponent);
+    const visitor = real
+        ? sideTeam(real, response.replacement)
+        : visitorTeam(response.players, response.replacement, game.name);
+    const opponent = sideTeam(response.opponent, response.replacement);
     const visitorSide = game.court === 'away' ? 'away' : 'home';
     return {
         input: {
