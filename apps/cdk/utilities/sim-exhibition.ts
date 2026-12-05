@@ -17,12 +17,30 @@ export const CURRENT_MIN_GAMES = 15;
 
 // getPlayerStats' id rule.
 const ID_PATTERN = /^[a-z0-9.'-]+$/i;
-const OPPONENT_PATTERN = /^([A-Z]{3})-(\d{4})$/;
+const TEAM_SEASON_PATTERN = /^([A-Z]{3})-(\d{4})$/;
 
 export interface TeamSeasonRef {
 	code: string;
 	year: number;
 }
+
+/** A team-season named in a link, e.g. CHI-1996, or null. */
+export const parseTeamSeason = (value: string | undefined): TeamSeasonRef | null => {
+	const match = TEAM_SEASON_PATTERN.exec(value ?? "");
+	return match ? { code: match[1], year: Number(match[2]) } : null;
+};
+
+/** The visitor's player ids, or why they were refused. */
+export const parsePlayerTokens = (value: string | undefined): string[] | { error: string } => {
+	const tokens = (value ?? "").split(",").map((t) => t.trim());
+	if (tokens.length < MIN_PLAYERS || tokens.length > MAX_PLAYERS) {
+		return { error: `players takes ${MIN_PLAYERS} to ${MAX_PLAYERS} comma-separated ids` };
+	}
+	if (tokens.some((t) => t !== CUSTOM_TOKEN && !ID_PATTERN.test(t))) {
+		return { error: "players holds an id that isn't a player id" };
+	}
+	return tokens;
+};
 
 export interface ExhibitionRequest {
 	code: string;
@@ -38,23 +56,17 @@ export interface ExhibitionRequest {
 export const parseExhibitionQuery = (
 	query: Record<string, string | undefined> | null | undefined,
 ): ExhibitionRequest | { error: string } => {
-	const opponent = OPPONENT_PATTERN.exec(query?.opp ?? "");
+	const opponent = parseTeamSeason(query?.opp);
 	if (!opponent) return { error: "opp must name a team-season, e.g. CHI-1996" };
-	const code = opponent[1];
-	const year = Number(opponent[2]);
+	const { code, year } = opponent;
 	if (query?.team !== undefined) {
 		if (query.players !== undefined) return { error: "Give players or team, not both" };
-		const team = OPPONENT_PATTERN.exec(query.team);
+		const team = parseTeamSeason(query.team);
 		if (!team) return { error: "team must name a team-season, e.g. CHI-1996" };
-		return { code, year, tokens: [], team: { code: team[1], year: Number(team[2]) } };
+		return { code, year, tokens: [], team };
 	}
-	const tokens = (query?.players ?? "").split(",").map((t) => t.trim());
-	if (tokens.length < MIN_PLAYERS || tokens.length > MAX_PLAYERS) {
-		return { error: `players takes ${MIN_PLAYERS} to ${MAX_PLAYERS} comma-separated ids` };
-	}
-	if (tokens.some((t) => t !== CUSTOM_TOKEN && !ID_PATTERN.test(t))) {
-		return { error: "players holds an id that isn't a player id" };
-	}
+	const tokens = parsePlayerTokens(query?.players);
+	if ("error" in tokens) return tokens;
 	return { code, year, tokens, team: null };
 };
 
@@ -119,16 +131,10 @@ export interface SeasonPick {
 }
 
 /**
- * Both sides of the game, ready for the engine. `visitor` is the user's side
- * when it is a real team-season too; it plays its own season.
+ * Profile builders over one snapshot: the visitor's players at their peaks,
+ * and a real team-season's roster in its own season.
  */
-export const buildExhibition = (
-	request: ExhibitionRequest,
-	file: TeamSeasonFile,
-	team: TeamSeason,
-	data: ExhibitionData,
-	visitor: SeasonPick | null = null,
-): SimProfilesResponse => {
+export const profileBuilders = (data: ExhibitionData) => {
 	const { envFor, abaSeasons, currentEndYear, people, careers } = data;
 	// team-ratings.json holds finished seasons only, so a current season
 	// borrows his teams' ratings from the season before.
@@ -146,6 +152,9 @@ export const buildExhibition = (
 		),
 	});
 
+	const visitorPlayer = (token: string): SimPlayerProfile =>
+		token === CUSTOM_TOKEN ? { id: token, name: null, profile: replacementProfile(token) } : player(token, "peak");
+
 	const seasonSide = (pick: SeasonPick): SimSeasonSide => {
 		const isCurrent = pick.file.year >= currentEndYear;
 		const roster = seasonRoster(pick.team, (id) => playedBy(careers, id, pick.file.year));
@@ -160,15 +169,27 @@ export const buildExhibition = (
 		};
 	};
 
+	return { visitorPlayer, seasonSide };
+};
+
+/**
+ * Both sides of the game, ready for the engine. `visitor` is the user's side
+ * when it is a real team-season too; it plays its own season.
+ */
+export const buildExhibition = (
+	request: ExhibitionRequest,
+	file: TeamSeasonFile,
+	team: TeamSeason,
+	data: ExhibitionData,
+	visitor: SeasonPick | null = null,
+): SimProfilesResponse => {
+	const { envFor } = data;
+	const { visitorPlayer, seasonSide } = profileBuilders(data);
 	return {
 		version: 1,
 		env: envFor(file.league, file.year),
 		replacement: replacementProfile("replacement"),
-		players: request.tokens.map((token) =>
-			token === CUSTOM_TOKEN
-				? { id: token, name: null, profile: replacementProfile(token) }
-				: player(token, "peak"),
-		),
+		players: request.tokens.map(visitorPlayer),
 		opponent: seasonSide({ file, team }),
 		...(visitor ? { team: { ...seasonSide(visitor), env: envFor(visitor.file.league, visitor.file.year) } } : {}),
 	};

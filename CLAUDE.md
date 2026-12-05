@@ -120,7 +120,11 @@ Entry point: `bin/team-builder-cdk.ts` loads env vars from dotenv.
   for players the stats snapshot lacks), measured against the opponent's
   season. `team=GSW-2016` in place of `players=` makes the user's side a
   real team-season too, in its own season; the response then carries that
-  season's env as well, for its home games (both given is a 400). It reads
+  season's env as well, for its home games (both given is a 400).
+  `season=CHI-1996&players=..` in place of `opp=` returns a whole season:
+  every other team of that season in its own season and the visitor's
+  players in CHI's place, all measured against that season (with `opp` or
+  `team` it is a 400). It reads
   the private `sim/*` files, `players.json`, the team-season files and the
   snapshot, and sends only those seasons' baseline rates and each player's
   indices. The dev stage has none of that data, so a PR
