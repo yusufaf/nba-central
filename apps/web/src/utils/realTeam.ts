@@ -13,6 +13,9 @@ import type {
     TeamSeasonsIndexTeam,
 } from "@/models/teamSeasons";
 import { backfillArena } from "@/utils/arenaDetails";
+import { findLogo } from "@/utils/historicalLogoUrl";
+
+export { findLogo };
 
 const coaches = coachesData as (Coach & { href: string })[];
 const execs = execsData as (GM & { href: string })[];
@@ -114,10 +117,6 @@ export const rosterSlots = (team: TeamSeason, known: Set<string>): Map<number, s
 const logoFranchise = new Map(historicalLogos.map((row) => [row.team, row.franchise]));
 // Mirrors FRANCHISE_OVERRIDES in apps/cdk/utilities/team-seasons.ts.
 const franchiseOf = (code: string) => (code === "NYN" ? "NJN" : logoFranchise.get(code) ?? code);
-
-/** The team-season's logo era from historicalLogos.json. */
-export const findLogo = (code: string, year: number): string =>
-    historicalLogos.find((row) => row.team === code && row.startYear <= year && year <= row.endYear)?.logo ?? "";
 
 /**
  * The season's home/road jersey, else any of its jerseys. Matched on the
