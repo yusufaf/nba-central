@@ -176,25 +176,32 @@ export interface SimPlayerProfile {
 	profile: SimProfile;
 }
 
+/** A real team-season's side of an exhibition game, in its own season. */
+export interface SimSeasonSide {
+	code: string;
+	name: string;
+	league: League;
+	year: number;
+	label: string;
+	// Roster order, alternates already swapped in.
+	players: SimPlayerProfile[];
+	// Roster spots with no career in the snapshot even after alternates,
+	// which play at replacement level.
+	missing: number;
+}
+
 /** GET /api/data/get-sim-profiles: both sides of an exhibition game. */
 export interface SimProfilesResponse {
 	version: 1;
-	// The host season's environment: the opponent's season, or for the
-	// current season, the league's latest finished one.
+	// The opponent's season environment, or for the current season, the
+	// league's latest finished one. It hosts every game but a real team
+	// side's home game.
 	env: SimEnv;
 	replacement: SimProfile;
-	// The visitor's, in the order asked for.
+	// The visitor's, in the order asked for; empty when `team` is set.
 	players: SimPlayerProfile[];
-	opponent: {
-		code: string;
-		name: string;
-		league: League;
-		year: number;
-		label: string;
-		// Roster order, alternates already swapped in.
-		players: SimPlayerProfile[];
-		// Roster spots with no career in the snapshot even after alternates,
-		// which play at replacement level.
-		missing: number;
-	};
+	opponent: SimSeasonSide;
+	// The user's side as a real team-season, when asked for with team=
+	// instead of players=. Its env hosts the game when it plays at home.
+	team?: SimSeasonSide & { env: SimEnv };
 }

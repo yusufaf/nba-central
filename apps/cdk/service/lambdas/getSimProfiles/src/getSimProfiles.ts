@@ -9,16 +9,19 @@ import { buildSimEnvs, envResolver, teamRatingsResolver } from "utilities/sim-pr
 import {
 	buildExhibition,
 	CUSTOM_TOKEN,
-	findOpponentSeason,
+	findTeamSeason,
 	parseExhibitionQuery,
 	type ExhibitionData,
+	type SeasonPick,
 } from "utilities/sim-exhibition";
 import { CURRENT_TEAM_SEASON_KEY, TEAM_SEASONS_INDEX_KEY, teamSeasonKey } from "utilities/live-data";
 import { currentSeasonEndYear } from "utilities/season";
 
 // Both sides of an exhibition game as sim profiles: the visitor's players at
-// their peaks, and a real team-season's roster in that season, all measured
-// against the opponent's season. The sim files stay in the private bucket;
+// their peaks, or a second real team-season's roster in its own season, and
+// the opponent's roster in its season. The visitor's players are measured
+// against the opponent's season; a real visitor's season env ships too, for
+// its home games. The sim files stay in the private bucket;
 // only one season's baseline rates and each player's indices leave.
 // Refusals are 400, never 403/404, which CloudFront turns into index.html.
 
@@ -131,27 +134,44 @@ export const handler: Handler = async (event, context): Promise<any> => {
 
 	try {
 		const { envFor, teamFor, abaSeasons, people, index, current } = await getShared();
-		const season = findOpponentSeason(index, current, request.code, request.year);
-		const file = season && (season.path === null ? current : await readJson<TeamSeasonFile>(assetsBucket, season.path));
-		const team = file?.teams.find((t) => t.code === request.code);
-		if (!file || !team) return badRequest(`No team-season ${request.code}-${request.year}`);
+		// One read per file: a mirror match, or two teams of one season, share it.
+		const files = new Map<string, Promise<TeamSeasonFile>>();
+		const readSeason = async (code: string, year: number): Promise<SeasonPick | null> => {
+			const season = findTeamSeason(index, current, code, year);
+			if (!season) return null;
+			let file: TeamSeasonFile | null = current;
+			if (season.path !== null) {
+				if (!files.has(season.path)) files.set(season.path, readJson<TeamSeasonFile>(assetsBucket, season.path));
+				file = await files.get(season.path)!;
+			}
+			const team = file?.teams.find((t) => t.code === code);
+			return file && team ? { file, team } : null;
+		};
+		const [opp, visitor] = await Promise.all([
+			readSeason(request.code, request.year),
+			request.team ? readSeason(request.team.code, request.team.year) : null,
+		]);
+		if (!opp) return badRequest(`No team-season ${request.code}-${request.year}`);
+		if (request.team && !visitor) return badRequest(`No team-season ${request.team.code}-${request.team.year}`);
 
 		// One key per player: DynamoDB refuses a batch that names one twice, and
-		// the visitor's team can share players with the opponent.
+		// the two sides can share players.
 		const ids = new Set([
 			...request.tokens.filter((t) => t !== CUSTOM_TOKEN),
-			...team.roster,
-			...team.alternates,
+			...opp.team.roster,
+			...opp.team.alternates,
+			...(visitor?.team.roster ?? []),
+			...(visitor?.team.alternates ?? []),
 		]);
 		const careers = await readCareers([...ids]);
-		const body = buildExhibition(request, file, team, {
+		const body = buildExhibition(request, opp.file, opp.team, {
 			envFor,
 			teamFor,
 			abaSeasons,
 			currentEndYear: currentSeasonEndYear(),
 			people,
 			careers,
-		});
+		}, visitor);
 		return { statusCode: 200, body: JSON.stringify(body) };
 	} catch (err) {
 		console.error(err);

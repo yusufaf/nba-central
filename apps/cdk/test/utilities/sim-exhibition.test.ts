@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
 	buildExhibition,
 	CURRENT_MIN_GAMES,
-	findOpponentSeason,
-	opponentRoster,
+	findTeamSeason,
+	seasonRoster,
 	parseExhibitionQuery,
 	type ExhibitionData,
 } from "../../utilities/sim-exhibition";
@@ -88,6 +88,16 @@ describe("parseExhibitionQuery", () => {
 			code: "CHI",
 			year: 1996,
 			tokens: ["a01", "b01", "c01", "d01", "e01", "custom", "a01"],
+			team: null,
+		});
+	});
+
+	it("reads a team-season for the user's side instead of players", () => {
+		expect(parseExhibitionQuery({ opp: "GSW-2016", team: "CHI-1996" })).toEqual({
+			code: "GSW",
+			year: 2016,
+			tokens: [],
+			team: { code: "CHI", year: 1996 },
 		});
 	});
 
@@ -99,6 +109,9 @@ describe("parseExhibitionQuery", () => {
 		[{ opp: "CHI-1996", players: Array.from({ length: 16 }, (_, i) => `p${i}`).join(",") }],
 		[{ opp: "CHI-1996", players: "a01,b01,c01,d01,<script>" }],
 		[{ opp: "CHI-1996", players: "a01,b01,c01,d01," }],
+		[{ opp: "CHI-1996", team: "chi-1996" }],
+		[{ opp: "CHI-1996", team: "CHI-96" }],
+		[{ opp: "CHI-1996", team: "CHI-1996", players: five }],
 	])("refuses %j", (query) => {
 		expect(parseExhibitionQuery(query)).toHaveProperty("error");
 	});
@@ -108,7 +121,7 @@ describe("parseExhibitionQuery", () => {
 	});
 });
 
-describe("findOpponentSeason", () => {
+describe("findTeamSeason", () => {
 	const index: TeamSeasonsIndex = {
 		version: 1,
 		generatedAt: "",
@@ -120,30 +133,30 @@ describe("findOpponentSeason", () => {
 	};
 
 	it("finds a finished season in whichever league has the code", () => {
-		expect(findOpponentSeason(index, null, "INA", 1975)).toEqual({ path: "team-seasons/ABA-1975.json" });
-		expect(findOpponentSeason(index, null, "BOS", 1975)).toEqual({ path: "team-seasons/NBA-1975.json" });
+		expect(findTeamSeason(index, null, "INA", 1975)).toEqual({ path: "team-seasons/ABA-1975.json" });
+		expect(findTeamSeason(index, null, "BOS", 1975)).toEqual({ path: "team-seasons/NBA-1975.json" });
 	});
 
 	it("falls back to the current season's file", () => {
 		const current = seasonFile(2027, [team("SAS", [])]);
-		expect(findOpponentSeason(index, current, "SAS", 2027)).toEqual({ path: null });
+		expect(findTeamSeason(index, current, "SAS", 2027)).toEqual({ path: null });
 	});
 
 	it("prefers the finished file when current.json still holds that season", () => {
 		const current = seasonFile(2026, [team("SAS", [])]);
-		expect(findOpponentSeason(index, current, "SAS", 2026)).toEqual({ path: "team-seasons/NBA-2026.json" });
+		expect(findTeamSeason(index, current, "SAS", 2026)).toEqual({ path: "team-seasons/NBA-2026.json" });
 	});
 
 	it("finds nothing for an unknown team-season", () => {
-		expect(findOpponentSeason(index, null, "XYZ", 1996)).toBeNull();
-		expect(findOpponentSeason(index, seasonFile(2027, [team("SAS", [])]), "SAS", 2028)).toBeNull();
+		expect(findTeamSeason(index, null, "XYZ", 1996)).toBeNull();
+		expect(findTeamSeason(index, seasonFile(2027, [team("SAS", [])]), "SAS", 2028)).toBeNull();
 	});
 });
 
-describe("opponentRoster", () => {
+describe("seasonRoster", () => {
 	it("swaps the next alternate in for a player with no career, and counts a spot nobody fills", () => {
 		const known = new Set(["a", "c", "x"]);
-		const roster = opponentRoster(team("T", ["a", "b", "c", "d"], ["a", "y", "x"]), (id) => known.has(id));
+		const roster = seasonRoster(team("T", ["a", "b", "c", "d"], ["a", "y", "x"]), (id) => known.has(id));
 		expect(roster).toEqual({ ids: ["a", "x", "c"], missing: 1 });
 	});
 });
@@ -234,5 +247,51 @@ describe("buildExhibition", () => {
 		expect(text).not.toContain("vet");
 		// No career line leaves, only indices.
 		expect(text).not.toMatch(/"(games_played|fgm|turnover)":/);
+	});
+
+	it("plays two real team-seasons, each in its own season", () => {
+		const home = seasonFile(1996, [team("CHI", ["star"])]);
+		const away = seasonFile(2026, [team("SAS", ["vet"])]);
+		const body = buildExhibition(
+			{ code: "SAS", year: 2026, tokens: [], team: { code: "CHI", year: 1996 } },
+			away,
+			away.teams[0],
+			data,
+			{ file: home, team: home.teams[0] },
+		);
+		expect(body.players).toEqual([]);
+		expect(body.env).toMatchObject({ league: "NBA", year: 2026 });
+		expect(body.team).toMatchObject({ code: "CHI", year: 1996, label: "1995-96", missing: 0 });
+		expect(body.team?.env).toEqual(data.envFor("NBA", 1996));
+		expect(body.team?.players[0].profile.season).toEqual({ league: "NBA", year: 1996 });
+		expect(body.opponent.players[0].profile.season).toEqual({ league: "NBA", year: 2026 });
+		expect(Object.keys(body).sort()).toEqual(["env", "opponent", "players", "replacement", "team", "version"]);
+	});
+
+	it("plays a mirror match", () => {
+		const file = seasonFile(1996, [team("CHI", ["star"])]);
+		const body = buildExhibition(
+			{ code: "CHI", year: 1996, tokens: [], team: { code: "CHI", year: 1996 } },
+			file,
+			file.teams[0],
+			data,
+			{ file, team: file.teams[0] },
+		);
+		expect(body.team?.players.map((p) => p.id)).toEqual(body.opponent.players.map((p) => p.id));
+		expect(body.team?.env).toEqual(body.env);
+	});
+
+	it("measures a current-season team side against the latest finished season", () => {
+		const home = seasonFile(2027, [team("SAS", ["vet"])]);
+		const away = seasonFile(1996, [team("CHI", ["star"])]);
+		const body = buildExhibition(
+			{ code: "CHI", year: 1996, tokens: [], team: { code: "SAS", year: 2027 } },
+			away,
+			away.teams[0],
+			data,
+			{ file: home, team: home.teams[0] },
+		);
+		expect(body.team?.env).toMatchObject({ league: "NBA", year: 2026 });
+		expect(body.team?.players[0].profile.season).toEqual({ league: "NBA", year: 2026 });
 	});
 });
