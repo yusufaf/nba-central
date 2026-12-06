@@ -28,12 +28,12 @@ import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { BatchGetCommand, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { run, sleep } from "./lib/refresh";
-import { LEAGUE_ENV_KEY } from "./lib/leagueEnv";
 import { TEAM_RATINGS_KEY } from "./lib/teamRatings";
 import {
 	buildProfile,
 	buildSimEnvs,
 	envResolver,
+	LEAGUE_ENV_KEY,
 	replacementProfile,
 	teamRatingsResolver,
 } from "../utilities/sim-profiles";

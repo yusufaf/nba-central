@@ -5,7 +5,7 @@ import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import type { LeagueEnvFile, TeamRatingsFile } from "models/sim";
 import type { TeamSeasonFile, TeamSeasonsIndex } from "models/team-seasons";
 import { PLAYER_STATS_PK, PlayerStatsItem, SeasonStats, servableStats } from "utilities/player-stats";
-import { buildSimEnvs, envResolver, teamRatingsResolver } from "utilities/sim-profiles";
+import { buildSimEnvs, envResolver, LEAGUE_ENV_KEY, teamRatingsResolver } from "utilities/sim-profiles";
 import { buildSeason, parseSeasonQuery, seasonCareerIds } from "utilities/sim-season";
 import {
 	buildExhibition,
@@ -60,7 +60,7 @@ interface Shared {
 
 const loadShared = async (): Promise<Shared> => {
 	const [leagueEnv, ratings, players, index, current, abaFiles] = await Promise.all([
-		readJson<LeagueEnvFile>(staticDataBucket, "sim/league-env.json"),
+		readJson<LeagueEnvFile>(staticDataBucket, LEAGUE_ENV_KEY),
 		readJson<TeamRatingsFile>(staticDataBucket, "sim/team-ratings.json"),
 		readJson<{ data: { id: string; first_name?: string; last_name?: string; position?: string }[] }>(
 			staticDataBucket,

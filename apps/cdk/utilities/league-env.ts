@@ -1,20 +1,17 @@
 /**
  * Parser and checks for the league-env dataset: one row of per-team-game
  * averages per league season, from Basketball-Reference's League Averages
- * pages. Used by refresh-league-env.ts.
+ * pages. Used by refresh-league-env.ts and setPlayersData.
  *
  * The NBA page also lists the BAA's three seasons. The ABA has its own page.
  */
 import * as cheerio from "cheerio";
-import type { League, LeagueEnvFile, LeagueSeasonAverages } from "../../models/sim";
+import type { League, LeagueEnvFile, LeagueSeasonAverages } from "../models/sim";
 
-export const LEAGUE_ENV_KEY = "sim/league-env.json";
+export const NBA_LEAGUE_AVERAGES_PATH = "/leagues/NBA_stats_per_game.html";
 
 /** League Averages page paths, relative to the Basketball-Reference origin. */
-export const LEAGUE_AVERAGES_PATHS = [
-	"/leagues/NBA_stats_per_game.html",
-	"/leagues/ABA_stats_per_game.html",
-];
+export const LEAGUE_AVERAGES_PATHS = [NBA_LEAGUE_AVERAGES_PATH, "/leagues/ABA_stats_per_game.html"];
 
 const LEAGUES: ReadonlySet<string> = new Set<League>(["NBA", "BAA", "ABA"]);
 
@@ -26,25 +23,38 @@ const cellNumber = (text: string): number | null => {
 	return trimmed === "" ? null : Number(trimmed);
 };
 
+interface SeasonRow {
+	league: League;
+	year: number;
+	cell: (stat: string) => string;
+}
+
 /**
- * Parses `table#stats-Regular-Season`. Repeated header rows and any row
- * without a league and a season link are skipped.
+ * The season rows of `table#stats-Regular-Season`. Repeated header rows and
+ * any row without a league and a season link are skipped.
  */
-export const parseLeagueAverages = (body: string): LeagueSeasonAverages[] => {
+const seasonRows = (body: string): SeasonRow[] => {
 	const $ = cheerio.load(body);
-	const rows: LeagueSeasonAverages[] = [];
+	const rows: SeasonRow[] = [];
 	for (const tr of $("table#stats-Regular-Season > tbody > tr")) {
 		const row = $(tr);
 		if (row.hasClass("thead")) continue;
-		const text = (stat: string) => row.find(`[data-stat="${stat}"]`).first().text();
-		const league = text("lg_id").trim();
+		const cell = (stat: string) => row.find(`[data-stat="${stat}"]`).first().text();
+		const league = cell("lg_id").trim();
 		// The season cell reads "1995-96"; its link carries the end year.
 		const href = row.find('[data-stat="season"] a').attr("href") ?? "";
 		const year = Number(href.match(/_(\d{4})\.html$/)?.[1]);
 		if (!LEAGUES.has(league) || !Number.isInteger(year)) continue;
-		const n = (stat: string) => cellNumber(text(stat));
-		rows.push({
-			league: league as League,
+		rows.push({ league: league as League, year, cell });
+	}
+	return rows;
+};
+
+export const parseLeagueAverages = (body: string): LeagueSeasonAverages[] =>
+	seasonRows(body).map(({ league, year, cell }) => {
+		const n = (stat: string) => cellNumber(cell(stat));
+		return {
+			league,
 			year,
 			mp: n("mp_per_g"),
 			// Required columns stay null here when blank, and fail validation.
@@ -64,10 +74,8 @@ export const parseLeagueAverages = (body: string): LeagueSeasonAverages[] => {
 			pf: n("pf_per_g"),
 			pts: n("pts_per_g") as number,
 			pace: n("pace"),
-		});
-	}
-	return rows;
-};
+		};
+	});
 
 const REQUIRED = ["fg", "fga", "ft", "fta", "pts"] as const;
 const OPTIONAL = [
@@ -109,6 +117,35 @@ const dropPartial = (row: LeagueSeasonAverages): LeagueSeasonAverages => {
 	return out;
 };
 
+/** Every value check on one season's row; each message starts `League-year:`. */
+export const rowProblems = (row: LeagueSeasonAverages): string[] => {
+	const id = `${row.league}-${row.year}`;
+	const problems: string[] = [];
+	for (const field of REQUIRED) {
+		if (typeof row[field] !== "number" || !Number.isFinite(row[field])) {
+			problems.push(`${id}: ${field} is ${row[field]}`);
+		}
+	}
+	for (const field of OPTIONAL) {
+		const value = row[field];
+		if (value !== null && (!Number.isFinite(value) || value < 0)) {
+			problems.push(`${id}: ${field} is ${value}`);
+		}
+	}
+	for (const [field, [min, max]] of Object.entries(RANGES)) {
+		const value = row[field as keyof LeagueSeasonAverages];
+		if (typeof value === "number" && (value < min || value > max)) {
+			problems.push(`${id}: ${field} ${value} is outside ${min}-${max}`);
+		}
+	}
+	if (row.fg > row.fga || row.ft > row.fta) problems.push(`${id}: more makes than attempts`);
+	if ((row.fg3 === null) !== (row.fg3a === null)) problems.push(`${id}: 3P and 3PA disagree`);
+	if (row.fg3 !== null && row.fg3a !== null && (row.fg3 > row.fg3a || row.fg3a > row.fga)) {
+		problems.push(`${id}: 3-point columns don't fit inside the field goals`);
+	}
+	return problems;
+};
+
 /** Every season the file must hold once: BAA 1947-49, NBA since, ABA 1968-76. */
 const expectedSeasons = (lastFinishedYear: number): string[] => {
 	const ids: string[] = [];
@@ -137,28 +174,7 @@ export const buildLeagueEnvFile = (
 	for (const row of finished) {
 		const id = `${row.league}-${row.year}`;
 		seen.set(id, (seen.get(id) ?? 0) + 1);
-		for (const field of REQUIRED) {
-			if (typeof row[field] !== "number" || !Number.isFinite(row[field])) {
-				problems.push(`${id}: ${field} is ${row[field]}`);
-			}
-		}
-		for (const field of OPTIONAL) {
-			const value = row[field];
-			if (value !== null && (!Number.isFinite(value) || value < 0)) {
-				problems.push(`${id}: ${field} is ${value}`);
-			}
-		}
-		for (const [field, [min, max]] of Object.entries(RANGES)) {
-			const value = row[field as keyof LeagueSeasonAverages];
-			if (typeof value === "number" && (value < min || value > max)) {
-				problems.push(`${id}: ${field} ${value} is outside ${min}-${max}`);
-			}
-		}
-		if (row.fg > row.fga || row.ft > row.fta) problems.push(`${id}: more makes than attempts`);
-		if ((row.fg3 === null) !== (row.fg3a === null)) problems.push(`${id}: 3P and 3PA disagree`);
-		if (row.fg3 !== null && row.fg3a !== null && (row.fg3 > row.fg3a || row.fg3a > row.fga)) {
-			problems.push(`${id}: 3-point columns don't fit inside the field goals`);
-		}
+		problems.push(...rowProblems(row));
 	}
 	const expected = new Set(expectedSeasons(lastFinishedYear));
 	for (const id of expected) {
