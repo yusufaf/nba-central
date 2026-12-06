@@ -2,10 +2,17 @@ import { Handler } from "aws-lambda";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { BatchGetCommand, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import type { LeagueEnvFile, TeamRatingsFile } from "models/sim";
+import type { CurrentLeagueEnvFile, LeagueEnvFile, TeamRatingsFile } from "models/sim";
 import type { TeamSeasonFile, TeamSeasonsIndex } from "models/team-seasons";
 import { PLAYER_STATS_PK, PlayerStatsItem, SeasonStats, servableStats } from "utilities/player-stats";
-import { buildSimEnvs, envResolver, LEAGUE_ENV_KEY, teamRatingsResolver } from "utilities/sim-profiles";
+import {
+	buildSimEnvs,
+	CURRENT_LEAGUE_ENV_KEY,
+	envResolver,
+	LEAGUE_ENV_KEY,
+	qualifyingCurrentRow,
+	teamRatingsResolver,
+} from "utilities/sim-profiles";
 import { buildSeason, parseSeasonQuery, seasonCareerIds } from "utilities/sim-season";
 import {
 	buildExhibition,
@@ -24,8 +31,11 @@ import { currentSeasonEndYear } from "utilities/season";
 // against the opponent's season; a real visitor's season env ships too, for
 // its home games. With season= instead of opp=, every other team of that
 // season in its own season, the visitor's players in the named team's place,
-// all measured against that season. The sim files stay in the private bucket;
-// only one season's baseline rates and each player's indices leave.
+// all measured against that season. A current season is measured against its
+// own averages so far once they have CURRENT_ENV_MIN_GAMES league games, and
+// before that against the latest finished season. The sim files stay in the
+// private bucket; only one season's baseline rates and each player's indices
+// leave.
 // Refusals are 400, never 403/404, which CloudFront turns into index.html.
 
 const { MAIN_TABLE_NAME = "", staticDataBucket = "", assetsBucket = "" } = process.env;
@@ -49,6 +59,25 @@ const readJsonIfAny = <T>(bucket: string, key: string): Promise<T | null> =>
 		throw err;
 	});
 
+// Optional input: anything wrong with it only costs the current season its own env.
+const readCurrentEnv = (): Promise<CurrentLeagueEnvFile | null> =>
+	readJsonIfAny<CurrentLeagueEnvFile>(staticDataBucket, CURRENT_LEAGUE_ENV_KEY).catch((err) => {
+		console.error(`Ignoring ${CURRENT_LEAGUE_ENV_KEY}`, err);
+		return null;
+	});
+
+// Both calls sit inside the try: a throw here would reject loadShared and fail
+// every request until the file changed.
+const simEnvs = (finished: LeagueEnvFile, current: CurrentLeagueEnvFile | null) => {
+	try {
+		const row = qualifyingCurrentRow(current, finished);
+		if (row) return buildSimEnvs(finished, row);
+	} catch (err) {
+		console.error("Ignoring the current league env", err);
+	}
+	return buildSimEnvs(finished);
+};
+
 interface Shared {
 	envFor: ExhibitionData["envFor"];
 	teamFor: ExhibitionData["teamFor"];
@@ -59,8 +88,9 @@ interface Shared {
 }
 
 const loadShared = async (): Promise<Shared> => {
-	const [leagueEnv, ratings, players, index, current, abaFiles] = await Promise.all([
+	const [leagueEnv, currentEnv, ratings, players, index, current, abaFiles] = await Promise.all([
 		readJson<LeagueEnvFile>(staticDataBucket, LEAGUE_ENV_KEY),
+		readCurrentEnv(),
 		readJson<TeamRatingsFile>(staticDataBucket, "sim/team-ratings.json"),
 		readJson<{ data: { id: string; first_name?: string; last_name?: string; position?: string }[] }>(
 			staticDataBucket,
@@ -81,7 +111,7 @@ const loadShared = async (): Promise<Shared> => {
 		]),
 	);
 	return {
-		envFor: envResolver(buildSimEnvs(leagueEnv)),
+		envFor: envResolver(simEnvs(leagueEnv, currentEnv)),
 		teamFor: teamRatingsResolver(ratings),
 		abaSeasons,
 		people,
@@ -90,8 +120,8 @@ const loadShared = async (): Promise<Shared> => {
 	};
 };
 
-// Held in the warm container: the files change once a season (players.json
-// and current.json weekly).
+// Held in the warm container: the files change once a season (players.json,
+// current.json and league-env-current.json weekly).
 let shared: { at: number; value: Promise<Shared> } | null = null;
 const getShared = () => {
 	if (!shared || Date.now() - shared.at > CACHE_TTL_MS) {

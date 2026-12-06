@@ -8,7 +8,10 @@
  *
  * Run it once a season ends, like refresh-team-seasons. A season counts as
  * finished from the Oct 1 rollover (utilities/season.ts), so a run between
- * the Finals and October leaves the season just played out. The file stays in the
+ * the Finals and October leaves the season just played out. Run it in
+ * October, before opening night: until then the season just played is
+ * still served from setPlayersData's sim/league-env-current.json, which the
+ * new season's first games replace. The file stays in the
  * private bucket: Basketball-Reference's Data Use page asks that its data not
  * feed other sites, so the sim endpoint serves only numbers derived from it,
  * and nothing is written into the repo.

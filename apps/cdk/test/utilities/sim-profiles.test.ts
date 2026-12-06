@@ -3,6 +3,7 @@ import {
 	applyIndex,
 	buildProfile,
 	buildSimEnvs,
+	CURRENT_ENV_MIN_GAMES,
 	careerSeasons,
 	envResolver,
 	INDEX_KIND,
@@ -10,6 +11,7 @@ import {
 	PLAYER_STAT_FIRST_SEASON,
 	pickPeakSeason,
 	profileFromSeason,
+	qualifyingCurrentRow,
 	REPLACEMENT_INDICES,
 	teamGame,
 	teamRatingsResolver,
@@ -17,7 +19,14 @@ import {
 	type CareerSeason,
 } from "../../utilities/sim-profiles";
 import type { SeasonStats } from "../../utilities/player-stats";
-import type { IndexStat, League, LeagueEnvFile, LeagueSeasonAverages, SimEnv } from "../../models/sim";
+import type {
+	CurrentLeagueEnvFile,
+	IndexStat,
+	League,
+	LeagueEnvFile,
+	LeagueSeasonAverages,
+	SimEnv,
+} from "../../models/sim";
 
 // Synthetic league seasons, roughly the shape of each era. Not copied from
 // any source.
@@ -408,5 +417,69 @@ describe("review fixes", () => {
 	it("refuses a season whose baselines can't be odds", () => {
 		const broken: LeagueEnvFile = { ...file, seasons: [season("NBA", 2016, { fg3a: 84, fg3: 38 })] };
 		expect(() => buildSimEnvs(broken)).toThrow("NBA-2016 has a probability outside 0-1");
+	});
+});
+
+describe("the current season's env", () => {
+	const row2027 = season("NBA", 2027, { pace: 99.5, fg3a: 38, fg3: 13.6 });
+	const currentFile = (over: Partial<CurrentLeagueEnvFile> = {}): CurrentLeagueEnvFile => ({
+		version: 1,
+		generatedAt: "2026-12-07T10:14:00.000Z",
+		games: CURRENT_ENV_MIN_GAMES,
+		season: row2027,
+		...over,
+	});
+
+	describe("qualifyingCurrentRow", () => {
+		it("is null without a file", () => {
+			expect(qualifyingCurrentRow(null, file)).toBeNull();
+		});
+
+		it.each([
+			["a null season", { season: null }],
+			["no season", { season: undefined }],
+			["a games count that isn't a number", { games: "300" }],
+			["another version", { version: 2 }],
+			["another league", { season: { ...row2027, league: "ABA" } }],
+			["a season with no year", { season: { ...row2027, year: undefined } }],
+		])("is null for a file with %s", (_, over) => {
+			expect(qualifyingCurrentRow({ ...currentFile(), ...over } as unknown as CurrentLeagueEnvFile, file)).toBeNull();
+		});
+
+		it("is null below CURRENT_ENV_MIN_GAMES", () => {
+			expect(qualifyingCurrentRow(currentFile({ games: CURRENT_ENV_MIN_GAMES - 1 }), file)).toBeNull();
+		});
+
+		it("is the row at CURRENT_ENV_MIN_GAMES", () => {
+			expect(qualifyingCurrentRow(currentFile(), file)).toBe(row2027);
+		});
+
+		it("is null once the finished file holds that season", () => {
+			expect(qualifyingCurrentRow(currentFile({ season: season("NBA", 2016) }), file)).toBeNull();
+		});
+	});
+
+	describe("buildSimEnvs with a current row", () => {
+		const withCurrent = buildSimEnvs(file, row2027);
+
+		it("adds the current season's env", () => {
+			expect(withCurrent.get("NBA-2027")).toMatchObject({ league: "NBA", year: 2027, pace: 99.5, imputed: false });
+		});
+
+		it("leaves every finished env as it was", () => {
+			for (const [key, finished] of envs) expect(withCurrent.get(key)).toEqual(finished);
+			expect(withCurrent.size).toBe(envs.size + 1);
+		});
+
+		it("still throws on an unusable current row", () => {
+			expect(() => buildSimEnvs(file, { ...row2027, ft: 30, fta: 23 })).toThrow("NBA-2027");
+		});
+
+		it("resolves the current season to its own env, and a later one to it as the latest", () => {
+			const resolve = envResolver(withCurrent);
+			expect(resolve("NBA", 2027).year).toBe(2027);
+			expect(resolve("NBA", 2028).year).toBe(2027);
+			expect(envResolver(envs)("NBA", 2027).year).toBe(2016);
+		});
 	});
 });

@@ -124,7 +124,13 @@ Entry point: `bin/team-builder-cdk.ts` loads env vars from dotenv.
   `season=CHI-1996&players=..` in place of `opp=` returns a whole season:
   every other team of that season in its own season and the visitor's
   players in CHI's place, all measured against that season (with `opp` or
-  `team` it is a 400). It reads
+  `team` it is a 400). A current season is measured against its own
+  averages so far (`sim/league-env-current.json`) once they have 150 league
+  games, about three weeks in, and before that against the latest finished
+  season. A finished season with no row in `sim/league-env.json` yet keeps
+  its row in the current file only until the next season's first games
+  replace it, so run `refresh-league-env` in October, before opening night.
+  It reads
   the private `sim/*` files, `players.json`, the team-season files and the
   snapshot, and sends only those seasons' baseline rates and each player's
   indices. The dev stage has none of that data, so a PR
@@ -164,7 +170,11 @@ Entry point: `bin/team-builder-cdk.ts` loads env vars from dotenv.
   `players.json` it writes the current season's team rosters to
   `live/team-seasons/current.json` in the assets bucket (3 more BBRef pages:
   `headshots.json` says who is on each roster, the season's per-game page
-  orders them); a failure there only keeps the previous file. `setPlayersData`
+  orders them); a failure there only keeps the previous file. Then it writes
+  the current season's league averages so far to
+  `sim/league-env-current.json` in static-data (one more BBRef page, the NBA
+  League Averages page), for the game sim; a failure there also keeps the
+  previous file. `setPlayersData`
   runs Mondays 10:14 UTC, in the gap between two snapshot runs; test-invoke
   it by hand only between :13 and :19 (or :33-:39, :53-:59), since it takes
   no lock
@@ -363,7 +373,10 @@ Partition key patterns use UUIDs (userUUID#..., teamUUID#...).
   by `publishCapFive`) and the game sim's league averages
   (`sim/league-env.json`, `refresh-league-env`) and team records and ratings
   (`sim/team-ratings.json`, `refresh-team-ratings`, after
-  `refresh-team-seasons`), each run by hand once a season ends. Those files
+  `refresh-team-seasons`), each run by hand once a season ends, and the
+  current season's league averages so far (`sim/league-env-current.json`,
+  `setPlayersData`, weekly; one season, replaced each Monday once that
+  season has games). Those files
   stay private: the sim serves only numbers derived from them, per
   Basketball-Reference's Data Use page
 
