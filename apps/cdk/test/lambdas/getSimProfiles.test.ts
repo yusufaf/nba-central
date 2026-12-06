@@ -22,6 +22,7 @@ process.env.staticDataBucket = "static";
 process.env.assetsBucket = "assets";
 
 const { handler } = await import("lambdas/getSimProfiles/src/getSimProfiles");
+const { currentSeasonEndYear } = await import("utilities/season");
 
 // Synthetic files in the shapes the Lambda reads.
 const average = (year: number) => ({
@@ -137,7 +138,8 @@ beforeEach(() => {
 	s3Send.mockImplementation(async (command) => {
 		const file = files[`${command.input.Bucket}/${command.input.Key}`];
 		if (!file) throw noSuchKey();
-		return { Body: { transformToString: async () => JSON.stringify(file) } };
+		// A string is served as is, so a test can serve a file that isn't JSON.
+		return { Body: { transformToString: async () => (typeof file === "string" ? file : JSON.stringify(file)) } };
 	});
 	send.mockImplementation(async (command) => {
 		const keys: { SK: string }[] = command.input.RequestItems["main-table"].Keys;
@@ -262,5 +264,101 @@ describe("getSimProfiles season mode", () => {
 		const { status, body } = await call(query);
 		expect(status).toBe(400);
 		expect(body.error).toContain(error);
+	});
+});
+
+describe("getSimProfiles current season", () => {
+	const Y = currentSeasonEndYear();
+	const CURRENT_TEAMS = "assets/live/team-seasons/current.json";
+	const CURRENT_ENV = "static/sim/league-env-current.json";
+	const players = "aa01,bb01,custom,dd01,ee01";
+	const currentEnv = (games: number, over: Record<string, unknown> = {}) => ({
+		version: 1,
+		generatedAt: "",
+		games,
+		season: { ...average(Y), pace: 101, ...over },
+	});
+
+	// The shared files are cached in the warm module, so each test loads a fresh one.
+	let fresh: typeof handler;
+	const callFresh = async (queryStringParameters: Record<string, string>) => {
+		const res = await fresh({ queryStringParameters } as any, {} as any, () => {});
+		return { status: res.statusCode, body: JSON.parse(res.body) };
+	};
+
+	beforeEach(async () => {
+		files[CURRENT_TEAMS] = {
+			version: 1,
+			league: "NBA",
+			year: Y,
+			label: "current",
+			generatedAt: "",
+			teams: [{ code: "SAS", franchise: "SAS", name: "San Antonio", coachId: null, arena: null, roster: roster.slice(0, 5), starters: 5, alternates: ["ff01"] }],
+		};
+		vi.resetModules();
+		({ handler: fresh } = await import("lambdas/getSimProfiles/src/getSimProfiles"));
+	});
+
+	afterEach(() => {
+		delete files[CURRENT_TEAMS];
+		delete files[CURRENT_ENV];
+	});
+
+	it("plays a current-season opponent in this season's env once it qualifies", async () => {
+		files[CURRENT_ENV] = currentEnv(300);
+		const { status, body } = await callFresh({ opp: `SAS-${Y}`, players });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ league: "NBA", year: Y, pace: 101 });
+	});
+
+	it("plays a current-season real visitor in this season's env", async () => {
+		files[CURRENT_ENV] = currentEnv(300);
+		const { status, body } = await callFresh({ opp: "GSW-2016", team: `SAS-${Y}` });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ year: 2016 });
+		expect(body.team.env).toMatchObject({ year: Y });
+	});
+
+	it("plays a current season in this season's env", async () => {
+		files[CURRENT_ENV] = currentEnv(300);
+		const { status, body } = await callFresh({ season: `SAS-${Y}`, players });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ year: Y });
+	});
+
+	it("falls back to the latest finished season before then", async () => {
+		files[CURRENT_ENV] = currentEnv(100);
+		const { status, body } = await callFresh({ opp: `SAS-${Y}`, players });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ year: 2016 });
+	});
+
+	it("falls back without a current file", async () => {
+		const { status, body } = await callFresh({ opp: `SAS-${Y}`, players });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ year: 2016 });
+	});
+
+	it("falls back when the current row builds an unusable env", async () => {
+		files[CURRENT_ENV] = currentEnv(300, { ft: 30, fta: 23 });
+		const { status, body } = await callFresh({ opp: `SAS-${Y}`, players });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ year: 2016 });
+		expect(console.error).toHaveBeenCalledWith("Ignoring the current league env", expect.anything());
+	});
+
+	it("falls back when the current file has the wrong shape", async () => {
+		files[CURRENT_ENV] = { version: 1, games: 300, season: null };
+		const { status, body } = await callFresh({ opp: `SAS-${Y}`, players });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ year: 2016 });
+	});
+
+	it("falls back when the current file isn't JSON", async () => {
+		files[CURRENT_ENV] = "{not json";
+		const { status, body } = await callFresh({ opp: `SAS-${Y}`, players });
+		expect(status).toBe(200);
+		expect(body.env).toMatchObject({ year: 2016 });
+		expect(console.error).toHaveBeenCalledWith("Ignoring sim/league-env-current.json", expect.anything());
 	});
 });

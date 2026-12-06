@@ -8,6 +8,7 @@
  */
 import type { SeasonStats } from "./player-stats";
 import type {
+	CurrentLeagueEnvFile,
 	IndexKind,
 	IndexStat,
 	League,
@@ -171,8 +172,12 @@ const assertUsableEnv = (env: SimEnv) => {
  * season that did, and so does pace: estimated from possessions, scaled by
  * the median ratio of Basketball-Reference's pace to that estimate over the
  * seasons that have both.
+ *
+ * `current`, the current season's row so far, gets an env too, measured
+ * against the finished seasons only, so every finished env stays the same
+ * from week to week.
  */
-export const buildSimEnvs = (file: LeagueEnvFile): Map<string, SimEnv> => {
+export const buildSimEnvs = (file: LeagueEnvFile, current: LeagueSeasonAverages | null = null): Map<string, SimEnv> => {
 	const rows = file.seasons;
 	const estimatedPace = (row: LeagueSeasonAverages, tovRate: number, orb: number) =>
 		(possessions(row, tovRate, orb) * 48) / (teamMinutes(row) / 5);
@@ -183,7 +188,7 @@ export const buildSimEnvs = (file: LeagueEnvFile): Map<string, SimEnv> => {
 	const paceFactor = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 1;
 
 	const envs = new Map<string, SimEnv>();
-	for (const row of rows) {
+	for (const row of current ? [...rows, current] : rows) {
 		let imputed = false;
 		const rate = (name: keyof typeof RATES) => {
 			const own = RATES[name](row);
@@ -508,8 +513,32 @@ export const pickPeakSeason = (
 };
 
 /**
+ * League games (each counted once) the current season's row needs before it
+ * hosts games: about ten a team, roughly three weeks after opening night.
+ */
+export const CURRENT_ENV_MIN_GAMES = 150;
+
+/**
+ * The current file's row once it has CURRENT_ENV_MIN_GAMES, unless the
+ * finished file already holds that season (which wins). The file is optional
+ * input, so one of any other shape is null rather than an error; its values
+ * are left to buildSimEnvs's checks.
+ */
+export const qualifyingCurrentRow = (
+	current: CurrentLeagueEnvFile | null,
+	finished: LeagueEnvFile,
+	minGames = CURRENT_ENV_MIN_GAMES,
+): LeagueSeasonAverages | null => {
+	const row = current?.season;
+	if (current?.version !== 1 || !Number.isInteger(current.games) || typeof row !== "object" || row === null) return null;
+	if (row.league !== "NBA" || !Number.isInteger(row.year) || current.games < minGames) return null;
+	return finished.seasons.some((s) => s.league === row.league && s.year === row.year) ? null : row;
+};
+
+/**
  * The environment a season is measured in: its own, or for the current
- * season (not in the file until it ends), the league's latest finished one.
+ * season (not in the finished file until it ends), its own row so far once
+ * that qualifies (see qualifyingCurrentRow), else the league's latest one.
  */
 export const envResolver = (envs: Map<string, SimEnv>) => {
 	const latest = new Map<League, SimEnv>();

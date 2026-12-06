@@ -204,9 +204,10 @@ export interface SimSeasonSide {
 /** GET /api/data/get-sim-profiles: both sides of an exhibition game. */
 export interface SimProfilesResponse {
 	version: 1;
-	// The opponent's season environment, or for the current season, the
-	// league's latest finished one. It hosts every game but a real team
-	// side's home game.
+	// The opponent's season environment. For the current season, this
+	// season's averages so far once they have CURRENT_ENV_MIN_GAMES league
+	// games, before that the league's latest finished one. It hosts every game
+	// but a real team side's home game.
 	env: SimEnv;
 	replacement: SimProfile;
 	// The visitor's, in the order asked for; empty when `team` is set.
@@ -223,8 +224,9 @@ export interface SimProfilesResponse {
  */
 export interface SimSeasonProfilesResponse {
 	version: 1;
-	// The season's environment, or for the current season, the league's
-	// latest finished one. It hosts every game.
+	// The season's environment. For the current season, this season's
+	// averages so far once they have CURRENT_ENV_MIN_GAMES league games, before
+	// that the league's latest finished one. It hosts every game.
 	env: SimEnv;
 	replacement: SimProfile;
 	// The visitor's players at their peaks, in the order asked for.
