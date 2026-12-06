@@ -13,6 +13,7 @@ import PlayerStatsTable from '@/components/BoxScore/PlayerStatsTable.vue';
 import RealTeamPicker from '@/components/TeamBuilder/RealTeamPicker.vue';
 import type { SimProfilesResponse } from '@/sim/types';
 import { modernEnv, noLineEnv, profile } from '../sim/fixtures';
+import { currentSeasonEndYear } from '@/utils/season';
 
 const getSimProfiles = vi.mocked(dataApi.getSimProfiles);
 
@@ -194,6 +195,18 @@ describe('SimGame', () => {
         const w = await mountPage('/sim/game?sim=a01,b01,c01,d01,custom&opp=CHI-1965&seed=5');
         expect(w.text()).toContain('Played under 1964-65 rules: no 3-point line.');
         expect(w.text()).toContain("2 of the Chicago Bulls' players aren't in our stats yet");
+        expect(w.text()).not.toContain('Current-season players');
+    });
+
+    it("notes current-season stats when a current-season opponent plays in its own season's env", async () => {
+        const year = currentSeasonEndYear();
+        getSimProfiles.mockResolvedValue(response({ year, label: 'current' }, { ...modernEnv, year }));
+        const w = await mountPage(`/sim/game?sim=a01,b01,c01,d01,custom&opp=CHI-${year}&seed=5`);
+        expect(w.text()).toContain('Current-season players play their stats so far');
+    });
+
+    it('leaves the current-season note off a finished season', async () => {
+        const w = await mountPage();
         expect(w.text()).not.toContain('Current-season players');
     });
 
