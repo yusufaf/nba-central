@@ -18,6 +18,11 @@ import type {
 	TeamRatingsFile,
 } from "../models/sim";
 
+/** Finished seasons' league averages in the static-data bucket (refresh-league-env). */
+export const LEAGUE_ENV_KEY = "sim/league-env.json";
+/** The current season's league averages so far in the static-data bucket (setPlayersData). */
+export const CURRENT_LEAGUE_ENV_KEY = "sim/league-env-current.json";
+
 /** Player stats that a league's box scores don't carry in every season. */
 export type TrackedStat = "min" | "fg3" | "trb" | "orbDrb" | "stl" | "blk" | "tov";
 

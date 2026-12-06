@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildLeagueEnvFile, parseLeagueAverages } from "../../scripts/lib/leagueEnv";
+import { buildLeagueEnvFile, parseLeagueAverages } from "../../utilities/league-env";
 import type { LeagueSeasonAverages } from "../../models/sim";
 
 // Hand-written in the shape of basketball-reference.com's League Averages

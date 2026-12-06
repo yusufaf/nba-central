@@ -19,7 +19,8 @@
 import { config as dotEnvConfig } from "dotenv";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { fetchPage, isCheckOnly, parseOrThrow, run, sleep } from "./lib/refresh";
-import { buildLeagueEnvFile, LEAGUE_AVERAGES_PATHS, LEAGUE_ENV_KEY, parseLeagueAverages } from "./lib/leagueEnv";
+import { buildLeagueEnvFile, LEAGUE_AVERAGES_PATHS, parseLeagueAverages } from "../utilities/league-env";
+import { LEAGUE_ENV_KEY } from "../utilities/sim-profiles";
 import { currentSeasonEndYear } from "../utilities/season";
 import type { LeagueSeasonAverages } from "../models/sim";
 
