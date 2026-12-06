@@ -1,0 +1,562 @@
+{
+  "src/App.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 5
+    }
+  },
+  "src/components/BoxScore/AdvancedStats.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 10
+    }
+  },
+  "src/components/BoxScore/BiggestPlays.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/BoxScore/GameHeader.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/BoxScore/GameLeaders.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/BoxScore/PlayByPlay.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 17
+    }
+  },
+  "src/components/BoxScore/PlayerStatsTable.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 6
+    }
+  },
+  "src/components/BoxScore/PlayerWpa.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 8
+    }
+  },
+  "src/components/BoxScore/QuarterScores.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/BoxScore/TeamStatsComparison.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/BoxScore/WinProbabilityCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/CapFive/CapFiveArchive.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/CapFive/CapFiveCandidates.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/CapFive/CapFiveCredit.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/CapFive/CapFiveLineup.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 6
+    }
+  },
+  "src/components/CapFive/CapFivePreviewCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 5
+    }
+  },
+  "src/components/CapFive/CapFiveResult.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 11
+    }
+  },
+  "src/components/CapFive/CapFiveShare.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/CapFive/CapFiveShareCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 7
+    }
+  },
+  "src/components/CapFive/CapFiveStats.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/DailyEra/DailyEraArchive.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/DailyEra/DailyEraCredit.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/DailyEra/DailyEraPreviewCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/DailyEra/DailyEraReveal.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/DailyEra/DailyEraShare.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/DailyEra/DailyEraShareCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 5
+    }
+  },
+  "src/components/DailyEra/DailyEraStats.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/DailyEra/GuessList.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/DailyEra/SeasonPicker.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/FeedbackDialog.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 12
+    }
+  },
+  "src/components/Home/HomePreviewCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 6
+    }
+  },
+  "src/components/Scores/GameReplaysWarning.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/Scores/ManageNotifications.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 9
+    }
+  },
+  "src/components/Scores/OptionsMenu.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/Scores/ScoreCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/Scores/TeamDetailsTooltip.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/Settings/AccountPanel.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 16
+    }
+  },
+  "src/components/Settings/AvatarPickerDialog.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 10
+    }
+  },
+  "src/components/Settings/ProfileCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/Settings/SettingRow.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/Sim/SeasonPlayoffs.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/Sim/SeasonSchedule.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 5
+    }
+  },
+  "src/components/Sim/SeasonShare.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/Sim/SeasonShareCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/Sim/SeasonStandings.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 10
+    }
+  },
+  "src/components/Sim/SeasonSummary.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/Standings/StandingsTable.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 8
+    }
+  },
+  "src/components/TeamBuilder/AddPlayerDialog.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 13
+    }
+  },
+  "src/components/TeamBuilder/ArenaSection.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 21
+    }
+  },
+  "src/components/TeamBuilder/BannerDesignFields.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 15
+    }
+  },
+  "src/components/TeamBuilder/CoachSection.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 23
+    }
+  },
+  "src/components/TeamBuilder/CourtDesignFields.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 26
+    }
+  },
+  "src/components/TeamBuilder/CreateCustomArenaModal.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 48
+    }
+  },
+  "src/components/TeamBuilder/GMSection.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 12
+    }
+  },
+  "src/components/TeamBuilder/HistoricalJerseyPicker.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 16
+    }
+  },
+  "src/components/TeamBuilder/HistoricalLogoPicker.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 13
+    }
+  },
+  "src/components/TeamBuilder/HistoricalTeamCombobox.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/TeamBuilder/JerseyDrawingCanvas.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/TeamBuilder/LightingDesignFields.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/TeamBuilder/PlayerComparison.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 9
+    }
+  },
+  "src/components/TeamBuilder/PlayerSlot.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 19
+    }
+  },
+  "src/components/TeamBuilder/PlayerStatsDialog.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 23
+    }
+  },
+  "src/components/TeamBuilder/RealTeamPicker.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 9
+    }
+  },
+  "src/components/TeamBuilder/RosterNumberFields.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/TeamBuilder/RosterSection.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/TeamBuilder/ScoreboardDesignFields.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 10
+    }
+  },
+  "src/components/TeamBuilder/SeatDesignFields.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 5
+    }
+  },
+  "src/components/TeamBuilder/TeamBuilderHeader.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 25
+    }
+  },
+  "src/components/TeamBuilder/TeamCustomizationDialog.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 21
+    }
+  },
+  "src/components/TeamBuilder/TeamScene3DDialog.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/TeamBuilder/UniformColourFields.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/TeamBuilder/creator/BuildSlider.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/TeamBuilder/creator/ColourField.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorAccessories.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorBodyTab.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 13
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorFaceTab.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorHairTab.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorOutfitTab.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorPoseTab.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorSheet.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/TeamBuilder/creator/CreatorStaffBodyTab.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 10
+    }
+  },
+  "src/components/TeamBuilder/creator/CustomPlayerCreator.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 10
+    }
+  },
+  "src/components/TeamBuilder/creator/CustomStaffCreator.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 12
+    }
+  },
+  "src/components/TeamBuilder/share/PublishDialog.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 8
+    }
+  },
+  "src/components/TeamBuilder/share/ShareCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/drawing/DrawingCanvas.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/components/scene3d/PersonPreview3D.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 6
+    }
+  },
+  "src/components/scene3d/Scene3DLoading.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/scene3d/TeamScene3D.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 2
+    }
+  },
+  "src/components/ui/dialog/DialogContent.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/ui/dialog/DialogScrollContent.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/components/ui/sheet/SheetContent.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/views/BoxScore.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 12
+    }
+  },
+  "src/views/Callback.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/views/CapFive.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 15
+    }
+  },
+  "src/views/DailyEra.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 17
+    }
+  },
+  "src/views/DataDeleted.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/views/Header.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 17
+    }
+  },
+  "src/views/Home.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 1
+    }
+  },
+  "src/views/Login.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/views/News.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 11
+    }
+  },
+  "src/views/NotFound.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/views/PublicTeam.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 20
+    }
+  },
+  "src/views/Scores.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/views/Settings.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 41
+    }
+  },
+  "src/views/SignInOff.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/views/SignUp.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/views/SimGame.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 18
+    }
+  },
+  "src/views/SimSeason.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 21
+    }
+  },
+  "src/views/Standings.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/views/TeamBuilder.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 4
+    }
+  },
+  "src/views/Teams.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 18
+    }
+  }
+}

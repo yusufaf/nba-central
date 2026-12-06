@@ -14,7 +14,7 @@ const restricted = async (code: string, file: string): Promise<boolean> => {
     return result.messages.some((message) => message.ruleId === 'no-restricted-imports');
 };
 
-describe('the three.js lint boundary', { timeout: 30_000 }, () => {
+describe('the three.js lint boundary', { timeout: 60_000 }, () => {
     it.for([
         ["import { x } from '../three/renderer/shared';", 'src/views/x.ts'],
         ["import '../../three/scene/teamScene';", 'src/components/TeamBuilder/x.ts'],

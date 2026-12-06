@@ -48,6 +48,18 @@ Two things it deliberately does not fail on:
   shadcn-vue) and `src/views/**` (route components), where single-word names
   are the convention.
 
+`@intlify/vue-i18n/no-raw-text` is an error on `src/**/*.vue` (#361), and
+today's hits are frozen in `eslint-suppressions.json`. New template text fails
+lint, and so does a suppression that no longer matches: after extracting
+strings, run `bun run lint --prune-suppressions` and commit the smaller file.
+Never use `--suppress-rule` or `--suppress-all` to silence new text. ESLint
+doesn't notice the entry of a deleted or renamed file; `tests/eslintRawText.test.ts`
+does, and `--prune-suppressions` removes it. For a pure rename or move with no
+new text, run `bun run lint --suppress-rule @intlify/vue-i18n/no-raw-text`,
+then `bun run lint --prune-suppressions` (ESLint refuses the two flags
+together), and check that the diff only moves the key. The rule can't see
+strings in `<script>` blocks or `.ts` files.
+
 Two earlier breakages are both fixed and worth not reintroducing: the `ajv`
 override that crashed ESLint before it parsed a file, and the
 `brace-expansion` override that did the same through `minimatch` (#42). A
