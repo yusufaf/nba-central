@@ -36,6 +36,7 @@ import { playoffFormat, playPlayoffRounds } from '@/sim/playoffs';
 import { downloadBlobAsFile } from '@/utils/downloadFile';
 import type { SimSeasonProfilesResponse, SimSeasonSide } from '@/sim/types';
 import { modernEnv, profile } from '../sim/fixtures';
+import { currentSeasonEndYear } from '@/utils/season';
 
 const getSimSeason = vi.mocked(dataApi.getSimSeason);
 const load = vi.mocked(loadSeason);
@@ -163,6 +164,23 @@ afterEach(() => {
 });
 
 describe('SimSeason', () => {
+    it("notes current-season stats when the season plays in its own env", async () => {
+        const year = currentSeasonEndYear();
+        getSimSeason.mockResolvedValue({
+            ...response(),
+            env: { ...modernEnv, year },
+            replaced: { ...response().replaced, year, label: 'current' },
+            teams: response().teams.map((t) => ({ ...t, year, label: 'current' })),
+        });
+        const w = await mountPage(`/sim/season?season=CHI-${year}&sim=${TOKENS.join(',')}&seed=${SEED}&games=20&v=1`);
+        expect(w.text()).toContain('Current-season players play their stats so far');
+    });
+
+    it('leaves the current-season note off a finished season', async () => {
+        const w = await mountPage();
+        expect(w.text()).not.toContain('Current-season players');
+    });
+
     it('writes a seed and version into a link without them, and shows a blank table', async () => {
         const w = await mountPage(`${BASE}&games=20`);
         const query = router.currentRoute.value.query;

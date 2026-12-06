@@ -57,6 +57,7 @@ import { finishText, type SeasonLeaders, type SeasonSummaryData } from '@/sim/su
 import type { GameInput, GameResult, SimSeasonProfilesResponse } from '@/sim/types';
 import type { WorkerRun } from '@/sim/worker';
 import { findLogo } from '@/utils/historicalLogoUrl';
+import { currentSeasonEndYear } from '@/utils/season';
 import { loadSeason, resumeState, saveSeason } from '@/utils/seasonStore';
 import type { SimTeamDisplay } from '@/utils/simBoxScore';
 
@@ -706,7 +707,8 @@ const notes = computed(() => {
         );
     }
     if (env.fg3Pct === null) lines.push(`Played under ${replaced.label} rules: no 3-point line.`);
-    if (replaced.year > env.year) {
+    // By the date, not by the env: a current season gets its own env a few weeks in.
+    if (replaced.year >= currentSeasonEndYear()) {
         lines.push('Current-season players play their stats so far, so results shift from week to week.');
     }
     const short = response.teams.filter((t) => t.missing > 0).length;

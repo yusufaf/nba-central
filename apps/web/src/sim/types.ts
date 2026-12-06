@@ -154,7 +154,9 @@ export interface SimSeasonSide {
 /** GET /api/data/get-sim-profiles, mirroring apps/cdk/models/sim.ts. */
 export interface SimProfilesResponse {
     version: 1;
-    // The opponent's season: the host, except for a real team side at home.
+    // The opponent's season (current season: its own averages so far once
+    // they have enough games, else the league's latest finished one): the
+    // host, except for a real team side at home.
     env: SimEnv;
     replacement: SimProfile;
     // The visitor's; empty when `team` is set.
@@ -170,7 +172,8 @@ export interface SimProfilesResponse {
  */
 export interface SimSeasonProfilesResponse {
     version: 1;
-    // The season's env (current season: the league's latest finished one). It hosts every game.
+    // The season's env (current season: its own averages so far once they
+    // have enough games, else the league's latest finished one). It hosts every game.
     env: SimEnv;
     replacement: SimProfile;
     // The visitor's players at their peaks, in the order asked for.

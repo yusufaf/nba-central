@@ -26,6 +26,7 @@ import {
 import { ODDS_GAMES, playOdds } from '@/sim/odds';
 import type { SimProfilesResponse, SimSeasonSide } from '@/sim/types';
 import { findLogo } from '@/utils/historicalLogoUrl';
+import { currentSeasonEndYear } from '@/utils/season';
 import type { SimTeamDisplay } from '@/utils/simBoxScore';
 
 const route = useRoute();
@@ -246,7 +247,9 @@ const notes = computed(() => {
         }
     }
     if (hostEnv.fg3Pct === null) lines.push(`Played under ${hostLabel} rules: no 3-point line.`);
-    if (opponent.year > env.year || (user && user.year > user.env.year)) {
+    // By the date, not by the env: a current season gets its own env a few weeks in.
+    const current = currentSeasonEndYear();
+    if (opponent.year >= current || (user && user.year >= current)) {
         lines.push('Current-season players play their stats so far, so results shift from week to week.');
     }
     if (opponent.missing > 0) lines.push(missingNote(opponent));
