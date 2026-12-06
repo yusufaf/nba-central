@@ -11,6 +11,16 @@ vi.mock('@/utils/seasonStore', async (importActual) => ({
     loadSeason: vi.fn(),
     saveSeason: vi.fn(),
 }));
+// The real runs, spied on, so a test can count them or fail one.
+vi.mock('@/sim/playoffRun', async (importActual) => {
+    const actual = await importActual<typeof import('@/sim/playoffRun')>();
+    return { playPlayoffRun: vi.fn(actual.playPlayoffRun), playLeadersRun: vi.fn(actual.playLeadersRun) };
+});
+vi.mock('@/components/Sim/seasonCard', () => ({ renderSeasonCard: vi.fn(async () => new Blob(['png'])) }));
+vi.mock('@/utils/downloadFile', async (importActual) => ({
+    ...(await importActual<typeof import('@/utils/downloadFile')>()),
+    downloadBlobAsFile: vi.fn(),
+}));
 
 import { createRouter, createMemoryHistory, type Router } from 'vue-router';
 import { toast } from 'vue-sonner';
@@ -20,7 +30,10 @@ import { loadSeason, saveSeason, type StoredSeason } from '@/utils/seasonStore';
 import SimSeason from '@/views/SimSeason.vue';
 import { ENGINE_VERSION } from '@/sim/engine';
 import { scheduleSeason } from '@/sim/schedule';
-import { DAYS_PER_WEEK, endOfDays, playSeasonGames, seasonLeague, USER_TEAM, withMatchups } from '@/sim/season';
+import { DAYS_PER_WEEK, endOfDays, playedStandings, playSeasonGames, seasonLeague, USER_TEAM, withMatchups } from '@/sim/season';
+import { playLeadersRun, playPlayoffRun } from '@/sim/playoffRun';
+import { playoffFormat, playPlayoffRounds } from '@/sim/playoffs';
+import { downloadBlobAsFile } from '@/utils/downloadFile';
 import type { SimSeasonProfilesResponse, SimSeasonSide } from '@/sim/types';
 import { modernEnv, profile } from '../sim/fixtures';
 
@@ -52,6 +65,14 @@ const response = (): SimSeasonProfilesResponse => ({
     teams: [side('BOS', 1.05), side('LAL', 1), side('NYK', 0.95), side('SAS', 1.1), side('GSW', 0.9)],
 });
 
+// 1955-56: six teams, the top two straight into the semifinals, so the
+// six-team league holds the whole format.
+const response1956 = (): SimSeasonProfilesResponse => ({
+    ...response(),
+    replaced: { code: 'CHI', name: 'Chicago Bulls', league: 'NBA', year: 1956, label: '1955-56' },
+    teams: response().teams.map((t) => ({ ...t, year: 1956, label: '1955-56' })),
+});
+
 const SEED = 11;
 const BASE = `/sim/season?season=CHI-2016&sim=${TOKENS.join(',')}`;
 const LINK = `${BASE}&seed=${SEED}&games=20&v=1&name=Dream`;
@@ -59,6 +80,11 @@ const KEY = `CHI-2016|${TOKENS.join(',')}|${SEED}|20`;
 const schedule = scheduleSeason(6, 20, SEED);
 const league = seasonLeague(response(), 'Dream');
 const playedTo = (to: number) => withMatchups(schedule, 0, playSeasonGames(league, schedule, SEED, 0, to));
+const TOTAL_DAYS = schedule[schedule.length - 1].day + 1;
+const format1956 = playoffFormat('NBA', 1956)!;
+const fullSeason = playedTo(schedule.length);
+const ranking = playedStandings(6, fullSeason).map((row) => row.team);
+const fullPlayoffs = playPlayoffRounds(league, format1956, ranking, SEED, [], 3);
 
 let store: Map<string, StoredSeason>;
 let wrapper: VueWrapper | null = null;
@@ -94,6 +120,8 @@ const records = (w: VueWrapper) =>
     });
 const winsTotal = (w: VueWrapper) => records(w).reduce((sum, [wins]) => sum + wins, 0);
 const standingsText = (w: VueWrapper) => w.findAll('[data-testid^="season-standings-"]').map((r) => r.text());
+const summaryText = (w: VueWrapper) => w.get('[data-testid="season-summary"]').text();
+const seriesRows = (w: VueWrapper) => w.findAll('[data-testid^="season-series"]');
 const simButtonsDisabled = (w: VueWrapper) =>
     ['season-sim-day', 'season-sim-week', 'season-sim-all'].map(
         (id) => w.get(`[data-testid="${id}"]`).attributes('disabled') !== undefined,
@@ -168,9 +196,14 @@ describe('SimSeason', () => {
             'sim_season_finished',
             expect.objectContaining({ season: 'CHI-2016', teams: 6, games: 20, source: 'link' }),
         );
-        expect(simButtonsDisabled(w)).toEqual([true, true, true]);
+        for (const id of ['season-sim-day', 'season-sim-week', 'season-sim-all', 'season-sim-round']) {
+            expect(w.find(`[data-testid="${id}"]`).exists()).toBe(false);
+        }
         expect(w.find('[data-testid="season-length"]').exists()).toBe(false);
         expect(w.get('[data-testid="season-status"]').text()).toContain('Final standings');
+        // 2015-16's sixteen-team playoffs don't fit a six-team league: the season ends here.
+        expect(w.find('[data-testid="season-playoffs"]').exists()).toBe(false);
+        expect(w.get('[data-testid="season-summary-finish"]').text()).toBe('Final standings');
     });
 
     it('resumes a season where it was left', async () => {
@@ -367,5 +400,154 @@ describe('SimSeason', () => {
         await mountPage(`${BASE}&games=20`);
         expect(load).toHaveBeenCalled();
         for (const [key] of load.mock.calls) expect(key).toMatch(/\|\d+\|\d+$/);
+    });
+
+    describe('playoffs', () => {
+        beforeEach(() => {
+            getSimSeason.mockResolvedValue(response1956());
+        });
+
+        it('plays the playoffs a round at a time', async () => {
+            const w = await mountPage();
+            await click(w, 'season-sim-all');
+            expect(w.find('[data-testid="season-sim-day"]').exists()).toBe(false);
+            expect(w.find('[data-testid="season-sim-round"]').exists()).toBe(true);
+            expect(w.find('[data-testid="season-sim-playoffs"]').exists()).toBe(true);
+            expect(seriesRows(w)).toHaveLength(5);
+            expect(w.find('[data-testid="season-summary"]').exists()).toBe(false);
+
+            await click(w, 'season-sim-round');
+            const firstRound = fullPlayoffs.filter(([series]) => format1956.series[series].round === 0);
+            expect(lastSaved().playoffs).toEqual(firstRound);
+            expect(lastSaved().played).toEqual(fullSeason);
+            expect(w.get('[data-testid="season-status"]').text()).toMatch(/^Playoffs: Semifinals/);
+            expect(track).toHaveBeenCalledWith('sim_season_simmed', {
+                season: 'CHI-2016',
+                span: 'round',
+                games: firstRound.length,
+            });
+        });
+
+        it('plays them out and sums the season up', async () => {
+            const w = await mountPage();
+            await click(w, 'season-sim-all');
+            await click(w, 'season-sim-playoffs');
+            expect(lastSaved().playoffs).toEqual(fullPlayoffs);
+            expect(w.find('[data-testid="season-sim-round"]').exists()).toBe(false);
+            const finish = w.get('[data-testid="season-summary-finish"]').text();
+            expect(finish).toMatch(/^(Won the title|Lost in the (first round|semifinals|Finals))$/);
+            expect(w.get('[data-testid="season-status"]').text().startsWith(finish)).toBe(true);
+            expect(w.findAll('[data-testid="season-summary-leader"]')).toHaveLength(3);
+            const finished = vi.mocked(track).mock.calls.filter(([event]) => event === 'sim_playoffs_finished');
+            expect(finished).toHaveLength(1);
+            expect(finished[0][1]).toMatchObject({ season: 'CHI-2016', teams: 6, source: 'link' });
+            expect(w.text()).toContain('Playoff seeds are league-wide');
+        });
+
+        it('resumes the bracket, and drops one that no longer fits', async () => {
+            let w = await mountPage();
+            await click(w, 'season-sim-all');
+            await click(w, 'season-sim-playoffs');
+            const summary = summaryText(w);
+            const bracket = seriesRows(w).map((row) => row.text());
+            w.unmount();
+
+            w = await mountPage();
+            expect(summaryText(w)).toBe(summary);
+            expect(seriesRows(w).map((row) => row.text())).toEqual(bracket);
+            w.unmount();
+
+            const record = store.get(KEY)!;
+            const [series, home, away, hs, as] = record.playoffs![0];
+            record.playoffs![0] = [series, away, home, as, hs];
+            w = await mountPage();
+            expect(w.find('[data-testid="season-summary"]').exists()).toBe(false);
+            expect(w.get('[data-testid="season-sim-round"]').attributes('disabled')).toBeUndefined();
+            expect(records(w).every(([wins, losses]) => wins + losses === 20)).toBe(true);
+        });
+
+        it('replays a summary link to the same summary', async () => {
+            let w = await mountPage();
+            await click(w, 'season-sim-all');
+            await click(w, 'season-sim-playoffs');
+            const summary = summaryText(w);
+            await click(w, 'season-copy-link');
+            const url = new URL(writeText.mock.calls[0][0]);
+            expect(url.searchParams.get('days')).toBe(String(TOTAL_DAYS));
+            expect(url.searchParams.get('rounds')).toBe('3');
+            w.unmount();
+
+            store.clear();
+            save.mockClear();
+            vi.mocked(playLeadersRun).mockClear();
+            w = await mountPage(`${url.pathname}${url.search}`);
+            expect(summaryText(w)).toBe(summary);
+            expect(router.currentRoute.value.query.days).toBeUndefined();
+            expect(router.currentRoute.value.query.rounds).toBeUndefined();
+            expect(lastSaved().playoffs).toEqual(fullPlayoffs);
+            // Once, though the link was rewritten on the way.
+            expect(playLeadersRun).toHaveBeenCalledTimes(1);
+        });
+
+        it('replays a stale season with its playoffs', async () => {
+            store.set(KEY, stored({ engineVersion: ENGINE_VERSION + 1, played: fullSeason, playoffs: fullPlayoffs }));
+            const w = await mountPage();
+            expect(w.find('[data-testid="season-stale"]').exists()).toBe(true);
+            expect(seriesRows(w)).toHaveLength(5);
+            expect(w.find('[data-testid="season-summary"]').exists()).toBe(false);
+            expect(w.find('[data-testid="season-sim-round"]').exists()).toBe(false);
+
+            await click(w, 'season-replay');
+            expect(w.find('[data-testid="season-stale"]').exists()).toBe(false);
+            expect(w.find('[data-testid="season-summary"]').exists()).toBe(true);
+            expect(lastSaved()).toMatchObject({ engineVersion: ENGINE_VERSION, played: fullSeason, playoffs: fullPlayoffs });
+        });
+
+        it('keeps a stale season as it was when its playoff replay fails', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            store.set(KEY, stored({ engineVersion: ENGINE_VERSION + 1, played: fullSeason, playoffs: fullPlayoffs }));
+            vi.mocked(playPlayoffRun).mockImplementationOnce(() => ({ promise: Promise.reject(new Error('boom')), cancel: () => {} }));
+            const w = await mountPage();
+            const before = standingsText(w);
+            await click(w, 'season-replay');
+            expect(toast.error).toHaveBeenCalledWith("Couldn't play those games");
+            expect(w.find('[data-testid="season-stale"]').exists()).toBe(true);
+            expect(standingsText(w)).toEqual(before);
+            expect(seriesRows(w)).toHaveLength(5);
+            expect(save).not.toHaveBeenCalled();
+        });
+
+        it('picks up a season saved before the playoffs', async () => {
+            const { playoffs: _, ...old } = stored({ played: fullSeason });
+            store.set(KEY, old as StoredSeason);
+            const w = await mountPage();
+            await click(w, 'season-sim-round');
+            expect(lastSaved().playoffs).toEqual(
+                fullPlayoffs.filter(([series]) => format1956.series[series].round === 0),
+            );
+        });
+
+        it("opens one of the team's playoff games", async () => {
+            store.set(KEY, stored({ played: fullSeason, playoffs: fullPlayoffs }));
+            const w = await mountPage();
+            const label = w.findAll('[data-testid="season-game"] span[title]').find((s) => s.attributes('title')?.includes(', game '))!;
+            expect(label.text()).toMatch(/^(QF|SF|F) G\d$/);
+            await label.element.closest('button')!.click();
+            await flushPromises();
+            const dialog = document.body.querySelector('[data-testid="season-box-score"]')!;
+            expect(dialog.textContent).toContain(`${label.attributes('title')}:`);
+            expect(document.body.querySelector('[data-testid="season-box-mismatch"]')).toBeNull();
+        });
+
+        it('downloads the summary card', async () => {
+            store.set(KEY, stored({ played: fullSeason, playoffs: fullPlayoffs }));
+            const w = await mountPage();
+            await click(w, 'share-download');
+            expect(downloadBlobAsFile).toHaveBeenCalledTimes(1);
+            const [blob, name] = vi.mocked(downloadBlobAsFile).mock.calls[0];
+            expect(blob).toBeInstanceOf(Blob);
+            expect(name).toBe('dream-1955-56.png');
+            expect(track).toHaveBeenCalledWith('sim_season_shared', { method: 'download' });
+        });
     });
 });

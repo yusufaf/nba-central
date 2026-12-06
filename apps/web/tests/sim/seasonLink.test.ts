@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSeasonQuery, seasonKey, seasonQuery } from '../../src/sim/seasonLink';
 
 const SIM = 'jordami01,pippesc01,custom,harpero01,longllu01';
-const full = { season: 'CHI-1996', sim: SIM, seed: '7', games: '60', v: '1', name: 'Bulls', days: '34' };
+const full = { season: 'CHI-1996', sim: SIM, seed: '7', games: '60', v: '1', name: 'Bulls', days: '34', rounds: '3' };
 
 describe('parseSeasonQuery', () => {
     it('reads every part of a full link', () => {
@@ -14,7 +14,14 @@ describe('parseSeasonQuery', () => {
             version: 1,
             name: 'Bulls',
             days: 34,
+            rounds: 3,
         });
+    });
+
+    it('reads playoff rounds of one or two digits, from 1', () => {
+        expect(parseSeasonQuery({ ...full, rounds: '12' })!.rounds).toBe(12);
+        for (const rounds of ['0', 'x', '123', '-1', '1.5']) expect(parseSeasonQuery({ ...full, rounds })!.rounds).toBeNull();
+        expect(parseSeasonQuery({ ...full, rounds: undefined })!.rounds).toBeNull();
     });
 
     it.each(['CHI96', 'chi-1996', ''])('refuses the season %j', (season) => {
@@ -60,6 +67,8 @@ describe('seasonQuery', () => {
 
     it('writes the parts in a stable order', () => {
         expect(Object.keys(seasonQuery(link, 1, 5))).toEqual(['season', 'sim', 'seed', 'games', 'v', 'name', 'days']);
+        expect(Object.keys(seasonQuery(link, 1, 5, 2))).toEqual(['season', 'sim', 'seed', 'games', 'v', 'name', 'days', 'rounds']);
+        expect(seasonQuery(link, 1, null, 2)).toMatchObject({ rounds: '2' });
         expect(seasonQuery(link, 2, 5)).toMatchObject({ v: '2', days: '5', seed: '7', games: '60' });
     });
 
@@ -67,19 +76,22 @@ describe('seasonQuery', () => {
         const query = seasonQuery({ ...link, name: 'Your team' }, 1);
         expect(query).not.toHaveProperty('name');
         expect(query).not.toHaveProperty('days');
+        expect(query).not.toHaveProperty('rounds');
     });
 
     it('round-trips through parseSeasonQuery', () => {
-        expect(parseSeasonQuery(seasonQuery(link, 1, 34))).toEqual(link);
-        expect(parseSeasonQuery(seasonQuery(link, 1))).toEqual({ ...link, days: null });
+        expect(parseSeasonQuery(seasonQuery(link, 1, 34, 3))).toEqual(link);
+        expect(parseSeasonQuery(seasonQuery(link, 1))).toEqual({ ...link, days: null, rounds: null });
     });
 });
 
 describe('seasonKey', () => {
     const link = { ...parseSeasonQuery(full)!, seed: 7 };
 
-    it('ignores the name, version and days', () => {
-        expect(seasonKey({ ...link, name: 'Other', version: 9, days: null } as typeof link)).toBe(seasonKey(link));
+    it('ignores the name, version, days and rounds', () => {
+        expect(seasonKey({ ...link, name: 'Other', version: 9, days: null, rounds: null } as typeof link)).toBe(
+            seasonKey(link),
+        );
     });
 
     it('changes with what decides the games', () => {

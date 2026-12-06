@@ -11,6 +11,9 @@ export interface SeasonScheduleGame {
     home: boolean;
     // The user's team's score first; null until played.
     score: [us: number, them: number] | null;
+    // Shown in place of the day, e.g. a playoff game's short round and game number.
+    label?: string;
+    title?: string;
 }
 
 defineProps<{
@@ -38,7 +41,9 @@ const emit = defineEmits<{ open: [index: number] }>();
                             :class="game.score && canOpen && 'hover:bg-muted cursor-pointer'"
                             @click="game.score && canOpen && emit('open', game.index)"
                         >
-                            <span class="w-14 shrink-0 text-foreground/60">Day {{ game.day + 1 }}</span>
+                            <span class="w-14 shrink-0 text-foreground/60" :title="game.title">
+                                {{ game.label ?? `Day ${game.day + 1}` }}
+                            </span>
                             <span class="flex-1 truncate">{{ game.home ? 'vs' : 'at' }} {{ game.opponent }}</span>
                             <span v-if="game.score" class="shrink-0 font-semibold">
                                 <span :class="game.score[0] > game.score[1] && 'text-primary-strong'">
