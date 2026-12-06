@@ -12,6 +12,8 @@ import {
 	TEAM_SEASONS_INDEX_KEY,
 } from "utilities/live-data";
 import { currentSeasonEndYear } from "utilities/season";
+import { buildCurrentLeagueEnv, NBA_LEAGUE_AVERAGES_PATH } from "utilities/league-env";
+import { CURRENT_LEAGUE_ENV_KEY } from "utilities/sim-profiles";
 import {
 	buildTeamSeasonFile,
 	parseCoaches,
@@ -333,6 +335,34 @@ const fetchDraftClass = async (year: number): Promise<NormalizedPlayer[]> => {
 	return parseDraftPage(html);
 };
 
+/**
+ * Writes the current season's league averages so far
+ * (sim/league-env-current.json in the private static-data bucket), which the
+ * sim profiles endpoint plays current-season games in once the season has a
+ * few weeks of games. refresh-league-env adds the season to league-env.json
+ * once it ends. Returns what happened, for the run's log; never throws, and a
+ * page that looks wrong keeps the previous file.
+ */
+export const writeCurrentLeagueEnv = async (now: Date = new Date()): Promise<string> => {
+	try {
+		const year = currentSeasonEndYear(now);
+		const result = buildCurrentLeagueEnv(await fetchSeasonPage(NBA_LEAGUE_AVERAGES_PATH), year, now.toISOString());
+		if ("skip" in result) return `skipped: ${result.skip}`;
+		if ("problems" in result) return `kept previous: ${result.problems.join("; ")}`;
+		await s3Client.send(
+			new PutObjectCommand({
+				Bucket: staticDataBucket,
+				Key: CURRENT_LEAGUE_ENV_KEY,
+				Body: JSON.stringify(result.file),
+				ContentType: "application/json",
+			}),
+		);
+		return `saved ${year}: ${result.file.games} games`;
+	} catch (err) {
+		return `kept previous: ${err instanceof Error ? err.message : String(err)}`;
+	}
+};
+
 export const handler: Handler = async (
 	event: EventBridgeEvent<any, any>,
 	context,
@@ -402,6 +432,12 @@ export const handler: Handler = async (
 		`Current team season: ${currentTeamSeason}`,
 	);
 
+	await sleep(REQUEST_DELAY_MS);
+	const currentLeagueEnv = await writeCurrentLeagueEnv();
+	(currentLeagueEnv.startsWith("kept previous") ? console.error : console.log)(
+		`Current league env: ${currentLeagueEnv}`,
+	);
+
 	return {
 		statusCode: 200,
 		body: JSON.stringify({
@@ -409,6 +445,7 @@ export const handler: Handler = async (
 			count: players.length,
 			draftees: addedDraftees,
 			currentTeamSeason,
+			currentLeagueEnv,
 		}),
 	};
 };

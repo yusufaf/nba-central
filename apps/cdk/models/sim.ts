@@ -1,7 +1,9 @@
-// The game sim's inputs. sim/league-env.json sits in the private static-data
-// bucket: refresh-league-env writes it, and the sim profiles endpoint reads
-// it. Browsers only ever get numbers derived from it (one era's baseline
-// rates and each player's indices against his own era), never the table.
+// The game sim's inputs. sim/league-env.json (finished seasons,
+// refresh-league-env) and sim/league-env-current.json (the current season so
+// far, setPlayersData weekly) sit in the private static-data bucket, and the
+// sim profiles endpoint reads them. Browsers only ever get numbers derived
+// from them (one era's baseline rates and each player's indices against his
+// own era), never the table.
 
 import type { League } from "./team-seasons";
 
@@ -41,6 +43,15 @@ export interface LeagueEnvFile {
 	generatedAt: string;
 	// Finished seasons only, newest first.
 	seasons: LeagueSeasonAverages[];
+}
+
+/** sim/league-env-current.json: the current season's row so far, written weekly by setPlayersData. */
+export interface CurrentLeagueEnvFile {
+	version: 1;
+	generatedAt: string;
+	// League games played so far, each game counted once (the page's G column).
+	games: number;
+	season: LeagueSeasonAverages;
 }
 
 /**
