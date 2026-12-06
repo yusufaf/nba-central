@@ -3,6 +3,7 @@ import globals from "globals";
 import pluginVue from "eslint-plugin-vue";
 import { defineConfigWithVueTs, vueTsConfigs } from "@vue/eslint-config-typescript";
 import skipFormatting from "@vue/eslint-config-prettier/skip-formatting";
+import vueI18n from "@intlify/eslint-plugin-vue-i18n";
 
 export default defineConfigWithVueTs(
   {
@@ -137,6 +138,43 @@ export default defineConfigWithVueTs(
         },
       ],
     },
+  },
+
+  // #361: no new hardcoded template text. Today's hits are frozen in
+  // eslint-suppressions.json; lint fails on a new one and on a suppression
+  // that no longer matches, so each extraction PR must shrink that file
+  // (`bun run lint --prune-suppressions`). Never re-run --suppress-rule to
+  // silence new text.
+  // Blind spot: the rule only reads templates. String literals in .vue
+  // <script> blocks and in .ts files (toasts, constants.ts, error maps) are
+  // invisible to it, so an empty suppressions file does not mean extraction
+  // is finished.
+  {
+    name: "app/i18n-no-raw-text",
+    files: ["src/**/*.vue"],
+    plugins: { "@intlify/vue-i18n": vueI18n },
+    rules: {
+      "@intlify/vue-i18n/no-raw-text": [
+        "error",
+        {
+          // The rule checks no attributes by default.
+          attributes: { "/.+/": ["aria-label", "placeholder", "title", "alt", "label"] },
+          // Text with no letters in any script (·, —, /, digits) needs no translation.
+          ignorePattern: "^[^\\p{L}]*$",
+        },
+      ],
+    },
+  },
+  {
+    // Vendored shadcn-vue. Only the sr-only "Close" labels are ours to translate.
+    name: "app/i18n-no-raw-text-vendored",
+    files: ["src/components/ui/**/*.vue"],
+    ignores: [
+      "src/components/ui/dialog/DialogContent.vue",
+      "src/components/ui/dialog/DialogScrollContent.vue",
+      "src/components/ui/sheet/SheetContent.vue",
+    ],
+    rules: { "@intlify/vue-i18n/no-raw-text": "off" },
   },
 
   // Must stay last: turns off the stylistic rules that would otherwise
