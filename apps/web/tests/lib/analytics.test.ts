@@ -41,7 +41,20 @@ describe("first_action", () => {
         track("share_clicked", { method: "copy" });
         track("team_saved");
         const firsts = umamiTrack.mock.calls.filter(([name]) => name === "first_action");
-        expect(firsts).toEqual([["first_action", { action: "share_clicked" }]]);
+        expect(firsts).toEqual([["first_action", expect.objectContaining({ action: "share_clicked" })]]);
+    });
+
+    it("records the UI language and the browser's language", async () => {
+        vi.spyOn(navigator, "language", "get").mockReturnValue("es-MX");
+        const { track } = await load();
+        const umamiTrack = vi.fn();
+        (window as any).umami = { track: umamiTrack };
+        track("team_saved");
+        expect(umamiTrack).toHaveBeenCalledWith("first_action", {
+            action: "team_saved",
+            lang: "en",
+            browser_lang: "es-MX",
+        });
     });
 
     it("ignores passive events and still claims on the next action", async () => {
@@ -52,7 +65,7 @@ describe("first_action", () => {
         track("public_team_viewed");
         expect(umamiTrack.mock.calls.some(([name]) => name === "first_action")).toBe(false);
         track("player_added", { from: "search", slot: "starter" });
-        expect(umamiTrack).toHaveBeenCalledWith("first_action", { action: "player_added" });
+        expect(umamiTrack).toHaveBeenCalledWith("first_action", expect.objectContaining({ action: "player_added" }));
     });
 
     it("does not spend the claim while the tracker is missing", async () => {
@@ -61,7 +74,7 @@ describe("first_action", () => {
         const umamiTrack = vi.fn();
         (window as any).umami = { track: umamiTrack };
         track("share_clicked");
-        expect(umamiTrack).toHaveBeenCalledWith("first_action", { action: "share_clicked" });
+        expect(umamiTrack).toHaveBeenCalledWith("first_action", expect.objectContaining({ action: "share_clicked" }));
     });
 
     it("is sent once per tab session, across a reload", async () => {
