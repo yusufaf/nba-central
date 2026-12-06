@@ -6,7 +6,7 @@
  * The NBA page also lists the BAA's three seasons. The ABA has its own page.
  */
 import * as cheerio from "cheerio";
-import type { League, LeagueEnvFile, LeagueSeasonAverages } from "../models/sim";
+import type { CurrentLeagueEnvFile, League, LeagueEnvFile, LeagueSeasonAverages } from "../models/sim";
 
 export const NBA_LEAGUE_AVERAGES_PATH = "/leagues/NBA_stats_per_game.html";
 
@@ -27,6 +27,8 @@ interface SeasonRow {
 	league: League;
 	year: number;
 	cell: (stat: string) => string;
+	// Whether the row has the cell at all; cell() reads a missing one as blank.
+	has: (stat: string) => boolean;
 }
 
 /**
@@ -40,15 +42,27 @@ const seasonRows = (body: string): SeasonRow[] => {
 		const row = $(tr);
 		if (row.hasClass("thead")) continue;
 		const cell = (stat: string) => row.find(`[data-stat="${stat}"]`).first().text();
+		const has = (stat: string) => row.find(`[data-stat="${stat}"]`).length > 0;
 		const league = cell("lg_id").trim();
 		// The season cell reads "1995-96"; its link carries the end year.
 		const href = row.find('[data-stat="season"] a').attr("href") ?? "";
 		const year = Number(href.match(/_(\d{4})\.html$/)?.[1]);
 		if (!LEAGUES.has(league) || !Number.isInteger(year)) continue;
-		rows.push({ league: league as League, year, cell });
+		rows.push({ league: league as League, year, cell, has });
 	}
 	return rows;
 };
+
+/**
+ * Each of a league's seasons' G column (league games, each counted once), by
+ * end year. A row without a G cell is left out; a blank one is null.
+ */
+export const parseSeasonGames = (body: string, league: League): Map<number, number | null> =>
+	new Map(
+		seasonRows(body)
+			.filter((row) => row.league === league && row.has("g"))
+			.map((row) => [row.year, cellNumber(row.cell("g"))]),
+	);
 
 export const parseLeagueAverages = (body: string): LeagueSeasonAverages[] =>
 	seasonRows(body).map(({ league, year, cell }) => {
@@ -187,4 +201,51 @@ export const buildLeagueEnvFile = (
 
 	const seasons = [...finished].sort((a, b) => b.year - a.year || a.league.localeCompare(b.league));
 	return { file: { version: 1, generatedAt, seasons }, problems };
+};
+
+export type CurrentLeagueEnvResult =
+	// Nothing to publish yet; not a failure.
+	| { skip: string }
+	// Looks wrong: keep the previous file.
+	| { problems: string[] }
+	| { file: CurrentLeagueEnvFile };
+
+// A full season is 1,230 games; anything past this is a shifted column.
+const MAX_SEASON_GAMES = 1500;
+
+/**
+ * The current season's row so far, from the NBA League Averages page. Stricter
+ * than buildLeagueEnvFile: a modern season records every column, so a blank
+ * one is a layout change, and so is a G column that's gone or reads nothing
+ * for the last finished season. Only a season the page doesn't list yet, or
+ * one with no games, is a skip.
+ */
+export const buildCurrentLeagueEnv = (body: string, year: number, generatedAt: string): CurrentLeagueEnvResult => {
+	if (!cheerio.load(body)("table#stats-Regular-Season").length) return { problems: ["no League Averages table"] };
+	const nba = parseLeagueAverages(body).filter((row) => row.league === "NBA");
+	if (!nba.length) return { problems: ["no NBA rows in the League Averages table"] };
+	const rows = nba.filter((row) => row.year === year);
+	if (!rows.length) return { skip: `no ${year} row yet` };
+	if (rows.length > 1) return { problems: [`NBA-${year}: listed ${rows.length} times`] };
+
+	const games = parseSeasonGames(body, "NBA");
+	if (!games.has(year)) return { problems: [`NBA-${year}: no G column`] };
+	const previous = Math.max(...nba.map((row) => row.year).filter((y) => y < year));
+	const previousGames = games.get(previous);
+	if (!Number.isFinite(previous) || !Number.isInteger(previousGames) || previousGames! <= 0) {
+		return { problems: [`NBA-${previous}: G is not a game count`] };
+	}
+	const played = games.get(year);
+	if (played === null || played === 0) return { skip: `no ${year} games yet` };
+	if (!Number.isInteger(played) || played! < 1 || played! > MAX_SEASON_GAMES) {
+		return { problems: [`NBA-${year}: G is ${played}`] };
+	}
+
+	const [row] = rows;
+	const problems = rowProblems(row);
+	for (const field of OPTIONAL) {
+		if (row[field] === null) problems.push(`NBA-${year}: ${field} is blank`);
+	}
+	if (problems.length) return { problems };
+	return { file: { version: 1, generatedAt, games: played!, season: row } };
 };

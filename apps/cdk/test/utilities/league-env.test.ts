@@ -1,67 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { buildLeagueEnvFile, parseLeagueAverages } from "../../utilities/league-env";
+import {
+	buildCurrentLeagueEnv,
+	buildLeagueEnvFile,
+	parseLeagueAverages,
+	parseSeasonGames,
+} from "../../utilities/league-env";
 import type { LeagueSeasonAverages } from "../../models/sim";
-
-// Hand-written in the shape of basketball-reference.com's League Averages
-// pages; no copy of a real page is kept in the repo.
-const page = (rows: string) => `
-<html><body>
-<table class="stats_table sortable " id="stats-Regular-Season">
-	<thead><tr><th data-stat="ranker">Rk</th><th data-stat="season">Season</th></tr></thead>
-	<tbody>${rows}</tbody>
-</table>
-<table class="stats_table sortable " id="stats-Playoffs">
-	<tbody>${seasonRow({ year: 1996, pts: "99.0" })}</tbody>
-</table>
-</body></html>
-`;
-
-const cells = {
-	mp_per_g: "241.0",
-	fg_per_g: "37.0",
-	fga_per_g: "80.0",
-	fg3_per_g: "5.0",
-	fg3a_per_g: "14.0",
-	ft_per_g: "18.0",
-	fta_per_g: "24.0",
-	orb_per_g: "12.0",
-	drb_per_g: "29.0",
-	trb_per_g: "41.0",
-	ast_per_g: "22.0",
-	stl_per_g: "8.0",
-	blk_per_g: "5.0",
-	tov_per_g: "15.0",
-	pf_per_g: "21.0",
-	pts_per_g: "97.0",
-	pace: "91.0",
-};
-
-const seasonRow = ({
-	year,
-	league = "NBA",
-	pts = "97.0",
-	blank = [] as string[],
-	values = {} as Record<string, string>,
-}: {
-	year: number;
-	league?: string;
-	pts?: string;
-	blank?: string[];
-	values?: Record<string, string>;
-}) => {
-	const all: Record<string, string> = { ...cells, pts_per_g: pts, ...values };
-	for (const stat of blank) all[stat] = "";
-	const label = `${year - 1}-${String(year % 100).padStart(2, "0")}`;
-	return `
-	<tr>
-		<th data-stat="ranker">1</th>
-		<td data-stat="season"><a href="/leagues/${league}_${year}.html">${label}</a></td>
-		<td data-stat="lg_id"><a href="/leagues/${league}_${year}.html">${league}</a></td>
-		${Object.entries(all)
-			.map(([stat, value]) => `<td class="right ${value ? "" : "iz"}" data-stat="${stat}">${value}</td>`)
-			.join("")}
-	</tr>`;
-};
+import { leagueAveragesPage as page, leagueAveragesRow as seasonRow } from "../fixtures/league-averages";
 
 describe("parseLeagueAverages", () => {
 	it("reads the regular season table, end year from the season link", () => {
@@ -195,5 +140,111 @@ describe("buildLeagueEnvFile partial columns", () => {
 			blk: null,
 			tov: 19.5,
 		});
+	});
+});
+
+// A finished season next to the current one; each passes its G explicitly,
+// since fixture rows carry no G cell unless asked.
+const finished2026 = seasonRow({ year: 2026, values: { g: "1230" } });
+
+describe("parseSeasonGames", () => {
+	it("reads the G column of every season", () => {
+		const games = parseSeasonGames(page(`${seasonRow({ year: 2027, values: { g: "327" } })}${finished2026}`), "NBA");
+		expect([...games]).toEqual([
+			[2027, 327],
+			[2026, 1230],
+		]);
+	});
+
+	it("leaves out a row with no G cell", () => {
+		const games = parseSeasonGames(page(`${seasonRow({ year: 2027 })}${finished2026}`), "NBA");
+		expect(games.has(2027)).toBe(false);
+		expect(games.get(2026)).toBe(1230);
+	});
+
+	it("reads a blank G cell as null", () => {
+		const games = parseSeasonGames(page(seasonRow({ year: 2027, values: { g: "" } })), "NBA");
+		expect(games.get(2027)).toBeNull();
+	});
+
+	it("ignores another league's rows", () => {
+		const games = parseSeasonGames(page(seasonRow({ year: 1975, league: "ABA", values: { g: "378" } })), "NBA");
+		expect(games.size).toBe(0);
+	});
+});
+
+describe("buildCurrentLeagueEnv", () => {
+	const current = (opts: { values?: Record<string, string>; blank?: string[]; pts?: string } = {}) =>
+		seasonRow({ year: 2027, ...opts, values: { g: "327", ...opts.values } });
+
+	it("builds the current season's row with its games so far", () => {
+		const result = buildCurrentLeagueEnv(page(`${current()}${finished2026}`), 2027, "2026-12-07T10:14:00.000Z");
+		expect(result).toEqual({
+			file: {
+				version: 1,
+				generatedAt: "2026-12-07T10:14:00.000Z",
+				games: 327,
+				season: expect.objectContaining({ league: "NBA", year: 2027, pts: 97, pace: 91 }),
+			},
+		});
+	});
+
+	it("skips a season the page doesn't list yet", () => {
+		expect(buildCurrentLeagueEnv(page(finished2026), 2027, "")).toEqual({ skip: "no 2027 row yet" });
+	});
+
+	it.each([["0"], [""]])("skips a season with no games yet (G %j)", (g) => {
+		expect(buildCurrentLeagueEnv(page(`${current({ values: { g } })}${finished2026}`), 2027, "")).toEqual({
+			skip: "no 2027 games yet",
+		});
+	});
+
+	it("refuses a block page with no table", () => {
+		expect(buildCurrentLeagueEnv("<html><body>Rate limited</body></html>", 2027, "")).toEqual({
+			problems: ["no League Averages table"],
+		});
+	});
+
+	it.each([
+		["an empty table", ""],
+		["an ABA-only table", seasonRow({ year: 1975, league: "ABA", values: { g: "378" } })],
+	])("refuses %s rather than skipping", (_, rows) => {
+		expect(buildCurrentLeagueEnv(page(rows), 2027, "")).toEqual({
+			problems: ["no NBA rows in the League Averages table"],
+		});
+	});
+
+	it("refuses a current row with no G cell", () => {
+		const result = buildCurrentLeagueEnv(page(`${seasonRow({ year: 2027 })}${finished2026}`), 2027, "");
+		expect(result).toEqual({ problems: ["NBA-2027: no G column"] });
+	});
+
+	it("refuses a page whose last finished season has no game count", () => {
+		const result = buildCurrentLeagueEnv(
+			page(`${current({ values: { g: "0" } })}${seasonRow({ year: 2026, blank: ["g"], values: { g: "1230" } })}`),
+			2027,
+			"",
+		);
+		expect(result).toEqual({ problems: ["NBA-2026: G is not a game count"] });
+	});
+
+	it("refuses a blank column", () => {
+		const result = buildCurrentLeagueEnv(page(`${current({ blank: ["tov_per_g"] })}${finished2026}`), 2027, "");
+		expect(result).toEqual({ problems: ["NBA-2027: tov is blank"] });
+	});
+
+	it("refuses a value outside the ranges", () => {
+		const result = buildCurrentLeagueEnv(page(`${current({ pts: "150" })}${finished2026}`), 2027, "");
+		expect(result).toEqual({ problems: ["NBA-2027: pts 150 is outside 60-135"] });
+	});
+
+	it("refuses a game count that isn't a whole number", () => {
+		const result = buildCurrentLeagueEnv(page(`${current({ values: { g: "abc" } })}${finished2026}`), 2027, "");
+		expect(result).toEqual({ problems: ["NBA-2027: G is NaN"] });
+	});
+
+	it("refuses the season listed twice", () => {
+		const result = buildCurrentLeagueEnv(page(`${current()}${current()}${finished2026}`), 2027, "");
+		expect(result).toEqual({ problems: ["NBA-2027: listed 2 times"] });
 	});
 });
