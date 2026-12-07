@@ -1,0 +1,10 @@
+import 'vue-i18n';
+
+// Autocomplete for t() keys. It doesn't catch typos: t() accepts any string.
+// Only `common` is required, because it is the only area loaded eagerly.
+declare module 'vue-i18n' {
+    export interface DefineLocaleMessage {
+        common: (typeof import('./locales/en/common.json'))['common'];
+        home?: (typeof import('./locales/en/home.json'))['home'];
+    }
+}

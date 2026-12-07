@@ -2,6 +2,7 @@
 import { RouterView } from "vue-router";
 import { onMounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
+import { useI18n } from 'vue-i18n';
 import AppHeader from "./views/Header.vue";
 import FeedbackDialog from "@/components/FeedbackDialog.vue";
 import { Sonner } from "@/components/ui/sonner";
@@ -15,7 +16,9 @@ import { useAccountSession } from '@/composables/useCurrentUser';
 import { discardAbandonedPendingSave } from '@/composables/usePendingSave';
 import { applyDisplayPreferences, useResolvedTheme } from '@/composables/useDisplayPreferences';
 import { IS_PREVIEW } from '@/utils/preview';
+import { syncDocumentLanguage } from '@/i18n';
 
+const { t } = useI18n();
 const feedbackOpen = ref(false);
 
 // useLogto() only works inside a component's setup context, so the api.ts
@@ -25,6 +28,7 @@ setAccessTokenGetter(getApiAccessToken);
 useAccountSession();
 discardAbandonedPendingSave(window.location);
 applyDisplayPreferences();
+syncDocumentLanguage();
 const theme = useResolvedTheme();
 
 onMounted(() => {
@@ -38,7 +42,7 @@ onMounted(() => {
     <Sonner position="bottom-right" :theme="theme" rich-colors />
     <div class="app-shell">
         <p v-if="IS_PREVIEW" class="preview-banner" role="status">
-            PR preview build: uses the development API, and sign-in is turned off.
+            {{ t('common.preview.banner') }}
         </p>
         <AppHeader />
         <main class="app-main">
@@ -47,10 +51,10 @@ onMounted(() => {
         <footer class="app-footer">
             <div class="footer-text">
                 <button type="button" class="footer-link" @click="feedbackOpen = true">
-                    Report a bug or suggest an idea
+                    {{ t('common.footer.feedback') }}
                 </button>
                 <p class="footer-note">
-                    Fan-made project. Not affiliated with or endorsed by the NBA.
+                    {{ t('common.footer.disclaimer') }}
                 </p>
             </div>
             <a
@@ -60,11 +64,11 @@ onMounted(() => {
                 rel="noopener noreferrer"
             >
                 <img
-                    alt="Github logo"
+                    :alt="t('common.footer.githubAlt')"
                     src="@/assets/github.png"
                     width="32"
                     height="32"
-                    title="nba-central on GitHub"
+                    :title="t('common.footer.githubTitle')"
                 />
             </a>
         </footer>

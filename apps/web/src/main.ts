@@ -12,6 +12,8 @@ import 'v-calendar/style.css';
 
 import App from './App.vue';
 import router from './router';
+import { i18n, loadLocale } from './i18n';
+import { resolveLanguage } from './i18n/languages';
 import { captureLandingSource } from './lib/attribution';
 import { consumeDataDeletedFlag } from './composables/useAccountData';
 
@@ -25,6 +27,7 @@ const app = createApp(App);
 
 app.use(createPinia());
 app.use(router);
+app.use(i18n);
 
 const logtoConfig: LogtoConfig = {
     endpoint: import.meta.env.VITE_LOGTO_ENDPOINT,
@@ -49,7 +52,13 @@ if (consumeDataDeletedFlag()) void router.replace({ name: 'data-deleted' }).catc
 // The first view is its own chunk, so mounting before it loads would paint
 // the footer under the header and then shove it down. A failed first
 // navigation still mounts, and one that hangs (a guard waiting on Logto with
-// site data blocked, a stalled chunk) shows the layout after 3 s.
+// site data blocked, a stalled chunk) shows the layout after 3 s. The
+// visitor's language loads in the same wait, so a non-English visitor sees
+// English first only if that takes over 3 s; a failed locale load mounts in
+// English.
 const firstRoute = router.isReady().catch(() => {});
+const firstLocale = loadLocale(resolveLanguage(navigator.languages ?? [])).catch((error: unknown) => {
+    console.error('Locale failed to load, showing English instead:', error);
+});
 const stalled = new Promise<void>((resolve) => setTimeout(resolve, 3000));
-void Promise.race([firstRoute, stalled]).then(() => app.mount('#app'));
+void Promise.race([Promise.all([firstRoute, firstLocale]), stalled]).then(() => app.mount('#app'));

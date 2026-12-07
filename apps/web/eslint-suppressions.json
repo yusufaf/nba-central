@@ -1,9 +1,4 @@
 {
-  "src/App.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 5
-    }
-  },
   "src/components/BoxScore/AdvancedStats.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 10
