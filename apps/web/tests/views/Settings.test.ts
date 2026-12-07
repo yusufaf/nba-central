@@ -42,6 +42,7 @@ import { Slider } from '@/components/ui/slider';
 import { useDisplayPreferences } from '@/composables/useDisplayPreferences';
 import { profileApi, settingsApi } from '@/network/api';
 import { settingsSync } from '@/composables/useSettingsSync';
+import { i18n, LANGUAGE_STORAGE_KEY } from '@/i18n';
 
 const makeRouter = () =>
     createRouter({
@@ -283,6 +284,19 @@ describe('Settings', () => {
         expect(settingsApi.update).toHaveBeenCalledTimes(1);
         expect(settingsApi.update).toHaveBeenLastCalledWith({ 'display.fontScale': '112.5' });
         expect(wrapper.text()).toContain('112.5%');
+    });
+
+    it('offers the language as a setting for this device only', async () => {
+        const { wrapper } = await mountAt('/settings');
+        const spanish = wrapper.find<HTMLElement>('[aria-label="Language"] button[lang="es"]');
+        expect(spanish.text()).toContain('Beta');
+        expect(wrapper.text()).toContain('Saved on this device only, not to your account.');
+
+        spanish.element.click();
+        await vi.waitFor(() => expect(i18n.global.locale.value).toBe('es'));
+
+        expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('es');
+        expect(settingsApi.update).not.toHaveBeenCalled();
     });
 
     it('offers a retry when the settings could not be loaded', async () => {

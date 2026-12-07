@@ -28,7 +28,8 @@
             "logoAlt": "NBA Team Builder Logo",
             "menu": "Menu",
             "signedInAs": "Signed in as",
-            "account": "Account"
+            "account": "Account",
+            "preferences": "Theme and language"
         },
         "footer": {
             "feedback": "Report a bug or suggest an idea",
@@ -36,6 +37,12 @@
             "githubAlt": "Github logo",
             "githubTitle": "nba-central on GitHub"
         },
-        "preview": { "banner": "PR preview build: uses the development API, and sign-in is turned off." }
+        "preview": { "banner": "PR preview build: uses the development API, and sign-in is turned off." },
+        "language": {
+            "label": "Language",
+            "beta": "Beta",
+            "deviceOnly": "Saved on this device only, not to your account.",
+            "loadFailed": "Couldn't load that language. Try again."
+        }
     }
 }

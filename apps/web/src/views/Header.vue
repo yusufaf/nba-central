@@ -20,11 +20,24 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ChevronDown, LogOut, Menu, Monitor, Moon, Settings, Sun } from 'lucide-vue-next';
 import UserAvatar from '@/components/UserAvatar.vue';
+import LanguageMenuItems from '@/components/language/LanguageMenuItems.vue';
+import LanguageToggleGroup from '@/components/language/LanguageToggleGroup.vue';
 import { useCurrentUser } from '@/composables/useCurrentUser';
 import { useThemeControl } from '@/composables/useThemeControl';
 import { IS_PREVIEW } from '@/utils/preview';
+import type { LanguageCode } from '@/i18n/languages';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+
+// The header's width, in rem, at which the full nav fits on one line
+// (signed in, with a username at its 10rem truncation); below it the menu
+// button takes over. Longer labels need more room, so each language sets its
+// own. Whole class strings, so Tailwind finds them.
+const NAV_BREAKPOINTS: Record<LanguageCode, { nav: string; menuButton: string }> = {
+    en: { nav: '@min-[79rem]:flex', menuButton: '@min-[79rem]:hidden' },
+    es: { nav: '@min-[87rem]:flex', menuButton: '@min-[87rem]:hidden' },
+};
+const navBreakpoint = computed(() => NAV_BREAKPOINTS[locale.value as LanguageCode] ?? NAV_BREAKPOINTS.en);
 const { isAuthenticated, signOut } = useLogto();
 const { currentUser } = useCurrentUser();
 const { theme, disabled: themeDisabled, setTheme, options: themeOptions } = useThemeControl();
@@ -56,9 +69,9 @@ function handleSignOut() {
 
 <template>
     <!-- The nav switches to the menu button on the header's width in rem, not a
-         viewport breakpoint: a media query's rem ignores the Text size setting,
-         and the full nav needs ~78.5rem at any size (signed in, with a username
-         at its 10rem truncation). Below that its links wrap onto two lines. -->
+         viewport breakpoint: a media query's rem ignores the Text size setting.
+         The width depends on the language (NAV_BREAKPOINTS); below it the
+         links would wrap onto two lines. -->
     <header class="@container bg-primary text-black shadow-lg sticky top-0 z-50">
         <div class="flex items-center px-4 h-16">
             <div class="shrink-0">
@@ -72,7 +85,7 @@ function handleSignOut() {
             </div>
 
             <!-- Desktop Nav -->
-            <nav class="desktop-nav hidden @min-[79rem]:flex flex-1 ml-8">
+            <nav :class="['desktop-nav hidden flex-1 ml-8', navBreakpoint.nav]">
                 <ul>
                     <template v-for="route in navRoutes" :key="route.id">
                         <RouterLink :class="route?.class" :to="route.path">
@@ -104,13 +117,13 @@ function handleSignOut() {
                             <button
                                 type="button"
                                 class="theme-trigger"
-                                :aria-label="t('common.theme.label')"
+                                :aria-label="t('common.header.preferences')"
                                 data-testid="theme-trigger"
                             >
                                 <component :is="themeIcon" class="size-5" />
                             </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" class="min-w-40">
+                        <DropdownMenuContent align="end" class="min-w-44">
                             <DropdownMenuLabel>{{ t('common.theme.label') }}</DropdownMenuLabel>
                             <DropdownMenuRadioGroup
                                 :model-value="theme"
@@ -125,6 +138,8 @@ function handleSignOut() {
                                     {{ t(option.labelKey) }}
                                 </DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>
+                            <DropdownMenuSeparator />
+                            <LanguageMenuItems />
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <RouterLink v-if="!isAuthenticated && !IS_PREVIEW" class="login" to="/login">
@@ -172,6 +187,8 @@ function handleSignOut() {
                                 </DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>
                             <DropdownMenuSeparator />
+                            <LanguageMenuItems />
+                            <DropdownMenuSeparator />
                             <DropdownMenuItem @select="handleSignOut">
                                 <LogOut class="size-4" />
                                 {{ t('common.nav.logout') }}
@@ -183,7 +200,7 @@ function handleSignOut() {
 
             <!-- Mobile Menu -->
             <Sheet>
-                <SheetTrigger as-child class="@min-[79rem]:hidden ml-auto">
+                <SheetTrigger as-child :class="[navBreakpoint.menuButton, 'ml-auto']">
                     <Button variant="ghost" size="icon" :aria-label="t('common.header.menu')" data-testid="mobile-menu-trigger">
                         <Menu class="h-6 w-6" />
                     </Button>
@@ -265,6 +282,12 @@ function handleSignOut() {
                                 {{ t(option.labelKey) }}
                             </ToggleGroupItem>
                         </ToggleGroup>
+                    </div>
+                    <div class="mt-6 flex flex-col gap-2" data-testid="mobile-language">
+                        <span class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/60">
+                            {{ t('common.language.label') }}
+                        </span>
+                        <LanguageToggleGroup />
                     </div>
                 </SheetContent>
             </Sheet>

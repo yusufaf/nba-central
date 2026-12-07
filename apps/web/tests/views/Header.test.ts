@@ -40,6 +40,7 @@ import Settings from '@/views/Settings.vue';
 import { settingsApi, profileApi } from '@/network/api';
 import { settingsSync } from '@/composables/useSettingsSync';
 import { applyDisplayPreferences, useDisplayPreferences } from '@/composables/useDisplayPreferences';
+import { i18n, LANGUAGE_STORAGE_KEY } from '@/i18n';
 
 const STORAGE_KEY = 'nba-display-preferences';
 const storedTheme = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')?.theme;
@@ -356,5 +357,64 @@ describe('Header mobile menu', () => {
         await flushPromises();
 
         expect(menuIsOpen()).toBe(true);
+    });
+});
+
+describe('Language switcher', () => {
+    const option = (selector: string) => document.body.querySelector<HTMLElement>(selector);
+    const switchedToSpanish = () => vi.waitFor(() => expect(i18n.global.locale.value).toBe('es'));
+
+    it('signed out: picks Español from the header menu, keeps it on this device, and translates the nav', async () => {
+        const header = await mountHeader();
+        await openMenu(header.find('[data-testid="theme-trigger"]').element);
+
+        const english = option('[role="menuitemradio"][lang="en"]')!;
+        const spanish = option('[role="menuitemradio"][lang="es"]')!;
+        expect(english.textContent?.trim()).toBe('English');
+        expect(spanish.textContent).toContain('Español');
+        expect(spanish.textContent).toContain('Beta');
+
+        spanish.click();
+        await switchedToSpanish();
+        await flushPromises();
+
+        expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('es');
+        expect(header.find('.desktop-nav').text()).toContain('Inicio');
+        expect(settingsApi.update).not.toHaveBeenCalled();
+    });
+
+    it('signed in: the user menu offers the same languages', async () => {
+        auth.signedIn = true;
+        await settingsSync.start('u1');
+        const header = await mountHeader();
+        await openMenu(header.find('[data-testid="user-menu-trigger"]').element);
+
+        option('[role="menuitemradio"][lang="es"]')!.click();
+        await switchedToSpanish();
+
+        expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('es');
+        expect(settingsApi.update).not.toHaveBeenCalled();
+    });
+
+    it('mobile menu offers the languages', async () => {
+        const header = await mountHeader();
+        header.find<HTMLElement>('[data-testid="mobile-menu-trigger"]').element.click();
+        await flushPromises();
+
+        option('[data-testid="mobile-language"] button[lang="es"]')!.click();
+        await switchedToSpanish();
+
+        expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('es');
+    });
+
+    it('widens the desktop nav breakpoint for Spanish', async () => {
+        const header = await mountHeader();
+        expect(header.find('.desktop-nav').classes()).toContain('@min-[79rem]:flex');
+
+        i18n.global.locale.value = 'es';
+        await flushPromises();
+
+        expect(header.find('.desktop-nav').classes()).toContain('@min-[87rem]:flex');
+        expect(header.find('.desktop-nav').classes()).not.toContain('@min-[79rem]:flex');
     });
 });

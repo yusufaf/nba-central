@@ -28,7 +28,8 @@
             "logoAlt": "Logo de NBA Team Builder",
             "menu": "Menú",
             "signedInAs": "Sesión iniciada como",
-            "account": "Cuenta"
+            "account": "Cuenta",
+            "preferences": "Tema e idioma"
         },
         "footer": {
             "feedback": "Reporta un error o sugiere una idea",
@@ -38,6 +39,12 @@
         },
         "preview": {
             "banner": "Versión de prueba de un PR: usa la API de desarrollo y el inicio de sesión está desactivado."
+        },
+        "language": {
+            "label": "Idioma",
+            "beta": "Beta",
+            "deviceOnly": "Se guarda solo en este dispositivo, no en tu cuenta.",
+            "loadFailed": "No se pudo cargar ese idioma. Inténtalo de nuevo."
         }
     }
 }
