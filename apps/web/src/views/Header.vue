@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 import { useLogto } from '@logto/vue';
 import { DAILY_GAMES, ROUTES } from '@/constants/constants';
@@ -23,6 +24,7 @@ import { useCurrentUser } from '@/composables/useCurrentUser';
 import { useThemeControl } from '@/composables/useThemeControl';
 import { IS_PREVIEW } from '@/utils/preview';
 
+const { t } = useI18n();
 const { isAuthenticated, signOut } = useLogto();
 const { currentUser } = useCurrentUser();
 const { theme, disabled: themeDisabled, setTheme, options: themeOptions } = useThemeControl();
@@ -31,7 +33,7 @@ const themeIcon = computed(() => ({ light: Sun, dark: Moon })[theme.value as 'li
 
 // The username comes from the access token's claims, which resolve a
 // moment after isAuthenticated flips.
-const displayName = computed(() => currentUser.value?.username ?? 'Account');
+const displayName = computed(() => currentUser.value?.username ?? t('common.header.account'));
 
 // Login is rendered separately below so it can swap for Logout once
 // isAuthenticated flips — the plain route loop has no notion of auth state.
@@ -63,7 +65,7 @@ function handleSignOut() {
                 <a :href="homeHref">
                     <img
                         src="@/assets/TeamBuilderLogo1_Transparent2.png"
-                        alt="NBA Team Builder Logo"
+                        :alt="t('common.header.logoAlt')"
                         class="h-12"
                     />
                 </a>
@@ -74,7 +76,7 @@ function handleSignOut() {
                 <ul>
                     <template v-for="route in navRoutes" :key="route.id">
                         <RouterLink :class="route?.class" :to="route.path">
-                            {{ route.name }}
+                            {{ t(route.labelKey) }}
                         </RouterLink>
                     </template>
                     <DropdownMenu>
@@ -84,15 +86,15 @@ function handleSignOut() {
                                 :class="['daily-trigger', { active: onDailyGame }]"
                                 data-testid="daily-trigger"
                             >
-                                Daily
+                                {{ t('common.nav.daily') }}
                                 <ChevronDown class="size-4" />
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start" class="min-w-60">
                             <DropdownMenuItem v-for="game in DAILY_GAMES" :key="game.path" as-child>
                                 <RouterLink :to="game.path" class="flex flex-col items-start gap-0.5">
-                                    <span class="font-semibold">{{ game.name }}</span>
-                                    <span class="text-xs text-foreground/60">{{ game.blurb }}</span>
+                                    <span class="font-semibold">{{ t(game.nameKey) }}</span>
+                                    <span class="text-xs text-foreground/60">{{ t(game.blurbKey) }}</span>
                                 </RouterLink>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -102,14 +104,14 @@ function handleSignOut() {
                             <button
                                 type="button"
                                 class="theme-trigger"
-                                aria-label="Theme"
+                                :aria-label="t('common.theme.label')"
                                 data-testid="theme-trigger"
                             >
                                 <component :is="themeIcon" class="size-5" />
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" class="min-w-40">
-                            <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                            <DropdownMenuLabel>{{ t('common.theme.label') }}</DropdownMenuLabel>
                             <DropdownMenuRadioGroup
                                 :model-value="theme"
                                 @update:model-value="setTheme"
@@ -120,13 +122,13 @@ function handleSignOut() {
                                     :value="option.value"
                                     :disabled="themeDisabled"
                                 >
-                                    {{ option.label }}
+                                    {{ t(option.labelKey) }}
                                 </DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <RouterLink v-if="!isAuthenticated && !IS_PREVIEW" class="login" to="/login">
-                        Login
+                        {{ t('common.nav.login') }}
                     </RouterLink>
                     <DropdownMenu v-else-if="isAuthenticated">
                         <DropdownMenuTrigger as-child>
@@ -143,7 +145,7 @@ function handleSignOut() {
                         <DropdownMenuContent align="end" class="min-w-52">
                             <DropdownMenuLabel class="flex flex-col gap-0.5">
                                 <span class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/50">
-                                    Signed in as
+                                    {{ t('common.header.signedInAs') }}
                                 </span>
                                 <span class="truncate">{{ displayName }}</span>
                             </DropdownMenuLabel>
@@ -151,11 +153,11 @@ function handleSignOut() {
                             <DropdownMenuItem as-child>
                                 <RouterLink to="/settings">
                                     <Settings class="size-4" />
-                                    Settings
+                                    {{ t('common.nav.settings') }}
                                 </RouterLink>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                            <DropdownMenuLabel>{{ t('common.theme.label') }}</DropdownMenuLabel>
                             <DropdownMenuRadioGroup
                                 :model-value="theme"
                                 @update:model-value="setTheme"
@@ -166,13 +168,13 @@ function handleSignOut() {
                                     :value="option.value"
                                     :disabled="themeDisabled"
                                 >
-                                    {{ option.label }}
+                                    {{ t(option.labelKey) }}
                                 </DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem @select="handleSignOut">
                                 <LogOut class="size-4" />
-                                Logout
+                                {{ t('common.nav.logout') }}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -182,7 +184,7 @@ function handleSignOut() {
             <!-- Mobile Menu -->
             <Sheet>
                 <SheetTrigger as-child class="@min-[79rem]:hidden ml-auto">
-                    <Button variant="ghost" size="icon" aria-label="Menu" data-testid="mobile-menu-trigger">
+                    <Button variant="ghost" size="icon" :aria-label="t('common.header.menu')" data-testid="mobile-menu-trigger">
                         <Menu class="h-6 w-6" />
                     </Button>
                 </SheetTrigger>
@@ -197,25 +199,25 @@ function handleSignOut() {
                                     :class="['text-lg font-semibold', route?.class]"
                                     :to="route.path"
                                 >
-                                    {{ route.name }}
+                                    {{ t(route.labelKey) }}
                                 </RouterLink>
                             </SheetClose>
                             <Separator />
                         </template>
                         <span class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] opacity-60">
-                            Daily
+                            {{ t('common.nav.daily') }}
                         </span>
                         <template v-for="game in DAILY_GAMES" :key="game.path">
                             <SheetClose as-child as="a">
                                 <RouterLink class="text-lg font-semibold" :to="game.path">
-                                    {{ game.name }}
+                                    {{ t(game.nameKey) }}
                                 </RouterLink>
                             </SheetClose>
                             <Separator />
                         </template>
                         <SheetClose v-if="!isAuthenticated && !IS_PREVIEW" as-child as="a">
                             <RouterLink class="text-lg font-semibold login" to="/login">
-                                Login
+                                {{ t('common.nav.login') }}
                             </RouterLink>
                         </SheetClose>
                         <template v-else-if="isAuthenticated">
@@ -223,19 +225,19 @@ function handleSignOut() {
                                 <UserAvatar class="size-10 text-inherit" />
                                 <div class="flex min-w-0 flex-col gap-0.5">
                                     <span class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] opacity-60">
-                                        Signed in as
+                                        {{ t('common.header.signedInAs') }}
                                     </span>
                                     <span class="truncate text-lg font-semibold">{{ displayName }}</span>
                                 </div>
                             </div>
                             <SheetClose as-child as="a">
                                 <RouterLink class="text-lg font-semibold" to="/settings">
-                                    Settings
+                                    {{ t('common.nav.settings') }}
                                 </RouterLink>
                             </SheetClose>
                             <Separator />
                             <button class="text-lg font-semibold login text-left" @click="handleSignOut">
-                                Logout
+                                {{ t('common.nav.logout') }}
                             </button>
                         </template>
                     </nav>
@@ -243,14 +245,14 @@ function handleSignOut() {
                          doesn't override the toggle's selected state. -->
                     <div class="mt-6 flex flex-col gap-2" data-testid="mobile-theme">
                         <span class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/60">
-                            Theme
+                            {{ t('common.theme.label') }}
                         </span>
                         <ToggleGroup
                             type="single"
                             variant="outline"
                             size="sm"
                             class="flex-wrap justify-start"
-                            aria-label="Theme"
+                            :aria-label="t('common.theme.label')"
                             :model-value="theme"
                             :disabled="themeDisabled"
                             @update:model-value="setTheme"
@@ -260,7 +262,7 @@ function handleSignOut() {
                                 :key="option.value"
                                 :value="option.value"
                             >
-                                {{ option.label }}
+                                {{ t(option.labelKey) }}
                             </ToggleGroupItem>
                         </ToggleGroup>
                     </div>

@@ -1,13 +1,23 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import TypeWriter from "@/components/TypeWriter.vue";
-import { TYPE_WRITER_PROPS } from "@/constants/constants";
+import { TYPE_WRITER_WORDS } from "@/constants/constants";
 import { Button } from "@/components/ui/button";
 import { ChevronsDown } from "lucide-vue-next";
 import { useRouter } from "vue-router";
 import heroMedia from "@/assets/data/heroMedia.json";
 import { useReducedMotion } from "@/composables/useDisplayPreferences";
+import { useAreaMessages } from "@/i18n";
+import homeEn from "@/i18n/locales/en/home.json";
 
 const router = useRouter();
+const { t } = useAreaMessages(homeEn);
+const sentences = computed(() =>
+  TYPE_WRITER_WORDS.map((id) => ({
+    keypath: `home.hero.${id}.sentence`,
+    word: t(`home.hero.${id}.word`),
+  }))
+);
 const reduceMotion = useReducedMotion();
 
 // hero-loop.mp4 used to be Git LFS-tracked and served straight from public/ -
@@ -61,18 +71,14 @@ const onVideoError = (event: Event) => {
 
       <!-- Content Overlay -->
       <div class="absolute inset-0 flex flex-col items-center justify-center">
-        <TypeWriter
-          :textDisplayArray="TYPE_WRITER_PROPS.textDisplayArray"
-          :leadInText="TYPE_WRITER_PROPS.leadInText"
-          :closingText="TYPE_WRITER_PROPS.closingText"
-        />
+        <TypeWriter :sentences="sentences" />
         <ChevronsDown class="text-white w-24 h-24 mt-4" />
 
         <Button
           class="mt-4 text-xl px-8 py-6"
           @click="router.push('/teambuilder')"
         >
-          Get Started Now
+          {{ t("home.getStarted") }}
         </Button>
       </div>
     </div>

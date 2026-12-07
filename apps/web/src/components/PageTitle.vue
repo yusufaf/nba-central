@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { ROUTES } from "@/constants/constants";
 
-// useRouter() only works during setup, so not inside the computeds: they
-// re-run on every route change.
+// useRouter() and useI18n() only work during setup, so not inside the
+// computeds: they re-run on every route change.
 const router = useRouter();
+const { t } = useI18n();
 
 const title = computed(() => {
     const currentPath = router.currentRoute.value.path;
-    return ROUTES.find((route) => route.path === currentPath)?.title;
+    const route = ROUTES.find((candidate) => candidate.path === currentPath);
+    return route?.titleKey ? t(route.titleKey) : "";
 });
 
 const isScorePage = computed(() => router.currentRoute.value.path === "/scores");
