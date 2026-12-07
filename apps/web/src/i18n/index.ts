@@ -1,7 +1,7 @@
 import { watch } from 'vue';
 import { createI18n, useI18n } from 'vue-i18n';
 import enCommon from './locales/en/common.json';
-import { LANGUAGES, type Language, type LanguageCode } from './languages';
+import { isLanguageCode, LANGUAGES, resolveLanguage, type Language, type LanguageCode } from './languages';
 import { pluralRuleFor } from './plurals';
 
 export const i18n = createI18n({
@@ -25,10 +25,14 @@ const lazyLocales = import.meta.glob<Record<string, unknown>>(['./locales/*/*.js
     import: 'default',
 });
 const loaded = new Set<string>(['en']);
+let latestRequest = 0;
 
-// Loads every area file of a locale, then switches to it. A failed load
-// rejects and leaves the current locale in place.
-export async function loadLocale(code: LanguageCode): Promise<void> {
+// Loads every area file of a locale, then switches to it. The newest call
+// wins: a slow load that finishes after a later call keeps its messages but
+// doesn't switch, and resolves false. A failed load rejects and leaves the
+// current locale in place.
+export async function loadLocale(code: LanguageCode): Promise<boolean> {
+    const request = ++latestRequest;
     if (!loaded.has(code)) {
         const prefix = `./locales/${code}/`;
         const files = Object.entries(lazyLocales).filter(([path]) => path.startsWith(prefix));
@@ -36,7 +40,39 @@ export async function loadLocale(code: LanguageCode): Promise<void> {
         for (const messages of areas) i18n.global.mergeLocaleMessage(code, messages);
         loaded.add(code);
     }
+    if (request !== latestRequest) return false;
     i18n.global.locale.value = code;
+    return true;
+}
+
+export const LANGUAGE_STORAGE_KEY = 'nba-language';
+
+const storedLanguage = (): LanguageCode | null => {
+    try {
+        const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+        return isLanguageCode(stored) ? stored : null;
+    } catch {
+        return null;
+    }
+};
+
+// The visitor's own choice first (a beta language too: they opted in), then
+// the first complete language the browser asks for, then English. The choice
+// lives on this device only: a synced setting would be rejected by the server
+// until cdk deploys, and applyServerSettings drops keys the server lacks.
+export const initialLanguage = (preferred: readonly string[] = navigator.languages ?? []): LanguageCode =>
+    storedLanguage() ?? resolveLanguage(preferred);
+
+// Switches to a language the visitor picked and remembers it on this device.
+// Nothing is stored if a later choice overtook this one, or if the load fails
+// (it rejects).
+export async function chooseLanguage(code: LanguageCode): Promise<void> {
+    if (!(await loadLocale(code))) return;
+    try {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, code);
+    } catch {
+        // storage blocked: the choice lasts until this page unloads
+    }
 }
 
 // A route view's English messages ride in its own chunk, so English never
