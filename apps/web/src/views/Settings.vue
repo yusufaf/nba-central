@@ -7,6 +7,7 @@ import { usePreferredDark, usePreferredReducedMotion } from '@vueuse/core';
 import PageShell from '@/layouts/PageShell.vue';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
 import SettingRow from '@/components/Settings/SettingRow.vue';
+import LanguageToggleGroup from '@/components/language/LanguageToggleGroup.vue';
 import ProfileCard from '@/components/Settings/ProfileCard.vue';
 import AccountPanel from '@/components/Settings/AccountPanel.vue';
 import CustomSwitch from '@/components/Scores/CustomSwitch.vue';
@@ -494,6 +495,10 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                     <section class="flex flex-col gap-3">
                         <SectionHeading>Display</SectionHeading>
                         <Card class="px-6 py-2">
+                            <SettingRow :label="t('common.language.label')" :description="t('common.language.deviceOnly')">
+                                <LanguageToggleGroup />
+                            </SettingRow>
+
                             <SettingRow
                                 label="Theme"
                                 :description="themeDescription"
