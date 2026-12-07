@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveLanguage, type Language } from '@/i18n/languages';
+import { LANGUAGES, resolveLanguage, type Language } from '@/i18n/languages';
 
 const REGISTRY: Language[] = [
     { code: 'en', nativeName: 'English', dir: 'ltr', dateLocale: 'en-US', status: 'complete' },
@@ -21,7 +21,8 @@ describe('resolveLanguage', () => {
         expect(resolveLanguage(preferred, REGISTRY)).toBe(expected);
     });
 
-    it('only offers English from the shipped registry today', () => {
+    it('never auto-picks a beta language from the shipped registry', () => {
+        expect(LANGUAGES.find((language) => language.code === 'es')?.status).toBe('beta');
         expect(resolveLanguage(['es-MX'])).toBe('en');
     });
 });

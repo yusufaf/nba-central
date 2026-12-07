@@ -1,0 +1,35 @@
+{
+    "home": {
+        "getStarted": "Empieza ahora",
+        "hero": {
+            "goat": {
+                "sentence": "Arma el equipo {word}",
+                "word": "GOAT"
+            },
+            "best": {
+                "sentence": "Arma el {word} equipo",
+                "word": "mejor"
+            },
+            "greatest": {
+                "sentence": "Arma el equipo {word}",
+                "word": "legendario"
+            },
+            "coldest": {
+                "sentence": "Arma el equipo {word}",
+                "word": "más letal"
+            },
+            "dopest": {
+                "sentence": "Arma el equipo {word}",
+                "word": "más brutal"
+            },
+            "coolest": {
+                "sentence": "Arma el equipo {word}",
+                "word": "con más estilo"
+            },
+            "hottest": {
+                "sentence": "Arma el equipo {word}",
+                "word": "en racha"
+            }
+        }
+    }
+}

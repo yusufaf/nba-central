@@ -1,0 +1,43 @@
+{
+    "common": {
+        "nav": {
+            "home": "Inicio",
+            "teams": "Mis equipos",
+            "teamBuilder": "Crear equipo",
+            "scores": "Marcadores",
+            "standings": "Posiciones",
+            "news": "Noticias",
+            "login": "Iniciar sesión",
+            "daily": "Diario",
+            "settings": "Configuración",
+            "logout": "Cerrar sesión"
+        },
+        "pageTitle": {
+            "teams": "Mis equipos",
+            "teamBuilder": "Creador de equipos",
+            "scores": "Marcadores de la NBA",
+            "standings": "Posiciones de la NBA",
+            "news": "Noticias de la NBA"
+        },
+        "dailyGames": {
+            "dailyEra": { "name": "¿Qué época?", "blurb": "Adivina la temporada de una camiseta clásica" },
+            "capFive": { "name": "Cap Five", "blurb": "Elige cinco jugadores sin pasarte del tope de valoración" }
+        },
+        "theme": { "label": "Tema", "system": "Sistema", "light": "Claro", "dark": "Oscuro" },
+        "header": {
+            "logoAlt": "Logo de NBA Team Builder",
+            "menu": "Menú",
+            "signedInAs": "Sesión iniciada como",
+            "account": "Cuenta"
+        },
+        "footer": {
+            "feedback": "Reporta un error o sugiere una idea",
+            "disclaimer": "Proyecto hecho por fans. No está afiliado a la NBA ni cuenta con su respaldo.",
+            "githubAlt": "Logo de GitHub",
+            "githubTitle": "nba-central en GitHub"
+        },
+        "preview": {
+            "banner": "Versión de prueba de un PR: usa la API de desarrollo y el inicio de sesión está desactivado."
+        }
+    }
+}

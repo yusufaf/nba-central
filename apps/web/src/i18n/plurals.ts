@@ -3,7 +3,7 @@ import type { PluralizationRule } from 'vue-i18n';
 const CATEGORY_ORDER: Intl.LDMLPluralRule[] = ['zero', 'one', 'two', 'few', 'many', 'other'];
 
 // A message's `|` branches follow the language's CLDR plural categories in
-// this order (fr: `one | other`). A message with fewer branches than the
+// this order (es, fr: `one | many | other`). A message with fewer branches than the
 // language has categories uses its last branch for the rest.
 export const pluralRuleFor = (code: string): PluralizationRule => {
     const rules = new Intl.PluralRules(code);

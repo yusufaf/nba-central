@@ -40,6 +40,13 @@ describe('i18n test harness', () => {
         expect(typeof common.common.nav.home).not.toBe('string');
     });
 
+    it('loads Spanish on demand', async () => {
+        await loadLocale('es');
+        expect(i18n.global.locale.value).toBe('es');
+        expect(i18n.global.t('common.nav.home')).toBe('Inicio');
+        expect(i18n.global.t('home.getStarted')).toBe('Empieza ahora');
+    });
+
     it('loads English without switching away from it', async () => {
         await loadLocale('en');
         expect(i18n.global.locale.value).toBe('en');
