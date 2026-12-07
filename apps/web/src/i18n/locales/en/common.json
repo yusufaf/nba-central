@@ -1,0 +1,41 @@
+{
+    "common": {
+        "nav": {
+            "home": "Home",
+            "teams": "My Teams",
+            "teamBuilder": "Team Builder",
+            "scores": "Scores",
+            "standings": "Standings",
+            "news": "News",
+            "login": "Login",
+            "daily": "Daily",
+            "settings": "Settings",
+            "logout": "Logout"
+        },
+        "pageTitle": {
+            "teams": "My Teams",
+            "teamBuilder": "Team Builder",
+            "scores": "NBA Scoreboard",
+            "standings": "NBA Standings",
+            "news": "NBA News"
+        },
+        "dailyGames": {
+            "dailyEra": { "name": "Which Era?", "blurb": "Guess the season of a classic jersey" },
+            "capFive": { "name": "Cap Five", "blurb": "Pick five players under the rating cap" }
+        },
+        "theme": { "label": "Theme", "system": "System", "light": "Light", "dark": "Dark" },
+        "header": {
+            "logoAlt": "NBA Team Builder Logo",
+            "menu": "Menu",
+            "signedInAs": "Signed in as",
+            "account": "Account"
+        },
+        "footer": {
+            "feedback": "Report a bug or suggest an idea",
+            "disclaimer": "Fan-made project. Not affiliated with or endorsed by the NBA.",
+            "githubAlt": "Github logo",
+            "githubTitle": "nba-central on GitHub"
+        },
+        "preview": { "banner": "PR preview build: uses the development API, and sign-in is turned off." }
+    }
+}

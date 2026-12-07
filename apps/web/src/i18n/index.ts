@@ -1,0 +1,57 @@
+import { watch } from 'vue';
+import { createI18n, useI18n } from 'vue-i18n';
+import enCommon from './locales/en/common.json';
+import { LANGUAGES, type Language, type LanguageCode } from './languages';
+import { pluralRuleFor } from './plurals';
+
+export const i18n = createI18n({
+    legacy: false,
+    locale: 'en',
+    fallbackLocale: 'en',
+    messages: { en: enCommon },
+    // vue-i18n's default 2-branch rule treats 0 as plural, which is wrong for
+    // fr and pt-BR. en keeps the default, so an en `zero | one | many` message
+    // still works.
+    pluralRules: Object.fromEntries(
+        LANGUAGES.filter(({ code }) => code !== 'en').map(({ code }) => [code, pluralRuleFor(code)]),
+    ),
+});
+
+// English is bundled with the views that use it; every other locale is a
+// chunk fetched on demand.
+const lazyLocales = import.meta.glob<Record<string, unknown>>(['./locales/*/*.json', '!./locales/en/*.json'], {
+    import: 'default',
+});
+const loaded = new Set<string>(['en']);
+
+// Loads every area file of a locale, then switches to it. A failed load
+// rejects and leaves the current locale in place.
+export async function loadLocale(code: LanguageCode): Promise<void> {
+    if (!loaded.has(code)) {
+        const prefix = `./locales/${code}/`;
+        const files = Object.entries(lazyLocales).filter(([path]) => path.startsWith(prefix));
+        const areas = await Promise.all(files.map(([, load]) => load()));
+        for (const messages of areas) i18n.global.mergeLocaleMessage(code, messages);
+        loaded.add(code);
+    }
+    i18n.global.locale.value = code;
+}
+
+// A route view's English messages ride in its own chunk, so English never
+// waits on the network. Merged into the installed composer on every mount;
+// merging is idempotent.
+export const useAreaMessages = (en: Record<string, unknown>) => {
+    const composer = useI18n();
+    composer.mergeLocaleMessage('en', en);
+    return composer;
+};
+
+export const syncDocumentLanguage = (languages: readonly Language[] = LANGUAGES) =>
+    watch(
+        i18n.global.locale,
+        (code) => {
+            document.documentElement.lang = code;
+            document.documentElement.dir = languages.find((language) => language.code === code)?.dir ?? 'ltr';
+        },
+        { immediate: true },
+    );
