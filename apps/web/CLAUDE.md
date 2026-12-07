@@ -120,7 +120,8 @@ to put classes on.
     Change the key or the values in one place and the other has to follow
     (`tests/indexHtml.test.ts` runs the script). JS that needs the theme (a
     third-party `theme` prop) reads `useResolvedTheme()`.
-  - Show a date or time with `useDateFormat`, never `toLocale*String`.
+  - Show a date or time with `useDateFormat`, never `toLocale*String`
+    (see Formatting under i18n).
   - Key reduced-motion styles off `:root.reduce-motion` or Tailwind's
     `motion-reduce:` variant (rebound to that class in `main.css`), never
     `@media (prefers-reduced-motion)`, which ignores the setting. JS motion
@@ -233,6 +234,35 @@ feeds both configs, so a message that breaks the build fails a test).
   branches as the language has plural categories; and a `complete` language
   has every key. `@intlify/message-compiler` is pinned to `vue-i18n`'s
   version: bump them together.
+
+Formatting (#364):
+
+- User-visible numbers, percentages, ordinals and name sorts go through
+  `src/i18n/format.ts`, and dates and relative times through `utils/date.ts`
+  (via `useDateFormat`). Never `toFixed`, `toLocale*String` or a bare
+  `localeCompare` for text a person reads. Each helper takes an optional
+  language that defaults to `i18n.global.locale`, so a computed or template
+  that calls one re-renders on a language switch.
+- Numbers use the language code, dates the registry's `dateLocale`: `es-419`
+  writes `.` decimals, and Spanish here writes `,` (`formatRate(0.512)` is
+  `.512`, es `,512`). English numbers are pinned to `en` (`1,234` on any
+  browser), matching the `.` decimals already shown everywhere.
+- English dates and sorts keep the browser's locale, as before languages
+  existed, except the formats that write words (the long date, the weekday,
+  the game header), which stay en-US. Every other language uses its
+  `dateLocale` for every date.
+- `formatFixed` and `formatPercent` round with `toFixed` first: Intl rounds
+  decimal ties differently (0.15 to 0.2), which would change English output.
+  `formatPercent` takes a 0-1 fraction, `formatPercentValue` a value already
+  out of 100 (ESPN's percentages, the font scale).
+- Ordinals pick a `common.ordinal.*` message by `Intl.PluralRules(lng, {
+  type: 'ordinal' })`; a language without that category uses `other`.
+  vue-i18n has no ordinal support.
+- Machine-facing formats stay fixed: ESPN's Eastern-time day and weekday,
+  the replay site's search date (`replaySearchDate`), SVG coordinates.
+- Nothing under `src/sim/**` imports `@/i18n`: those modules are bundled into
+  web workers. Return numbers and let the component format them
+  (`leaderRows`' `perGame`).
 
 Conventions:
 
