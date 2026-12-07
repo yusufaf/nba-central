@@ -31,6 +31,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Calendar as CalendarIcon, BellRing } from "lucide-vue-next";
 import { DatePicker } from "v-calendar";
+import { dateLocale } from "@/i18n/format";
 /* v-calendar's stylesheet is imported in main.ts so it lands at a predictable
    point in the cascade rather than wherever this route's chunk loads. */
 
@@ -352,6 +353,7 @@ onUnmounted(() => {
                                 v-model="selectedDate"
                                 :max-date="maxDate"
                                 :min-date="minDate"
+                                :locale="dateLocale()"
                                 mode="date"
                                 color="orange"
                                 :is-dark="theme === 'dark'"

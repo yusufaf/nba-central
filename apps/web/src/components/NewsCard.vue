@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarDays, ExternalLink, MessageSquare, Globe } from "lucide-vue-next";
 import type { NewsArticle } from "@/models/api";
 import { useDateFormat } from "@/composables/useDateFormat";
+import { formatTimeAgo } from "@/utils/date";
 
 const props = defineProps<{
     article: NewsArticle;
@@ -13,20 +14,7 @@ const props = defineProps<{
 const { formatDate } = useDateFormat();
 
 // Recent articles say how long ago in every date format; older ones show the date.
-const formatDateTime = (dateTimeStr: string) => {
-    const dateTime = new Date(dateTimeStr);
-    const now = new Date();
-    const diffMs = now.getTime() - dateTime.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return "just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return formatDate(dateTime, "medium");
-};
+const publishedLabel = (dateTimeStr: string) => formatTimeAgo(dateTimeStr) ?? formatDate(dateTimeStr, "medium");
 
 const sourceMeta = computed(() => {
     switch (props.article.source) {
@@ -63,7 +51,7 @@ const sourceMeta = computed(() => {
                     </Badge>
                     <div class="meta-date">
                         <CalendarDays class="w-3 h-3 mr-1" />
-                        {{ formatDateTime(article.publishedAt) }}
+                        {{ publishedLabel(article.publishedAt) }}
                     </div>
                 </div>
 

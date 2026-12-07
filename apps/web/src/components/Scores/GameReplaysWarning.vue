@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { replaySearchDate } from "@/utils/date";
 
 /* 2-Way Bound Props */
 const showReplayConfirm = defineModel<boolean>("showReplayConfirm");
 
 const navigateToReplays = () => {
-    const shortDateString = new Date().toLocaleDateString("en-us", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    });
-    const search = encodeURI(shortDateString);
+    const search = encodeURI(replaySearchDate(new Date()));
     const fullGameReplaysLink = `https://watchreplay.net/?s=${search}`;
     window.open(fullGameReplaysLink, "_blank");
     showReplayConfirm.value = false;
