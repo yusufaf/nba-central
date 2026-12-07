@@ -191,10 +191,29 @@ feeds both configs, so a message that breaks the build fails a test).
   `dir`, `dateLocale`, `status`. `resolveLanguage(navigator.languages)` maps
   regional codes (`es-MX` to `es`, `pt` to `pt-BR`) and only ever auto-picks a
   `complete` language; `beta` ones are opt-in.
-- `src/i18n/index.ts` exports `i18n`, `loadLocale(code)`, `useAreaMessages`
-  and `syncDocumentLanguage` (called in `App.vue`, keeps `<html lang>` and
-  `dir` in step). `main.ts` waits for `loadLocale` along with the first route,
-  so a non-English visitor never sees English first.
+- `src/i18n/index.ts` exports `i18n`, `loadLocale(code)`, `initialLanguage`,
+  `chooseLanguage`, `useAreaMessages` and `syncDocumentLanguage` (called in
+  `App.vue`, keeps `<html lang>` and `dir` in step). `main.ts` waits for
+  `loadLocale(initialLanguage())` along with the first route, for up to 3 s,
+  so a non-English visitor sees English first only on a slow load.
+- The language is picked in this order: the visitor's choice in
+  localStorage (`nba-language`, a beta language too), then
+  `resolveLanguage(navigator.languages)`, then `en`. It is stored on this
+  device only, never as a synced setting: web deploys on every push but cdk
+  by hand, so a new `SETTINGS_SCHEMA` key would be rejected until cdk
+  deploys, and `applyServerSettings` drops keys the server lacks.
+- `loadLocale` is newest-call-wins: a slow load that finishes after a later
+  call keeps its messages but doesn't switch, and resolves `false`.
+  `chooseLanguage` stores a code only when its load switched.
+- The switcher (`useLanguageControl`, `components/language/`) is in four
+  places: the header's signed-out theme menu, the signed-in user menu, the
+  mobile sheet, and Settings → Display (marked as this device only). Each
+  option shows the `nativeName`, carries its own `lang`, and `beta`
+  languages get a Beta chip.
+- The desktop nav's breakpoint is per language (`NAV_BREAKPOINTS` in
+  `Header.vue`): longer labels need a wider header before the nav fits on one
+  line. A new locale measures its own entry, signed in with a username at its
+  10rem truncation, and the record type makes it add one.
 - Messages live in `src/i18n/locales/<code>/<area>.json`. Each file has one
   top-level key named after its area (`{"home": {...}}`), so keys read
   `home.getStarted` and areas can't collide. Only `en/common.json` is eager:
@@ -202,13 +221,22 @@ feeds both configs, so a message that breaks the build fails a test).
   view imports its own area's `en` file and calls `useAreaMessages(homeEn)`, so
   English rides in the view's chunk. Other locales load on demand.
 - Non-`en` plural branches follow the language's `Intl.PluralRules`
-  categories in CLDR order (fr: `one | other`), not vue-i18n's default
-  2-branch rule.
+  categories in CLDR order, not vue-i18n's default 2-branch rule: es, fr and
+  pt-BR have `one | many | other`, and ja and zh-CN no `|` at all. A browser
+  with CLDR older than 42 (2022) has no `many` for those three.
+- `tests/i18n/locales.test.ts` checks every locale against `en`
+  (`tests/helpers/localeParity.ts`): each registered language has a folder
+  and every area file; no extra keys, empty strings or non-strings; every
+  message compiles with `@intlify/message-compiler` (raw `@`, `|`, `{` and
+  HTML fail); named and list placeholders match `en` (literals like
+  `{'@'}` and `@:linked` refs don't count); a plural message has as many
+  branches as the language has plural categories; and a `complete` language
+  has every key. `@intlify/message-compiler` is pinned to `vue-i18n`'s
+  version: bump them together.
 
 Conventions:
 
-- New user-facing copy goes through `t()`, with keys in `en` (and in `es` once
-  that locale exists).
+- New user-facing copy goes through `t()`, with keys in `en` and `es`.
 - Constants hold keys or ids, never translated text: `ROUTES`, `DAILY_GAMES`,
   `TYPE_WRITER_WORDS`, `THEME_OPTIONS`, `PRESET_LABELS`. Never call `t()` at
   module scope.
