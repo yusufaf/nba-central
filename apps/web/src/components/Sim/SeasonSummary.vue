@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { Card, CardContent } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
-import { finishText, leaderRows, ordinal, type SeasonSummaryData } from '@/sim/summary';
+import { finishText, leaderRows, type SeasonSummaryData } from '@/sim/summary';
+import { formatFixed, formatOrdinal } from '@/i18n/format';
 
 const props = defineProps<{ summary: SeasonSummaryData }>();
 
@@ -26,13 +27,13 @@ const leaders = computed(() => leaderRows(props.summary.leaders));
                 </span>
             </div>
             <p class="text-sm text-foreground/80 tabular-nums">
-                {{ ordinal(summary.rank) }} of {{ summary.teams }}
+                {{ formatOrdinal(summary.rank) }} of {{ summary.teams }}
                 <template v-if="summary.seed !== null"> · No. {{ summary.seed }} seed</template>
             </p>
             <ul v-if="leaders.length" class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <li v-for="leader in leaders" :key="leader.stat" data-testid="season-summary-leader">
                     <span class="text-foreground/60">{{ leader.stat }}</span>
-                    <span class="font-semibold tabular-nums ml-1">{{ leader.value }}</span>
+                    <span class="font-semibold tabular-nums ml-1">{{ formatFixed(leader.perGame, 1) }}</span>
                     <span class="ml-1">{{ leader.name }}</span>
                 </li>
             </ul>

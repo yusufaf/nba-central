@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { arenaDetails, backfillArena, parseCapacity } from '@/utils/arenaDetails';
+import { i18n } from '@/i18n';
+import { arenaDetails, backfillArena, formatCapacity, parseCapacity } from '@/utils/arenaDetails';
 
 describe('parseCapacity', () => {
     it("reads arenas.json's comma-grouped strings and passes numbers through", () => {
@@ -46,5 +47,13 @@ describe('backfillArena', () => {
             name: 'Ball Arena',
             isCustom: true,
         });
+    });
+});
+
+describe('formatCapacity', () => {
+    it('groups the capacity in the app language', () => {
+        expect(formatCapacity(19200)).toBe('19,200');
+        i18n.global.locale.value = 'es';
+        expect(formatCapacity(19200)).toBe('19.200');
     });
 });

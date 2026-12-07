@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { finishText, leaderRows, ordinal, type SeasonSummaryData } from '@/sim/summary';
+import { finishText, leaderRows, type SeasonSummaryData } from '@/sim/summary';
+import { formatFixed, formatOrdinal } from '@/i18n/format';
 
 const props = defineProps<{ summary: SeasonSummaryData }>();
 
 const standing = computed(() => {
     const { rank, teams, seed } = props.summary;
-    return `${ordinal(rank)} of ${teams}${seed === null ? '' : ` · No. ${seed} seed`}`;
+    return `${formatOrdinal(rank)} of ${teams}${seed === null ? '' : ` · No. ${seed} seed`}`;
 });
 
 const leaders = computed(() => leaderRows(props.summary.leaders));
@@ -46,7 +47,7 @@ const leaders = computed(() => leaderRows(props.summary.leaders));
         <ul v-if="leaders.length" class="flex gap-12">
             <li v-for="leader in leaders" :key="leader.stat" class="flex min-w-0 flex-col" data-testid="share-leader">
                 <span class="text-xl text-muted-foreground">{{ leader.stat }}</span>
-                <span class="text-5xl font-bold tabular-nums">{{ leader.value }}</span>
+                <span class="text-5xl font-bold tabular-nums">{{ formatFixed(leader.perGame, 1) }}</span>
                 <span class="truncate text-xl">{{ leader.name }}</span>
             </li>
         </ul>

@@ -1,5 +1,7 @@
 import type { ESPNGameSummary, ESPNPlay, ESPNTeamInfo, ESPNWinProbability } from '@/models/types';
 import { contrastRatio, normaliseHex } from '@/utils/court';
+import { appLanguage, formatPercent } from '@/i18n/format';
+import type { LanguageCode } from '@/i18n/languages';
 
 export type WpSide = 'home' | 'away';
 
@@ -332,10 +334,10 @@ export const pointIndexAt = (series: WpPoint[], elapsed: number): number | null 
     return low;
 };
 
-export const formatWp = (wp: number) => `${Math.round(wp * 100)}%`;
+export const formatWp = (wp: number, lng: LanguageCode = appLanguage()) => formatPercent(wp, 0, lng);
 
-export const formatDelta = (delta: number) =>
-    `${delta < 0 ? '−' : '+'}${Math.abs(delta * 100).toFixed(1)}%`;
+export const formatDelta = (delta: number, lng: LanguageCode = appLanguage()) =>
+    `${delta < 0 ? '−' : '+'}${formatPercent(Math.abs(delta), 1, lng)}`;
 
 export type WpTheme = 'light' | 'dark';
 

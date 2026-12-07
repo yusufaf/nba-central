@@ -5,6 +5,7 @@ import historicalLogosData from "@/assets/data/historicalLogos.json";
 import historicalTeamsData from "@/assets/data/nbaHistoricalTeams.json";
 import type { ResolvedArena } from "@/models/api";
 import type { Coach, GM, HistoricalJersey, HistoricalLogo } from "@/models/types";
+import { compareText } from "@/i18n/format";
 import type {
     League,
     TeamSeason,
@@ -83,7 +84,7 @@ export const franchiseChoices = (choices: SeasonChoice[]): FranchiseChoice[] => 
     }
     return [...byFranchise]
         .map(([franchise, seasons]) => ({ franchise, name: seasons[0].name, seasons }))
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((a, b) => compareText(a.name, b.name));
 };
 
 /** Where `ref` lives among `choices`, or null for a team-season with no file. */

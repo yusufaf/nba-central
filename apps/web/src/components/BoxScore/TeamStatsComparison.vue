@@ -47,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatPercentValue } from '@/i18n/format';
 import { computed } from 'vue';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
@@ -103,8 +104,8 @@ const comparisonStats = computed(() => {
             return {
                 name: statConfig.name,
                 label: statConfig.label,
-                awayValue: statConfig.isPercentage ? `${awayValue}%` : awayValue.toString(),
-                homeValue: statConfig.isPercentage ? `${homeValue}%` : homeValue.toString(),
+                awayValue: statConfig.isPercentage ? formatPercentValue(awayValue) : awayValue.toString(),
+                homeValue: statConfig.isPercentage ? formatPercentValue(homeValue) : homeValue.toString(),
                 awayPercent: Math.max(awayPercent, 5), // Minimum 5% for visibility
                 homePercent: Math.max(homePercent, 5),
                 awayWins,

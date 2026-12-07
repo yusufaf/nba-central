@@ -43,6 +43,8 @@
             "beta": "Beta",
             "deviceOnly": "Saved on this device only, not to your account.",
             "loadFailed": "Couldn't load that language. Try again."
-        }
+        },
+        "ordinal": { "one": "{n}st", "two": "{n}nd", "few": "{n}rd", "other": "{n}th" },
+        "time": { "justNow": "just now" }
     }
 }

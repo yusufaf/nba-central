@@ -68,7 +68,7 @@
                             >
                                 <span class="truncate">{{ player.name }}</span>
                                 <span class="font-mono shrink-0 ml-1 tabular-nums">
-                                    {{ player.fg }} FG ({{ player.fgPct }}%)
+                                    {{ player.fg }} FG ({{ formatPercentValue(player.fgPct) }})
                                 </span>
                             </div>
                         </div>
@@ -105,7 +105,7 @@
                             </div>
                             <div>
                                 <p class="text-foreground/50">FG%</p>
-                                <p class="font-semibold tabular-nums">{{ getBenchFgPct(team) }}%</p>
+                                <p class="font-semibold tabular-nums">{{ formatPercentValue(getBenchFgPct(team)) }}</p>
                             </div>
                         </div>
                     </div>
@@ -116,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatPercentValue } from '@/i18n/format';
 import { computed } from 'vue';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatFixed } from '@/i18n/format';
 import { computed, useId } from 'vue';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -12,7 +13,7 @@ const id = useId();
 const shown = computed(() => {
     const tenths = Math.round(model.value * 10) / 10;
     if (tenths === 0) return '0';
-    return tenths > 0 ? `+${tenths.toFixed(1)}` : `−${Math.abs(tenths).toFixed(1)}`;
+    return tenths > 0 ? `+${formatFixed(tenths, 1)}` : `−${formatFixed(Math.abs(tenths), 1)}`;
 });
 
 // The vendored Slider takes an array, one entry per thumb.

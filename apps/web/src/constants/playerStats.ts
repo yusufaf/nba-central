@@ -1,4 +1,6 @@
 import type { PlayerSeasonStats } from '@/models/api';
+import { appLanguage, formatFixed, formatNumber, formatRate } from '@/i18n/format';
+import type { LanguageCode } from '@/i18n/languages';
 
 export type StatColumn = {
     name: string;
@@ -143,13 +145,14 @@ export const careerTotals = (
 };
 
 /** Percentages read as .513; counting stats as 24.4; games played as a whole number. */
-export const formatStat = (field: string, value: number | undefined): string => {
+export const formatStat = (field: string, value: number | undefined, lng: LanguageCode = appLanguage()): string => {
     if (value === undefined || !Number.isFinite(value)) return '—';
-    if (field in PERCENTAGE_SOURCES) return value.toFixed(3).replace(/^0/, '');
+    if (field in PERCENTAGE_SOURCES) return formatRate(value, lng);
+    // Whole numbers stay ungrouped: a season is a year.
     if (field === 'games_played' || field === 'seasons' || field === 'season') {
         return String(Math.round(value));
     }
-    return value.toFixed(1);
+    return formatFixed(value, 1, lng);
 };
 
 /**
@@ -302,7 +305,7 @@ export const formatCellValue = (
         const games = Number(row.games_played);
         if (COUNTING_STATS.includes(field) && Number.isFinite(games) && games > 0) {
             const total = Math.round(val * games);
-            return total.toLocaleString();
+            return formatNumber(total);
         }
     }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber } from "@/i18n/format";
 import { computed, ref, watch } from "vue";
 import type { NBA2KRating } from "@/models/types";
 import {
@@ -428,7 +429,7 @@ const columns = STAT_COLUMNS;
                     {{ summaryData.games_played }}
                   </template>
                   <template v-else-if="preferences.statMode === 'totals' && COUNTING_STATS.includes(column.field)">
-                    {{ summaryData[column.field]?.toLocaleString() }}
+                    {{ summaryData[column.field] == null ? "" : formatNumber(summaryData[column.field]) }}
                   </template>
                   <template v-else>
                     {{ formatStat(column.field, summaryData[column.field]) }}

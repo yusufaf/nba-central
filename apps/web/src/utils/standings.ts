@@ -1,5 +1,6 @@
 import { AWAY_C, HOME, HOME_C } from "@/constants/constants";
 import type { ConferenceName, ScheduleFile, StandingsFile, StandingsTeam } from "@/models/liveData";
+import { formatNumber, formatOrdinal, formatPercent, formatRate } from "@/i18n/format";
 
 export interface NextGame {
     opponent: string;
@@ -29,13 +30,10 @@ export const nextGames = (schedule: ScheduleFile | null, now: Date): Map<string,
 };
 
 export const formatGamesBehind = (gamesBehind: number): string =>
-    gamesBehind === 0 ? "-" : String(gamesBehind);
+    gamesBehind === 0 ? "-" : formatNumber(gamesBehind);
 
 // ".667", the way standings print it; a perfect record is "1.000".
-export const formatWinPercent = (winPercent: number): string => {
-    const fixed = winPercent.toFixed(3);
-    return fixed.startsWith("0") ? fixed.slice(1) : fixed;
-};
+export const formatWinPercent = (winPercent: number): string => formatRate(winPercent);
 
 export interface TeamStanding {
     conference: ConferenceName;
@@ -49,12 +47,6 @@ export const standingsByTeam = (file: StandingsFile): Map<string, TeamStanding> 
             conference.teams.map((team) => [team.espnId, { conference: conference.name, team }] as const),
         ),
     );
-
-export const ordinal = (n: number): string => {
-    const lastTwo = n % 100;
-    if (lastTwo >= 11 && lastTwo <= 13) return `${n}th`;
-    return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th"}`;
-};
 
 /** "23-18" -> 23/41. No games yet, or not a record -> null. */
 export const recordWinPercent = (record: string): number | null => {
@@ -70,7 +62,7 @@ export interface TooltipLine {
     tone?: "positive" | "negative";
 }
 
-const percent = (fraction: number) => `${(fraction * 100).toFixed(1)}%`;
+const percent = (fraction: number) => formatPercent(fraction, 1);
 
 /**
  * The score card tooltip's lines, in the order the ESPN-backed tooltip had
@@ -78,7 +70,7 @@ const percent = (fraction: number) => `${(fraction * 100).toFixed(1)}%`;
  */
 export const teamDetailsLines = ({ conference, team }: TeamStanding, homeAway: string): TooltipLine[] => {
     const lines: TooltipLine[] = [
-        { text: `${ordinal(team.seed)} in ${conference === "East" ? "Eastern" : "Western"} Conference` },
+        { text: `${formatOrdinal(team.seed)} in ${conference === "East" ? "Eastern" : "Western"} Conference` },
     ];
     if (team.streak) {
         lines.push({ text: `Streak: ${team.streak}`, tone: team.streak.startsWith("W") ? "positive" : "negative" });
