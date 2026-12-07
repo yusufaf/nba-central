@@ -1,9 +1,14 @@
 /**
  * Date helpers. The first half is for machines: ESPN's scoreboard/summary
- * endpoints and the date in the URL. The second half is every date and time
- * the app shows a person, in the format they chose in Settings - pages call
- * these through useDateFormat rather than toLocale*String.
+ * endpoints, the date in the URL and the replay site's search. The second
+ * half is every date and time the app shows a person, in the app language
+ * and the format they chose in Settings - pages call these through
+ * useDateFormat rather than toLocale*String.
  */
+
+import { i18n } from "@/i18n";
+import { appLanguage, dateLocale } from "@/i18n/format";
+import type { LanguageCode } from "@/i18n/languages";
 
 /** ESPN's `dates=YYYYMMDD` query param format - no dashes. */
 export const formatDateForEspn = (d: Date): string => {
@@ -105,6 +110,15 @@ export const daysBetween = (from: string, to: string): number => {
     return (utc(requireIsoDate(to)) - utc(requireIsoDate(from))) / 86_400_000;
 };
 
+const REPLAY_SEARCH_FORMAT = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+});
+
+/** "Oct 1, 2026", for the replay site's search: an English site, so never translated. */
+export const replaySearchDate = (d: Date): string => REPLAY_SEARCH_FORMAT.format(d);
+
 export const isSameDay = (a: Date, b: Date): boolean =>
     a.getFullYear() === b.getFullYear() &&
     a.getMonth() === b.getMonth() &&
@@ -116,26 +130,29 @@ type NumericDateFormat = Exclude<DateFormat, "auto">;
 
 /**
  * Each place the app shows a date, by how it looked before date formats
- * were a setting - which is what "auto" still shows:
+ * were a setting - which is what "auto" still shows. In English:
  * - long: the Scores header, always en-US ("Wednesday, October 1, 2026")
  * - medium: My Teams and the News fallback, browser locale ("Oct 1, 2026")
  * - short: the public team page, browser locale default ("10/1/2026")
+ * Any other language uses its registry dateLocale for all three.
  */
 export type DateStyle = "long" | "medium" | "short";
 
 type DateInput = Date | string | number;
 
-const AUTO_DATE: Record<DateStyle, { locale?: string; options: Intl.DateTimeFormatOptions }> = {
+// `words`: the format writes words out, so English keeps it en-US rather
+// than the browser's locale (see dateLocale).
+const AUTO_DATE: Record<DateStyle, { words: boolean; options: Intl.DateTimeFormatOptions }> = {
     long: {
-        locale: "en-US",
+        words: true,
         options: { weekday: "long", year: "numeric", month: "long", day: "numeric" },
     },
-    medium: { options: { month: "short", day: "numeric", year: "numeric" } },
-    short: { options: {} },
+    medium: { words: false, options: { month: "short", day: "numeric", year: "numeric" } },
+    short: { words: false, options: {} },
 };
 
-// The weekday stays a word in every format, in English like the rest of the app.
-const weekday = (d: Date) => d.toLocaleDateString("en-US", { weekday: "long" });
+// The weekday stays a word in every format, in the app language.
+const weekday = (d: Date, lng: LanguageCode) => d.toLocaleDateString(dateLocale(lng, true), { weekday: "long" });
 
 // h23, not hour12: false - some engines write the hour after midnight as 24.
 const hourCycle = (format: TimeFormat): Intl.DateTimeFormatOptions =>
@@ -150,42 +167,86 @@ export const formatNumericDate = (d: Date, format: NumericDateFormat): string =>
     return `${month}/${day}/${year}`;
 };
 
-export const formatDate = (input: DateInput, style: DateStyle, format: DateFormat): string => {
+export const formatDate = (
+    input: DateInput,
+    style: DateStyle,
+    format: DateFormat,
+    lng: LanguageCode = appLanguage(),
+): string => {
     const d = new Date(input);
     if (format === "auto") {
-        const { locale, options } = AUTO_DATE[style];
-        return d.toLocaleDateString(locale, options);
+        const { words, options } = AUTO_DATE[style];
+        return d.toLocaleDateString(dateLocale(lng, words), options);
     }
     const numeric = formatNumericDate(d, format);
-    return style === "long" ? `${weekday(d)}, ${numeric}` : numeric;
+    return style === "long" ? `${weekday(d, lng)}, ${numeric}` : numeric;
 };
 
 /**
  * A time of day, e.g. a game's tip-off. "auto" is the score card's old
- * browser-locale time; 12h/24h keep the locale but force its clock.
- * `locale` is for tests - the app always passes the browser's.
+ * browser-locale time; 12h/24h keep the locale but force its clock. The
+ * locale defaults to the app language's (the browser's in English); tests
+ * pass their own.
  */
-export const formatTime = (input: DateInput, format: TimeFormat, locale?: string): string =>
+export const formatTime = (
+    input: DateInput,
+    format: TimeFormat,
+    locale: string | undefined = dateLocale(),
+): string =>
     new Date(input).toLocaleTimeString(locale, {
         hour: "2-digit",
         minute: "2-digit",
         ...hourCycle(format),
     });
 
-/** The game page header: the long date and the time, en-US like before. */
+/** The game page header: the long date and the time, en-US in English like before. */
 export const formatDateTime = (
     input: DateInput,
     dateFormat: DateFormat,
     timeFormat: TimeFormat,
+    lng: LanguageCode = appLanguage(),
 ): string => {
     const d = new Date(input);
+    const locale = dateLocale(lng, true);
     const time: Intl.DateTimeFormatOptions = {
         hour: "numeric",
         minute: "2-digit",
         ...hourCycle(timeFormat),
     };
     if (dateFormat === "auto") {
-        return d.toLocaleDateString("en-US", { ...AUTO_DATE.long.options, ...time });
+        return d.toLocaleDateString(locale, { ...AUTO_DATE.long.options, ...time });
     }
-    return `${formatDate(d, "long", dateFormat)}, ${d.toLocaleTimeString("en-US", time)}`;
+    return `${formatDate(d, "long", dateFormat, lng)}, ${d.toLocaleTimeString(locale, time)}`;
+};
+
+const relativeFormats = new Map<LanguageCode, Intl.RelativeTimeFormat>();
+const relativeFormat = (lng: LanguageCode) => {
+    let format = relativeFormats.get(lng);
+    if (!format) {
+        format = new Intl.RelativeTimeFormat(lng, { style: "narrow", numeric: "always" });
+        relativeFormats.set(lng, format);
+    }
+    return format;
+};
+
+/**
+ * How long ago, for anything under a week: "just now", "5m ago" (es "hace 5
+ * min"). Null for a week or more, or a date that doesn't parse, so the
+ * caller shows the date instead.
+ */
+export const formatTimeAgo = (
+    input: DateInput,
+    now: Date = new Date(),
+    lng: LanguageCode = appLanguage(),
+): string | null => {
+    const diffMs = now.getTime() - new Date(input).getTime();
+    if (Number.isNaN(diffMs)) return null;
+    const minutes = Math.floor(diffMs / 60_000);
+    const hours = Math.floor(diffMs / 3_600_000);
+    const days = Math.floor(diffMs / 86_400_000);
+    if (minutes < 1) return i18n.global.t("common.time.justNow", {}, { locale: lng });
+    if (minutes < 60) return relativeFormat(lng).format(-minutes, "minute");
+    if (hours < 24) return relativeFormat(lng).format(-hours, "hour");
+    if (days < 7) return relativeFormat(lng).format(-days, "day");
+    return null;
 };

@@ -12,7 +12,10 @@ import {
     formatDate,
     formatTime,
     formatDateTime,
+    formatTimeAgo,
+    replaySearchDate,
 } from "@/utils/date";
+import { i18n, loadLocale } from "@/i18n";
 
 describe("formatDateForEspn", () => {
     it("formats as YYYYMMDD with no separators", () => {
@@ -271,5 +274,74 @@ describe("formatDateTime", () => {
             "Thursday, 10/01/2026, 7:30 PM",
         );
         expect(formatDateTime(pastMidnight, "YYYY-MM-DD", "24h")).toBe("Monday, 2026-01-05, 00:05");
+    });
+});
+
+describe("dates in the app language", () => {
+    it("writes Spanish dates with the language's date locale", () => {
+        expect(formatDate(evening, "long", "auto", "es")).toBe("jueves, 1 de octubre de 2026");
+        expect(formatDate(evening, "medium", "auto", "es")).toBe("1 oct 2026");
+        expect(formatDate(evening, "short", "auto", "es")).toBe("1/10/2026");
+    });
+
+    it("keeps an explicit date format, with the weekday in Spanish", () => {
+        expect(formatDate(evening, "long", "DD/MM/YYYY", "es")).toBe("jueves, 01/10/2026");
+        expect(formatDate(evening, "short", "DD/MM/YYYY", "es")).toBe("01/10/2026");
+    });
+
+    it("keeps the English long date en-US", () => {
+        expect(formatDate(evening, "long", "auto", "en")).toBe("Thursday, October 1, 2026");
+    });
+
+    it("follows the app language by default", () => {
+        i18n.global.locale.value = "es";
+        expect(formatDate(evening, "long", "auto")).toBe("jueves, 1 de octubre de 2026");
+        expect(spaces(formatTime(evening, "auto"))).toBe("07:30 p.m.");
+        expect(formatTime(evening, "24h")).toBe("19:30");
+    });
+
+    it("writes the Spanish game header", () => {
+        expect(spaces(formatDateTime(evening, "auto", "auto", "es"))).toBe(
+            "jueves, 1 de octubre de 2026, 7:30 p.m.",
+        );
+        expect(formatDateTime(evening, "DD/MM/YYYY", "24h", "es")).toBe("jueves, 01/10/2026, 19:30");
+    });
+});
+
+describe("formatTimeAgo", () => {
+    const ago = (ms: number) => new Date(evening.getTime() - ms);
+    const MINUTE = 60_000;
+    const HOUR = 60 * MINUTE;
+    const DAY = 24 * HOUR;
+
+    it("says how long ago in English, as the news cards did", () => {
+        expect(formatTimeAgo(ago(30_000), evening)).toBe("just now");
+        expect(formatTimeAgo(ago(5 * MINUTE), evening)).toBe("5m ago");
+        expect(formatTimeAgo(ago(3 * HOUR), evening)).toBe("3h ago");
+        expect(formatTimeAgo(ago(2 * DAY), evening)).toBe("2d ago");
+    });
+
+    it("says just now for a date in the future", () => {
+        expect(formatTimeAgo(ago(-HOUR), evening)).toBe("just now");
+    });
+
+    it("leaves a week or more, or no date at all, to the caller", () => {
+        expect(formatTimeAgo(ago(7 * DAY), evening)).toBeNull();
+        expect(formatTimeAgo("not a date", evening)).toBeNull();
+    });
+
+    it("says how long ago in Spanish", async () => {
+        await loadLocale("es");
+        expect(formatTimeAgo(ago(30_000), evening)).toBe("hace un momento");
+        expect(formatTimeAgo(ago(5 * MINUTE), evening)).toBe("hace 5 min");
+        expect(formatTimeAgo(ago(3 * HOUR), evening)).toBe("hace 3 h");
+        expect(formatTimeAgo(ago(2 * DAY), evening)).toBe("hace 2 d");
+    });
+});
+
+describe("replaySearchDate", () => {
+    it("stays en-US whatever the app language: it searches an English site", () => {
+        i18n.global.locale.value = "es";
+        expect(replaySearchDate(evening)).toBe("Oct 1, 2026");
     });
 });
