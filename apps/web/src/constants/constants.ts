@@ -2,38 +2,37 @@ import type { DrawerSide } from "@/models/types";
 
 /* UI */
 export const ROUTES = [
-    { id: 1, name: "Home", path: "/", title: "" },
-    { id: 2, name: "My Teams", path: "/teams", title: "My Teams" },
+    { id: "home", path: "/", labelKey: "common.nav.home" },
+    { id: "teams", path: "/teams", labelKey: "common.nav.teams", titleKey: "common.pageTitle.teams" },
     {
-        id: 3,
-        name: "Team Builder",
+        id: "teamBuilder",
         path: "/teambuilder",
-        title: "Team Builder",
+        labelKey: "common.nav.teamBuilder",
+        titleKey: "common.pageTitle.teamBuilder",
     },
-    { id: 4, name: "Scores", path: "/scores", title: "NBA Scoreboard" },
-    { id: 7, name: "Standings", path: "/standings", title: "NBA Standings" },
-    { id: 5, name: "News", path: "/news", title: "NBA News" },
-    { id: 6, name: "Login", path: "/login", class: "login" },
+    { id: "scores", path: "/scores", labelKey: "common.nav.scores", titleKey: "common.pageTitle.scores" },
+    { id: "standings", path: "/standings", labelKey: "common.nav.standings", titleKey: "common.pageTitle.standings" },
+    { id: "news", path: "/news", labelKey: "common.nav.news", titleKey: "common.pageTitle.news" },
+    { id: "login", path: "/login", labelKey: "common.nav.login", class: "login" },
 ];
 
 export const DAILY_GAMES = [
-    { name: "Which Era?", path: "/daily", blurb: "Guess the season of a classic jersey" },
-    { name: "Cap Five", path: "/cap-five", blurb: "Pick five players under the rating cap" },
+    {
+        id: "dailyEra",
+        path: "/daily",
+        nameKey: "common.dailyGames.dailyEra.name",
+        blurbKey: "common.dailyGames.dailyEra.blurb",
+    },
+    {
+        id: "capFive",
+        path: "/cap-five",
+        nameKey: "common.dailyGames.capFive.name",
+        blurbKey: "common.dailyGames.capFive.blurb",
+    },
 ];
 
-export const TYPE_WRITER_PROPS = {
-    closingText: "team",
-    leadInText: "Build the",
-    textDisplayArray: [
-        "GOAT",
-        "best",
-        "greatest",
-        "coldest",
-        "dopest",
-        "coolest",
-        "hottest",
-    ],
-};
+// Ids of Home's hero words: each has a whole-sentence message in home.hero.
+export const TYPE_WRITER_WORDS = ["goat", "best", "greatest", "coldest", "dopest", "coolest", "hottest"] as const;
 
 export const VIEWS = {
     DEFAULT: "Default",

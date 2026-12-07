@@ -4,6 +4,20 @@ import pluginVue from "eslint-plugin-vue";
 import { defineConfigWithVueTs, vueTsConfigs } from "@vue/eslint-config-typescript";
 import skipFormatting from "@vue/eslint-config-prettier/skip-formatting";
 import vueI18n from "@intlify/eslint-plugin-vue-i18n";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+
+// @intlify/eslint-plugin-vue-i18n globs localeDir with glob 10, and the root
+// `minimatch` ^11 override makes its wildcards match nothing, which silently
+// turns no-missing-keys off. Literal paths still resolve, so list the files.
+const localesDir = join(import.meta.dirname, "src/i18n/locales");
+const localeFiles = readdirSync(localesDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .flatMap(({ name }) =>
+    readdirSync(join(localesDir, name))
+      .filter((file) => file.endsWith(".json"))
+      .map((file) => `src/i18n/locales/${name}/${file}`),
+  );
 
 export default defineConfigWithVueTs(
   {
@@ -175,6 +189,29 @@ export default defineConfigWithVueTs(
       "src/components/ui/sheet/SheetContent.vue",
     ],
     rules: { "@intlify/vue-i18n/no-raw-text": "off" },
+  },
+
+  {
+    // Keys passed as literals to t(), $t(), v-t and <i18n-t keypath> must exist.
+    // Keys held in constants (ROUTES, DAILY_GAMES...) are dynamic and invisible
+    // here; the Vitest missing handler (tests/setup/i18n.ts) throws on those.
+    name: "app/i18n-no-missing-keys",
+    files: ["src/**/*.{ts,vue}"],
+    plugins: { "@intlify/vue-i18n": vueI18n },
+    settings: {
+      "vue-i18n": {
+        // Paths are relative to apps/web, whatever directory ESLint runs from.
+        cwd: import.meta.dirname,
+        localeDir: localeFiles.map((pattern) => ({
+          pattern,
+          localeKey: "path",
+          // Matched against the absolute path, which has backslashes on Windows.
+          localePattern: /^.*[\\/](?<locale>[A-Za-z0-9-_]+)[\\/][^\\/]+\.json$/,
+        })),
+        messageSyntaxVersion: "^11.0.0",
+      },
+    },
+    rules: { "@intlify/vue-i18n/no-missing-keys": "error" },
   },
 
   // Must stay last: turns off the stylistic rules that would otherwise

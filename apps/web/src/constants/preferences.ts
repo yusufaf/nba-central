@@ -31,10 +31,10 @@ export type ReducedMotion = 'system' | 'reduce' | 'allow';
 export type FontScale = '87.5' | '100' | '112.5' | '125' | '137.5';
 export const FONT_SCALES: readonly FontScale[] = ['87.5', '100', '112.5', '125', '137.5'];
 export type Theme = 'system' | 'light' | 'dark';
-export const THEME_OPTIONS: { value: Theme; label: string }[] = [
-    { value: 'system', label: 'System' },
-    { value: 'light', label: 'Light' },
-    { value: 'dark', label: 'Dark' },
+export const THEME_OPTIONS: { value: Theme; labelKey: string }[] = [
+    { value: 'system', labelKey: 'common.theme.system' },
+    { value: 'light', labelKey: 'common.theme.light' },
+    { value: 'dark', labelKey: 'common.theme.dark' },
 ];
 
 export interface DisplayPreferences {

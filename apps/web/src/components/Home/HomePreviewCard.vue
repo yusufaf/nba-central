@@ -13,8 +13,8 @@ const poster = '/hero/hero-poster.jpg';
              `bun run --filter @team-builder/web render:og`. It copies Home.vue's hero: the
              poster, under a darker scrim so the smaller lines stay legible
              at thumbnail size, and TypeWriter's headline with its first
-             word. The whole headline is hard-coded, not read from
-             TYPE_WRITER_PROPS: this card must match the committed JPEG and
+             word. The whole headline is hard-coded, not read from Home's
+             hero messages (home.hero): this card must match the committed JPEG and
              index.html's og:image:alt, which only change on a re-render.
              Sized in rem because it is only ever rendered on that
              script's page, at the default 16px root (75rem x 39.375rem =

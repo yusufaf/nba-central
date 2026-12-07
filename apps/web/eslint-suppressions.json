@@ -479,16 +479,6 @@
       "count": 4
     }
   },
-  "src/views/Header.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 17
-    }
-  },
-  "src/views/Home.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
   "src/views/Login.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 3

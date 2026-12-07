@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { RefreshCw } from 'lucide-vue-next';
+import { useI18n } from 'vue-i18n';
 import { usePreferredDark, usePreferredReducedMotion } from '@vueuse/core';
 import PageShell from '@/layouts/PageShell.vue';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
@@ -32,6 +33,8 @@ import {
 } from '@/constants/preferences';
 import type { DateFormat, TimeFormat } from '@/utils/date';
 import type { DrawerSide } from '@/models/types';
+
+const { t } = useI18n();
 
 const TABS = [
     { value: 'preferences', label: 'Preferences' },
@@ -511,7 +514,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
