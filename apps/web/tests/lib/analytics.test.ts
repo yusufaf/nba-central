@@ -57,6 +57,17 @@ describe("first_action", () => {
         });
     });
 
+    it("sends the language the UI is showing", async () => {
+        const { track } = await load();
+        // load() re-imports analytics after resetModules, with its own fresh i18n
+        const { i18n } = await import("@/i18n");
+        i18n.global.locale.value = "es";
+        const umamiTrack = vi.fn();
+        window.umami = { track: umamiTrack };
+        track("team_saved");
+        expect(umamiTrack).toHaveBeenCalledWith("first_action", expect.objectContaining({ lang: "es" }));
+    });
+
     it("ignores passive events and still claims on the next action", async () => {
         const { track } = await load();
         const umamiTrack = vi.fn();

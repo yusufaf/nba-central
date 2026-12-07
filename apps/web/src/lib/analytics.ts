@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n";
+
 // Thin wrapper over the Umami tracker loaded by index.html. Umami is
 // cookieless and self-hosted; `window.umami` is absent under content
 // blockers (or with `umami.disabled` set), and analytics must never break a
@@ -57,9 +59,6 @@ const claimFirstAction = (): boolean => {
     return true;
 };
 
-// The app's UI language. Fixed until the language switcher (#363) ships.
-const UI_LANG = "en";
-
 export const track = (event: string, data?: Record<string, unknown>): void => {
     try {
         const umami = window.umami;
@@ -67,7 +66,7 @@ export const track = (event: string, data?: Record<string, unknown>): void => {
         if (umami && ACTION_EVENTS.has(event) && claimFirstAction()) {
             umami.track("first_action", {
                 action: event,
-                lang: UI_LANG,
+                lang: i18n.global.locale.value,
                 browser_lang: navigator.language,
             });
         }
