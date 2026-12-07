@@ -181,6 +181,65 @@ to put classes on.
   `historicalJerseys.json` - see `apps/cdk/scripts/upload-hero-video.ts` and
   root CLAUDE.md.
 
+## i18n
+
+vue-i18n 11 (Composition API, `legacy: false`), with messages precompiled by
+`@intlify/unplugin-vue-i18n` in both the build and Vitest (`build/i18n.ts`
+feeds both configs, so a message that breaks the build fails a test).
+
+- `src/i18n/languages.ts` is the import-free registry: `code`, `nativeName`,
+  `dir`, `dateLocale`, `status`. `resolveLanguage(navigator.languages)` maps
+  regional codes (`es-MX` to `es`, `pt` to `pt-BR`) and only ever auto-picks a
+  `complete` language; `beta` ones are opt-in.
+- `src/i18n/index.ts` exports `i18n`, `loadLocale(code)`, `useAreaMessages`
+  and `syncDocumentLanguage` (called in `App.vue`, keeps `<html lang>` and
+  `dir` in step). `main.ts` waits for `loadLocale` along with the first route,
+  so a non-English visitor never sees English first.
+- Messages live in `src/i18n/locales/<code>/<area>.json`. Each file has one
+  top-level key named after its area (`{"home": {...}}`), so keys read
+  `home.getStarted` and areas can't collide. Only `en/common.json` is eager:
+  keys a shared component (header, footer, `PageTitle`) uses go there. A route
+  view imports its own area's `en` file and calls `useAreaMessages(homeEn)`, so
+  English rides in the view's chunk. Other locales load on demand.
+- Non-`en` plural branches follow the language's `Intl.PluralRules`
+  categories in CLDR order (fr: `one | other`), not vue-i18n's default
+  2-branch rule.
+
+Conventions:
+
+- New user-facing copy goes through `t()`, with keys in `en` (and in `es` once
+  that locale exists).
+- Constants hold keys or ids, never translated text: `ROUTES`, `DAILY_GAMES`,
+  `TYPE_WRITER_WORDS`, `THEME_OPTIONS`, `PRESET_LABELS`. Never call `t()` at
+  module scope.
+- Sentinels and stored values stay ids: `DEFAULT_TEAM_NAME`, `'Custom player'`,
+  and `scores.selectedView`'s `'Default'`/`'List'`. Translate them at display
+  time.
+- `.ts` code outside `setup` (`getApiErrorMessage`, toasts in composables)
+  uses the exported `i18n.global.t`.
+- Sentences with links or emphasis use `<i18n-t>` with named slots, not
+  `v-html`. Home's hero is the example: one whole sentence per word, with the
+  word in a `{word}` slot.
+- Never translate or match on ESPN text (`PlayByPlay.vue`, `standings.ts`).
+- Vendored `components/ui` strings are overwritten if shadcn is regenerated.
+- Components rendered outside the app (`renderCardPng`, `teamPhoto`) need
+  `app.use(i18n)` before they can call `t()`.
+
+Catching missing keys:
+
+- `t()` accepts any string, and the `messages.d.ts` schema only gives
+  autocomplete, so typed keys don't catch typos.
+- `@intlify/vue-i18n/no-missing-keys` checks keys written as literals. It can't
+  see keys held in constants (`t(route.labelKey)`). Its locale files are
+  listed in `eslint.config.mjs` by hand, because the plugin's glob 10 matches
+  nothing under the root `minimatch` ^11 override; drop that once the plugin
+  moves off glob 10.
+- The Vitest setup (`tests/setup/i18n.ts`) installs `i18n` into every mount,
+  and its missing handler throws, so a test that renders a missing English key
+  fails. `tests/i18n/keys.test.ts` checks the keys held in constants.
+- A test that imports a locale JSON gets compiled message ASTs, not strings:
+  assert through `t()`.
+
 ## Verifying UI work
 
 Run `bun run test:visual` and look at the app. `check:styles` catches classes that
