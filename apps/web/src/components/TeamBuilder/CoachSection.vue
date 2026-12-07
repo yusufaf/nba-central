@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { compareText, formatPercent, formatPercentValue } from '@/i18n/format';
 import { ref, computed } from 'vue';
 import type { Coach, SortDirection, DrawerSide } from '@/models/types';
 import { currentSeasonEndYear } from '@/utils/season';
 import coachesData from '@/assets/data/coaches.json';
-import { getRandomIndex, roundValueToNPlaces, getWikipediaUrl } from '@/constants/utilities';
+import { getRandomIndex, getWikipediaUrl } from '@/constants/utilities';
 import ExternalLinksMenu from '@/components/ExternalLinksMenu.vue';
 import { useCustomCoaches } from '@/composables/useCustomCoaches';
 import { staffUUID } from '@/composables/useTeamPersistence';
@@ -128,7 +129,7 @@ const sortedCoachesData = computed(() => {
     switch (selectedSort.value) {
         case 'Alphabetic':
             return copyCoachData.sort((a: Coach, b: Coach) => {
-                return sortModifier * a.name.localeCompare(b.name);
+                return sortModifier * compareText(a.name, b.name);
             });
         case 'Win Percentage':
             return copyCoachData.sort((a: Coach, b: Coach) => {
@@ -221,10 +222,10 @@ const deleteCoach = () => {
 
 function coachWinPercent(wlPercent: string | number) {
     if (typeof wlPercent === 'number') {
-        return `0%`;
+        return formatPercentValue(0);
     }
 
-    return `${roundValueToNPlaces(parseFloat(wlPercent) * 100, 1)}%`;
+    return formatPercent(parseFloat(wlPercent), 1);
 }
 
 const selectRandomCoach = () => {

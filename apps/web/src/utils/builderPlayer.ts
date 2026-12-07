@@ -1,5 +1,6 @@
 import type { PlayerRecord } from "@/models/api";
 import type { Player } from "@/models/types";
+import { compareText } from "@/i18n/format";
 
 /**
  * A getPlayers record as the builder holds it: with the `fullName` a saved
@@ -31,5 +32,5 @@ export const compareTeamNames = (
     if (!aName && !bName) return 0;
     if (!aName) return 1;
     if (!bName) return -1;
-    return modifier * aName.localeCompare(bName);
+    return modifier * compareText(aName, bName);
 };

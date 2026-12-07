@@ -3,11 +3,11 @@ import {
     formatGamesBehind,
     formatWinPercent,
     nextGames,
-    ordinal,
     recordWinPercent,
     standingsByTeam,
     teamDetailsLines,
 } from "@/utils/standings";
+import { i18n } from "@/i18n";
 import type { GameStatus, ScheduleFile, ScheduleGame, StandingsFile } from "@/models/liveData";
 import standingsFixture from "../fixtures/liveData/standings.json";
 
@@ -73,10 +73,21 @@ describe("formatters", () => {
         expect(formatGamesBehind(3)).toBe("3");
     });
 
+    it("formats games behind in the app language", () => {
+        i18n.global.locale.value = "es";
+        expect(formatGamesBehind(1.5)).toBe("1,5");
+        expect(formatGamesBehind(0)).toBe("-");
+    });
+
     it("formats win percent the way standings print it", () => {
         expect(formatWinPercent(0.6667)).toBe(".667");
         expect(formatWinPercent(0)).toBe(".000");
         expect(formatWinPercent(1)).toBe("1.000");
+    });
+
+    it("formats win percent in the app language", () => {
+        i18n.global.locale.value = "es";
+        expect(formatWinPercent(0.6667)).toBe(",667");
     });
 });
 
@@ -85,23 +96,6 @@ describe("standingsByTeam", () => {
         expect(standings.size).toBe(30);
         expect(standings.get("20")?.conference).toBe("East");
         expect(standings.get("20")?.team.abbreviation).toBe("PHI");
-    });
-});
-
-describe("ordinal", () => {
-    it.each([
-        [1, "1st"],
-        [2, "2nd"],
-        [3, "3rd"],
-        [4, "4th"],
-        [11, "11th"],
-        [12, "12th"],
-        [13, "13th"],
-        [21, "21st"],
-        [22, "22nd"],
-        [101, "101st"],
-    ])("%i is %s", (n, text) => {
-        expect(ordinal(n)).toBe(text);
     });
 });
 

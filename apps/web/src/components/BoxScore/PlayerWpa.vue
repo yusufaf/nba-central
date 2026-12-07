@@ -26,7 +26,7 @@
             <div class="grid gap-3 sm:grid-cols-2 text-[0.8125rem]">
                 <div data-testid="wpa-excitement">
                     <p class="text-foreground/50">Excitement</p>
-                    <p class="font-bold text-[0.9375rem] tabular-nums">{{ excitementIndex.toFixed(1) }}</p>
+                    <p class="font-bold text-[0.9375rem] tabular-nums">{{ formatFixed(excitementIndex, 1) }}</p>
                     <p class="text-foreground/60 text-[0.6875rem]">
                         Total win probability movement.<template v-if="final"> A typical game measures about 7.6.</template>
                     </p>
@@ -72,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatFixed } from '@/i18n/format';
 import { computed } from 'vue';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';

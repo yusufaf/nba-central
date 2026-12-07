@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareText } from "@/i18n/format";
 import { ref, computed } from "vue";
 import type { GM, NBATeam, SortDirection, DrawerSide } from "@/models/types";
 import { CONFERENCE_FILTER_TEAMS } from "@/constants/constants";
@@ -107,7 +108,7 @@ const sortedGMData = computed(() => {
     switch (selectedSort.value) {
         case "Alphabetic":
             return copyGMData.sort((a: any, b: any) => {
-                return sortModifier * a.name.localeCompare(b.name);
+                return sortModifier * compareText(a.name, b.name);
             });
         default:
             return allGMs.value;

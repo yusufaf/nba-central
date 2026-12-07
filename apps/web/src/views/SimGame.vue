@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber, formatPercent } from '@/i18n/format';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
@@ -332,10 +333,10 @@ const notes = computed(() => {
                     <p class="text-sm text-foreground/80" aria-live="polite" data-testid="sim-odds">
                         <template v-if="odds !== null">
                             {{ userSideTitle ? `The ${userSideTitle} win` : 'Your team wins' }}
-                            {{ Math.round(odds * 100) }}% of {{ ODDS_GAMES.toLocaleString('en-US') }} games
+                            {{ formatPercent(odds, 0) }} of {{ formatNumber(ODDS_GAMES) }} games
                             against them.
                         </template>
-                        <template v-else>Playing {{ ODDS_GAMES.toLocaleString('en-US') }} more games…</template>
+                        <template v-else>Playing {{ formatNumber(ODDS_GAMES) }} more games…</template>
                     </p>
                 </CardContent>
             </Card>

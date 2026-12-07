@@ -1,6 +1,7 @@
 import arenaData from '@/assets/data/arenas.json';
 import type { Arena } from '@/models/types';
 import type { ResolvedArena } from '@/models/api';
+import { formatNumber } from '@/i18n/format';
 
 const builtInArenas = arenaData as Arena[];
 
@@ -11,10 +12,9 @@ export const parseCapacity = (capacity: string | number | null | undefined): num
     return typeof value === 'number' && Number.isFinite(value) && capacity !== '' ? value : undefined;
 };
 
-// Fixed to en-US so a built-in arena reads the same as its arenas.json row.
-const capacityFormat = new Intl.NumberFormat('en-US');
-
-export const formatCapacity = (capacity: number) => capacityFormat.format(capacity);
+// In the app language; in English a built-in arena reads the same as its
+// arenas.json row.
+export const formatCapacity = (capacity: number) => formatNumber(capacity);
 
 /** "Seattle, Washington · 18,600 · opened 2026", leaving out what's missing. */
 export const arenaDetails = (arena: {

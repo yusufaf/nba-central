@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatFixed } from '@/i18n/format';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
@@ -17,7 +18,7 @@ const games = (row: StandingRow) => row.wins + row.losses;
 // 0-0 has no percentage or points per game yet.
 const NONE = '—';
 const pct = (row: StandingRow) => (games(row) === 0 ? NONE : formatWinPercent(row.wins / games(row)));
-const perGame = (points: number, row: StandingRow) => (games(row) === 0 ? NONE : (points / games(row)).toFixed(1));
+const perGame = (points: number, row: StandingRow) => (games(row) === 0 ? NONE : formatFixed(points / games(row), 1));
 const pyth = (row: StandingRow) => {
     if (games(row) === 0) return NONE;
     const wins = Math.round(row.expectedWins);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareText } from '@/i18n/format';
 import { ref, computed, watch } from 'vue';
 import { useDebounceFn } from '@vueuse/core';
 import type { DrawerSide } from '@/models/types';
@@ -117,7 +118,7 @@ const searchListResults = computed(() => {
   const sortModifier: 1 | -1 = sortDirection.value === 'asc' ? 1 : -1;
 
   if (selectedSort.value === 'Alphabetic') {
-    results.sort((a, b) => sortModifier * a.fullName.localeCompare(b.fullName));
+    results.sort((a, b) => sortModifier * compareText(a.fullName, b.fullName));
   } else if (selectedSort.value === 'Team Name') {
     results.sort((a, b) => compareTeamNames(a, b, sortModifier));
   } else if (selectedSort.value === 'Rating') {

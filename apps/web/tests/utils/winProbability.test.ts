@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { i18n } from '@/i18n';
 import type { ESPNGameSummary, ESPNPlay, ESPNWinProbability } from '@/models/types';
 import {
     BIG_SWING,
@@ -421,6 +422,13 @@ describe('formatting', () => {
         expect(formatWp(0.288)).toBe('29%');
         expect(formatDelta(0.09)).toBe('+9.0%');
         expect(formatDelta(-0.093)).toBe('−9.3%');
+    });
+
+    it('formats chances in the app language', () => {
+        expect(formatWp(0.288, 'es')).toBe('29 %');
+        i18n.global.locale.value = 'es';
+        expect(formatWp(0.288)).toBe('29 %');
+        expect(formatDelta(0.09)).toBe('+9,0 %');
     });
 });
 

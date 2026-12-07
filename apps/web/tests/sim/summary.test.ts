@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { playGame } from '../../src/sim/engine';
 import { scheduleSeason } from '../../src/sim/schedule';
 import { playSeasonGames, seasonGameInput, USER_TEAM, withMatchups, type PlayedGame, type SeasonLeague } from '../../src/sim/season';
-import { finishText, ordinal, seasonLeaders, type SeasonLeaders } from '../../src/sim/summary';
+import { finishText, seasonLeaders, type SeasonLeaders } from '../../src/sim/summary';
 import { modernEnv, team } from './fixtures';
 
 const league: SeasonLeague = {
@@ -80,24 +80,5 @@ describe('finishText', () => {
         expect(finishText({ kind: 'playIn' })).toBe('Lost in the play-in');
         expect(finishText({ kind: 'missed' })).toBe('Missed the playoffs');
         expect(finishText({ kind: 'none' })).toBe('Final standings');
-    });
-});
-
-describe('ordinal', () => {
-    it('adds the English suffix', () => {
-        expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(ordinal)).toEqual([
-            '1st',
-            '2nd',
-            '3rd',
-            '4th',
-            '11th',
-            '12th',
-            '13th',
-            '21st',
-            '22nd',
-            '23rd',
-            '101st',
-            '111th',
-        ]);
     });
 });

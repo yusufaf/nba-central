@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareText } from "@/i18n/format";
 import { ref, computed, watch, inject } from "vue";
 import { toast } from "vue-sonner";
 import { CONFERENCE_FILTER_TEAMS } from "@/constants/constants";
@@ -67,6 +68,13 @@ const showArenaDrawer = defineModel<boolean>("showArenaDrawer");
 
 const typedArenaData = arenaData as Arena[];
 
+// arenas.json keeps capacity as Wikipedia prints it ("19,200"); show it the
+// way custom arenas and the team card do, in the app language.
+const builtInCapacity = (raw: string) => {
+    const capacity = parseCapacity(raw);
+    return capacity === undefined ? raw : formatCapacity(capacity);
+};
+
 const { currentUser } = useCurrentUser();
 // TeamBuilder provides the list it also draws the court from; mounted on
 // its own (as in tests), the section keeps a list of its own.
@@ -94,7 +102,7 @@ const sortArenas = <T extends ListedArena>(arenas: T[]): T[] => {
 
     switch (selectedSort.value) {
         case "Alphabetic":
-            return copy.sort((a, b) => sortModifier * a.name.localeCompare(b.name));
+            return copy.sort((a, b) => sortModifier * compareText(a.name, b.name));
         case "Capacity":
             return copy.sort(
                 (a, b) =>
@@ -524,7 +532,7 @@ const handleDeleteArena = async () => {
                                     <img :src="arena.imgLink" alt="" class="arena-list-image rounded-md object-cover flex-shrink-0" />
                                     <div class="flex-1 min-w-0">
                                         <div class="arena-name-improved font-bold text-base mb-2">{{ arena.name }}</div>
-                                        <div class="text-sm text-muted-foreground">Capacity: {{ arena.capacity }}</div>
+                                        <div class="text-sm text-muted-foreground">Capacity: {{ builtInCapacity(arena.capacity) }}</div>
                                         <div class="text-sm text-muted-foreground">Opened {{ arena.openedYear }}</div>
                                     </div>
                                 </div>

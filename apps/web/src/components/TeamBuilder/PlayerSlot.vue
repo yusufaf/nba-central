@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatFixed } from '@/i18n/format';
 import { computed } from 'vue';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -116,10 +117,11 @@ const ratingLabel = computed(() =>
 const averageStats = computed(() => {
   if (!props.player?.playerStats?.length) return null;
   const latestSeason = props.player.playerStats[0];
+  const perGame = (value?: number | null) => (value == null ? 'N/A' : formatFixed(value, 1));
   return {
-    ppg: latestSeason.pts?.toFixed(1) || 'N/A',
-    rpg: latestSeason.reb?.toFixed(1) || 'N/A',
-    apg: latestSeason.ast?.toFixed(1) || 'N/A',
+    ppg: perGame(latestSeason.pts),
+    rpg: perGame(latestSeason.reb),
+    apg: perGame(latestSeason.ast),
   };
 });
 

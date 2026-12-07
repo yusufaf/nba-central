@@ -83,15 +83,15 @@ export const seasonLeaders = (
     return { points: leader('pts'), rebounds: leader('reb'), assists: leader('ast') };
 };
 
-/** The leaders as shown on the page and the card: per game to one decimal. */
-export const leaderRows = (leaders: SeasonLeaders): { stat: string; value: string; name: string }[] =>
+/** The leaders shown on the page and the card; each component formats the per-game value. */
+export const leaderRows = (leaders: SeasonLeaders): { stat: string; perGame: number; name: string }[] =>
     (
         [
             ['Points', leaders.points],
             ['Rebounds', leaders.rebounds],
             ['Assists', leaders.assists],
         ] as const
-    ).flatMap(([stat, leader]) => (leader ? [{ stat, value: leader.perGame.toFixed(1), name: leader.name }] : []));
+    ).flatMap(([stat, leader]) => (leader ? [{ stat, perGame: leader.perGame, name: leader.name }] : []));
 
 export const finishText = (finish: Finish): string => {
     switch (finish.kind) {
@@ -106,10 +106,4 @@ export const finishText = (finish: Finish): string => {
         case 'none':
             return 'Final standings';
     }
-};
-
-export const ordinal = (n: number): string => {
-    const teen = n % 100 >= 11 && n % 100 <= 13;
-    const suffix = teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
-    return `${n}${suffix}`;
 };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatPercentValue } from '@/i18n/format';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { RefreshCw } from 'lucide-vue-next';
@@ -619,7 +620,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         @value-commit="onFontScaleCommit"
                                     />
                                     <span class="w-14 text-right text-[0.8125rem] tabular-nums text-foreground/80">
-                                        {{ fontScale }}%
+                                        {{ formatPercentValue(Number(fontScale)) }}
                                     </span>
                                 </div>
                                 <!-- w-0 min-w-full: the sample wraps inside the slider's
