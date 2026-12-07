@@ -11,9 +11,13 @@ export interface Language {
 
 export const LANGUAGES = [
     { code: 'en', nativeName: 'English', dir: 'ltr', dateLocale: 'en-US', status: 'complete' },
+    { code: 'es', nativeName: 'Español', dir: 'ltr', dateLocale: 'es-419', status: 'beta' },
 ] as const satisfies readonly Language[];
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
+
+export const isLanguageCode = (value: unknown): value is LanguageCode =>
+    LANGUAGES.some(({ code }) => code === value);
 
 export const DEFAULT_LANGUAGE: LanguageCode = 'en';
 

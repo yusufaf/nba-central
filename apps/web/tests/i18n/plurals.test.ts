@@ -7,6 +7,11 @@ describe('pluralRuleFor', () => {
         expect([0, 1, 2].map((n) => rule(n, 2))).toEqual([0, 0, 1]);
     });
 
+    it('uses three branches for Spanish', () => {
+        const rule = pluralRuleFor('es');
+        expect([1, 5, 1_000_000].map((n) => rule(n, 3))).toEqual([0, 2, 1]);
+    });
+
     it('uses one branch for a language with no plural', () => {
         expect(pluralRuleFor('ja')(5, 1)).toBe(0);
     });

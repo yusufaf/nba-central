@@ -8,7 +8,9 @@ export const i18n = createI18n({
     legacy: false,
     locale: 'en',
     fallbackLocale: 'en',
-    messages: { en: enCommon },
+    // The composer's locale is typed as the keys of `messages`; without this
+    // cast, switching to any code but 'en' fails to type-check.
+    messages: { en: enCommon } as Partial<Record<LanguageCode, typeof enCommon>>,
     // vue-i18n's default 2-branch rule treats 0 as plural, which is wrong for
     // fr and pt-BR. en keeps the default, so an en `zero | one | many` message
     // still works.
