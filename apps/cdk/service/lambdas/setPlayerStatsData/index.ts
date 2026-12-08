@@ -2,9 +2,8 @@ import { Duration } from "aws-cdk-lib";
 import { LambdaProps } from "../../../models/stack";
 import { TeamBuilderLambda } from "../../constructs/TeamBuilderLambda";
 import { BBREF_BASE_URL } from "../../../constants";
-// Relative, not "utilities/player-stats": cdk.json runs `npx ts-node` with no
-// tsconfig-paths, and every wrapper imports with relative paths. Only
-// esbuild-bundled handlers use the alias.
+// Relative, not "utilities/player-stats": every wrapper imports with relative
+// paths. Only esbuild-bundled handlers use the alias.
 import { SNAPSHOT_INTERVAL_MINUTES } from "../../../utilities/player-stats";
 
 // Under the interval, so a run is always over before the next one starts.

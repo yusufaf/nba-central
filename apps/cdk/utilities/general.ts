@@ -1,4 +1,5 @@
 import * as path from "path";
+import { pathToFileURL } from "url";
 
 /**
  * Capitalizes the first letter of a string.
@@ -56,7 +57,9 @@ export const getDefaultExportForLambda = async (lambdaName: string) => {
         __dirname,
         `../service/lambdas/${lambdaName}`
     );
-    const module = await import(filePath);
+    // A file URL, not the bare path: tsx keeps import() as a real ESM import,
+    // and Node's ESM loader rejects a Windows path like C:\...
+    const module = await import(pathToFileURL(filePath).href);
     const defaultExport = module.default;
     return defaultExport;
 };

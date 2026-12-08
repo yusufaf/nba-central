@@ -17,8 +17,8 @@
  * listed on, so a season with a big mid-season trade (NBA-1965's Wilt
  * Chamberlain) reads worse than the sim plays.
  *
- * It builds through esbuild because apps/web is an ES module package that
- * ts-node can't load from here.
+ * It builds through esbuild because apps/web is an ES module package and
+ * this package is CommonJS.
  *
  *   bun run calibrate-sim
  *   bun run calibrate-sim --only NBA-1996,NBA-2016 --games 10
