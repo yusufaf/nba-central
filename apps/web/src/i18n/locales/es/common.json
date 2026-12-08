@@ -47,6 +47,7 @@
             "loadFailed": "No se pudo cargar ese idioma. Inténtalo de nuevo."
         },
         "ordinal": { "one": "{n}.º", "two": "{n}.º", "few": "{n}.º", "other": "{n}.º" },
-        "time": { "justNow": "hace un momento" }
+        "time": { "justNow": "hace un momento" },
+        "close": "Cerrar"
     }
 }

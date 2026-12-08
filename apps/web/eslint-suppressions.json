@@ -439,21 +439,6 @@
       "count": 2
     }
   },
-  "src/components/ui/dialog/DialogContent.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/ui/dialog/DialogScrollContent.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/ui/sheet/SheetContent.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
   "src/views/BoxScore.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 12
