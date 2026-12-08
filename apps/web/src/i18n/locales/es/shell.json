@@ -1,0 +1,30 @@
+{
+    "shell": {
+        "goHome": "Ir a la página de inicio",
+        "tryAgain": "Intentar de nuevo",
+        "notFound": {
+            "title": "Esta página no existe",
+            "body": "Puede que el enlace esté mal escrito o que la página se haya movido."
+        },
+        "login": {
+            "failed": "No se pudo iniciar sesión. {error}",
+            "redirecting": "Redirigiendo al inicio de sesión..."
+        },
+        "signUp": {
+            "failed": "No se pudo crear la cuenta. {error}",
+            "redirecting": "Redirigiendo al registro..."
+        },
+        "callback": {
+            "signingIn": "Iniciando sesión..."
+        },
+        "signInOff": {
+            "title": "El inicio de sesión está desactivado en las versiones de prueba de PR",
+            "body": "Todo lo que necesita una cuenta (guardar equipos, la configuración, enviar comentarios) solo funciona en el sitio real."
+        },
+        "dataDeleted": {
+            "title": "Se eliminaron tus datos de NBA Central",
+            "body": "Tus equipos y sus páginas públicas, tus entrenadores, GM y jugadores personalizados, tu configuración, tus tarjetas para compartir y tu avatar ya no están, y se cerró tu sesión en este dispositivo.",
+            "signInNote": "Tu cuenta de yusufaf.dev sigue funcionando. Vuelve a iniciar sesión aquí para empezar de cero, o sigue usándola en otras apps de yusufaf.dev. Las vistas previas de enlaces que otros sitios ya guardaron, como un equipo compartido en X, Slack o Discord, las conservan esos sitios."
+        }
+    }
+}

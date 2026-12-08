@@ -459,11 +459,6 @@
       "count": 12
     }
   },
-  "src/views/Callback.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
   "src/views/CapFive.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 15
@@ -474,24 +469,9 @@
       "count": 17
     }
   },
-  "src/views/DataDeleted.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/views/Login.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
   "src/views/News.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 11
-    }
-  },
-  "src/views/NotFound.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
     }
   },
   "src/views/PublicTeam.vue": {
@@ -507,16 +487,6 @@
   "src/views/Settings.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 41
-    }
-  },
-  "src/views/SignInOff.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/views/SignUp.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
     }
   },
   "src/views/SimGame.vue": {

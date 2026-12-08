@@ -1,0 +1,30 @@
+{
+    "shell": {
+        "goHome": "Go to the home page",
+        "tryAgain": "Try again",
+        "notFound": {
+            "title": "This page doesn't exist",
+            "body": "The link may be mistyped, or the page may have moved."
+        },
+        "login": {
+            "failed": "Couldn't sign in. {error}",
+            "redirecting": "Redirecting to sign in..."
+        },
+        "signUp": {
+            "failed": "Couldn't sign up. {error}",
+            "redirecting": "Redirecting to sign up..."
+        },
+        "callback": {
+            "signingIn": "Signing in..."
+        },
+        "signInOff": {
+            "title": "Sign-in is turned off in PR previews",
+            "body": "Everything that needs an account (saving teams, settings, feedback) only works on the real site."
+        },
+        "dataDeleted": {
+            "title": "Your NBA Central data is deleted",
+            "body": "Your teams and their public pages, your custom coaches, GMs and players, your settings, share cards and avatar are gone, and you're signed out on this device.",
+            "signInNote": "Your yusufaf.dev sign-in still works. Sign in here again to start fresh, or keep using it in other yusufaf.dev apps. Link previews that other sites already saved, like a shared team on X, Slack or Discord, are kept by those sites."
+        }
+    }
+}
