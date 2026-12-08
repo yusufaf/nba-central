@@ -15,6 +15,7 @@ vi.mock('@logto/vue', async () => {
 
 import Callback from '@/views/Callback.vue';
 import { stashPendingSave, PENDING_SAVE_MAX_AGE_MS } from '@/composables/usePendingSave';
+import { loadLocale } from '@/i18n';
 
 const mountCallback = async () => {
     const router = createRouter({
@@ -26,8 +27,8 @@ const mountCallback = async () => {
         ],
     });
     await router.push('/callback');
-    mount(Callback, { global: { plugins: [router] } });
-    return router;
+    const wrapper = mount(Callback, { global: { plugins: [router] } });
+    return Object.assign(router, { wrapper });
 };
 
 const finishSignIn = async (router: Awaited<ReturnType<typeof mountCallback>>) => {
@@ -41,6 +42,17 @@ beforeEach(() => {
 });
 
 describe('Callback', () => {
+    it('says it is signing in', async () => {
+        const { wrapper } = await mountCallback();
+        expect(wrapper.text()).toBe('Signing in...');
+    });
+
+    it('says it is signing in, in Spanish', async () => {
+        await loadLocale('es');
+        const { wrapper } = await mountCallback();
+        expect(wrapper.text()).toBe('Iniciando sesión...');
+    });
+
     it('sends a normal sign-in home', async () => {
         const router = await mountCallback();
 

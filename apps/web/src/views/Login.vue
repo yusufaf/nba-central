@@ -2,6 +2,8 @@
 import { onMounted } from 'vue';
 import { useLogtoSignIn } from '@/composables/useLogtoSignIn';
 import { Button } from '@/components/ui/button';
+import { useAreaMessages } from '@/i18n';
+import shellEn from '@/i18n/locales/en/shell.json';
 
 // Logto has no embeddable sign-in form (unlike Clerk's <SignIn>) — it
 // redirects to its own hosted sign-in page. This view's only job is to kick
@@ -16,17 +18,19 @@ const { error, isSigningIn, startSignIn } = useLogtoSignIn(() => ({
 }));
 
 onMounted(startSignIn);
+
+const { t } = useAreaMessages(shellEn);
 </script>
 
 <template>
     <div class="auth-container">
         <template v-if="error">
-            <p class="text-destructive-strong">Couldn't sign in. {{ error }}</p>
+            <p class="text-destructive-strong">{{ t('shell.login.failed', { error }) }}</p>
             <Button variant="outline" :disabled="isSigningIn" @click="startSignIn">
-                Try again
+                {{ t('shell.tryAgain') }}
             </Button>
         </template>
-        <p v-else>Redirecting to sign in...</p>
+        <p v-else>{{ t('shell.login.redirecting') }}</p>
     </div>
 </template>
 

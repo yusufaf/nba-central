@@ -6,5 +6,6 @@ declare module 'vue-i18n' {
     export interface DefineLocaleMessage {
         common: (typeof import('./locales/en/common.json'))['common'];
         home?: (typeof import('./locales/en/home.json'))['home'];
+        shell?: (typeof import('./locales/en/shell.json'))['shell'];
     }
 }
