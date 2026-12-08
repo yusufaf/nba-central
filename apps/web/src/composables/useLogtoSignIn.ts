@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { useLogto } from '@logto/vue';
 import { useRouter } from 'vue-router';
 import { getApiErrorMessage } from '@/composables/useApiErrorMessage';
+import { i18n } from '@/i18n';
 
 interface SignInOptions {
     redirectUri: string;
@@ -44,12 +45,11 @@ export function useLogtoSignIn(buildOptions: () => SignInOptions) {
         isSigningIn.value = true;
         error.value = undefined;
         const errorBeforeCall = logtoError.value;
-        await signIn(buildOptions());
+        // Logto's hosted page uses the app language if the tenant has it, else
+        // it falls back to the browser's Accept-Language.
+        await signIn({ ...buildOptions(), extraParams: { ui_locales: i18n.global.locale.value } });
         if (logtoError.value && logtoError.value !== errorBeforeCall) {
-            error.value = getApiErrorMessage(
-                logtoError.value,
-                'Something went wrong. Please try again.',
-            );
+            error.value = getApiErrorMessage(logtoError.value, i18n.global.t('common.apiError.generic'));
         }
         isSigningIn.value = false;
     }

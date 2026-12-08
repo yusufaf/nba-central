@@ -275,6 +275,13 @@ Conventions:
   time.
 - `.ts` code outside `setup` (`getApiErrorMessage`, toasts in composables)
   uses the exported `i18n.global.t`.
+- `getApiErrorMessage` translates only its own messages: a 5xx is
+  `common.apiError.server`, a 4xx without a backend `error` is
+  `common.apiError.request`, and a request with no response is
+  `common.apiError.generic`. A backend `error` passes through untranslated
+  until the API returns error codes (S3 in #359).
+- `useLogtoSignIn` passes the app language to Logto as `ui_locales`, so the
+  hosted sign-in page matches when the tenant has that language.
 - Sentences with links or emphasis use `<i18n-t>` with named slots, not
   `v-html`. Home's hero is the example: one whole sentence per word, with the
   word in a `{word}` slot.
