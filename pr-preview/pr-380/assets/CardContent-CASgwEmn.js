@@ -1,1 +1,0 @@
-import{I as e,Mt as t,N as n,gt as r,p as i,v as a}from"./runtime-core.esm-bundler-Db5OvY0i.js";import{t as o}from"./utils-BiyX7irU.js";var s=a({__name:`CardContent`,props:{class:{type:[Boolean,null,String,Object,Array]}},setup(a){let s=a;return(a,c)=>(n(),i(`div`,{class:t(r(o)(`p-6 pt-0`,s.class))},[e(a.$slots,`default`)],2))}});export{s as t};
