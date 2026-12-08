@@ -50,8 +50,8 @@ from the assets bucket for its rosters, so even its `--check` needs AWS
 credentials, and the seasons published first.
 
 `calibrate-sim` imports apps/web's engine (`apps/web/src/sim`, relative
-imports only), so it runs through an esbuild bundle in `cdk.out/` rather
-than ts-node, which can't load an ES module package from here. It reads
+imports only), so it runs through an esbuild bundle in `cdk.out/`: apps/web
+is an ES module package and this package is CommonJS. It reads
 the sim files, rosters, `players.json` and the stats snapshot, writes
 nothing, and prints how far the sim's standings are from the real ones.
 Rerun it after any change to the engine or to `utilities/sim-profiles.ts`.

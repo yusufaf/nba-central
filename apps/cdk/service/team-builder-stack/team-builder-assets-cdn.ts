@@ -12,8 +12,8 @@ import {
 } from "aws-cdk-lib/aws-cloudfront";
 import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import { Construct } from "constructs";
-// Relative, not "utilities/live-data": cdk.json runs ts-node with no
-// tsconfig-paths.
+// Relative, not "utilities/live-data": the constructs import with relative
+// paths; only esbuild-bundled handlers use the alias.
 import {
     LIVE_CACHE_MAX_TTL_SECONDS,
     LIVE_JSON_MAX_AGE_SECONDS,

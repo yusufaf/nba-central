@@ -1,6 +1,6 @@
 // Cache lifetimes for the /api/scores/* Lambdas, shared with the CloudFront
-// behavior that honours them. No imports, so the constructs can load it under
-// ts-node with a relative path.
+// behavior that honours them. No imports, so the constructs and the bundled
+// Lambdas can both load it with a relative path.
 
 // apps/web polls live games every 15 s (LIVE_SCORES_POLL_MS), so a viewer is
 // at most about 25 s behind ESPN. Change the two together.

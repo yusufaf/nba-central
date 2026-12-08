@@ -1,7 +1,7 @@
 // Keys and cache settings for the live/ files in the assets bucket, shared by
 // setSeasonContextData (which writes them), the assets CDN behavior and the
-// bucket's lifecycle rule. No imports, so the constructs can load it under
-// ts-node with a relative path.
+// bucket's lifecycle rule. No imports, so the constructs and the bundled
+// Lambdas can both load it with a relative path.
 
 export const LIVE_PREFIX = "live/";
 export const STANDINGS_KEY = `${LIVE_PREFIX}standings.json`;
