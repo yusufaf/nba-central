@@ -30,6 +30,7 @@
         "strictPropertyInitialization": false,
         "forceConsistentCasingInFileNames": true,
         "typeRoots": ["./node_modules/@types"],
+        "types": ["node"],
         "paths": {
             "lambdas/*": ["./service/lambdas/*"],
             "utilities/*": ["./utilities/*"],
