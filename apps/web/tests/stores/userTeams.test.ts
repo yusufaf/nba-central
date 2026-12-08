@@ -13,7 +13,6 @@ vi.mock("@/network/api", () => ({
 
 import { AxiosError, type AxiosResponse } from "axios";
 import { useUserTeamsStore } from "@/stores/userTeams";
-import { SESSION_EXPIRED_MESSAGE } from "@/composables/useSessionExpiry";
 import { teamApi } from "@/network/api";
 import type {
     SavedTeam,
@@ -125,7 +124,7 @@ describe("useUserTeamsStore.fetch", () => {
         const store = useUserTeamsStore();
         await store.fetch();
 
-        expect(store.error).toBe(SESSION_EXPIRED_MESSAGE);
+        expect(store.error).toBe("Your session expired. Please sign in again.");
     });
 
     it("keeps server failures generic", async () => {

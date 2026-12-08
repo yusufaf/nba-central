@@ -51,6 +51,23 @@
             "server": "Something went wrong on our end. Please try again later.",
             "request": "Something went wrong with that request. Please try again.",
             "generic": "Something went wrong. Please try again."
+        },
+        "session": { "expired": "Your session expired. Please sign in again." },
+        "feedback": {
+            "title": "Send feedback",
+            "description": "Bugs, ideas, missing teams - anything. It lands straight in the maintainer's inbox.",
+            "signedOut": "Log in to send feedback - that's how we know who to get back to.",
+            "logIn": "Log in",
+            "subjectLabel": "Subject (Optional)",
+            "subjectPlaceholder": "What is this about?",
+            "messageLabel": "Message",
+            "messagePlaceholder": "Tell us what's working, what's broken, or what's missing...",
+            "characters": "{count}/{max} characters",
+            "cancel": "Cancel",
+            "sending": "Sending...",
+            "send": "Send",
+            "sent": "Thanks, feedback sent",
+            "failed": "Failed to send feedback"
         }
     }
 }
