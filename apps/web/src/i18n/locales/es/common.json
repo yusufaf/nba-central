@@ -53,6 +53,23 @@
             "server": "Algo salió mal de nuestro lado. Inténtalo de nuevo más tarde.",
             "request": "Algo salió mal con esa solicitud. Inténtalo de nuevo.",
             "generic": "Algo salió mal. Inténtalo de nuevo."
+        },
+        "session": { "expired": "Tu sesión expiró. Vuelve a iniciar sesión." },
+        "feedback": {
+            "title": "Enviar comentarios",
+            "description": "Errores, ideas, equipos que faltan: lo que sea. Llega directo a la bandeja de entrada del responsable del proyecto.",
+            "signedOut": "Inicia sesión para enviar comentarios: así sabemos a quién responder.",
+            "logIn": "Iniciar sesión",
+            "subjectLabel": "Asunto (opcional)",
+            "subjectPlaceholder": "¿De qué se trata?",
+            "messageLabel": "Mensaje",
+            "messagePlaceholder": "Cuéntanos qué funciona, qué está roto o qué falta...",
+            "characters": "{count}/{max} caracteres",
+            "cancel": "Cancelar",
+            "sending": "Enviando...",
+            "send": "Enviar",
+            "sent": "Gracias, comentario enviado",
+            "failed": "No se pudieron enviar los comentarios"
         }
     }
 }

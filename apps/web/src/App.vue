@@ -10,7 +10,7 @@ import { setAccessTokenGetter } from '@/network/api';
 import {
     useSessionExpiry,
     consumeSessionExpiredFlag,
-    SESSION_EXPIRED_MESSAGE,
+    sessionExpiredMessage,
 } from '@/composables/useSessionExpiry';
 import { useAccountSession } from '@/composables/useCurrentUser';
 import { discardAbandonedPendingSave } from '@/composables/usePendingSave';
@@ -33,7 +33,7 @@ const theme = useResolvedTheme();
 
 onMounted(() => {
     if (consumeSessionExpiredFlag()) {
-        toast.error(SESSION_EXPIRED_MESSAGE);
+        toast.error(sessionExpiredMessage());
     }
 });
 </script>

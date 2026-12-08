@@ -15,6 +15,7 @@ vi.mock("@logto/vue", () => ({
 }));
 
 import FeedbackDialog from "@/components/FeedbackDialog.vue";
+import { loadLocale } from "@/i18n";
 
 const router = createRouter({
     history: createMemoryHistory(),
@@ -187,6 +188,47 @@ describe("FeedbackDialog", () => {
 
         expect(toast.error).toHaveBeenCalledWith("Network Error");
         expect(toast.success).not.toHaveBeenCalled();
+
+        wrapper.unmount();
+    });
+
+    it("counts characters against the limit", async () => {
+        const wrapper = mountOpen();
+        await nextTick();
+        await nextTick();
+
+        expect(document.body.textContent).toContain("0/5,000 characters");
+        await type(textarea()!, "Hello");
+        expect(document.body.textContent).toContain("5/5,000 characters");
+
+        wrapper.unmount();
+    });
+
+    it("asks a signed-out visitor to log in, in Spanish", async () => {
+        await loadLocale("es");
+        isAuthenticated.value = false;
+        const wrapper = mountOpen();
+        await nextTick();
+        await nextTick();
+
+        expect(document.querySelector("h2")?.textContent).toBe("Enviar comentarios");
+        expect(document.querySelector('a[href="/login"]')?.textContent?.trim()).toBe("Iniciar sesión");
+
+        wrapper.unmount();
+    });
+
+    it("thanks the sender in Spanish", async () => {
+        await loadLocale("es");
+        send.mockResolvedValue({ success: true, data: { messageId: "ses-3" } });
+        const wrapper = mountOpen();
+        await nextTick();
+        await nextTick();
+
+        await type(textarea()!, "Hola");
+        button("Enviar").click();
+        await vi.waitFor(() => expect(toast.success).toHaveBeenCalled());
+
+        expect(toast.success).toHaveBeenCalledWith("Gracias, comentario enviado");
 
         wrapper.unmount();
     });
