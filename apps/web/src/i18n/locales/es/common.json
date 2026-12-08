@@ -48,6 +48,11 @@
         },
         "ordinal": { "one": "{n}.º", "two": "{n}.º", "few": "{n}.º", "other": "{n}.º" },
         "time": { "justNow": "hace un momento" },
-        "close": "Cerrar"
+        "close": "Cerrar",
+        "apiError": {
+            "server": "Algo salió mal de nuestro lado. Inténtalo de nuevo más tarde.",
+            "request": "Algo salió mal con esa solicitud. Inténtalo de nuevo.",
+            "generic": "Algo salió mal. Inténtalo de nuevo."
+        }
     }
 }
