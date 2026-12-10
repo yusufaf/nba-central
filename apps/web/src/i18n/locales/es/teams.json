@@ -1,0 +1,28 @@
+{
+    "teams": {
+        "loading": "Cargando tus equipos...",
+        "build": "Crear un equipo",
+        "signedOut": {
+            "title": "Inicia sesión para ver tus equipos",
+            "body": "Puedes crear un equipo sin una cuenta. Inicia sesión para guardarlo y compartirlo.",
+            "signIn": "Iniciar sesión"
+        },
+        "empty": {
+            "title": "Aún no tienes equipos",
+            "body": "No has creado ningún equipo. Ve al creador de equipos para armar uno."
+        },
+        "defaultDescription": "Equipo de la NBA personalizado",
+        "playerCount": "{count} jugador | {count} de jugadores | {count} jugadores",
+        "public": "Público",
+        "updated": "Actualizado: {date}",
+        "open": "Abrir",
+        "copyPublicLink": "Copiar enlace público",
+        "delete": {
+            "label": "Eliminar equipo",
+            "title": "¿Eliminar equipo?",
+            "body": "¿Seguro que quieres eliminar {name}? Esta acción no se puede deshacer.",
+            "done": "Se eliminó {name}",
+            "failed": "No se pudo eliminar el equipo"
+        }
+    }
+}

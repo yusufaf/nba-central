@@ -21,6 +21,8 @@ import { shareUrlFor } from '@/utils/shareUrl';
 import { downloadUrlAsFile, slugFilename } from '@/utils/downloadFile';
 import { track } from '@/lib/analytics';
 import { useDateFormat } from '@/composables/useDateFormat';
+import { useAreaMessages } from '@/i18n';
+import publicTeamEn from '@/i18n/locales/en/publicTeam.json';
 import { arenaDetails, backfillArena } from '@/utils/arenaDetails';
 import { centreLogoUrl } from '@/utils/court';
 import { resolveSavedLogoUrl } from '@/utils/savedLogoUrl';
@@ -32,6 +34,7 @@ import { sceneLabel, scenePeople } from '@/components/scene3d/people';
 import { parseUniform } from '@/utils/jerseyColours';
 
 const props = defineProps<{ teamUUID: string }>();
+const { t } = useAreaMessages(publicTeamEn);
 const router = useRouter();
 const route = useRoute();
 
@@ -69,6 +72,12 @@ const { formatDate } = useDateFormat();
 const publishedOn = computed(() =>
     team.value?.publishedAt ? formatDate(team.value.publishedAt, 'short') : '',
 );
+const byline = computed(() => {
+    const username = team.value?.username ?? '';
+    return publishedOn.value
+        ? t('publicTeam.bylinePublished', { username, date: publishedOn.value })
+        : t('publicTeam.byline', { username });
+});
 const canShareNatively = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
 // A `load` function watched on the prop, not onMounted: navigating from
@@ -150,10 +159,10 @@ const share = async (method: 'copy' | 'native') => {
     }
     try {
         await navigator.clipboard.writeText(url);
-        toast.success('Link copied');
+        toast.success(t('common.share.linkCopied'));
     } catch (err) {
         console.error('Clipboard write failed:', err);
-        toast.error("Couldn't copy — copy it from your browser's address bar");
+        toast.error(t('common.share.copyFailed'));
     }
 };
 
@@ -164,7 +173,7 @@ const downloadCard = async () => {
         await downloadUrlAsFile(team.value.cardUrl, slugFilename(team.value.title, 'png'));
     } catch (err) {
         console.error('Card download failed:', err);
-        toast.error('Failed to download card');
+        toast.error(t('common.share.downloadFailed'));
     }
 };
 
@@ -177,36 +186,36 @@ const remix = () => {
 <template>
     <main>
         <PageShell>
-            <div v-if="loading" class="text-muted-foreground">Loading team…</div>
+            <div v-if="loading" class="text-muted-foreground">{{ t('publicTeam.loading') }}</div>
 
             <div v-else-if="notFound || !team" data-testid="not-found" class="space-y-4 text-center">
-                <h1 class="text-3xl font-bold">This team isn't public</h1>
-                <p class="text-muted-foreground">The link may be wrong, or the owner made it private.</p>
-                <router-link to="/teambuilder" :class="buttonVariants()">Build your own all-time franchise →</router-link>
+                <h1 class="text-3xl font-bold">{{ t('publicTeam.notFound.title') }}</h1>
+                <p class="text-muted-foreground">{{ t('publicTeam.notFound.body') }}</p>
+                <router-link to="/teambuilder" :class="buttonVariants()">{{ t('publicTeam.buildYourOwn') }}</router-link>
             </div>
 
             <article v-else class="space-y-8">
                 <header class="flex flex-wrap items-center gap-6">
-                    <img v-if="team.logoUrl" :src="team.logoUrl" :alt="`${team.title} logo`" class="h-24 w-24 object-contain" />
+                    <img v-if="team.logoUrl" :src="team.logoUrl" :alt="t('publicTeam.logoAlt', { team: team.title })" class="h-24 w-24 object-contain" />
                     <div class="min-w-0 flex-1">
                         <h1 class="truncate text-4xl font-bold">{{ team.title }}</h1>
                         <p v-if="location" class="text-muted-foreground">{{ location }}</p>
                         <p class="text-sm text-muted-foreground">
-                            by {{ team.username }}<span v-if="publishedOn"> · published {{ publishedOn }}</span>
+                            {{ byline }}
                         </p>
                     </div>
-                    <img v-if="team.jerseyUrl" :src="team.jerseyUrl" :alt="`${team.title} jersey`" class="h-32 w-32 object-contain" />
+                    <img v-if="team.jerseyUrl" :src="team.jerseyUrl" :alt="t('publicTeam.jerseyAlt', { team: team.title })" class="h-32 w-32 object-contain" />
                 </header>
 
                 <div class="flex flex-wrap gap-2">
-                    <Button data-testid="copy-link-button" variant="outline" size="sm" @click="share('copy')"><Link2 class="mr-2 h-4 w-4" />Copy link</Button>
-                    <Button v-if="canShareNatively" variant="outline" size="sm" @click="share('native')"><Share2 class="mr-2 h-4 w-4" />Share…</Button>
-                    <Button data-testid="download-card-button" variant="outline" size="sm" :disabled="!team.cardUrl" @click="downloadCard"><Download class="mr-2 h-4 w-4" />Download card</Button>
-                    <Button data-testid="remix-button" size="sm" @click="remix"><Sparkles class="mr-2 h-4 w-4" />Remix this team</Button>
-                    <Button data-testid="view-3d-button" variant="outline" size="sm" @click="toggle3d"><Box class="mr-2 h-4 w-4" />{{ show3d ? 'Hide 3D' : 'View in 3D' }}</Button>
+                    <Button data-testid="copy-link-button" variant="outline" size="sm" @click="share('copy')"><Link2 class="mr-2 h-4 w-4" />{{ t('common.share.copyLink') }}</Button>
+                    <Button v-if="canShareNatively" variant="outline" size="sm" @click="share('native')"><Share2 class="mr-2 h-4 w-4" />{{ t('common.share.share') }}</Button>
+                    <Button data-testid="download-card-button" variant="outline" size="sm" :disabled="!team.cardUrl" @click="downloadCard"><Download class="mr-2 h-4 w-4" />{{ t('common.share.downloadCard') }}</Button>
+                    <Button data-testid="remix-button" size="sm" @click="remix"><Sparkles class="mr-2 h-4 w-4" />{{ t('publicTeam.remix') }}</Button>
+                    <Button data-testid="view-3d-button" variant="outline" size="sm" @click="toggle3d"><Box class="mr-2 h-4 w-4" />{{ show3d ? t('publicTeam.hide3d') : t('publicTeam.view3d') }}</Button>
                 </div>
 
-                <section v-if="show3d" aria-label="3D view" data-testid="scene3d-section">
+                <section v-if="show3d" :aria-label="t('publicTeam.section3d')" data-testid="scene3d-section">
                     <TeamScene3DAsync
                         v-if="webglAvailable"
                         :key="team.teamUUID"
@@ -226,8 +235,8 @@ const remix = () => {
 
                 <section>
                     <div class="mb-3 flex items-baseline justify-between">
-                        <h2 class="text-xl font-semibold">Starting five</h2>
-                        <Badge v-if="average !== null" :data-tier="ratingTier(average)">Avg {{ average }}</Badge>
+                        <h2 class="text-xl font-semibold">{{ t('publicTeam.startingFive') }}</h2>
+                        <Badge v-if="average !== null" :data-tier="ratingTier(average)">{{ t('publicTeam.average', { rating: average }) }}</Badge>
                     </div>
                     <CourtStage :court="arena?.court" :logo-url="courtLogoUrl" :drawing-url="arena?.drawingUrl" :tilted="startersInOneRow">
                         <ul class="grid grid-cols-2 gap-3 md:grid-cols-5">
@@ -241,7 +250,7 @@ const remix = () => {
                 </section>
 
                 <section v-if="bench.length">
-                    <h2 class="mb-2 text-xl font-semibold">Bench</h2>
+                    <h2 class="mb-2 text-xl font-semibold">{{ t('publicTeam.bench') }}</h2>
                     <ul class="grid grid-cols-2 gap-2 md:grid-cols-5">
                         <li v-for="{ slot, player } in bench" :key="slot" class="text-sm">
                             <span class="text-muted-foreground">{{ player.position || '—' }}</span> {{ player.fullName }}
@@ -250,11 +259,11 @@ const remix = () => {
                 </section>
 
                 <section class="grid gap-3 md:grid-cols-3">
-                    <div v-if="team.coach" class="rounded-lg border border-border p-3"><div class="text-xs uppercase text-muted-foreground">Coach</div><div class="font-semibold">{{ team.coach.name }}</div></div>
-                    <div v-if="team.gm" class="rounded-lg border border-border p-3"><div class="text-xs uppercase text-muted-foreground">GM</div><div class="font-semibold">{{ team.gm.name }}</div></div>
+                    <div v-if="team.coach" class="rounded-lg border border-border p-3"><div class="text-xs uppercase text-muted-foreground">{{ t('publicTeam.coach') }}</div><div class="font-semibold">{{ team.coach.name }}</div></div>
+                    <div v-if="team.gm" class="rounded-lg border border-border p-3"><div class="text-xs uppercase text-muted-foreground">{{ t('publicTeam.gm') }}</div><div class="font-semibold">{{ team.gm.name }}</div></div>
                     <div v-if="arena" class="flex gap-3 rounded-lg border border-border p-3" data-testid="public-arena">
                         <div v-if="arena.court" class="aspect-[104/58] w-24 shrink-0 self-start overflow-hidden rounded">
-                            <CourtFloor :court="arena.court" :logo-url="courtLogoUrl" :drawing-url="arena.drawingUrl" :label="`${arena.name} court`" />
+                            <CourtFloor :court="arena.court" :logo-url="courtLogoUrl" :drawing-url="arena.drawingUrl" :label="t('publicTeam.courtLabel', { arena: arena.name })" />
                         </div>
                         <img
                             v-else-if="arenaImage && !arenaImageFailed"
@@ -264,7 +273,7 @@ const remix = () => {
                             @error="arenaImageFailed = true"
                         />
                         <div class="min-w-0">
-                            <div class="text-xs uppercase text-muted-foreground">Arena</div>
+                            <div class="text-xs uppercase text-muted-foreground">{{ t('publicTeam.arena') }}</div>
                             <div class="font-semibold">{{ arena.name }}</div>
                             <div v-if="arenaDetails(arena)" class="text-sm text-muted-foreground">{{ arenaDetails(arena) }}</div>
                         </div>
@@ -272,7 +281,7 @@ const remix = () => {
                 </section>
 
                 <footer class="border-t border-border pt-6 text-center">
-                    <router-link to="/teambuilder" class="text-primary-strong underline-offset-4 hover:underline">Build your own all-time franchise →</router-link>
+                    <router-link to="/teambuilder" class="text-primary-strong underline-offset-4 hover:underline">{{ t('publicTeam.buildYourOwn') }}</router-link>
                 </footer>
             </article>
         </PageShell>

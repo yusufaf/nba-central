@@ -18,6 +18,7 @@ vi.mock("@/utils/downloadFile", () => ({
 
 import PublicTeam from "@/views/PublicTeam.vue";
 import { teamApi } from "@/network/api";
+import { loadLocale } from "@/i18n";
 import currentTeamLogosData from "@/assets/data/currentTeamLogos.json";
 import type { CurrentTeamLogo } from "@/models/types";
 import type { PublicTeam as PublicTeamData } from "@/models/api";
@@ -147,6 +148,49 @@ describe("PublicTeam", () => {
         await wrapper.find('[data-testid="copy-link-button"]').trigger("click");
         await flushPromises();
         expect(toast.error).toHaveBeenCalledWith("Couldn't copy — copy it from your browser's address bar");
+    });
+
+    it("dates the byline of a published team", async () => {
+        vi.mocked(teamApi.getPublicTeam).mockResolvedValue({ success: true, data: team as any });
+        const wrapper = mountView();
+        await flushPromises();
+        expect(wrapper.find("header").text()).toMatch(/by yusuf · published \S/);
+    });
+
+    it("renders in Spanish, keeping names as they are", async () => {
+        vi.mocked(teamApi.getPublicTeam).mockResolvedValue({
+            success: true,
+            data: {
+                ...team,
+                publishedAt: undefined,
+                roster: [
+                    { slot: 1, player: { fullName: "Michael Jordan", position: "SG", rating: 90 } },
+                    { slot: 6, player: { fullName: "Bench Guy" } },
+                ],
+            } as any,
+        });
+        Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+        await loadLocale("es");
+        const wrapper = mountView();
+        await flushPromises();
+
+        const text = wrapper.text();
+        for (const expected of ["Quinteto inicial", "Banca", "por yusuf", "Prom. 90", "Entrenador", "Michael Jordan"]) {
+            expect(text).toContain(expected);
+        }
+        expect(text).not.toContain("publicado");
+
+        await wrapper.find('[data-testid="copy-link-button"]').trigger("click");
+        await flushPromises();
+        expect(toast.success).toHaveBeenCalledWith("Enlace copiado");
+    });
+
+    it("says a team isn't public in Spanish", async () => {
+        vi.mocked(teamApi.getPublicTeam).mockResolvedValue({ success: false, error: "Team not found" });
+        await loadLocale("es");
+        const wrapper = mountView();
+        await flushPromises();
+        expect(wrapper.find("h1").text()).toBe("Este equipo no es público");
     });
 
     it("refetches when navigating from one team to another", async () => {

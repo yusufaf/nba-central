@@ -1,0 +1,25 @@
+{
+    "publicTeam": {
+        "loading": "Cargando equipo…",
+        "notFound": {
+            "title": "Este equipo no es público",
+            "body": "Puede que el enlace sea incorrecto o que su dueño lo haya hecho privado."
+        },
+        "buildYourOwn": "Crea tu propia franquicia histórica →",
+        "logoAlt": "Logo de {team}",
+        "jerseyAlt": "Camiseta de {team}",
+        "byline": "por {username}",
+        "bylinePublished": "por {username} · publicado el {date}",
+        "remix": "Hacer un remix",
+        "view3d": "Ver en 3D",
+        "hide3d": "Ocultar 3D",
+        "section3d": "Vista en 3D",
+        "startingFive": "Quinteto inicial",
+        "average": "Prom. {rating}",
+        "bench": "Banca",
+        "coach": "Entrenador",
+        "gm": "GM",
+        "arena": "Arena",
+        "courtLabel": "Cancha de {arena}"
+    }
+}

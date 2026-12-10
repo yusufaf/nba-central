@@ -7,5 +7,7 @@ declare module 'vue-i18n' {
         common: (typeof import('./locales/en/common.json'))['common'];
         home?: (typeof import('./locales/en/home.json'))['home'];
         shell?: (typeof import('./locales/en/shell.json'))['shell'];
+        teams?: (typeof import('./locales/en/teams.json'))['teams'];
+        publicTeam?: (typeof import('./locales/en/publicTeam.json'))['publicTeam'];
     }
 }
