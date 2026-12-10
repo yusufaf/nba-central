@@ -14,6 +14,7 @@ import historicalLogosData from "@/assets/data/historicalLogos.json";
 import currentTeamLogosData from "@/assets/data/currentTeamLogos.json";
 import type { Arena, Coach, CurrentTeamLogo, GM, HistoricalLogo, Player } from "@/models/types";
 import { loadLocale } from "@/i18n";
+import { LANGUAGES } from "@/i18n/languages";
 import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
 import { mergeEnglish } from "../helpers/i18n";
 
@@ -424,6 +425,14 @@ describe("remixTitle", () => {
         await loadLocale("es");
         expect(remixTitle("Sharers")).toBe("Remix de Sharers");
         expect(remixTitle("Remix of Sharers")).toBe("Remix of Sharers");
+    });
+
+    // A new language whose prefix isn't in REMIX_PREFIXES fails here.
+    it.each(LANGUAGES.map(({ code }) => code))("recognises a remix titled in %s", async (code) => {
+        await loadLocale(code);
+        const title = remixTitle("Sharers");
+        expect(title).not.toBe("Sharers");
+        expect(remixTitle(title)).toBe(title);
     });
 });
 
