@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 import { DEFAULT_APPEARANCE } from '@/utils/appearance';
+import { mergeEnglish } from '../helpers/i18n';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+
+mergeEnglish(teamBuilderEn);
 
 const LOOK = {
     ...DEFAULT_APPEARANCE,

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { compareText } from '@/i18n/format';
 import { ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import type { DrawerSide } from '@/models/types';
 import type { PlayerRecord } from '@/models/api';
-import { compareTeamNames, toBuilderPlayer } from '@/utils/builderPlayer';
+import { compareTeamNames, sizeLine, toBuilderPlayer } from '@/utils/builderPlayer';
 import { dataApi } from '@/network/api';
-import { ratingTier, ratingSourceLabel } from '@/constants/ratings';
+import { ratingTier, ratingSourceKey } from '@/constants/ratings';
 import { playsPosition } from '@/constants/positions';
 import { useCustomPlayers } from '@/composables/useCustomPlayers';
 import {
@@ -55,6 +56,8 @@ const emit = defineEmits<{
   'customPlayerSaved': [saved: { playerUUID: string; appearance: PersonAppearance }];
 }>();
 
+const { t } = useI18n();
+
 const search = ref('');
 const searchList = ref<PlayerRecord[]>([]);
 const searchLoading = ref(false);
@@ -71,7 +74,11 @@ const showDeleteDialog = ref<boolean>(false);
 const playerToDelete = ref<any>(null);
 
 const POSITION_FILTERS = ['All', 'PG', 'SG', 'SF', 'PF', 'C'];
-const SORT_OPTIONS = ['Alphabetic', 'Team Name', 'Rating'];
+const SORT_OPTIONS = [
+  { value: 'Alphabetic', labelKey: 'teamBuilder.addPlayer.sort.alphabetic' },
+  { value: 'Team Name', labelKey: 'teamBuilder.addPlayer.sort.teamName' },
+  { value: 'Rating', labelKey: 'teamBuilder.addPlayer.sort.rating' },
+];
 
 // The pool is ~5.4k players; a name search that matches hundreds of them is a
 // browsing action, not a lookup. Cap what we pull back per keystroke batch.
@@ -91,18 +98,12 @@ const playerRating = (player: any): number | null =>
 
 const searchListResults = computed(() => {
   // Map custom players to match the structure
-  const customPlayersMapped = customPlayers.value.map((player: any) => {
-    const heightString = player.heightFeet && player.heightInches
-      ? `${player.heightFeet}' ${player.heightInches}"`
-      : 'N/A';
-    const weightString = player.weightPounds ? `${player.weightPounds}lbs` : 'N/A';
-    return {
-      ...player,
-      fullName: player.name,
-      heightAndWeight: `${heightString}, ${weightString}`,
-      isCustom: true,
-    };
-  });
+  const customPlayersMapped = customPlayers.value.map((player: any) => ({
+    ...player,
+    fullName: player.name,
+    heightAndWeight: sizeLine(player.heightFeet, player.heightInches, player.weightPounds),
+    isCustom: true,
+  }));
 
   const apiResults = searchList.value.map(toBuilderPlayer);
 
@@ -241,7 +242,7 @@ const handleDeletePlayer = async () => {
       class="w-[28rem] flex flex-col"
     >
       <SheetHeader>
-        <SheetTitle class="text-foreground text-xl">Add Player</SheetTitle>
+        <SheetTitle class="text-foreground text-xl">{{ t('teamBuilder.addPlayer.title') }}</SheetTitle>
       </SheetHeader>
 
       <!-- Create Custom Player Button -->
@@ -251,14 +252,14 @@ const handleDeletePlayer = async () => {
         variant="default"
       >
         <Plus class="h-4 w-4 mr-2" />
-        Create Custom Player
+        {{ t('teamBuilder.addPlayer.createCustom') }}
       </Button>
 
       <div class="drawer-header-controls">
         <div class="relative group mb-6">
           <Input
             v-model="search"
-            placeholder="Search for a player..."
+            :placeholder="t('teamBuilder.addPlayer.searchPlaceholder')"
             type="search"
             class="pr-10 h-12 border-2 border-primary/30 bg-background/50 focus:border-primary-strong focus-visible:ring-2 focus-visible:ring-primary-strong/30 placeholder:text-muted-foreground/60"
           />
@@ -278,16 +279,16 @@ const handleDeletePlayer = async () => {
           <div class="flex-1">
             <Select v-model="selectedSort">
               <SelectTrigger class="border-2 border-primary/40 bg-background/50 focus:border-primary-strong focus:ring-2 focus:ring-primary-strong/30 hover:border-primary/60 transition-colors">
-                <SelectValue placeholder="Sort by..." />
+                <SelectValue :placeholder="t('teamBuilder.addPlayer.sortBy')" />
               </SelectTrigger>
               <SelectContent class="bg-background/98 backdrop-blur-md border-2 border-primary-strong shadow-lg shadow-primary/20">
                 <SelectItem
                   v-for="option in SORT_OPTIONS"
-                  :key="option"
-                  :value="option"
+                  :key="option.value"
+                  :value="option.value"
                   class="focus:bg-primary/20 focus:text-primary-strong hover:bg-primary/15 cursor-pointer data-[highlighted]:bg-primary/20 data-[highlighted]:text-primary-strong"
                 >
-                  {{ option }}
+                  {{ t(option.labelKey) }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -297,7 +298,7 @@ const handleDeletePlayer = async () => {
         <div class="p-3 rounded-lg bg-background/30 border border-border/30">
           <Select v-model="selectedPosition">
             <SelectTrigger class="border-2 border-primary/40 bg-background/50 focus:border-primary-strong focus:ring-2 focus:ring-primary-strong/30 hover:border-primary/60 transition-colors">
-              <SelectValue placeholder="Filter by position..." />
+              <SelectValue :placeholder="t('teamBuilder.addPlayer.filterByPosition')" />
             </SelectTrigger>
             <SelectContent class="bg-background/98 backdrop-blur-md border-2 border-primary-strong shadow-lg shadow-primary/20">
               <SelectItem
@@ -306,7 +307,7 @@ const handleDeletePlayer = async () => {
                 :value="pos"
                 class="focus:bg-primary/20 focus:text-primary-strong hover:bg-primary/15 cursor-pointer data-[highlighted]:bg-primary/20 data-[highlighted]:text-primary-strong"
               >
-                {{ pos === 'All' ? 'All Positions' : pos }}
+                {{ pos === 'All' ? t('teamBuilder.addPlayer.allPositions') : pos }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -321,7 +322,7 @@ const handleDeletePlayer = async () => {
             <div class="relative inline-block mb-3">
               <div class="animate-spin rounded-full h-10 w-10 border-4 border-primary/30 border-t-primary-strong"></div>
             </div>
-            <p class="text-sm text-muted-foreground font-medium">Searching for players...</p>
+            <p class="text-sm text-muted-foreground font-medium">{{ t('teamBuilder.addPlayer.searching') }}</p>
           </div>
         </div>
 
@@ -329,16 +330,16 @@ const handleDeletePlayer = async () => {
           <div class="rounded-full bg-primary/10 p-5 mb-3">
             <Search class="h-10 w-10 text-primary-strong" />
           </div>
-          <p class="text-base text-foreground font-semibold leading-none">Start Your Search</p>
-          <p class="text-xs text-muted-foreground/70 mt-0.5">Type a player name to begin</p>
+          <p class="text-base text-foreground font-semibold leading-none">{{ t('teamBuilder.addPlayer.start.title') }}</p>
+          <p class="text-xs text-muted-foreground/70 mt-0.5">{{ t('teamBuilder.addPlayer.start.body') }}</p>
         </div>
 
         <div v-else-if="searchListResults.length === 0" class="flex flex-col items-center justify-center py-16 px-6 text-center">
           <div class="rounded-full bg-primary/10 p-5 mb-3">
             <Search class="h-10 w-10 text-primary-strong" />
           </div>
-          <p class="text-base text-foreground font-semibold leading-none">No Players Found</p>
-          <p class="text-xs text-muted-foreground/70 mt-0.5">Try adjusting your search or filters</p>
+          <p class="text-base text-foreground font-semibold leading-none">{{ t('teamBuilder.addPlayer.none.title') }}</p>
+          <p class="text-xs text-muted-foreground/70 mt-0.5">{{ t('teamBuilder.addPlayer.none.body') }}</p>
         </div>
 
         <div v-else class="space-y-3 pb-6 px-1">
@@ -360,11 +361,11 @@ const handleDeletePlayer = async () => {
                     {{ player.fullName }}
                   </h4>
                   <Badge v-if="player.isCustom" variant="secondary" class="text-xs">
-                    Custom
+                    {{ t('teamBuilder.addPlayer.customBadge') }}
                   </Badge>
                 </div>
                 <p class="text-sm text-muted-foreground truncate mb-2">
-                  {{ player.team?.full_name || (player.isCustom ? 'Custom player' : 'Free Agent / Retired') }}
+                  {{ player.team?.full_name || (player.isCustom ? t('teamBuilder.addPlayer.customPlayer') : t('teamBuilder.addPlayer.noTeam')) }}
                 </p>
                 <div class="flex items-center gap-2">
                   <Badge variant="secondary" class="text-xs font-semibold bg-primary/25 text-primary-strong border border-primary/40 px-2 py-0.5">
@@ -374,7 +375,7 @@ const handleDeletePlayer = async () => {
                     v-if="playerRating(player) !== null"
                     class="rating-chip"
                     :class="`rating-${ratingTier(playerRating(player)!)}`"
-                    :title="ratingSourceLabel(player.isCustom ? undefined : player.ratingSource)"
+                    :title="t(ratingSourceKey(player.isCustom ? undefined : player.ratingSource))"
                   >
                     {{ playerRating(player) }}
                   </span>
@@ -397,7 +398,7 @@ const handleDeletePlayer = async () => {
                 size="icon"
                 variant="ghost"
                 class="h-8 w-8 hover:bg-primary/20"
-                :aria-label="`Edit ${player.name}`"
+                :aria-label="t('teamBuilder.addPlayer.edit', { name: player.name })"
                 @click="openEditModal(player)"
               >
                 <Edit2 class="h-4 w-4" aria-hidden="true" />
@@ -406,7 +407,7 @@ const handleDeletePlayer = async () => {
                 size="icon"
                 variant="ghost"
                 class="h-8 w-8 hover:bg-destructive/20 hover:text-destructive-strong"
-                :aria-label="`Delete ${player.name}`"
+                :aria-label="t('teamBuilder.addPlayer.delete', { name: player.name })"
                 @click="openDeleteDialog(player)"
               >
                 <Trash class="h-4 w-4" aria-hidden="true" />
@@ -429,9 +430,9 @@ const handleDeletePlayer = async () => {
   <!-- Delete Confirmation Dialog -->
   <ConfirmDialog
     v-model:open="showDeleteDialog"
-    title="Delete Custom Player?"
-    :description="`Are you sure you want to delete ${playerToDelete?.name}? This action cannot be undone.`"
-    confirm-text="Delete"
+    :title="t('teamBuilder.addPlayer.deleteDialog.title')"
+    :description="t('teamBuilder.addPlayer.deleteDialog.body', { name: playerToDelete?.name ?? '' })"
+    :confirm-text="t('common.delete')"
     variant="destructive"
     @confirm="handleDeletePlayer"
   />

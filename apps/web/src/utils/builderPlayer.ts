@@ -1,20 +1,27 @@
 import type { PlayerRecord } from "@/models/api";
 import type { Player } from "@/models/types";
+import { i18n } from "@/i18n";
 import { compareText } from "@/i18n/format";
+
+/** The "6' 6", 216lbs" line the cards show, with N/A for a missing part. */
+export const sizeLine = (feet?: number | null, inches?: number | null, pounds?: number | null): string => {
+    const missing = i18n.global.t("common.notAvailable");
+    const height = feet && inches ? `${feet}' ${inches}"` : missing;
+    const weight = pounds ? i18n.global.t("teamBuilder.addPlayer.weight", { pounds }) : missing;
+    return `${height}, ${weight}`;
+};
 
 /**
  * A getPlayers record as the builder holds it: with the `fullName` a saved
  * roster entry needs (the server rejects a snapshot without one) and the
- * "6' 6", 216lbs" line the cards show.
+ * size line the cards show.
  */
 export const toBuilderPlayer = (record: PlayerRecord): Player => {
     const { first_name, last_name, height_feet, height_inches, weight_pounds } = record;
-    const height = height_feet && height_inches ? `${height_feet}' ${height_inches}"` : "N/A";
-    const weight = weight_pounds ? `${weight_pounds}lbs` : "N/A";
     return {
         ...record,
         fullName: `${first_name} ${last_name}`,
-        heightAndWeight: `${height}, ${weight}`,
+        heightAndWeight: sizeLine(height_feet, height_inches, weight_pounds),
     } as Player;
 };
 

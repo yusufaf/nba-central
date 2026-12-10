@@ -7,6 +7,10 @@ import AddPlayerDialog from '@/components/TeamBuilder/AddPlayerDialog.vue';
 import { useCustomCoaches } from '@/composables/useCustomCoaches';
 import { useCustomGMs } from '@/composables/useCustomGMs';
 import { useCustomPlayers } from '@/composables/useCustomPlayers';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock('vue-sonner', () => ({ toast }));

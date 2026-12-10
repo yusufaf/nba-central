@@ -1,0 +1,357 @@
+{
+    "teamBuilder": {
+        "header": {
+            "teamName": "Nombre del equipo",
+            "teamNamePlaceholder": "Escribe el nombre del equipo...",
+            "teamSettings": "Personalizar equipo",
+            "teamScore": "Puntaje",
+            "settings": "Ajustes",
+            "drawerSide": "Lado del panel",
+            "viewMode": "Vista",
+            "publish": "Publicar",
+            "publishTitle": "Publicar un enlace público (muestra tu nombre de usuario)",
+            "unpublish": "Ocultar",
+            "unpublishTitle": "Hacer privado este equipo",
+            "saveFirst": "Primero guarda el equipo",
+            "working": "Espera…",
+            "share": "Compartir",
+            "changePreview": "Cambiar vista previa del enlace…",
+            "realTeam": "Equipo real",
+            "realTeamTitle": "Empezar con un equipo real de la NBA",
+            "playGame": "Partido",
+            "playGameTitle": "Jugar un partido contra un equipo real",
+            "playGameNeeds": "Agrega {count} jugadores para jugar un partido",
+            "playSeason": "Temporada",
+            "playSeasonTitle": "Jugar una temporada en lugar de un equipo real",
+            "playSeasonNeeds": "Agrega {count} jugadores para jugar una temporada",
+            "reset": "Vaciar",
+            "resetTitle": "Vaciar equipo",
+            "save": "Guardar",
+            "saveTitle": "Guardar equipo",
+            "resetDialog": {
+                "title": "Vaciar equipo",
+                "body": "Esto quita a todos los jugadores y borra los datos del equipo. Puedes deshacerlo desde la notificación o con Ctrl+Z.",
+                "confirm": "Vaciar equipo"
+            }
+        },
+        "publishDialog": {
+            "publishTitle": "Publicar equipo",
+            "changeTitle": "Cambiar vista previa del enlace",
+            "publishBody": "Cualquiera que tenga el enlace puede verlo. Muestra tu nombre de usuario. Elige la imagen que aparece al compartir el enlace.",
+            "changeBody": "Elige la imagen que aparece al compartir el enlace.",
+            "optionsLabel": "Vista previa del enlace",
+            "flat": { "label": "Tarjeta 2D", "hint": "Tu logo, tu cancha y tu quinteto inicial" },
+            "photo": { "label": "Foto del equipo en 3D", "hint": "Tu quinteto inicial, tu entrenador y tu GM en tu cancha" },
+            "publish": "Publicar",
+            "update": "Actualizar vista previa"
+        },
+        "card": {
+            "untitled": "Equipo sin nombre",
+            "homeCourt": "Cancha local: {arena}",
+            "startingFive": "Quinteto inicial",
+            "byline": "por {username}"
+        },
+        "staffTitle": "Personal e instalaciones del equipo",
+        "signInToSave": {
+            "title": "Inicia sesión para guardar tu equipo",
+            "body": "Para guardar necesitas una cuenta. Tu equipo se conserva en esta pestaña mientras inicias sesión y se guarda en cuanto vuelves.",
+            "signIn": "Iniciar sesión",
+            "newHere": "¿Es tu primera vez aquí?",
+            "createAccount": "Crear una cuenta",
+            "storageBlocked": "Tu navegador bloquea el almacenamiento, así que el equipo no se puede conservar mientras inicias sesión."
+        },
+        "remix": { "title": "Remix de {team}", "untitled": "Remix" },
+        "roster": {
+            "startingLineup": "Quinteto inicial",
+            "bench": "Banca",
+            "overall": "GRL",
+            "averageRating": "Valoración promedio de NBA 2K de {count} titular con valoración | Valoración promedio de NBA 2K de {count} de titulares con valoración | Valoración promedio de NBA 2K de {count} titulares con valoración"
+        },
+        "slot": {
+            "name": "Puesto {n}",
+            "inline": "puesto {n}",
+            "filled": "{player} en {slot}",
+            "empty": "{slot} vacío",
+            "move": "Mover a {player} ({slot})",
+            "putBack": "Devolver a {player} a su lugar ({slot})",
+            "swapInto": "Intercambiar aquí ({slot})",
+            "moveHeld": "Mover aquí al jugador seleccionado ({slot})",
+            "moveHere": "Mover aquí",
+            "adding": "Agregando ({slot})...",
+            "noPlayer": "Ningún jugador seleccionado",
+            "addPlayer": "Agregar jugador",
+            "points": "PTS",
+            "rebounds": "REB",
+            "assists": "AST",
+            "injuryStatus": "Estado de la lesión:",
+            "injuryUpdated": "Actualizado: {date}",
+            "loadingStats": "Cargando estadísticas...",
+            "statsFailed": "No se cargaron las estadísticas",
+            "statsFailedFlip": "No se cargaron las estadísticas. Voltea la tarjeta para reintentar.",
+            "statsUnavailable": "Estadísticas aún no disponibles",
+            "noGames": "Aún no ha jugado en la NBA",
+            "retry": "Reintentar",
+            "retryFor": "Reintentar las estadísticas de {player}",
+            "viewStats": "Ver estadísticas",
+            "replace": "Reemplazar",
+            "compare": "Comparar"
+        },
+        "drag": {
+            "moved": "Nueva posición: {target}.",
+            "pickedUp": "Seleccionado: {target}. Ve a otro puesto y presiona Enter para intercambiar, o Escape para cancelar.",
+            "putBack": "De vuelta en su lugar: {target}.",
+            "stillLoading": "Ese puesto todavía se está cargando. Elige otro.",
+            "swapped": "Intercambio hecho: {source} por {target}."
+        },
+        "rating": {
+            "current": "Valoración actual de NBA 2K",
+            "allTime": "Valoración en su equipo histórico (All-Time)",
+            "classicPeak": "Mejor valoración en un equipo clásico",
+            "custom": "Valoración de jugador personalizado"
+        },
+        "addPlayer": {
+            "title": "Agregar jugador",
+            "createCustom": "Crear jugador personalizado",
+            "searchPlaceholder": "Busca un jugador...",
+            "sortBy": "Ordenar por...",
+            "sort": { "alphabetic": "Orden alfabético", "teamName": "Nombre del equipo", "rating": "Valoración" },
+            "filterByPosition": "Filtrar por posición...",
+            "allPositions": "Todas las posiciones",
+            "searching": "Buscando jugadores...",
+            "start": { "title": "Empieza tu búsqueda", "body": "Escribe el nombre de un jugador para empezar" },
+            "none": { "title": "No se encontraron jugadores", "body": "Intenta cambiar la búsqueda o los filtros" },
+            "customBadge": "Personalizado",
+            "customPlayer": "Jugador personalizado",
+            "noTeam": "Agente libre / Retirado",
+            "weight": "{pounds} lb",
+            "edit": "Editar a {name}",
+            "delete": "Eliminar a {name}",
+            "deleteDialog": {
+                "title": "¿Eliminar jugador personalizado?",
+                "body": "¿Seguro que quieres eliminar a {name}? Esta acción no se puede deshacer."
+            }
+        },
+        "stats": {
+            "perGame": "{stat} por partido",
+            "total": "{stat}: total de la temporada",
+            "labels": {
+                "season": "Temporada",
+                "games_played": "PJ",
+                "min": "MIN",
+                "fgm": "TC",
+                "fga": "TCI",
+                "fg_pct": "TC%",
+                "fg3m": "3P",
+                "fg3a": "3PI",
+                "fg3_pct": "3P%",
+                "ftm": "TL",
+                "fta": "TLI",
+                "ft_pct": "TL%",
+                "oreb": "RO",
+                "dreb": "RD",
+                "reb": "REB",
+                "ast": "AST",
+                "stl": "ROB",
+                "blk": "BLQ",
+                "turnover": "PÉR",
+                "pf": "FP",
+                "pts": "PTS"
+            },
+            "titles": {
+                "season": "Temporada",
+                "games_played": "Partidos jugados",
+                "min": "Minutos jugados",
+                "fgm": "Tiros de campo anotados",
+                "fga": "Tiros de campo intentados",
+                "fg_pct": "Porcentaje de tiros de campo",
+                "fg3m": "Triples anotados",
+                "fg3a": "Triples intentados",
+                "fg3_pct": "Porcentaje de triples",
+                "ftm": "Tiros libres anotados",
+                "fta": "Tiros libres intentados",
+                "ft_pct": "Porcentaje de tiros libres",
+                "oreb": "Rebotes ofensivos",
+                "dreb": "Rebotes defensivos",
+                "reb": "Rebotes totales",
+                "ast": "Asistencias",
+                "stl": "Robos",
+                "blk": "Bloqueos",
+                "turnover": "Pérdidas de balón",
+                "pf": "Faltas personales",
+                "pts": "Puntos"
+            }
+        },
+        "statsDialog": {
+            "title": "Estadísticas del jugador",
+            "titleFor": "{player} — Estadísticas",
+            "preferences": "Preferencias",
+            "preferencesTitle": "Preferencias de las estadísticas",
+            "display": "Vista de estadísticas",
+            "displayHint": "Se aplica a la tabla de estadísticas de todos los jugadores.",
+            "seasonFormat": {
+                "label": "Formato de temporada",
+                "nba": "Estilo NBA",
+                "full": "Años completos",
+                "start": "Año de inicio",
+                "end": "Año final"
+            },
+            "values": {
+                "label": "Valores",
+                "perGame": "Por partido",
+                "perGameHint": "Promedios",
+                "totals": "Totales",
+                "totalsHint": "Sumas por temporada"
+            },
+            "summary": { "label": "Fila de resumen de carrera", "hint": "Línea de totales fija al final de la tabla." },
+            "highs": {
+                "label": "Resaltar máximos de carrera",
+                "hint": "La mejor temporada de cada columna, en naranja. No cuentan las temporadas con menos de {games} partidos."
+            },
+            "reset": "Restablecer valores",
+            "ratingHistory": "Historial de valoración en NBA 2K",
+            "ratingRange": "{min}–{max} GRL",
+            "ratingChart": "Valoración general de {from} a {to}",
+            "sortHint": "Haz clic para ordenar",
+            "careerHigh": "Máximo de carrera",
+            "careerLow": "Mínimo de carrera",
+            "career": "Carrera",
+            "careerTotal": "Total de carrera"
+        },
+        "comparison": {
+            "title": "Comparación de jugadores",
+            "notLoaded": "Aún no se han cargado las estadísticas de carrera de ambos jugadores. Cierra esto, abre una vez las estadísticas de cada jugador y vuelve a comparar.",
+            "rating": "{rating} GRL",
+            "seasons": "{count} temporada | {count} de temporadas | {count} temporadas",
+            "games": "{count} partido | {count} de partidos | {count} partidos",
+            "caption": "Promedios de carrera por partido, ponderados por partidos jugados. Los porcentajes de tiro se recalculan con los tiros anotados e intentados.",
+            "categoriesLed": "Categorías ganadas",
+            "onlyTwo": "Solo puedes comparar dos jugadores a la vez",
+            "added": "Se agregó a {player} a la comparación",
+            "removed": "Se quitó a {player} de la comparación"
+        },
+        "toast": {
+            "adding": "Agregando a {player} ({slot})...",
+            "added": "Se agregó a {player} ({slot})",
+            "addFailed": "No se pudo agregar a {player} ({slot})",
+            "removed": "Se quitó a {player} del equipo",
+            "cleared": "Se vació el equipo",
+            "undo": "Deshacer",
+            "saving": "Guardando equipo...",
+            "saved": "¡Equipo guardado!",
+            "saveFailed": "No se pudo guardar el equipo",
+            "creating": "Creando equipo...",
+            "created": "¡Equipo creado!",
+            "createFailed": "No se pudo crear el equipo",
+            "loadFailed": "No se pudo cargar el equipo",
+            "loadThatFailed": "No se pudo cargar ese equipo",
+            "notPublic": "Ese equipo no es público",
+            "badSeasonLink": "Ese enlace no indica un equipo y una temporada",
+            "noSeason": "No tenemos ese equipo en esa temporada",
+            "teamPlayersFailed": "No se pudieron cargar los jugadores de ese equipo",
+            "teamPlayersPartial": "Jugadores del equipo que se pudieron cargar: {count}",
+            "playersFailed": "No se encontraron esos jugadores",
+            "playersLoadFailed": "No se pudieron cargar esos jugadores",
+            "playersPartial": "Jugadores que se pudieron cargar: {count} de {total}",
+            "draftRestored": "Se restauró tu equipo sin guardar",
+            "startOver": "Empezar de cero",
+            "nothingToResume": "Ese equipo ya no está pendiente de guardarse. Créalo otra vez y guárdalo.",
+            "resumeFailed": "Iniciaste sesión, pero no se pudo restaurar el equipo. Créalo otra vez y guárdalo."
+        },
+        "published": {
+            "done": { "copied": "Publicado. Enlace copiado", "notCopied": "Publicado. Copia el enlace desde Compartir" },
+            "noImage": {
+                "copied": "Publicado sin imagen de vista previa. Enlace copiado",
+                "notCopied": "Publicado sin imagen de vista previa. Copia el enlace desde Compartir"
+            },
+            "flat": {
+                "copied": "Publicado con la tarjeta 2D, porque aquí no se pudo crear la foto en 3D. Enlace copiado",
+                "notCopied": "Publicado con la tarjeta 2D, porque aquí no se pudo crear la foto en 3D. Copia el enlace desde Compartir"
+            },
+            "private": "El equipo vuelve a ser privado",
+            "refreshFailed": "Se guardó, pero no se pudo actualizar la vista previa para compartir",
+            "publishFailed": "No se pudo publicar el equipo",
+            "unpublishFailed": "No se pudo hacer privado el equipo"
+        },
+        "history": {
+            "unnamed": "sin nombre",
+            "addedPlayer": "Se agregó a {player} ({slot})",
+            "removedPlayer": "Se quitó a {player} ({slot})",
+            "restoredPlayer": "Se restauró a {player} ({slot})",
+            "swapped": "Se intercambió a {player} con {other}",
+            "swappedBack": "Se deshizo el intercambio de {player} con {other}",
+            "moved": "Se movió a {player} ({slot})",
+            "movedBack": "{player} volvió a su lugar ({slot})",
+            "restoredTeam": "Se restauró el equipo",
+            "clearedTeam": "Se vació el equipo",
+            "restoredMany": "Restaurado: {fields}",
+            "changedMany": "Cambiado: {fields}",
+            "movedTeam": "El equipo se mudó a {city}, {country}",
+            "name": {
+                "noun": "nombre del equipo",
+                "restored": "Se restauró el nombre del equipo",
+                "cleared": "Se borró el nombre del equipo",
+                "changed": "El equipo ahora se llama {value}"
+            },
+            "description": {
+                "noun": "descripción del equipo",
+                "restored": "Se restauró la descripción del equipo",
+                "cleared": "Se borró la descripción del equipo",
+                "changed": "Se cambió la descripción del equipo"
+            },
+            "city": {
+                "noun": "ciudad",
+                "restored": "Se restauró la ciudad",
+                "cleared": "Se borró la ciudad",
+                "changed": "Nueva ciudad: {value}"
+            },
+            "country": {
+                "noun": "país",
+                "restored": "Se restauró el país",
+                "cleared": "Se borró el país",
+                "changed": "Nuevo país: {value}"
+            },
+            "logo": {
+                "noun": "logo del equipo",
+                "restored": "Se restauró el logo del equipo",
+                "cleared": "Se quitó el logo del equipo",
+                "changed": "Se cambió el logo del equipo"
+            },
+            "jersey": {
+                "noun": "camiseta del equipo",
+                "restored": "Se restauró la camiseta del equipo",
+                "cleared": "Se quitó la camiseta del equipo",
+                "changed": "Se cambió la camiseta del equipo"
+            },
+            "uniform": {
+                "noun": "colores del uniforme",
+                "restored": "Se restauraron los colores del uniforme",
+                "cleared": "Se restablecieron los colores del uniforme",
+                "changed": "Se cambiaron los colores del uniforme"
+            },
+            "numbers": {
+                "noun": "números de camiseta",
+                "restored": "Se restauraron los números de camiseta",
+                "cleared": "Se borraron los números de camiseta",
+                "changed": "Se cambiaron los números de camiseta"
+            },
+            "coach": {
+                "noun": "entrenador",
+                "restored": "Se restauró a {name} como entrenador",
+                "cleared": "Se quitó a {name} como entrenador",
+                "changed": "Nuevo entrenador: {name}"
+            },
+            "arena": {
+                "noun": "arena",
+                "restored": "Se restauró la arena {name}",
+                "cleared": "Se quitó la arena {name}",
+                "changed": "Nueva arena: {name}"
+            },
+            "gm": {
+                "noun": "GM",
+                "restored": "Se restauró a {name} como GM",
+                "cleared": "Se quitó a {name} como GM",
+                "changed": "Nuevo GM: {name}"
+            }
+        }
+    }
+}

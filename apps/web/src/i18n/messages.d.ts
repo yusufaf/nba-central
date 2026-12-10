@@ -9,5 +9,6 @@ declare module 'vue-i18n' {
         shell?: (typeof import('./locales/en/shell.json'))['shell'];
         teams?: (typeof import('./locales/en/teams.json'))['teams'];
         publicTeam?: (typeof import('./locales/en/publicTeam.json'))['publicTeam'];
+        teamBuilder?: (typeof import('./locales/en/teamBuilder.json'))['teamBuilder'];
     }
 }

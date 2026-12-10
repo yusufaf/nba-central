@@ -4,10 +4,38 @@ import {
   formatCellValue,
   formatStat,
   careerTotals,
+  statTitle,
+  STAT_COLUMNS,
 } from '@/constants/playerStats';
-import { i18n } from '@/i18n';
+import { i18n, loadLocale } from '@/i18n';
+import { mergeEnglish } from '../helpers/i18n';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+
+mergeEnglish(teamBuilderEn);
+
+const column = (field: string) => STAT_COLUMNS.find((c) => c.field === field)!;
 
 describe('playerStats helpers', () => {
+  describe('statTitle', () => {
+    it('says whether a counting stat is an average or a total', () => {
+      expect(statTitle(column('pts'))).toBe('Points per Game');
+      expect(statTitle(column('pts'), 'totals')).toBe('Points Total in Season');
+    });
+
+    it('leaves the other columns alone in both modes', () => {
+      for (const mode of ['per_game', 'totals'] as const) {
+        expect(statTitle(column('fg_pct'), mode)).toBe('Field Goal Percentage');
+        expect(statTitle(column('games_played'), mode)).toBe('Games Played');
+      }
+    });
+
+    it('follows the app language', async () => {
+      await loadLocale('es');
+      expect(statTitle(column('pts'))).toBe('Puntos por partido');
+      expect(statTitle(column('pts'), 'totals')).toBe('Puntos: total de la temporada');
+    });
+  });
+
   describe('formatSeason', () => {
     it('formats season start year to standard NBA format YYYY-YY by default', () => {
       expect(formatSeason(2010)).toBe('2010-11');

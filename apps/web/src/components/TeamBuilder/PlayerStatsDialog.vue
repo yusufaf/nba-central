@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatNumber } from "@/i18n/format";
 import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import type { NBA2KRating } from "@/models/types";
 import {
   Dialog,
@@ -41,7 +42,7 @@ import {
   isCareerBest,
   CAREER_BEST_MIN_GAMES,
   LOWER_IS_BETTER,
-  type StatColumn,
+  statTitle,
 } from "@/constants/playerStats";
 import { usePlayerStatsPreferences } from "@/composables/usePlayerStatsPreferences";
 
@@ -58,15 +59,16 @@ const props = withDefaults(
   },
 );
 
+const { t } = useI18n();
 const { preferences, resetPreferences } = usePlayerStatsPreferences();
 
 // Each option shows the same season rendered its own way, so the choice is made
 // by reading the samples rather than by decoding the format token.
 const seasonFormatOptions = [
-  { value: 'YYYY-YY', sample: '2010-11', hint: 'NBA style' },
-  { value: 'YYYY-YYYY', sample: '2010-2011', hint: 'Full years' },
-  { value: 'YYYY', sample: '2010', hint: 'Start year' },
-  { value: 'YYYY+1', sample: '2011', hint: 'End year' },
+  { value: 'YYYY-YY', sample: '2010-11', hintKey: 'teamBuilder.statsDialog.seasonFormat.nba' },
+  { value: 'YYYY-YYYY', sample: '2010-2011', hintKey: 'teamBuilder.statsDialog.seasonFormat.full' },
+  { value: 'YYYY', sample: '2010', hintKey: 'teamBuilder.statsDialog.seasonFormat.start' },
+  { value: 'YYYY+1', sample: '2011', hintKey: 'teamBuilder.statsDialog.seasonFormat.end' },
 ] as const;
 
 // Oldest release on the left, so the line reads left-to-right as a career.
@@ -191,14 +193,7 @@ const highlightCell = (field: string, row: any) =>
 
 // Colour alone can't carry the meaning, so the marked cell says what it is.
 const highlightTitle = (field: string) =>
-  LOWER_IS_BETTER.has(field) ? 'Career low' : 'Career high';
-
-const getColumnTitle = (column: StatColumn) => {
-  if (preferences.value.statMode === 'totals' && COUNTING_STATS.includes(column.field)) {
-    return column.title.replace(' per Game', ' Total in Season');
-  }
-  return column.title;
-};
+  LOWER_IS_BETTER.has(field) ? t('teamBuilder.statsDialog.careerLow') : t('teamBuilder.statsDialog.careerHigh');
 
 // A new player's stats shouldn't inherit the previous player's sort.
 watch(() => props.data, () => {
@@ -217,7 +212,7 @@ const columns = STAT_COLUMNS;
            positions absolutely in this same corner. -->
       <DialogHeader class="border-b border-border pb-4 pr-14">
         <DialogTitle class="text-xl">
-          {{ playerName ? `${playerName} — Stats` : 'Player Stats' }}
+          {{ playerName ? t('teamBuilder.statsDialog.titleFor', { player: playerName }) : t('teamBuilder.statsDialog.title') }}
         </DialogTitle>
       </DialogHeader>
 
@@ -231,10 +226,10 @@ const columns = STAT_COLUMNS;
               variant="outline"
               size="sm"
               class="prefs-trigger"
-              title="Stats display preferences"
+              :title="t('teamBuilder.statsDialog.preferencesTitle')"
             >
               <Settings class="h-3.5 w-3.5 text-primary-strong" />
-              <span>Preferences</span>
+              <span>{{ t('teamBuilder.statsDialog.preferences') }}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -247,13 +242,13 @@ const columns = STAT_COLUMNS;
                 <SlidersHorizontal class="h-4 w-4" />
               </span>
               <div class="prefs-head-text">
-                <h4>Stats Display</h4>
-                <p>Applies to every player's stats table.</p>
+                <h4>{{ t('teamBuilder.statsDialog.display') }}</h4>
+                <p>{{ t('teamBuilder.statsDialog.displayHint') }}</p>
               </div>
             </header>
 
             <section class="prefs-section">
-              <Label class="prefs-label">Season format</Label>
+              <Label class="prefs-label">{{ t('teamBuilder.statsDialog.seasonFormat.label') }}</Label>
               <ToggleGroup
                 v-model="preferences.seasonFormat"
                 type="single"
@@ -267,13 +262,13 @@ const columns = STAT_COLUMNS;
                   class="prefs-toggle flex h-auto min-h-10 w-full flex-col gap-px px-2 py-1.5"
                 >
                   <span class="prefs-toggle-value">{{ option.sample }}</span>
-                  <span class="prefs-toggle-hint">{{ option.hint }}</span>
+                  <span class="prefs-toggle-hint">{{ t(option.hintKey) }}</span>
                 </ToggleGroupItem>
               </ToggleGroup>
             </section>
 
             <section class="prefs-section">
-              <Label class="prefs-label">Stat values</Label>
+              <Label class="prefs-label">{{ t('teamBuilder.statsDialog.values.label') }}</Label>
               <ToggleGroup
                 v-model="preferences.statMode"
                 type="single"
@@ -281,12 +276,12 @@ const columns = STAT_COLUMNS;
                 @update:model-value="(val) => { if (!val) preferences.statMode = 'per_game'; }"
               >
                 <ToggleGroupItem value="per_game" class="prefs-toggle flex h-auto min-h-10 w-full flex-col gap-px px-2 py-1.5">
-                  <span class="prefs-toggle-value">Per game</span>
-                  <span class="prefs-toggle-hint">Averages</span>
+                  <span class="prefs-toggle-value">{{ t('teamBuilder.statsDialog.values.perGame') }}</span>
+                  <span class="prefs-toggle-hint">{{ t('teamBuilder.statsDialog.values.perGameHint') }}</span>
                 </ToggleGroupItem>
                 <ToggleGroupItem value="totals" class="prefs-toggle flex h-auto min-h-10 w-full flex-col gap-px px-2 py-1.5">
-                  <span class="prefs-toggle-value">Totals</span>
-                  <span class="prefs-toggle-hint">Season sums</span>
+                  <span class="prefs-toggle-value">{{ t('teamBuilder.statsDialog.values.totals') }}</span>
+                  <span class="prefs-toggle-hint">{{ t('teamBuilder.statsDialog.values.totalsHint') }}</span>
                 </ToggleGroupItem>
               </ToggleGroup>
             </section>
@@ -297,8 +292,8 @@ const columns = STAT_COLUMNS;
                 v-model:checked="preferences.showCareerSummary"
               />
               <span class="prefs-check-text">
-                <span class="prefs-check-title">Career summary row</span>
-                <p>Totals line pinned to the bottom of the table.</p>
+                <span class="prefs-check-title">{{ t('teamBuilder.statsDialog.summary.label') }}</span>
+                <p>{{ t('teamBuilder.statsDialog.summary.hint') }}</p>
               </span>
             </label>
 
@@ -308,10 +303,9 @@ const columns = STAT_COLUMNS;
                 v-model:checked="preferences.highlightCareerHighs"
               />
               <span class="prefs-check-text">
-                <span class="prefs-check-title">Highlight career highs</span>
+                <span class="prefs-check-title">{{ t('teamBuilder.statsDialog.highs.label') }}</span>
                 <p>
-                  Best season in each column, in orange. Seasons under
-                  {{ CAREER_BEST_MIN_GAMES }} games don't count.
+                  {{ t('teamBuilder.statsDialog.highs.hint', { games: CAREER_BEST_MIN_GAMES }) }}
                 </p>
               </span>
             </label>
@@ -319,7 +313,7 @@ const columns = STAT_COLUMNS;
             <footer class="prefs-foot">
               <Button variant="ghost" size="sm" class="prefs-reset" @click="resetPreferences">
                 <RotateCcw class="h-3 w-3" />
-                Reset defaults
+                {{ t('teamBuilder.statsDialog.reset') }}
               </Button>
             </footer>
           </PopoverContent>
@@ -330,9 +324,9 @@ const columns = STAT_COLUMNS;
            players are rated as their All-Time selves, with no year-by-year run. -->
       <section v-if="ratingTimeline.length > 1" class="rating-history mt-2">
         <header class="rating-history-header">
-          <h4 class="rating-history-title">NBA 2K Rating History</h4>
+          <h4 class="rating-history-title">{{ t('teamBuilder.statsDialog.ratingHistory') }}</h4>
           <span v-if="ratingRange" class="rating-history-range">
-            {{ ratingRange.min }}–{{ ratingRange.max }} OVR
+            {{ t('teamBuilder.statsDialog.ratingRange', { min: ratingRange.min, max: ratingRange.max }) }}
           </span>
         </header>
 
@@ -341,7 +335,7 @@ const columns = STAT_COLUMNS;
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           role="img"
-          :aria-label="`Overall rating from ${ratingTimeline[0].gameVersion} to ${ratingTimeline[ratingTimeline.length - 1].gameVersion}`"
+          :aria-label="t('teamBuilder.statsDialog.ratingChart', { from: ratingTimeline[0].gameVersion, to: ratingTimeline[ratingTimeline.length - 1].gameVersion })"
         >
           <polyline :points="ratingPoints" class="rating-chart-line" />
         </svg>
@@ -380,7 +374,7 @@ const columns = STAT_COLUMNS;
                       :class="{ 'stat-header-active': sortField === column.field }"
                       @click="toggleSort(column.field)"
                     >
-                      {{ column.label }}
+                      {{ t(column.labelKey) }}
                       <ArrowDown
                         v-if="sortField === column.field && sortDirection === 'desc'"
                         class="stat-sort-icon"
@@ -391,8 +385,8 @@ const columns = STAT_COLUMNS;
                       />
                     </TooltipTrigger>
                     <TooltipContent>
-                      {{ getColumnTitle(column) }}
-                      <span class="stat-sort-hint">Click to sort</span>
+                      {{ statTitle(column, preferences.statMode) }}
+                      <span class="stat-sort-hint">{{ t('teamBuilder.statsDialog.sortHint') }}</span>
                     </TooltipContent>
                   </Tooltip>
                 </TableHead>
@@ -423,7 +417,7 @@ const columns = STAT_COLUMNS;
                   class="whitespace-nowrap font-bold text-primary-strong"
                 >
                   <template v-if="column.field === 'season'">
-                    {{ preferences.statMode === 'totals' ? 'Career Total' : 'Career' }}
+                    {{ preferences.statMode === 'totals' ? t('teamBuilder.statsDialog.careerTotal') : t('teamBuilder.statsDialog.career') }}
                   </template>
                   <template v-else-if="column.field === 'games_played'">
                     {{ summaryData.games_played }}
@@ -443,7 +437,7 @@ const columns = STAT_COLUMNS;
 
       <DialogFooter>
         <Button variant="outline" @click="onClose">
-          Close
+          {{ t('common.close') }}
         </Button>
       </DialogFooter>
     </DialogContent>
