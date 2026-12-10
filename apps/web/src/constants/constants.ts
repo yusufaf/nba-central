@@ -39,8 +39,8 @@ export const VIEWS = {
     LIST: "List",
 };
 export const VIEW_OPTIONS = [
-    { label: "Default", value: VIEWS.DEFAULT },
-    { label: "List", value: VIEWS.LIST },
+    { labelKey: "common.viewMode.default", value: VIEWS.DEFAULT },
+    { labelKey: "common.viewMode.list", value: VIEWS.LIST },
 ];
 
 export const DEFAULT_NOTIFICATION_PROPS = {
@@ -55,8 +55,8 @@ export const DRAWER_SIDES: { [key: string]: DrawerSide } = {
     RIGHT: "right",
 };
 export const DRAWER_OPTIONS = [
-    { label: DRAWER_SIDES.LEFT, value: DRAWER_SIDES.LEFT },
-    { label: DRAWER_SIDES.RIGHT, value: DRAWER_SIDES.RIGHT },
+    { labelKey: "common.drawerSide.left", value: DRAWER_SIDES.LEFT },
+    { labelKey: "common.drawerSide.right", value: DRAWER_SIDES.RIGHT },
 ];
 
 export const NOTIFICATION_GRANTED = "granted";

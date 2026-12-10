@@ -47,10 +47,17 @@
         "ordinal": { "one": "{n}st", "two": "{n}nd", "few": "{n}rd", "other": "{n}th" },
         "time": { "justNow": "just now" },
         "close": "Close",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "delete": "Delete",
+        "pleaseWait": "Please wait...",
+        "tryAgain": "Try again",
+        "notAvailable": "N/A",
         "apiError": {
             "server": "Something went wrong on our end. Please try again later.",
             "request": "Something went wrong with that request. Please try again.",
-            "generic": "Something went wrong. Please try again."
+            "generic": "Something went wrong. Please try again.",
+            "loadTeams": "Couldn't load your teams."
         },
         "session": { "expired": "Your session expired. Please sign in again." },
         "feedback": {
@@ -68,6 +75,16 @@
             "send": "Send",
             "sent": "Thanks, feedback sent",
             "failed": "Failed to send feedback"
+        },
+        "viewMode": { "default": "Default", "list": "List" },
+        "drawerSide": { "left": "Left", "right": "Right" },
+        "share": {
+            "share": "Share…",
+            "copyLink": "Copy link",
+            "linkCopied": "Link copied",
+            "copyFailed": "Couldn't copy — copy it from your browser's address bar",
+            "downloadCard": "Download card",
+            "downloadFailed": "Failed to download card"
         }
     }
 }

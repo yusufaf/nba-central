@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import {
     VIEW_OPTIONS,
     VIEWS,
@@ -34,6 +35,8 @@ import { DatePicker } from "v-calendar";
 import { dateLocale } from "@/i18n/format";
 /* v-calendar's stylesheet is imported in main.ts so it lands at a predictable
    point in the cascade rather than wherever this route's chunk loads. */
+
+const { t } = useI18n();
 
 const numGames = ref<number>(0);
 const scoreData = ref<ESPNScoreboardResponse | null>(null);
@@ -405,7 +408,7 @@ onUnmounted(() => {
                         :value="option.value"
                         class="view-toggle-item"
                     >
-                        {{ option.label }}
+                        {{ t(option.labelKey) }}
                     </ToggleGroupItem>
                 </ToggleGroup>
                 <Button

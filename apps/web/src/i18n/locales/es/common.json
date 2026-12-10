@@ -49,10 +49,17 @@
         "ordinal": { "one": "{n}.º", "two": "{n}.º", "few": "{n}.º", "other": "{n}.º" },
         "time": { "justNow": "hace un momento" },
         "close": "Cerrar",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar",
+        "delete": "Eliminar",
+        "pleaseWait": "Espera un momento...",
+        "tryAgain": "Intentar de nuevo",
+        "notAvailable": "N/D",
         "apiError": {
             "server": "Algo salió mal de nuestro lado. Inténtalo de nuevo más tarde.",
             "request": "Algo salió mal con esa solicitud. Inténtalo de nuevo.",
-            "generic": "Algo salió mal. Inténtalo de nuevo."
+            "generic": "Algo salió mal. Inténtalo de nuevo.",
+            "loadTeams": "No se pudieron cargar tus equipos."
         },
         "session": { "expired": "Tu sesión expiró. Vuelve a iniciar sesión." },
         "feedback": {
@@ -70,6 +77,16 @@
             "send": "Enviar",
             "sent": "Gracias, comentario enviado",
             "failed": "No se pudieron enviar los comentarios"
+        },
+        "viewMode": { "default": "Predeterminada", "list": "Lista" },
+        "drawerSide": { "left": "Izquierda", "right": "Derecha" },
+        "share": {
+            "share": "Compartir…",
+            "copyLink": "Copiar enlace",
+            "linkCopied": "Enlace copiado",
+            "copyFailed": "No se pudo copiar. Cópialo de la barra de direcciones del navegador",
+            "downloadCard": "Descargar tarjeta",
+            "downloadFailed": "No se pudo descargar la tarjeta"
         }
     }
 }

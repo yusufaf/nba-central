@@ -50,6 +50,7 @@ const fixed = (locale: string, digits: number, style: 'decimal' | 'percent') => 
 const percentUnit = cached((locale) => new Intl.NumberFormat(locale, { style: 'unit', unit: 'percent' }));
 const ordinalRules = cached((locale) => new Intl.PluralRules(locale, { type: 'ordinal' }));
 const collators = cached((locale) => new Intl.Collator(locale));
+const lists = cached((locale) => new Intl.ListFormat(locale, { type: 'conjunction' }));
 
 /** A count, grouped: 19,200 (es 19.200). */
 export const formatNumber = (value: number, lng: LanguageCode = appLanguage()): string => grouped(lng).format(value);
@@ -80,6 +81,9 @@ export const formatOrdinal = (n: number, lng: LanguageCode = appLanguage()): str
     const found = i18n.global.te(key, lng) ? key : 'common.ordinal.other';
     return i18n.global.t(found, { n: formatNumber(n, lng) }, { locale: lng });
 };
+
+/** Items joined as a list: city and country (es ciudad y país). */
+export const formatList = (items: string[], lng: LanguageCode = appLanguage()): string => lists(lng).format(items);
 
 // English keeps the browser's collation, as the bare localeCompare did.
 export const compareText = (a: string, b: string, lng: LanguageCode = appLanguage()): number =>
