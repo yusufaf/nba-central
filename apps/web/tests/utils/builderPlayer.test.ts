@@ -41,6 +41,7 @@ describe("compareTeamNames", () => {
 describe("sizeLine", () => {
     it("writes height and weight, or N/A for what is missing", () => {
         expect(sizeLine(6, 6, 216)).toBe(`6' 6", 216lbs`);
+        expect(sizeLine(6, 0, 190)).toBe(`6' 0", 190lbs`);
         expect(sizeLine(undefined, null, undefined)).toBe("N/A, N/A");
         expect(sizeLine(6, undefined, 216)).toBe("N/A, 216lbs");
     });
