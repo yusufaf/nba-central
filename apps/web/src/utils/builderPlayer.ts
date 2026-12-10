@@ -6,7 +6,7 @@ import { compareText } from "@/i18n/format";
 /** The "6' 6", 216lbs" line the cards show, with N/A for a missing part. */
 export const sizeLine = (feet?: number | null, inches?: number | null, pounds?: number | null): string => {
     const missing = i18n.global.t("common.notAvailable");
-    const height = feet && inches ? `${feet}' ${inches}"` : missing;
+    const height = feet && inches != null ? `${feet}' ${inches}"` : missing;
     const weight = pounds ? i18n.global.t("teamBuilder.addPlayer.weight", { pounds }) : missing;
     return `${height}, ${weight}`;
 };
