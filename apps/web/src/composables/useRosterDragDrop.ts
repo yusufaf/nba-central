@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { i18n } from '@/i18n';
 
 /**
  * Swap the values of two keys, treating "key absent" as a real value so that
@@ -51,6 +52,7 @@ interface RosterDragDropOptions {
 
 export function useRosterDragDrop(options: RosterDragDropOptions) {
     const { onSwap, isOccupied, describeSlot } = options;
+    const { t } = i18n.global;
     const isPending = options.isPending ?? (() => false);
 
     // The slot the pointer drag started from. This - not dataTransfer - is the
@@ -117,7 +119,7 @@ export function useRosterDragDrop(options: RosterDragDropOptions) {
 
         if (from === null) return;
         if (applySwap(from, slot)) {
-            liveMessage.value = `Moved ${describeSlot(slot)}.`;
+            liveMessage.value = t('teamBuilder.drag.moved', { target: describeSlot(slot) });
         }
     };
 
@@ -132,20 +134,20 @@ export function useRosterDragDrop(options: RosterDragDropOptions) {
         if (held === null) {
             if (!isOccupied(slot)) return;
             pickedUpSlot.value = slot;
-            liveMessage.value = `${describeSlot(slot)} picked up. Move to another slot and press Enter to swap, or press Escape to cancel.`;
+            liveMessage.value = t('teamBuilder.drag.pickedUp', { target: describeSlot(slot) });
             return;
         }
 
         if (held === slot) {
             pickedUpSlot.value = null;
-            liveMessage.value = `${describeSlot(slot)} put back.`;
+            liveMessage.value = t('teamBuilder.drag.putBack', { target: describeSlot(slot) });
             return;
         }
 
         // Keep the card held rather than dropping it into a slot that is about
         // to be filled - the user still has somewhere to put it.
         if (isPending(slot)) {
-            liveMessage.value = 'That slot is still loading. Choose another slot.';
+            liveMessage.value = t('teamBuilder.drag.stillLoading');
             return;
         }
 
@@ -154,13 +156,13 @@ export function useRosterDragDrop(options: RosterDragDropOptions) {
         pickedUpSlot.value = null;
 
         if (applySwap(held, slot)) {
-            liveMessage.value = `Swapped ${source} with ${target}.`;
+            liveMessage.value = t('teamBuilder.drag.swapped', { source, target });
         }
     };
 
     const cancelPickup = () => {
         if (pickedUpSlot.value === null) return;
-        liveMessage.value = `${describeSlot(pickedUpSlot.value)} put back.`;
+        liveMessage.value = t('teamBuilder.drag.putBack', { target: describeSlot(pickedUpSlot.value) });
         pickedUpSlot.value = null;
     };
 

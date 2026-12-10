@@ -1,4 +1,5 @@
 import { toast } from 'vue-sonner';
+import { i18n } from '@/i18n';
 import { useTeamBuilderPreferences } from '@/composables/useTeamBuilderPreferences';
 
 /**
@@ -22,7 +23,7 @@ export const useUndoToast = (onUndo: (entryId: number) => void) => {
             // Read per toast, so a change in Settings applies to the next one.
             duration: undoToastDuration.value,
             action: {
-                label: 'Undo',
+                label: i18n.global.t('teamBuilder.toast.undo'),
                 onClick: () => onUndo(entryId),
             },
         });

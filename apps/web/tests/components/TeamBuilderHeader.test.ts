@@ -5,6 +5,11 @@ import axios from "axios";
 import TeamBuilderHeader from "@/components/TeamBuilder/TeamBuilderHeader.vue";
 import { useTeamBuilderPreferences } from "@/composables/useTeamBuilderPreferences";
 import { settingsSync } from "@/composables/useSettingsSync";
+import { loadLocale } from "@/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 const mountHeader = (props: Record<string, unknown>) =>
     mount(TeamBuilderHeader, {
@@ -159,5 +164,29 @@ describe("TeamBuilderHeader Play a season", () => {
 
         const on = mountHeader({ canPlay: true });
         expect(on.find('[data-testid="play-season-button"]').attributes("aria-disabled")).toBe("false");
+    });
+});
+
+describe("TeamBuilderHeader languages", () => {
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    it("says how many players a sim game needs", () => {
+        const wrapper = mountHeader({});
+        expect(wrapper.find('[data-testid="play-game-button"]').attributes("title")).toBe("Add 5 players to play a game");
+        expect(wrapper.find('[data-testid="play-season-button"]').attributes("title")).toBe(
+            "Add 5 players to play a season",
+        );
+    });
+
+    it("labels its actions in Spanish", async () => {
+        await loadLocale("es");
+        const wrapper = mountHeader({ teamUuid: "t1" });
+        expect(wrapper.find('[data-testid="publish-button"]').text()).toBe("Publicar");
+        expect(wrapper.text()).toContain("Guardar");
+        expect(wrapper.find('[data-testid="play-game-button"]').attributes("title")).toBe(
+            "Agrega 5 jugadores para jugar un partido",
+        );
     });
 });

@@ -21,6 +21,8 @@ import {
     CommandItem,
     CommandList,
 } from '@/components/ui/command';
+import { useAreaMessages } from '@/i18n';
+import teamPickerEn from '@/i18n/locales/en/teamPicker.json';
 import { cn } from '@/lib/utils';
 import { getCurrentTeamSeason, getTeamSeasonsIndex } from '@/network/teamSeasons';
 import { franchiseChoices, realParam, seasonChoices, type FranchiseChoice } from '@/utils/realTeam';
@@ -39,34 +41,14 @@ const props = withDefaults(
     { mode: 'real' },
 );
 
-const copy = computed(() => {
-    switch (props.mode) {
-        case 'play':
-            return {
-                title: 'Pick an opponent',
-                description: 'Play your team against any NBA, BAA or ABA team-season, in that season.',
-                confirm: 'Play',
-            };
-        case 'season':
-            return {
-                title: 'Pick a team to replace',
-                description: 'Your team takes its place in that season and plays the rest of the league.',
-                confirm: 'Play season',
-            };
-        case 'team':
-            return {
-                title: 'Pick your team',
-                description: 'Play any NBA, BAA or ABA team-season, in its own season.',
-                confirm: 'Play',
-            };
-        default:
-            return {
-                title: 'Start from a real team',
-                description: 'Pick any NBA, BAA or ABA season. Its roster, coach, arena, logo and jersey fill the builder.',
-                confirm: props.hasRoster ? 'Replace team' : 'Start team',
-            };
-    }
-});
+// Its own area, not its view's: the builder and the sim game page both use it.
+const { t } = useAreaMessages(teamPickerEn);
+
+const copy = computed(() => ({
+    title: t(`teamPicker.${props.mode}.title`),
+    description: t(`teamPicker.${props.mode}.description`),
+    confirm: t(props.mode === 'real' && props.hasRoster ? 'teamPicker.real.replace' : `teamPicker.${props.mode}.confirm`),
+}));
 
 const emit = defineEmits<{
     // `?real=` value, e.g. "CHI-1996".
@@ -125,14 +107,14 @@ const start = () => {
                 <DialogDescription>{{ copy.description }}</DialogDescription>
             </DialogHeader>
 
-            <p v-if="loading" class="text-sm text-foreground/60">Loading teams…</p>
+            <p v-if="loading" class="text-sm text-foreground/60">{{ t('teamPicker.loading') }}</p>
             <div v-else-if="failed" class="flex items-center gap-2 text-sm text-foreground/80">
-                Couldn't load the teams.
-                <Button size="sm" variant="outline" @click="load">Try again</Button>
+                {{ t('teamPicker.loadFailed') }}
+                <Button size="sm" variant="outline" @click="load">{{ t('common.tryAgain') }}</Button>
             </div>
             <div v-else class="flex flex-col gap-4">
                 <div class="flex flex-col gap-2">
-                    <Label for="real-team-franchise">Franchise</Label>
+                    <Label for="real-team-franchise">{{ t('teamPicker.franchiseLabel') }}</Label>
                     <Popover v-model:open="comboboxOpen">
                         <PopoverTrigger as-child>
                             <Button
@@ -144,16 +126,16 @@ const start = () => {
                                 class="w-full justify-between font-normal"
                             >
                                 <span :class="{ 'text-muted-foreground': !franchise }">
-                                    {{ franchise?.name ?? 'Choose a franchise…' }}
+                                    {{ franchise?.name ?? t('teamPicker.chooseFranchise') }}
                                 </span>
                                 <ChevronsUpDown class="h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent class="franchise-list p-0" align="start">
                             <Command>
-                                <CommandInput placeholder="Search franchises…" />
+                                <CommandInput :placeholder="t('teamPicker.searchFranchises')" />
                                 <CommandList>
-                                    <CommandEmpty>No franchise found.</CommandEmpty>
+                                    <CommandEmpty>{{ t('teamPicker.noFranchise') }}</CommandEmpty>
                                     <CommandGroup>
                                         <CommandItem
                                             v-for="choice in franchises"
@@ -174,7 +156,7 @@ const start = () => {
                 </div>
 
                 <div v-if="franchise" class="flex flex-col gap-2">
-                    <Label id="real-team-season-label">Season</Label>
+                    <Label id="real-team-season-label">{{ t('teamPicker.seasonLabel') }}</Label>
                     <ScrollArea class="h-64 rounded-md border border-border">
                         <ul aria-labelledby="real-team-season-label" class="flex flex-col p-1">
                             <li v-for="season in franchise.seasons" :key="realParam(season)">
@@ -199,12 +181,12 @@ const start = () => {
                 </div>
 
                 <p v-if="mode === 'real' && hasRoster && selected" class="text-sm text-foreground/80">
-                    This replaces the team you're building, and it can't be undone.
+                    {{ t('teamPicker.real.replaceWarning') }}
                 </p>
             </div>
 
             <DialogFooter>
-                <Button variant="outline" @click="open = false">Cancel</Button>
+                <Button variant="outline" @click="open = false">{{ t('common.cancel') }}</Button>
                 <Button data-testid="real-team-start" :disabled="!selected" @click="start">
                     {{ copy.confirm }}
                 </Button>

@@ -9,6 +9,11 @@ import { toast } from 'vue-sonner';
 import { useUndoToast } from '@/composables/useUndoToast';
 import { useTeamBuilderPreferences } from '@/composables/useTeamBuilderPreferences';
 import { settingsSync } from '@/composables/useSettingsSync';
+import { loadLocale } from '@/i18n';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 type ToastOptions = { duration: number; action: { label: string; onClick: () => void } };
 const lastOptions = () => vi.mocked(toast.success).mock.lastCall![1] as unknown as ToastOptions;
@@ -44,6 +49,12 @@ describe('useUndoToast', () => {
 
         expect(lastOptions().action.label).toBe('Undo');
         expect(onUndo).toHaveBeenCalledWith(7);
+    });
+
+    it('labels Undo in Spanish', async () => {
+        await loadLocale('es');
+        useUndoToast(vi.fn()).show('Se vació el equipo', 1);
+        expect(lastOptions().action.label).toBe('Deshacer');
     });
 
     it('dismisses the toast it showed, once', () => {

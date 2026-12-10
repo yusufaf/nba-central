@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -20,9 +21,11 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ confirm: [style: CardStyle] }>();
 
-const OPTIONS: { value: CardStyle; label: string; hint: string }[] = [
-    { value: '2d', label: '2D card', hint: 'Your logo, court and starting five' },
-    { value: '3d', label: '3D team photo', hint: 'Your starting five, coach and GM on your court' },
+const { t } = useI18n();
+
+const OPTIONS: { value: CardStyle; labelKey: string; hintKey: string }[] = [
+    { value: '2d', labelKey: 'teamBuilder.publishDialog.flat.label', hintKey: 'teamBuilder.publishDialog.flat.hint' },
+    { value: '3d', labelKey: 'teamBuilder.publishDialog.photo.label', hintKey: 'teamBuilder.publishDialog.photo.hint' },
 ];
 
 const choice = ref<CardStyle>(props.cardStyle);
@@ -46,10 +49,9 @@ const confirm = () => {
     <Dialog v-model:open="open">
         <DialogContent size="sm">
             <DialogHeader>
-                <DialogTitle>{{ mode === 'publish' ? 'Publish team' : 'Change link preview' }}</DialogTitle>
+                <DialogTitle>{{ t(mode === 'publish' ? 'teamBuilder.publishDialog.publishTitle' : 'teamBuilder.publishDialog.changeTitle') }}</DialogTitle>
                 <DialogDescription>
-                    <template v-if="mode === 'publish'">Anyone with the link can see it. It shows your username. </template>
-                    Pick the picture shown when the link is shared.
+                    {{ t(mode === 'publish' ? 'teamBuilder.publishDialog.publishBody' : 'teamBuilder.publishDialog.changeBody') }}
                 </DialogDescription>
             </DialogHeader>
 
@@ -58,7 +60,7 @@ const confirm = () => {
                 type="single"
                 variant="outline"
                 class="grid grid-cols-1 gap-2"
-                aria-label="Link preview"
+                :aria-label="t('teamBuilder.publishDialog.optionsLabel')"
                 @update:model-value="pick"
             >
                 <ToggleGroupItem
@@ -68,15 +70,15 @@ const confirm = () => {
                     :data-testid="`card-style-${option.value}`"
                     class="h-auto flex-col items-start gap-1 whitespace-normal p-4 text-left"
                 >
-                    <span class="font-semibold">{{ option.label }}</span>
-                    <span class="text-sm font-normal text-muted-foreground">{{ option.hint }}</span>
+                    <span class="font-semibold">{{ t(option.labelKey) }}</span>
+                    <span class="text-sm font-normal text-muted-foreground">{{ t(option.hintKey) }}</span>
                 </ToggleGroupItem>
             </ToggleGroup>
 
             <DialogFooter>
-                <Button variant="outline" @click="open = false">Cancel</Button>
+                <Button variant="outline" @click="open = false">{{ t('common.cancel') }}</Button>
                 <Button data-testid="publish-confirm" @click="confirm">
-                    {{ mode === 'publish' ? 'Publish' : 'Update preview' }}
+                    {{ t(mode === 'publish' ? 'teamBuilder.publishDialog.publish' : 'teamBuilder.publishDialog.update') }}
                 </Button>
             </DialogFooter>
         </DialogContent>

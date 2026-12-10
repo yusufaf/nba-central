@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect } from "vitest";
 import { effectScope } from "vue";
-import { useDetailEdits } from "@/composables/useDetailEdits";
+import { describeDetailEdit, useDetailEdits, type DetailField } from "@/composables/useDetailEdits";
 import {
     restoreBuilder,
     snapshotBuilder,
@@ -8,6 +8,11 @@ import {
     type BuilderState,
     type TeamDetails,
 } from "@/composables/useTeamHistory";
+import { loadLocale } from "@/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 const duckworth = { id: "duckwo01", fullName: "Duckworth" };
 const lawson = { id: "lawsoa01", fullName: "Lawson" };
@@ -392,5 +397,164 @@ describe("useDetailEdits", () => {
         expect(state.cardsFlipped.get(1)).toBe(true);
         expect(state.loadedTeam.isPublic).toBe(true);
         expect(state.loadedTeam.cardUrl).toBe("https://cdn/card.png");
+    });
+});
+
+describe("describeDetailEdit", () => {
+    // Every detail filled in, so each field can be changed and cleared.
+    const full: TeamDetails = {
+        name: "Rip City",
+        description: "Old",
+        city: "Portland",
+        country: "USA",
+        logo: "a.png",
+        jersey: "a.png",
+        coach: { name: "Phil Jackson*" },
+        arena: { name: "Moda Center" },
+        gm: { name: "Jerry West" },
+        uniform: { home: 1 } as never,
+        numbers: { 1: "23" } as never,
+    };
+    const changed: Record<DetailField, unknown> = {
+        name: "Blazers",
+        description: "New",
+        city: "Seattle",
+        country: "Canada",
+        logo: "b.png",
+        jersey: "b.png",
+        coach: { name: "Pat Riley*" },
+        arena: { name: "Key Arena" },
+        gm: { name: "Bob Myers" },
+        uniform: { home: 2 },
+        numbers: { 1: "45" },
+    };
+    const label = (field: DetailField, before: unknown, after: unknown) => {
+        const { undoLabel, redoLabel } = describeDetailEdit(
+            { ...full, [field]: before },
+            { ...full, [field]: after },
+            field,
+        );
+        return [undoLabel, redoLabel];
+    };
+
+    const EN: [DetailField, string[], string[]][] = [
+        ["name", ["Restored team name", "Renamed team to Blazers"], ["Restored team name", "Cleared team name"]],
+        [
+            "description",
+            ["Restored team description", "Changed team description"],
+            ["Restored team description", "Cleared team description"],
+        ],
+        ["city", ["Restored city", "Changed city to Seattle"], ["Restored city", "Cleared city"]],
+        ["country", ["Restored country", "Changed country to Canada"], ["Restored country", "Cleared country"]],
+        ["logo", ["Restored team logo", "Changed team logo"], ["Restored team logo", "Removed team logo"]],
+        ["jersey", ["Restored team jersey", "Changed team jersey"], ["Restored team jersey", "Removed team jersey"]],
+        [
+            "coach",
+            ["Restored Phil Jackson as coach", "Changed coach to Pat Riley"],
+            ["Restored Phil Jackson as coach", "Removed Phil Jackson as coach"],
+        ],
+        [
+            "arena",
+            ["Restored Moda Center as arena", "Changed arena to Key Arena"],
+            ["Restored Moda Center as arena", "Removed Moda Center as arena"],
+        ],
+        [
+            "gm",
+            ["Restored Jerry West as GM", "Changed GM to Bob Myers"],
+            ["Restored Jerry West as GM", "Removed Jerry West as GM"],
+        ],
+        [
+            "uniform",
+            ["Restored uniform colours", "Changed uniform colours"],
+            ["Restored uniform colours", "Reset uniform colours"],
+        ],
+        [
+            "numbers",
+            ["Restored jersey numbers", "Changed jersey numbers"],
+            ["Restored jersey numbers", "Cleared jersey numbers"],
+        ],
+    ];
+
+    it.each(EN)("describes changing and clearing the %s", (field, change, clear) => {
+        expect(label(field, full[field], changed[field])).toEqual(change);
+        expect(label(field, full[field], null)).toEqual(clear);
+    });
+
+    it("describes filling in an empty staff spot, named or not", () => {
+        expect(label("coach", null, changed.coach)).toEqual(["Removed Pat Riley as coach", "Changed coach to Pat Riley"]);
+        expect(label("gm", null, {})).toEqual(["Removed unnamed as GM", "Changed GM to unnamed"]);
+    });
+
+    it("lists the fields when more than one changed", () => {
+        expect(describeDetailEdit(full, { ...full, city: "Seattle", country: "" }, "city")).toEqual({
+            undoLabel: "Restored city and country",
+            redoLabel: "Changed city and country",
+        });
+    });
+
+    describe("in Spanish", () => {
+        const ES: [DetailField, string[], string[]][] = [
+            [
+                "name",
+                ["Se restauró el nombre del equipo", "El equipo ahora se llama Blazers"],
+                ["Se restauró el nombre del equipo", "Se borró el nombre del equipo"],
+            ],
+            [
+                "description",
+                ["Se restauró la descripción del equipo", "Se cambió la descripción del equipo"],
+                ["Se restauró la descripción del equipo", "Se borró la descripción del equipo"],
+            ],
+            ["city", ["Se restauró la ciudad", "Nueva ciudad: Seattle"], ["Se restauró la ciudad", "Se borró la ciudad"]],
+            ["country", ["Se restauró el país", "Nuevo país: Canada"], ["Se restauró el país", "Se borró el país"]],
+            [
+                "logo",
+                ["Se restauró el logo del equipo", "Se cambió el logo del equipo"],
+                ["Se restauró el logo del equipo", "Se quitó el logo del equipo"],
+            ],
+            [
+                "jersey",
+                ["Se restauró la camiseta del equipo", "Se cambió la camiseta del equipo"],
+                ["Se restauró la camiseta del equipo", "Se quitó la camiseta del equipo"],
+            ],
+            [
+                "coach",
+                ["Se restauró a Phil Jackson como entrenador", "Nuevo entrenador: Pat Riley"],
+                ["Se restauró a Phil Jackson como entrenador", "Se quitó a Phil Jackson como entrenador"],
+            ],
+            [
+                "arena",
+                ["Se restauró la arena Moda Center", "Nueva arena: Key Arena"],
+                ["Se restauró la arena Moda Center", "Se quitó la arena Moda Center"],
+            ],
+            [
+                "gm",
+                ["Se restauró a Jerry West como GM", "Nuevo GM: Bob Myers"],
+                ["Se restauró a Jerry West como GM", "Se quitó a Jerry West como GM"],
+            ],
+            [
+                "uniform",
+                ["Se restauraron los colores del uniforme", "Se cambiaron los colores del uniforme"],
+                ["Se restauraron los colores del uniforme", "Se restablecieron los colores del uniforme"],
+            ],
+            [
+                "numbers",
+                ["Se restauraron los números de camiseta", "Se cambiaron los números de camiseta"],
+                ["Se restauraron los números de camiseta", "Se borraron los números de camiseta"],
+            ],
+        ];
+
+        it.each(ES)("describes changing and clearing the %s", async (field, change, clear) => {
+            await loadLocale("es");
+            expect(label(field, full[field], changed[field])).toEqual(change);
+            expect(label(field, full[field], null)).toEqual(clear);
+        });
+
+        it("joins several fields with y", async () => {
+            await loadLocale("es");
+            expect(describeDetailEdit(full, { ...full, city: "Seattle", country: "" }, "city")).toEqual({
+                undoLabel: "Restaurado: ciudad y país",
+                redoLabel: "Cambiado: ciudad y país",
+            });
+        });
     });
 });

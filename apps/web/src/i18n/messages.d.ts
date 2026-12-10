@@ -10,5 +10,6 @@ declare module 'vue-i18n' {
         teams?: (typeof import('./locales/en/teams.json'))['teams'];
         publicTeam?: (typeof import('./locales/en/publicTeam.json'))['publicTeam'];
         teamBuilder?: (typeof import('./locales/en/teamBuilder.json'))['teamBuilder'];
+        teamPicker?: (typeof import('./locales/en/teamPicker.json'))['teamPicker'];
     }
 }
