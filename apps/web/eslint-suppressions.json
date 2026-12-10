@@ -279,11 +279,6 @@
       "count": 3
     }
   },
-  "src/components/TeamBuilder/RealTeamPicker.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 9
-    }
-  },
   "src/components/TeamBuilder/RosterNumberFields.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 2
@@ -297,11 +292,6 @@
   "src/components/TeamBuilder/SeatDesignFields.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 5
-    }
-  },
-  "src/components/TeamBuilder/TeamBuilderHeader.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 25
     }
   },
   "src/components/TeamBuilder/TeamCustomizationDialog.vue": {
@@ -379,16 +369,6 @@
       "count": 12
     }
   },
-  "src/components/TeamBuilder/share/PublishDialog.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 8
-    }
-  },
-  "src/components/TeamBuilder/share/ShareCard.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
   "src/components/drawing/DrawingCanvas.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 4
@@ -450,11 +430,6 @@
     }
   },
   "src/views/Standings.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/views/TeamBuilder.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 4
     }

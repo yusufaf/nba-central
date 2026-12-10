@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { averageRating, ratingTier } from '@/constants/ratings';
 import CourtFloor from '@/components/court/CourtFloor.vue';
 import type { CourtDesign } from '@/models/api';
@@ -30,6 +31,9 @@ export interface ShareCardProps {
 }
 
 const props = defineProps<ShareCardProps>();
+const { t } = useI18n();
+
+const SITE = 'nba.yusufaf.dev';
 
 // html-to-image re-fetches every <img>; a cross-origin image without CORS
 // headers taints the canvas and the whole export fails. Images that error
@@ -97,9 +101,9 @@ const detail = (player: ShareCardPlayer) =>
                 {{ monogram }}
             </div>
             <div class="min-w-0 flex-1">
-                <h1 class="truncate text-6xl font-bold leading-tight">{{ title || 'Untitled team' }}</h1>
+                <h1 class="truncate text-6xl font-bold leading-tight">{{ title || t('teamBuilder.card.untitled') }}</h1>
                 <p v-if="location" class="mt-2 text-3xl text-muted-foreground">{{ location }}</p>
-                <p v-if="court && arenaName" class="mt-1 truncate text-xl text-muted-foreground">Home court: {{ arenaName }}</p>
+                <p v-if="court && arenaName" class="mt-1 truncate text-xl text-muted-foreground">{{ t('teamBuilder.card.homeCourt', { arena: arenaName }) }}</p>
             </div>
             <img
                 v-if="jerseyUrl && !jerseyFailed"
@@ -133,12 +137,12 @@ const detail = (player: ShareCardPlayer) =>
 
         <footer class="relative flex items-end justify-between" :class="{ 'mt-6': background }">
             <div>
-                <span class="text-xl text-muted-foreground">Starting five</span>
+                <span class="text-xl text-muted-foreground">{{ t('teamBuilder.card.startingFive') }}</span>
                 <div v-if="average !== null" class="mt-1 text-5xl font-bold" :data-tier="tier">{{ average }}</div>
             </div>
             <div class="text-right">
-                <div class="text-2xl">by {{ username }}</div>
-                <div class="text-xl text-muted-foreground">nba.yusufaf.dev</div>
+                <div class="text-2xl">{{ t('teamBuilder.card.byline', { username }) }}</div>
+                <div class="text-xl text-muted-foreground">{{ SITE }}</div>
             </div>
         </footer>
     </div>

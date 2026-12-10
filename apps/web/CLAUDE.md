@@ -220,7 +220,9 @@ feeds both configs, so a message that breaks the build fails a test).
   `home.getStarted` and areas can't collide. Only `en/common.json` is eager:
   keys a shared component (header, footer, `PageTitle`) uses go there. A route
   view imports its own area's `en` file and calls `useAreaMessages(homeEn)`, so
-  English rides in the view's chunk. Other locales load on demand.
+  English rides in the view's chunk. Other locales load on demand. A component
+  used by views of different areas calls `useAreaMessages` with an area of its
+  own (`RealTeamPicker`, on the builder and the sim game page).
 - Non-`en` plural branches follow the language's `Intl.PluralRules`
   categories in CLDR order, not vue-i18n's default 2-branch rule: es, fr and
   pt-BR have `one | many | other`, and ja and zh-CN no `|` at all. A browser
@@ -255,6 +257,8 @@ Formatting (#364):
   decimal ties differently (0.15 to 0.2), which would change English output.
   `formatPercent` takes a 0-1 fraction, `formatPercentValue` a value already
   out of 100 (ESPN's percentages, the font scale).
+- `formatList` joins names into a sentence (`city and country`, es `ciudad y
+  país`), never `join(' and ')`.
 - Ordinals pick a `common.ordinal.*` message by `Intl.PluralRules(lng, {
   type: 'ordinal' })`; a language without that category uses `other`.
   vue-i18n has no ordinal support.
@@ -270,9 +274,9 @@ Conventions:
 - Constants hold keys or ids, never translated text: `ROUTES`, `DAILY_GAMES`,
   `TYPE_WRITER_WORDS`, `THEME_OPTIONS`, `PRESET_LABELS`. Never call `t()` at
   module scope.
-- Sentinels and stored values stay ids: `DEFAULT_TEAM_NAME`, `'Custom player'`,
-  and `scores.selectedView`'s `'Default'`/`'List'`. Translate them at display
-  time.
+- Sentinels and stored values stay ids: `DEFAULT_TEAM_NAME`,
+  `DEFAULT_TEAM_DESCRIPTION`, `'Custom player'`, and `scores.selectedView`'s
+  `'Default'`/`'List'`. Translate them at display time.
 - `.ts` code outside `setup` (`getApiErrorMessage`, toasts in composables)
   uses the exported `i18n.global.t`.
 - `getApiErrorMessage` translates only its own messages: a 5xx is
@@ -287,8 +291,9 @@ Conventions:
   word in a `{word}` slot.
 - Never translate or match on ESPN text (`PlayByPlay.vue`, `standings.ts`).
 - Vendored `components/ui` strings are overwritten if shadcn is regenerated.
-- Components rendered outside the app (`renderCardPng`, `teamPhoto`) need
-  `app.use(i18n)` before they can call `t()`.
+- Components rendered outside the app need `app.use(i18n)` before they can
+  call `t()`. `renderCardPng` does it, so a card reads the messages the page
+  has loaded; `teamPhoto` doesn't.
 
 Catching missing keys:
 
@@ -302,6 +307,9 @@ Catching missing keys:
 - The Vitest setup (`tests/setup/i18n.ts`) installs `i18n` into every mount,
   and its missing handler throws, so a test that renders a missing English key
   fails. `tests/i18n/keys.test.ts` checks the keys held in constants.
+- A component test mounts below the view that loads the area, so it merges the
+  area with `mergeEnglish` (`tests/helpers/i18n.ts`). A view test must not: a
+  missing key there means the view forgot its `useAreaMessages`.
 - A test that imports a locale JSON gets compiled message ASTs, not strings:
   assert through `t()`.
 

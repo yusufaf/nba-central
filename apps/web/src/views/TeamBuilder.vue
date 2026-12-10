@@ -100,7 +100,7 @@ import { landingSource } from "@/lib/attribution";
 import type { DrawerSide, NBA2KRating, Player } from "@/models/types";
 import type { CardStyle, TeamUniform } from "@/models/api";
 
-useAreaMessages(teamBuilderEn);
+const { t } = useAreaMessages(teamBuilderEn);
 
 const route = useRoute();
 const router = useRouter();
@@ -240,7 +240,7 @@ const photoInput = computed<TeamPhotoInput>(() => ({
 const rosterForNumbers = computed(() =>
     [...selectedPlayersData.value.entries()]
         .sort(([a], [b]) => a - b)
-        .map(([slot, player]) => ({ slot, label: slot <= 5 ? slotLabel(slot) : "Bench", name: player.fullName ?? "" })),
+        .map(([slot, player]) => ({ slot, label: slot <= 5 ? slotLabel(slot) : t("teamBuilder.roster.bench"), name: player.fullName ?? "" })),
 );
 const showPlayerStatsDialog = ref<boolean>(false);
 
@@ -369,8 +369,8 @@ const addPlayerFromDialog = (player: any) => {
     const where = slotLabel(playerIndex);
 
     recordChange({
-        undoLabel: `Removed ${playerName} from ${where}`,
-        redoLabel: `Added ${playerName} to ${where}`,
+        undoLabel: t("teamBuilder.history.removedPlayer", { player: playerName, slot: where }),
+        redoLabel: t("teamBuilder.history.addedPlayer", { player: playerName, slot: where }),
     });
     const { player: added, done } = loadPlayerIntoSlot(playerIndex, player);
     // A number belongs to the player who had the slot, not to whoever replaces them.
@@ -385,13 +385,14 @@ const addPlayerFromDialog = (player: any) => {
     // The toast lives in the corner, far from the slot the player is landing
     // in - the card shows the same wait in place. An add undone meanwhile
     // already got its own toast, so this one just goes away.
-    const toastId = toast.loading(`Adding ${playerName} to ${where}...`);
+    const toastId = toast.loading(t("teamBuilder.toast.adding", { player: playerName, slot: where }));
     done.then(
         () => {
-            if (isInRoster(added)) toast.success(`Added ${playerName} to ${where}`, { id: toastId });
-            else toast.dismiss(toastId);
+            if (isInRoster(added)) {
+                toast.success(t("teamBuilder.toast.added", { player: playerName, slot: where }), { id: toastId });
+            } else toast.dismiss(toastId);
         },
-        () => toast.error(`Failed to add ${playerName} to ${where}`, { id: toastId }),
+        () => toast.error(t("teamBuilder.toast.addFailed", { player: playerName, slot: where }), { id: toastId }),
     );
 };
 
@@ -522,31 +523,32 @@ const deletePlayer = (index: number) => {
     if (pickedUpSlot.value === index) cancelPickup();
 
     const entryId = recordChange({
-        undoLabel: `Restored ${player.fullName} to ${slotLabel(index)}`,
-        redoLabel: `Removed ${player.fullName} from ${slotLabel(index)}`,
+        undoLabel: t("teamBuilder.history.restoredPlayer", { player: player.fullName, slot: slotLabel(index) }),
+        redoLabel: t("teamBuilder.history.removedPlayer", { player: player.fullName, slot: slotLabel(index) }),
     });
     selectedPlayersData.value.delete(index);
     cardsFlipped.value.delete(index);
     selectedPlayersForComparison.value.delete(index);
     teamNumbers.value = withNumber(teamNumbers.value, index, null);
 
-    showUndoToast(`Removed ${player.fullName} from team`, entryId);
+    showUndoToast(t("teamBuilder.toast.removed", { player: player.fullName }), entryId);
 };
 
 const swapAction = (from: number, to: number): HistoryAction => {
     const players = selectedPlayersData.value;
     const [moving, displaced] = [players.get(from), players.get(to)];
     if (moving && displaced) {
+        const names = { player: moving.fullName, other: displaced.fullName };
         return {
-            undoLabel: `Swapped ${moving.fullName} and ${displaced.fullName} back`,
-            redoLabel: `Swapped ${moving.fullName} and ${displaced.fullName}`,
+            undoLabel: t("teamBuilder.history.swappedBack", names),
+            redoLabel: t("teamBuilder.history.swapped", names),
         };
     }
     // Only one side is filled: a move into an empty slot, dragged either way.
     const [player, origin, destination] = moving ? [moving, from, to] : [displaced, to, from];
     return {
-        undoLabel: `Moved ${player.fullName} back to ${slotLabel(origin)}`,
-        redoLabel: `Moved ${player.fullName} to ${slotLabel(destination)}`,
+        undoLabel: t("teamBuilder.history.movedBack", { player: player.fullName, slot: slotLabel(origin) }),
+        redoLabel: t("teamBuilder.history.moved", { player: player.fullName, slot: slotLabel(destination) }),
     };
 };
 
@@ -568,13 +570,13 @@ const swapSlots = (from: number, to: number) => {
 };
 
 const slotLabel = (slot: number) =>
-    slot <= 5 ? ["PG", "SG", "SF", "PF", "C"][slot - 1] : `slot ${slot}`;
+    slot <= 5 ? ["PG", "SG", "SF", "PF", "C"][slot - 1] : t("teamBuilder.slot.inline", { n: slot });
 
 const describeSlot = (slot: number) => {
     const player = selectedPlayersData.value.get(slot);
     return player
-        ? `${player.fullName} in ${slotLabel(slot)}`
-        : `empty ${slotLabel(slot)}`;
+        ? t("teamBuilder.slot.filled", { player: player.fullName, slot: slotLabel(slot) })
+        : t("teamBuilder.slot.empty", { slot: slotLabel(slot) });
 };
 
 const {
@@ -623,17 +625,17 @@ const togglePlayerInComparison = (n: number) => {
     const isSelected = selectedPlayersForComparison.value.has(n);
 
     if (selectedPlayersForComparison.value.size === 2 && !isSelected) {
-        toast.warning('You can only compare two players at a time');
+        toast.warning(t("teamBuilder.comparison.onlyTwo"));
         return;
     }
 
     const playerName = selectedPlayersData.value.get(n).fullName;
     if (isSelected) {
         selectedPlayersForComparison.value.delete(n);
-        toast.info(`Removed ${playerName} from comparison`);
+        toast.info(t("teamBuilder.comparison.removed", { player: playerName }));
     } else {
         selectedPlayersForComparison.value.add(n);
-        toast.info(`Added ${playerName} to comparison`);
+        toast.info(t("teamBuilder.comparison.added", { player: playerName }));
     }
 
     // Two picked is the whole gesture - open the comparison rather than making
@@ -686,11 +688,11 @@ const clearBuilderState = () => {
 // team, so the next Save updates that team rather than creating a copy.
 const resetTeam = () => {
     const entryId = recordChange({
-        undoLabel: "Restored team",
-        redoLabel: "Cleared team",
+        undoLabel: t("teamBuilder.history.restoredTeam"),
+        redoLabel: t("teamBuilder.history.clearedTeam"),
     });
     wipeBuilder();
-    showUndoToast("Team cleared successfully", entryId);
+    showUndoToast(t("teamBuilder.toast.cleared"), entryId);
 };
 
 const buildSavePayload = (defaultDescription = DEFAULT_TEAM_DESCRIPTION) =>
@@ -804,9 +806,9 @@ const saveTeam = async () => {
             return isPublic.value;
     })();
     toast.promise(() => saving, {
-        loading: existingUUID ? 'Saving team...' : 'Creating team...',
-        success: existingUUID ? 'Team saved!' : 'Team created!',
-        error: existingUUID ? 'Failed to save team' : 'Failed to create team',
+        loading: t(existingUUID ? "teamBuilder.toast.saving" : "teamBuilder.toast.creating"),
+        success: t(existingUUID ? "teamBuilder.toast.saved" : "teamBuilder.toast.created"),
+        error: t(existingUUID ? "teamBuilder.toast.saveFailed" : "teamBuilder.toast.createFailed"),
     });
     // The toast reports a failed save.
     saving.then(
@@ -917,22 +919,18 @@ const setPublished = async (
         if (nextPublic) {
             const copied = await copyShareLink();
             const fellBack = chosen === "3d" && rendered === "2d";
-            const what = !cardPng
-                ? "Published without a preview image"
-                : fellBack
-                  ? "Published with the 2D card. The 3D photo couldn't be drawn here."
-                  : "Published";
-            toast.success(copied ? `${what} — link copied` : `${what} — copy the link from Share`);
+            const outcome = !cardPng ? "noImage" : fellBack ? "flat" : "done";
+            toast.success(t(`teamBuilder.published.${outcome}.${copied ? "copied" : "notCopied"}`));
         } else {
-            toast.success("Team is private again");
+            toast.success(t("teamBuilder.published.private"));
         }
     } catch (err) {
         console.error("Publish failed:", err);
         if (!stillLoaded()) return;
         if (silent) {
-            toast.warning("Saved, but the share preview could not be refreshed");
+            toast.warning(t("teamBuilder.published.refreshFailed"));
         } else {
-            toast.error(nextPublic ? "Failed to publish team" : "Failed to unpublish team");
+            toast.error(t(nextPublic ? "teamBuilder.published.publishFailed" : "teamBuilder.published.unpublishFailed"));
         }
     } finally {
         if (!silent) publishing.value = --userPublishes > 0;
@@ -957,9 +955,7 @@ const shareTeam = async (method: "copy" | "native") => {
         return;
     }
     const copied = await copyShareLink();
-    toast[copied ? "success" : "error"](
-        copied ? "Link copied" : "Couldn't copy — copy it from your browser's address bar",
-    );
+    toast[copied ? "success" : "error"](t(copied ? "common.share.linkCopied" : "common.share.copyFailed"));
 };
 
 const downloadCard = async () => {
@@ -969,7 +965,7 @@ const downloadCard = async () => {
         await downloadUrlAsFile(cardUrl.value, slugFilename(teamName.value, "png"));
     } catch (err) {
         console.error("Card download failed:", err);
-        toast.error("Failed to download card");
+        toast.error(t("common.share.downloadFailed"));
     }
 };
 
@@ -1008,7 +1004,7 @@ const loadTeamFromRoute = async (teamUUID: string) => {
     try {
         const [response, mine] = await Promise.all([teamApi.getTeam(teamUUID), listMyCustomPlayers()]);
         if (!response.success) {
-            toast.error(response.error || "Failed to load team");
+            toast.error(response.error || t("teamBuilder.toast.loadFailed"));
             return;
         }
 
@@ -1032,7 +1028,7 @@ const loadTeamFromRoute = async (teamUUID: string) => {
         );
     } catch (err) {
         console.error("Error loading team:", err);
-        toast.error("Failed to load team");
+        toast.error(t("teamBuilder.toast.loadFailed"));
     }
 };
 
@@ -1049,7 +1045,7 @@ const loadRemixFromRoute = async (teamUUID: string) => {
     try {
         const response = await teamApi.getPublicTeam(teamUUID);
         if (!response.success) {
-            toast.error("That team isn't public");
+            toast.error(t("teamBuilder.toast.notPublic"));
             return;
         }
         const hydrated = hydrateTeam(response.data);
@@ -1068,9 +1064,9 @@ const loadRemixFromRoute = async (teamUUID: string) => {
     } catch (err) {
         console.error("Error remixing team:", err);
         if (axios.isAxiosError(err) && err.response?.status === 404) {
-            toast.error("That team isn't public");
+            toast.error(t("teamBuilder.toast.notPublic"));
         } else {
-            toast.error("Failed to load that team");
+            toast.error(t("teamBuilder.toast.loadThatFailed"));
         }
     }
 };
@@ -1086,7 +1082,7 @@ const loadRealTeamFromRoute = async (param: string) => {
         route.name === "teamBuilder" && route.query.real === param && builderEntry() === "real";
     const ref = parseRealParam(param);
     if (!ref) {
-        toast.error("That link doesn't name a team-season");
+        toast.error(t("teamBuilder.toast.badSeasonLink"));
         return;
     }
     try {
@@ -1097,7 +1093,7 @@ const loadRealTeamFromRoute = async (param: string) => {
         if (!stillWanted()) return;
         const team = file?.teams.find((t) => t.code === ref.code);
         if (!file || !team) {
-            toast.error("We don't have that team-season");
+            toast.error(t("teamBuilder.toast.noSeason"));
             return;
         }
         const ids = [...team.roster, ...team.alternates];
@@ -1110,7 +1106,7 @@ const loadRealTeamFromRoute = async (param: string) => {
         );
         const slots = rosterSlots(team, new Set(records.keys()));
         if (!slots.size) {
-            toast.error("Couldn't load that team's players");
+            toast.error(t("teamBuilder.toast.teamPlayersFailed"));
             return;
         }
         const details = realTeamDetails(team, file);
@@ -1125,14 +1121,14 @@ const loadRealTeamFromRoute = async (param: string) => {
         forgetHistory();
         track("real_team_loaded", { team: ref.code, season: ref.year, source: landingSource() });
         if (slots.size < team.roster.length) {
-            toast.info(`${slots.size} of the team's players could be loaded`);
+            toast.info(t("teamBuilder.toast.teamPlayersPartial", { count: slots.size }));
         }
         await Promise.all(
             Array.from(slots, ([slot, id]) => loadPlayerIntoSlot(slot, toBuilderPlayer(records.get(id)!)).done),
         );
     } catch (err) {
         console.error("Error loading real team:", err);
-        if (stillWanted()) toast.error("Failed to load that team");
+        if (stillWanted()) toast.error(t("teamBuilder.toast.loadThatFailed"));
     }
 };
 
@@ -1150,13 +1146,13 @@ const loadPlayersFromRoute = async (param: string) => {
         const byId = new Map(response.data.map((p) => [p.id, p]));
         const records = ids.flatMap((id) => byId.get(id) ?? []);
         if (!records.length) {
-            toast.error("Couldn't load those players");
+            toast.error(t("teamBuilder.toast.playersFailed"));
             return;
         }
         forgetHistory();
         track("players_loaded", { requested: ids.length, loaded: records.length, source: landingSource() });
         if (records.length < ids.length) {
-            toast.info(`${records.length} of the ${ids.length} players could be loaded`);
+            toast.info(t("teamBuilder.toast.playersPartial", { count: records.length, total: ids.length }));
         }
         await Promise.all(
             Array.from(starterSlots(records), ([slot, record]) =>
@@ -1165,7 +1161,7 @@ const loadPlayersFromRoute = async (param: string) => {
         );
     } catch (err) {
         console.error("Error loading players:", err);
-        if (stillWanted()) toast.error("Failed to load those players");
+        if (stillWanted()) toast.error(t("teamBuilder.toast.playersLoadFailed"));
     }
 };
 
@@ -1184,7 +1180,7 @@ const simTokens = computed(() =>
 
 const openOpponentPicker = () => {
     if (simTokens.value.length < SIM_MIN_PLAYERS) {
-        toast.info(`Add ${SIM_MIN_PLAYERS} players to play a game`);
+        toast.info(t("teamBuilder.header.playGameNeeds", { count: SIM_MIN_PLAYERS }));
         return;
     }
     showOpponentPicker.value = true;
@@ -1192,7 +1188,7 @@ const openOpponentPicker = () => {
 
 const openSeasonPicker = () => {
     if (simTokens.value.length < SIM_MIN_PLAYERS) {
-        toast.info(`Add ${SIM_MIN_PLAYERS} players to play a season`);
+        toast.info(t("teamBuilder.header.playSeasonNeeds", { count: SIM_MIN_PLAYERS }));
         return;
     }
     showSeasonPicker.value = true;
@@ -1260,7 +1256,7 @@ const pickRealTeam = (param: string) => {
 // is stashed first. If it can't be, say so rather than lose it silently.
 const signInToSave = (destination: "/login" | "/sign-up") => {
     if (!stashPendingSave(buildSavePayload())) {
-        toast.error("Your browser is blocking storage, so the team can't be kept while you sign in.");
+        toast.error(t("teamBuilder.signInToSave.storageBlocked"));
         return;
     }
     showSignInToSave.value = false;
@@ -1313,9 +1309,9 @@ const restoreDraft = async () => {
     // It is the user's own team, so saving it clears the kept copy.
     draftDirty = true;
     track("draft_restored", { playerCount: team.roster.length });
-    toast.success("Restored your unsaved team", {
+    toast.success(t("teamBuilder.toast.draftRestored"), {
         action: {
-            label: "Start over",
+            label: t("teamBuilder.toast.startOver"),
             onClick: () => {
                 // In this order: clearing the builder writes the team it leaves.
                 clearBuilderState();
@@ -1345,14 +1341,14 @@ const resumePendingSave = async () => {
     const draft = readPendingSave();
     if (!draft) {
         router.replace({ query: { ...route.query, resume: undefined } });
-        toast.info("That team is no longer waiting to be saved. Build it again and Save.");
+        toast.info(t("teamBuilder.toast.nothingToResume"));
         return;
     }
     try {
         await restoreTeamPayload(draft);
     } catch (err) {
         console.error("Error restoring team after sign-in:", err);
-        toast.error("Signed in, but the team couldn't be restored. Build it again and Save.");
+        toast.error(t("teamBuilder.toast.resumeFailed"));
         return;
     }
     if (!stillResuming()) return;
@@ -1548,7 +1544,7 @@ watch(
 
             <!-- Team Staff Section -->
             <div class="staff-section">
-                <h2 class="section-title">Team Staff & Facilities</h2>
+                <h2 class="section-title">{{ t('teamBuilder.staffTitle') }}</h2>
                 <div class="staff-grid">
                     <CoachSection
                         :teamCoach="teamCoach"
@@ -1577,20 +1573,20 @@ watch(
 
         <ConfirmDialog
             v-model:open="showSignInToSave"
-            title="Sign in to save your team"
-            description="Saving needs an account. Your team is kept in this tab while you sign in, and saved as soon as you are back."
-            confirm-text="Sign in"
+            :title="t('teamBuilder.signInToSave.title')"
+            :description="t('teamBuilder.signInToSave.body')"
+            :confirm-text="t('teamBuilder.signInToSave.signIn')"
             @confirm="signInToSave('/login')"
         >
             <p class="text-sm text-muted-foreground">
-                New here?
+                {{ t('teamBuilder.signInToSave.newHere') }}
                 <Button
                     variant="link"
                     class="h-auto p-0"
                     data-testid="sign-up-to-save"
                     @click="signInToSave('/sign-up')"
                 >
-                    Create an account
+                    {{ t('teamBuilder.signInToSave.createAccount') }}
                 </Button>
             </p>
         </ConfirmDialog>

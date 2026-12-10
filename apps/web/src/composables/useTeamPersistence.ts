@@ -1,4 +1,5 @@
 import type { Arena, Coach, GM, Player } from "@/models/types";
+import { i18n } from "@/i18n";
 import { resolveSavedLogoUrl } from "@/utils/savedLogoUrl";
 import { backfillArena, parseCapacity } from "@/utils/arenaDetails";
 import { parseAppearance, parseStaffAppearance } from "@/utils/appearance";
@@ -218,10 +219,15 @@ export const hydrateTeam = (saved: HydrateSource): HydratedTeam => {
     };
 };
 
+// A title keeps the language it was made in, so a remix of a remix has to
+// recognise every language's prefix, not only the one on screen.
+const REMIX_PREFIXES = ["Remix of ", "Remix de "];
+
 // A remix starts life as a new team owned by whoever is remixing; the
 // title says where it came from, once.
 export const remixTitle = (title: string): string => {
     const trimmed = title.trim();
-    if (!trimmed) return "Remix";
-    return trimmed.startsWith("Remix of ") ? trimmed : `Remix of ${trimmed}`;
+    if (!trimmed) return i18n.global.t("teamBuilder.remix.untitled");
+    if (REMIX_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) return trimmed;
+    return i18n.global.t("teamBuilder.remix.title", { team: trimmed });
 };

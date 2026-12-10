@@ -13,6 +13,11 @@ import type { EntityRef, SavedTeam, TeamRosterEntry } from "@/models/api";
 import historicalLogosData from "@/assets/data/historicalLogos.json";
 import currentTeamLogosData from "@/assets/data/currentTeamLogos.json";
 import type { Arena, Coach, CurrentTeamLogo, GM, HistoricalLogo, Player } from "@/models/types";
+import { loadLocale } from "@/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 const apiPlayer = (overrides: Record<string, any> = {}) => ({
     id: "jamesle01",
@@ -412,6 +417,13 @@ describe("remixTitle", () => {
         expect(remixTitle("Sharers")).toBe("Remix of Sharers");
         expect(remixTitle("Remix of Sharers")).toBe("Remix of Sharers");
         expect(remixTitle("   ")).toBe("Remix");
+    });
+
+    it("prefixes in the app's language, and never twice across languages", async () => {
+        expect(remixTitle("Remix de Sharers")).toBe("Remix de Sharers");
+        await loadLocale("es");
+        expect(remixTitle("Sharers")).toBe("Remix de Sharers");
+        expect(remixTitle("Remix of Sharers")).toBe("Remix of Sharers");
     });
 });
 

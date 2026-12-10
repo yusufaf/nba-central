@@ -47,6 +47,7 @@ import { customPlayerApi, dataApi, teamApi } from '@/network/api';
 import { stashPendingSave, hasPendingSave } from '@/composables/usePendingSave';
 import { toast } from 'vue-sonner';
 import type { SaveTeamPayload } from '@/models/api';
+import { loadLocale } from '@/i18n';
 
 const PENDING_KEY = 'nba-central:pending-save';
 
@@ -188,6 +189,17 @@ describe('Save, signed out', () => {
 });
 
 describe('Save, signed in', () => {
+    // The default description is stored data, not text on screen.
+    it('stores the same default description in every language', async () => {
+        await loadLocale('es');
+        signedIn.value = true;
+        await mountAt('/teambuilder');
+
+        await saveClicked();
+
+        expect(teamApi.createTeam).toHaveBeenCalledWith(expect.objectContaining({ description: 'Custom NBA Team' }));
+    });
+
     it('saves straight away, with no prompt', async () => {
         signedIn.value = true;
         await mountAt('/teambuilder');

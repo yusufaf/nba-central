@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useTeamBuilderPreferences } from '@/composables/useTeamBuilderPreferences';
+import { MIN_PLAYERS } from '@/sim/exhibition';
 import type { DrawerSide } from '@/models/types';
 import type { CardStyle, TeamUniform } from '@/models/api';
 import type { RosterNumbers, RosterRow } from '@/utils/rosterNumbers';
@@ -127,11 +128,11 @@ const toggleCustomizationDialog = () => {
         <div class="header-content">
             <div class="header-left">
                 <div class="team-info">
-                    <Label for="team-name" class="text-sm text-muted-foreground font-medium">Team Name</Label>
+                    <Label for="team-name" class="text-sm text-muted-foreground font-medium">{{ t('teamBuilder.header.teamName') }}</Label>
                     <Input
                         id="team-name"
                         v-model="teamName"
-                        placeholder="Enter team name..."
+                        :placeholder="t('teamBuilder.header.teamNamePlaceholder')"
                         class="team-name-input"
                     />
                 </div>
@@ -139,7 +140,7 @@ const toggleCustomizationDialog = () => {
                     @click="toggleCustomizationDialog"
                     size="icon"
                     variant="ghost"
-                    title="Team settings"
+                    :title="t('teamBuilder.header.teamSettings')"
                     class="settings-btn"
                 >
                     <Pencil class="h-4 w-4" />
@@ -148,8 +149,8 @@ const toggleCustomizationDialog = () => {
 
             <div class="header-center">
                 <div class="score-display">
-                    <span class="score-label">Team Score</span>
-                    <span class="score-value">N/A</span>
+                    <span class="score-label">{{ t('teamBuilder.header.teamScore') }}</span>
+                    <span class="score-value">{{ t('common.notAvailable') }}</span>
                 </div>
             </div>
 
@@ -160,16 +161,16 @@ const toggleCustomizationDialog = () => {
                             <Button
                                 size="sm"
                                 variant="outline"
-                                title="Settings"
+                                :title="t('teamBuilder.header.settings')"
                             >
                                 <MoreVertical class="h-4 w-4 mr-2" />
-                                Settings
+                                {{ t('teamBuilder.header.settings') }}
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" class="w-72 bg-surface-raised">
                             <div class="p-4 space-y-4">
                                 <div>
-                                    <Label class="text-sm font-medium mb-2 block">Drawer Side</Label>
+                                    <Label class="text-sm font-medium mb-2 block">{{ t('teamBuilder.header.drawerSide') }}</Label>
                                     <ToggleGroup
                                         :model-value="drawerSide"
                                         type="single"
@@ -187,7 +188,7 @@ const toggleCustomizationDialog = () => {
                                     </ToggleGroup>
                                 </div>
                                 <div>
-                                    <Label class="text-sm font-medium mb-2 block">View Mode</Label>
+                                    <Label class="text-sm font-medium mb-2 block">{{ t('teamBuilder.header.viewMode') }}</Label>
                                     <ToggleGroup
                                         v-model="selectedView"
                                         type="single"
@@ -213,35 +214,35 @@ const toggleCustomizationDialog = () => {
                         size="sm"
                         :variant="isPublic ? 'outline' : 'secondary'"
                         :disabled="!teamUuid || publishing"
-                        :title="teamUuid ? (isPublic ? 'Make this team private' : 'Publish a public link (shows your username)') : 'Save the team first'"
+                        :title="t(teamUuid ? (isPublic ? 'teamBuilder.header.unpublishTitle' : 'teamBuilder.header.publishTitle') : 'teamBuilder.header.saveFirst')"
                         @click="publishClick(isPublic)"
                     >
                         <Globe class="h-4 w-4 mr-2" />
-                        {{ publishing ? 'Working…' : isPublic ? 'Unpublish' : 'Publish' }}
+                        {{ t(publishing ? 'teamBuilder.header.working' : isPublic ? 'teamBuilder.header.unpublish' : 'teamBuilder.header.publish') }}
                     </Button>
                     <DropdownMenu v-if="isPublic && teamUuid">
                         <DropdownMenuTrigger as-child>
-                            <Button data-testid="share-button" size="sm" variant="outline" title="Share">
+                            <Button data-testid="share-button" size="sm" variant="outline" :title="t('teamBuilder.header.share')">
                                 <Share2 class="h-4 w-4 mr-2" />
-                                Share
+                                {{ t('teamBuilder.header.share') }}
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" class="bg-surface-raised">
                             <DropdownMenuItem @click="emit('share', 'copy')">
-                                <Link2 class="h-4 w-4 mr-2" /> Copy link
+                                <Link2 class="h-4 w-4 mr-2" /> {{ t('common.share.copyLink') }}
                             </DropdownMenuItem>
                             <DropdownMenuItem v-if="canShareNatively" @click="emit('share', 'native')">
-                                <Share2 class="h-4 w-4 mr-2" /> Share…
+                                <Share2 class="h-4 w-4 mr-2" /> {{ t('common.share.share') }}
                             </DropdownMenuItem>
                             <DropdownMenuItem :disabled="!cardUrl" @click="emit('downloadCard')">
-                                <Download class="h-4 w-4 mr-2" /> Download card
+                                <Download class="h-4 w-4 mr-2" /> {{ t('common.share.downloadCard') }}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 data-testid="change-preview"
                                 :disabled="publishing"
                                 @click="openPublishDialog('change')"
                             >
-                                <Image class="h-4 w-4 mr-2" /> Change link preview…
+                                <Image class="h-4 w-4 mr-2" /> {{ t('teamBuilder.header.changePreview') }}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -251,10 +252,10 @@ const toggleCustomizationDialog = () => {
                         @click="emit('realTeam')"
                         size="sm"
                         variant="outline"
-                        title="Start from a real NBA team"
+                        :title="t('teamBuilder.header.realTeamTitle')"
                     >
                         <History class="h-4 w-4 mr-2" />
-                        Real team
+                        {{ t('teamBuilder.header.realTeam') }}
                     </Button>
                     <Button
                         data-testid="play-game-button"
@@ -263,10 +264,10 @@ const toggleCustomizationDialog = () => {
                         variant="outline"
                         :aria-disabled="!canPlay"
                         :class="!canPlay && 'opacity-50'"
-                        :title="canPlay ? 'Play a game against a real team' : 'Add 5 players to play a game'"
+                        :title="canPlay ? t('teamBuilder.header.playGameTitle') : t('teamBuilder.header.playGameNeeds', { count: MIN_PLAYERS })"
                     >
                         <Play class="h-4 w-4 mr-2" />
-                        Play a game
+                        {{ t('teamBuilder.header.playGame') }}
                     </Button>
                     <Button
                         data-testid="play-season-button"
@@ -275,30 +276,30 @@ const toggleCustomizationDialog = () => {
                         variant="outline"
                         :aria-disabled="!canPlay"
                         :class="!canPlay && 'opacity-50'"
-                        :title="canPlay ? 'Play a season in place of a real team' : 'Add 5 players to play a season'"
+                        :title="canPlay ? t('teamBuilder.header.playSeasonTitle') : t('teamBuilder.header.playSeasonNeeds', { count: MIN_PLAYERS })"
                     >
                         <CalendarDays class="h-4 w-4 mr-2" />
-                        Play a season
+                        {{ t('teamBuilder.header.playSeason') }}
                     </Button>
                     <Button
                         data-testid="reset-button"
                         @click="resetClick"
                         size="sm"
                         variant="outline"
-                        title="Reset team"
+                        :title="t('teamBuilder.header.resetTitle')"
                     >
                         <RotateCcw class="h-4 w-4 mr-2" />
-                        Reset
+                        {{ t('teamBuilder.header.reset') }}
                     </Button>
                     <Button
                         @click="saveClick"
                         size="sm"
                         variant="default"
-                        title="Save team"
+                        :title="t('teamBuilder.header.saveTitle')"
                         class="shadow-md"
                     >
                         <Save class="h-4 w-4 mr-2" />
-                        Save
+                        {{ t('teamBuilder.header.save') }}
                     </Button>
                 </div>
             </div>
@@ -314,10 +315,9 @@ const toggleCustomizationDialog = () => {
         <!-- Confirm Dialog -->
         <ConfirmDialog
             v-model:open="showConfirm"
-            title="Reset Team"
-            description="This removes every player and clears the team's details. You can undo it from the notification or with Ctrl+Z."
-            confirm-text="Reset Team"
-            cancel-text="Cancel"
+            :title="t('teamBuilder.header.resetDialog.title')"
+            :description="t('teamBuilder.header.resetDialog.body')"
+            :confirm-text="t('teamBuilder.header.resetDialog.confirm')"
             variant="destructive"
             @confirm="resetConfirm"
         />

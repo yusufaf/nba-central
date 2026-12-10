@@ -1,0 +1,33 @@
+{
+    "teamPicker": {
+        "real": {
+            "title": "Empezar con un equipo real",
+            "description": "Elige cualquier temporada de la NBA, la BAA o la ABA. Su plantilla, entrenador, arena, logo y camiseta llenan el creador.",
+            "confirm": "Empezar",
+            "replace": "Reemplazar equipo",
+            "replaceWarning": "Esto reemplaza el equipo que estás creando y no se puede deshacer."
+        },
+        "play": {
+            "title": "Elige un rival",
+            "description": "Juega con tu equipo contra cualquier equipo de la NBA, la BAA o la ABA, en la temporada de ese rival.",
+            "confirm": "Jugar"
+        },
+        "team": {
+            "title": "Elige tu equipo",
+            "description": "Juega con cualquier equipo de la NBA, la BAA o la ABA, en su propia temporada.",
+            "confirm": "Jugar"
+        },
+        "season": {
+            "title": "Elige un equipo para reemplazar",
+            "description": "Tu equipo ocupa su lugar en esa temporada y juega contra el resto de la liga.",
+            "confirm": "Jugar temporada"
+        },
+        "loading": "Cargando equipos…",
+        "loadFailed": "No se pudieron cargar los equipos.",
+        "franchiseLabel": "Franquicia",
+        "chooseFranchise": "Elige una franquicia…",
+        "searchFranchises": "Buscar franquicias…",
+        "noFranchise": "No se encontró ninguna franquicia.",
+        "seasonLabel": "Temporada"
+    }
+}

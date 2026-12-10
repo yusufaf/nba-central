@@ -51,6 +51,7 @@ import { teamApi } from '@/network/api';
 import { renderTeamCard } from '@/composables/teamCard';
 import { track } from '@/lib/analytics';
 import type { CardStyle, PublishTeamPayload } from '@/models/api';
+import { toast } from 'vue-sonner';
 
 type Rendered = { png: string | null; rendered: CardStyle | null };
 
@@ -170,6 +171,32 @@ describe('Publishing a 2D or 3D card', () => {
 
         expect(publishCalls()[0]).toMatchObject({ cardPng: 'PNG2D', cardStyle: '3d' });
         expect(track).toHaveBeenCalledWith('team_published', expect.objectContaining({ cardStyle: '3d', cardRendered: '2d' }));
+    });
+});
+
+describe('What a publish says it did', () => {
+    const copyFails = () =>
+        Object.assign(navigator, { clipboard: { writeText: vi.fn(async () => Promise.reject(new Error('denied'))) } });
+
+    it.each([
+        ['3d card', { png: 'PNG', rendered: '3d' }, 'Published'],
+        [
+            'fallback to the 2D card',
+            { png: 'PNG', rendered: '2d' },
+            "Published with the 2D card. The 3D photo couldn't be drawn here.",
+        ],
+        ['no card at all', { png: null, rendered: null }, 'Published without a preview image'],
+    ] as [string, Rendered, string][])('%s', async (_name, card, what) => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        await mountWith(storedTeam({ public: false }));
+        vi.mocked(renderTeamCard).mockResolvedValue(card);
+
+        await emit('publish', '3d');
+        expect(toast.success).toHaveBeenLastCalledWith(`${what} — link copied`);
+
+        copyFails();
+        await emit('publish', '3d');
+        expect(toast.success).toHaveBeenLastCalledWith(`${what} — copy the link from Share`);
     });
 });
 

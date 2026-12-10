@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import ShareCard from "@/components/TeamBuilder/share/ShareCard.vue";
+import { loadLocale } from "@/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 const props = {
     title: "Sharers",
@@ -113,5 +118,16 @@ describe("ShareCard", () => {
             expect(wrapper.find('[data-testid="share-strip"]').exists()).toBe(false);
             expect(wrapper.find('[data-testid="share-court"]').exists()).toBe(true);
         });
+    });
+});
+
+describe("ShareCard languages", () => {
+    it("reads in Spanish", async () => {
+        await loadLocale("es");
+        const wrapper = mount(ShareCard, { props: { ...props, title: "", court, arenaName: "Harbor Pavilion" } });
+        expect(wrapper.text()).toContain("Equipo sin nombre");
+        expect(wrapper.text()).toContain("Quinteto inicial");
+        expect(wrapper.text()).toContain("por yusuf");
+        expect(wrapper.text()).toContain("Cancha local: Harbor Pavilion");
     });
 });

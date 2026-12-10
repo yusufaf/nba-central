@@ -1297,7 +1297,10 @@ test.describe('3D team scene', () => {
     test('3D share card renders under 2 MB', async ({ page }, testInfo) => {
         test.setTimeout(120000);
         await stubNetwork(page);
-        await page.goto('/t/visual-team');
+        // The builder merges the card's messages, so the card has to be drawn
+        // there; on another page it would show raw keys.
+        await page.goto('/teambuilder');
+        await expect(page.getByTestId('real-team-button')).toBeVisible();
         const result = await page.evaluate(async (team) => {
             const { renderTeamCard } = await import('/src/composables/teamCard.ts');
             const { toShareCardProps } = await import('/src/composables/useShareCard.ts');

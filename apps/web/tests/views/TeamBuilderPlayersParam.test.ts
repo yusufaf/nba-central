@@ -47,6 +47,7 @@ import { toast } from 'vue-sonner';
 import historicalJerseysData from '@/assets/data/historicalJerseys.json';
 import type { HistoricalJersey } from '@/models/types';
 import { mediaIdFromJerseyUrl } from '@/utils/historicalJersey';
+import { loadLocale } from '@/i18n';
 
 const POSITIONS: Record<string, string[]> = { a: ['C'], b: ['PG'], c: ['SF'], d: ['SG'], e: ['PF'] };
 
@@ -130,6 +131,13 @@ describe('/teambuilder?players=', () => {
         expect(header().props('teamUuid')).toBeNull();
         expect(header().props('teamName')).toBe('');
         expect(track).toHaveBeenCalledWith('players_loaded', { requested: 5, loaded: 5, source: 'direct' });
+    });
+
+    it('says how many loaded in Spanish', async () => {
+        await loadLocale('es');
+        unknown = new Set(['c', 'e']);
+        await mountAt('/teambuilder?players=a,b,c,d,e');
+        expect(toast.info).toHaveBeenCalledWith('Jugadores que se pudieron cargar: 3 de 5');
     });
 
     it("drops an id getPlayers doesn't know and says how many loaded", async () => {
