@@ -14,6 +14,7 @@ vi.mock("@/network/api", () => ({
 import { AxiosError, type AxiosResponse } from "axios";
 import { useUserTeamsStore } from "@/stores/userTeams";
 import { teamApi } from "@/network/api";
+import { loadLocale } from "@/i18n";
 import type {
     SavedTeam,
     SaveTeamPayload,
@@ -111,6 +112,18 @@ describe("useUserTeamsStore.fetch", () => {
 
         expect(store.error).toBe("boom");
         expect(store.loading).toBe(false);
+    });
+
+    it("falls back to its own message when the error has none", async () => {
+        vi.mocked(teamApi.listTeams).mockRejectedValue({});
+
+        const store = useUserTeamsStore();
+        await store.fetch();
+        expect(store.error).toBe("Couldn't load your teams.");
+
+        await loadLocale("es");
+        await store.fetch();
+        expect(store.error).toBe("No se pudieron cargar tus equipos.");
     });
 
     it("explains a rejected session instead of the raw 401", async () => {

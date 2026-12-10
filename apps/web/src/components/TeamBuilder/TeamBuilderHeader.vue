@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { VIEW_OPTIONS, DRAWER_OPTIONS } from '@/constants/constants';
 import TeamCustomizationDialog from './TeamCustomizationDialog.vue';
 import PublishDialog from './share/PublishDialog.vue';
@@ -74,6 +75,7 @@ const emit = defineEmits<{
     playSeason: [];
 }>();
 
+const { t } = useI18n();
 const { shouldConfirm } = useTeamBuilderPreferences();
 
 const showConfirm = ref<boolean>(false);
@@ -178,9 +180,9 @@ const toggleCustomizationDialog = () => {
                                             v-for="option in DRAWER_OPTIONS"
                                             :key="option.value"
                                             :value="option.value"
-                                            class="toggle-item capitalize"
+                                            class="toggle-item"
                                         >
-                                            {{ option.label }}
+                                            {{ t(option.labelKey) }}
                                         </ToggleGroupItem>
                                     </ToggleGroup>
                                 </div>
@@ -198,7 +200,7 @@ const toggleCustomizationDialog = () => {
                                             :value="option.value"
                                             class="toggle-item"
                                         >
-                                            {{ option.label }}
+                                            {{ t(option.labelKey) }}
                                         </ToggleGroupItem>
                                     </ToggleGroup>
                                 </div>
@@ -428,12 +430,6 @@ const toggleCustomizationDialog = () => {
     color: hsl(var(--primary-foreground));
     box-shadow: 0 0.0625rem 0.1875rem 0 hsl(var(--shadow-color) / 0.3);
 }
-
-.capitalize {
-    text-transform: capitalize;
-}
-
-
 
 /* Responsive */
 @media (max-width: 1200px) {

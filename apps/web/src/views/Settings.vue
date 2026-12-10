@@ -361,7 +361,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>

@@ -5,6 +5,7 @@ import {
     compareText,
     dateLocale,
     formatFixed,
+    formatList,
     formatNumber,
     formatOrdinal,
     formatPercent,
@@ -126,6 +127,19 @@ describe('formatOrdinal', () => {
         expect(formatOrdinal(1)).toBe('1.º');
         expect(formatOrdinal(11)).toBe('11.º');
         expect(formatOrdinal(22, 'es')).toBe('22.º');
+    });
+});
+
+describe('formatList', () => {
+    it('joins items as the language writes a list', () => {
+        expect(formatList(['city'])).toBe('city');
+        expect(formatList(['city', 'country'])).toBe('city and country');
+        expect(formatList(['ciudad', 'país'], 'es')).toBe('ciudad y país');
+    });
+
+    it('defaults to the app language', () => {
+        i18n.global.locale.value = 'es';
+        expect(formatList(['ciudad', 'país'])).toBe('ciudad y país');
     });
 });
 
