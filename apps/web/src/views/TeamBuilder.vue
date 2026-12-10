@@ -93,10 +93,14 @@ import { seasonQuery } from "@/sim/seasonLink";
 import { parseAppearance } from "@/utils/appearance";
 import type { PersonAppearance, StaffAppearance } from "@/constants/appearance";
 import { DEFAULT_TEAM_DESCRIPTION } from "@/constants/constants";
+import { useAreaMessages } from "@/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
 import { track } from "@/lib/analytics";
 import { landingSource } from "@/lib/attribution";
 import type { DrawerSide, NBA2KRating, Player } from "@/models/types";
 import type { CardStyle, TeamUniform } from "@/models/api";
+
+useAreaMessages(teamBuilderEn);
 
 const route = useRoute();
 const router = useRouter();

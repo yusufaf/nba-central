@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import {
   Dialog,
   DialogContent,
@@ -19,8 +20,9 @@ import {
   careerAverages,
   formatStat,
   isBetter,
+  statTitle,
 } from "@/constants/playerStats";
-import { ratingTier, ratingSourceLabel } from "@/constants/ratings";
+import { ratingTier, ratingSourceKey } from "@/constants/ratings";
 
 const props = defineProps<{
   visible: boolean;
@@ -31,6 +33,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   "update:visible": [value: boolean];
 }>();
+
+const { t } = useI18n();
 
 const dialogModel = computed({
   get: () => props.visible,
@@ -57,7 +61,7 @@ const ratingOf = (player: any): number | null =>
 
 type ComparisonRow = {
   name: string;
-  label: string;
+  labelKey: string;
   title: string;
   left?: number;
   right?: number;
@@ -72,8 +76,8 @@ const rows = computed<ComparisonRow[]>(() =>
     const comparable = Number.isFinite(left) && Number.isFinite(right);
     return {
       name: column.name,
-      label: column.label,
-      title: column.title,
+      labelKey: column.labelKey,
+      title: statTitle(column),
       left,
       right,
       // A tie highlights neither side.
@@ -104,12 +108,11 @@ const headerFor = (player: any, career: ReturnType<typeof careerOf>) => ({
          directly under their name. -->
     <DialogContent class="max-h-[90vh] overflow-y-auto">
       <DialogHeader>
-        <DialogTitle>Player Comparison</DialogTitle>
+        <DialogTitle>{{ t('teamBuilder.comparison.title') }}</DialogTitle>
       </DialogHeader>
 
       <div v-if="!career1 || !career2" class="comparison-empty">
-        Career stats aren't loaded for both players yet. Close this, open each
-        player's stats once, then compare again.
+        {{ t('teamBuilder.comparison.notLoaded') }}
       </div>
 
       <TooltipProvider v-else :delay-duration="200">
@@ -130,20 +133,19 @@ const headerFor = (player: any, career: ReturnType<typeof careerOf>) => ({
                 v-if="side.rating !== null"
                 class="comparison-rating"
                 :class="`rating-${ratingTier(side.rating)}`"
-                :title="ratingSourceLabel(side.ratingSource)"
+                :title="t(ratingSourceKey(side.ratingSource))"
               >
-                {{ side.rating }} OVR
+                {{ t('teamBuilder.comparison.rating', { rating: side.rating }) }}
               </span>
               <span class="comparison-meta">
-                {{ side.seasons }} season{{ side.seasons === 1 ? '' : 's' }} ·
-                {{ side.games }} games
+                {{ t('teamBuilder.comparison.seasons', { count: side.seasons }, side.seasons) }} ·
+                {{ t('teamBuilder.comparison.games', { count: side.games }, side.games) }}
               </span>
             </div>
           </div>
 
           <p class="comparison-caption">
-            Career per-game averages, weighted by games played. Shooting
-            percentages are recomputed from makes and attempts.
+            {{ t('teamBuilder.comparison.caption') }}
           </p>
 
           <!-- One row per stat, better value highlighted -->
@@ -159,7 +161,7 @@ const headerFor = (player: any, career: ReturnType<typeof careerOf>) => ({
             <div class="comparison-label">
               <Tooltip>
                 <TooltipTrigger as="span" class="comparison-stat">
-                  {{ row.label }}
+                  {{ t(row.labelKey) }}
                 </TooltipTrigger>
                 <TooltipContent>{{ row.title }}</TooltipContent>
               </Tooltip>
@@ -174,7 +176,7 @@ const headerFor = (player: any, career: ReturnType<typeof careerOf>) => ({
             <div class="comparison-value" :class="{ 'is-better': summary.left > summary.right }">
               {{ summary.left }}
             </div>
-            <div class="comparison-label">Categories led</div>
+            <div class="comparison-label">{{ t('teamBuilder.comparison.categoriesLed') }}</div>
             <div class="comparison-value" :class="{ 'is-better': summary.right > summary.left }">
               {{ summary.right }}
             </div>
@@ -183,7 +185,7 @@ const headerFor = (player: any, career: ReturnType<typeof careerOf>) => ({
       </TooltipProvider>
 
       <DialogFooter>
-        <Button variant="outline" @click="onClose">Close</Button>
+        <Button variant="outline" @click="onClose">{{ t('common.close') }}</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useMediaQuery } from '@vueuse/core';
 import PlayerSlot from './PlayerSlot.vue';
 import CourtStage from '@/components/court/CourtStage.vue';
@@ -65,6 +66,8 @@ const emit = defineEmits<{
   'cancelPickup': [];
 }>();
 
+const { t } = useI18n();
+
 const POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C'];
 const STARTER_INDICES = [1, 2, 3, 4, 5];
 const BENCH_INDICES = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
@@ -117,16 +120,16 @@ const onKeydown = (event: KeyboardEvent) => {
     <!-- Starting Lineup Section -->
     <div class="lineup-section">
       <div class="section-header">
-        <h3 class="section-subtitle">Starting Lineup</h3>
+        <h3 class="section-subtitle">{{ t('teamBuilder.roster.startingLineup') }}</h3>
         <div class="header-meta">
           <div
             v-if="starterRating !== null"
             class="team-rating"
             :class="`rating-${ratingTier(starterRating)}`"
-            :title="`Average NBA 2K rating of ${ratedStarterCount} rated starter${ratedStarterCount === 1 ? '' : 's'}`"
+            :title="t('teamBuilder.roster.averageRating', { count: ratedStarterCount }, ratedStarterCount)"
           >
             <span class="team-rating-value">{{ starterRating }}</span>
-            <span class="team-rating-label">OVR</span>
+            <span class="team-rating-label">{{ t('teamBuilder.roster.overall') }}</span>
           </div>
           <div class="starter-count">{{ starterCount }}/5</div>
           <slot name="lineup-actions" />
@@ -166,7 +169,7 @@ const onKeydown = (event: KeyboardEvent) => {
     <!-- Bench Section -->
     <div class="lineup-section">
       <div class="section-header">
-        <h3 class="section-subtitle">Bench</h3>
+        <h3 class="section-subtitle">{{ t('teamBuilder.roster.bench') }}</h3>
         <div class="starter-count">{{ benchCount }}/10</div>
       </div>
       <div class="bench-grid">

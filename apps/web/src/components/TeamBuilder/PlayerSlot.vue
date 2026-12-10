@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatFixed } from '@/i18n/format';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { X, UserPlus, Plus, BarChart3, ArrowLeftRight, GitCompareArrows, GripVertical, Loader2, RotateCw, CircleAlert, Clock3 } from 'lucide-vue-next';
 import { getWikipediaUrl } from '@/constants/utilities';
 import ExternalLinksMenu from '@/components/ExternalLinksMenu.vue';
-import { ratingTier, ratingSourceLabel } from '@/constants/ratings';
+import { ratingTier, ratingSourceKey } from '@/constants/ratings';
 import type { PlayerStatsStatus, RatingSource } from '@/models/types';
 import { headshotUrl } from '@/composables/useHeadshots';
 import { injuryFor } from '@/composables/useInjuries';
@@ -73,15 +74,18 @@ const emit = defineEmits<{
   'pickup': [index: number];
 }>();
 
+const { t } = useI18n();
+
 const hasPlayer = computed(() => !!props.player);
 // The player lands in the slot only once their stats have been fetched, so a
 // pending slot is still empty - it just shouldn't offer to be filled again.
 const isPending = computed(() => !props.player && !!props.pendingName);
-const slotLabel = computed(() => props.position || `Slot ${props.slotIndex}`);
+const slotLabel = computed(() => props.position || t('teamBuilder.slot.name', { n: props.slotIndex }));
 const moveLabel = computed(() => {
-  if (props.isPickedUp) return `Put ${props.player?.fullName} back in ${slotLabel.value}`;
-  if (props.isPickupActive) return `Swap into ${slotLabel.value}`;
-  return `Move ${props.player?.fullName} from ${slotLabel.value}`;
+  const named = { player: props.player?.fullName ?? '', slot: slotLabel.value };
+  if (props.isPickedUp) return t('teamBuilder.slot.putBack', named);
+  if (props.isPickupActive) return t('teamBuilder.slot.swapInto', { slot: slotLabel.value });
+  return t('teamBuilder.slot.move', named);
 });
 const playerInitials = computed(() => {
   if (!props.player) return '?';
@@ -111,13 +115,13 @@ const displayRating = computed(
 );
 
 const ratingLabel = computed(() =>
-  ratingSourceLabel(props.player?.isCustom ? undefined : props.player?.ratingSource),
+  t(ratingSourceKey(props.player?.isCustom ? undefined : props.player?.ratingSource)),
 );
 
 const averageStats = computed(() => {
   if (!props.player?.playerStats?.length) return null;
   const latestSeason = props.player.playerStats[0];
-  const perGame = (value?: number | null) => (value == null ? 'N/A' : formatFixed(value, 1));
+  const perGame = (value?: number | null) => (value == null ? t('common.notAvailable') : formatFixed(value, 1));
   return {
     ppg: perGame(latestSeason.pts),
     rpg: perGame(latestSeason.reb),
@@ -212,7 +216,7 @@ const onRetry = () => {
               <Loader2 class="empty-icon pending-spinner animate-spin" />
             </div>
             <p class="pending-name">{{ pendingName }}</p>
-            <p class="empty-text">Adding to {{ slotLabel }}...</p>
+            <p class="empty-text">{{ t('teamBuilder.slot.adding', { slot: slotLabel }) }}</p>
           </div>
         </template>
 
@@ -222,7 +226,7 @@ const onRetry = () => {
             <div class="empty-icon-wrapper">
               <UserPlus class="empty-icon" />
             </div>
-            <p class="empty-text">No player selected</p>
+            <p class="empty-text">{{ t('teamBuilder.slot.noPlayer') }}</p>
             <Button
               @click.stop="emit('add', slotIndex)"
               variant="default"
@@ -230,7 +234,7 @@ const onRetry = () => {
               class="add-button"
             >
               <Plus class="w-4 h-4 mr-1" />
-              Add Player
+              {{ t('teamBuilder.slot.addPlayer') }}
             </Button>
             <!-- Only reachable while a card is held by the keyboard flow -
                  pointer users drop straight onto the card. -->
@@ -240,10 +244,10 @@ const onRetry = () => {
               variant="outline"
               size="sm"
               class="add-button"
-              :aria-label="`Move held player into ${slotLabel}`"
+              :aria-label="t('teamBuilder.slot.moveHeld', { slot: slotLabel })"
             >
               <GripVertical class="w-4 h-4 mr-1" />
-              Move here
+              {{ t('teamBuilder.slot.moveHere') }}
             </Button>
           </div>
         </template>
@@ -274,53 +278,53 @@ const onRetry = () => {
               <template v-if="injury">
                 <span class="meta-divider">•</span>
                 <Badge :variant="injuryVariant" class="injury-badge" :title="injury.comment || undefined">
-                  <span class="sr-only">Injury status: </span>{{ injury.status }}
+                  <span class="sr-only">{{ `${t('teamBuilder.slot.injuryStatus')} ` }}</span>{{ injury.status }}
                 </Badge>
               </template>
             </div>
             <div v-if="averageStats" class="stats-grid">
               <div class="stat-item">
                 <div class="stat-value">{{ averageStats.ppg }}</div>
-                <div class="stat-label">PTS</div>
+                <div class="stat-label">{{ t('teamBuilder.slot.points') }}</div>
               </div>
               <div class="stat-item">
                 <div class="stat-value">{{ averageStats.rpg }}</div>
-                <div class="stat-label">REB</div>
+                <div class="stat-label">{{ t('teamBuilder.slot.rebounds') }}</div>
               </div>
               <div class="stat-item">
                 <div class="stat-value">{{ averageStats.apg }}</div>
-                <div class="stat-label">AST</div>
+                <div class="stat-label">{{ t('teamBuilder.slot.assists') }}</div>
               </div>
             </div>
             <div v-else-if="statsNotice === 'failed'" class="stats-notice">
               <p class="stats-notice-text" role="status">
-                <template v-if="isRetrying">Loading stats...</template>
+                <template v-if="isRetrying">{{ t('teamBuilder.slot.loadingStats') }}</template>
                 <template v-else>
                   <CircleAlert class="stats-notice-icon is-error" aria-hidden="true" />
-                  Couldn't load stats
+                  {{ t('teamBuilder.slot.statsFailed') }}
                 </template>
               </p>
               <Button
                 variant="outline"
                 size="sm"
-                :aria-label="`Retry stats for ${player?.fullName}`"
+                :aria-label="t('teamBuilder.slot.retryFor', { player: player?.fullName ?? '' })"
                 :aria-disabled="isRetrying || undefined"
                 class="aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-background aria-disabled:hover:text-foreground aria-disabled:hover:shadow-none aria-disabled:hover:scale-100"
                 @click.stop="onRetry"
               >
                 <Loader2 v-if="isRetrying" class="w-4 h-4 mr-1 animate-spin" aria-hidden="true" />
                 <RotateCw v-else class="w-4 h-4 mr-1" aria-hidden="true" />
-                Retry
+                {{ t('teamBuilder.slot.retry') }}
               </Button>
             </div>
             <div v-else-if="statsNotice === 'unavailable'" class="stats-notice">
               <p class="stats-notice-text">
                 <Clock3 class="stats-notice-icon" aria-hidden="true" />
-                Stats not available yet
+                {{ t('teamBuilder.slot.statsUnavailable') }}
               </p>
             </div>
             <div v-else-if="statsNotice === 'empty'" class="stats-notice">
-              <p class="stats-notice-text">No NBA games yet</p>
+              <p class="stats-notice-text">{{ t('teamBuilder.slot.noGames') }}</p>
             </div>
           </div>
         </template>
@@ -331,17 +335,17 @@ const onRetry = () => {
             <div v-if="injury" class="injury-notice">
               <div class="injury-notice-status">
                 <Badge :variant="injuryVariant" class="injury-badge">{{ injury.status }}</Badge>
-                <span v-if="injuryUpdated" class="injury-notice-date">Updated {{ injuryUpdated }}</span>
+                <span v-if="injuryUpdated" class="injury-notice-date">{{ t('teamBuilder.slot.injuryUpdated', { date: injuryUpdated }) }}</span>
               </div>
               <p v-if="injury.comment" class="injury-notice-comment" :title="injury.comment">{{ injury.comment }}</p>
             </div>
             <!-- A failed add can land here with "flip new cards" on, so say
                  why View Stats is off. Retry lives on the front only. -->
             <p v-if="showStatsError" class="stats-notice-text back-notice" role="status">
-              <template v-if="isRetrying">Loading stats...</template>
+              <template v-if="isRetrying">{{ t('teamBuilder.slot.loadingStats') }}</template>
               <template v-else>
                 <CircleAlert class="stats-notice-icon is-error" aria-hidden="true" />
-                Couldn't load stats. Flip to retry.
+                {{ t('teamBuilder.slot.statsFailedFlip') }}
               </template>
             </p>
             <Button
@@ -352,7 +356,7 @@ const onRetry = () => {
               :disabled="showStatsError"
             >
               <BarChart3 class="w-4 h-4 mr-1" />
-              View Stats
+              {{ t('teamBuilder.slot.viewStats') }}
             </Button>
             <Button
               @click.stop="emit('add', slotIndex)"
@@ -361,7 +365,7 @@ const onRetry = () => {
               class="action-btn"
             >
               <ArrowLeftRight class="w-4 h-4 mr-1" />
-              Replace
+              {{ t('teamBuilder.slot.replace') }}
             </Button>
             <Button
               @click.stop="emit('compare', slotIndex)"
@@ -370,7 +374,7 @@ const onRetry = () => {
               class="action-btn"
             >
               <GitCompareArrows class="w-4 h-4 mr-1" />
-              Compare
+              {{ t('teamBuilder.slot.compare') }}
             </Button>
           </div>
         </template>

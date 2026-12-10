@@ -6,6 +6,11 @@ import { resetInjuries } from "@/composables/useInjuries";
 import { LIVE_DATA_BASE_URL } from "@/constants/liveData";
 import headshots from "../fixtures/liveData/headshots.json";
 import injuries from "../fixtures/liveData/injuries.json";
+import { loadLocale } from "@/i18n";
+import { mergeEnglish } from "../helpers/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+
+mergeEnglish(teamBuilderEn);
 
 // The two live files come from the CDN; anything else (site.api.espn.com
 // included) is refused, so a badge can only come from the cached file.
@@ -66,6 +71,12 @@ describe("PlayerSlot injury status from the cached JSON", () => {
         for (const [url] of fetchMock.mock.calls as unknown as [string][]) {
             expect(String(url).startsWith(LIVE_DATA_BASE_URL)).toBe(true);
         }
+    });
+
+    it("labels the badge in Spanish, leaving ESPN's status as it is", async () => {
+        await loadLocale("es");
+        const wrapper = await mountCard({ player: player("jamesle01") });
+        expect(wrapper.get(".injury-badge").text()).toBe("Estado de la lesión: Out");
     });
 
     it("gives a day-to-day player the warning badge", async () => {

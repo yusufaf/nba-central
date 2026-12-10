@@ -17,18 +17,18 @@ export const ratingTier = (rating: number): RatingTier => {
  * Only a fraction of the player pool is rated in 2K, and retired players are
  * rated as their All-Time or peak Classic selves rather than for a season.
  * The label keeps that distinction visible instead of implying every number
- * means the same thing.
+ * means the same thing. Returns a message key: wrap it in t().
  */
-export const ratingSourceLabel = (source?: RatingSource): string => {
+export const ratingSourceKey = (source?: RatingSource): string => {
     switch (source) {
         case 'current':
-            return 'Current NBA 2K rating';
+            return 'teamBuilder.rating.current';
         case 'all-time':
-            return 'All-Time team rating';
+            return 'teamBuilder.rating.allTime';
         case 'classic-peak':
-            return 'Peak Classic-team rating';
+            return 'teamBuilder.rating.classicPeak';
         default:
-            return 'Custom player rating';
+            return 'teamBuilder.rating.custom';
     }
 };
 

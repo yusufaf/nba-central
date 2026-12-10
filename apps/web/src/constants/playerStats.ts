@@ -1,12 +1,13 @@
 import type { PlayerSeasonStats } from '@/models/api';
+import { i18n } from '@/i18n';
 import { appLanguage, formatFixed, formatNumber, formatRate } from '@/i18n/format';
 import type { LanguageCode } from '@/i18n/languages';
 
 export type StatColumn = {
     name: string;
-    label: string;
     field: string;
-    title: string;
+    labelKey: string;
+    titleKey: string;
 };
 
 /**
@@ -15,31 +16,18 @@ export type StatColumn = {
  * lives in a tooltip instead.
  *
  * Every counting stat here is a per-game average, which is why the tooltips say
- * so rather than implying season totals.
+ * so (statTitle) rather than implying season totals.
  */
 export const STAT_COLUMNS: StatColumn[] = [
-    { name: 'season', label: 'Season', field: 'season', title: 'Season' },
-    { name: 'games_played', label: 'G', field: 'games_played', title: 'Games Played' },
-    { name: 'min', label: 'MP', field: 'min', title: 'Minutes Played per Game' },
-    { name: 'fgm', label: 'FG', field: 'fgm', title: 'Field Goals Made per Game' },
-    { name: 'fga', label: 'FGA', field: 'fga', title: 'Field Goals Attempted per Game' },
-    { name: 'fg_pct', label: 'FG%', field: 'fg_pct', title: 'Field Goal Percentage' },
-    { name: 'fg3m', label: '3P', field: 'fg3m', title: '3-Point Field Goals Made per Game' },
-    { name: 'fg3a', label: '3PA', field: 'fg3a', title: '3-Point Field Goals Attempted per Game' },
-    { name: 'fg3_pct', label: '3P%', field: 'fg3_pct', title: '3-Point Field Goal Percentage' },
-    { name: 'ftm', label: 'FT', field: 'ftm', title: 'Free Throws Made per Game' },
-    { name: 'fta', label: 'FTA', field: 'fta', title: 'Free Throws Attempted per Game' },
-    { name: 'ft_pct', label: 'FT%', field: 'ft_pct', title: 'Free Throw Percentage' },
-    { name: 'oreb', label: 'ORB', field: 'oreb', title: 'Offensive Rebounds per Game' },
-    { name: 'dreb', label: 'DRB', field: 'dreb', title: 'Defensive Rebounds per Game' },
-    { name: 'reb', label: 'TRB', field: 'reb', title: 'Total Rebounds per Game' },
-    { name: 'ast', label: 'AST', field: 'ast', title: 'Assists per Game' },
-    { name: 'stl', label: 'STL', field: 'stl', title: 'Steals per Game' },
-    { name: 'blk', label: 'BLK', field: 'blk', title: 'Blocks per Game' },
-    { name: 'turnover', label: 'TOV', field: 'turnover', title: 'Turnovers per Game' },
-    { name: 'pf', label: 'PF', field: 'pf', title: 'Personal Fouls per Game' },
-    { name: 'pts', label: 'PTS', field: 'pts', title: 'Points per Game' },
-];
+    'season', 'games_played', 'min',
+    'fgm', 'fga', 'fg_pct', 'fg3m', 'fg3a', 'fg3_pct', 'ftm', 'fta', 'ft_pct',
+    'oreb', 'dreb', 'reb', 'ast', 'stl', 'blk', 'turnover', 'pf', 'pts',
+].map((field) => ({
+    name: field,
+    field,
+    labelKey: `teamBuilder.stats.labels.${field}`,
+    titleKey: `teamBuilder.stats.titles.${field}`,
+}));
 
 /** Stats where a lower number is the better performance. */
 export const LOWER_IS_BETTER = new Set(['turnover', 'pf']);
@@ -64,6 +52,15 @@ export const COUNTING_STATS = [
     'min', 'fgm', 'fga', 'fg3m', 'fg3a', 'ftm', 'fta',
     'oreb', 'dreb', 'reb', 'ast', 'stl', 'blk', 'turnover', 'pf', 'pts',
 ];
+
+/** A column's full name in the app's language: "Points per Game", or "Points Total in Season". */
+export const statTitle = (column: StatColumn, statMode: StatDisplayMode = 'per_game'): string => {
+    const stat = i18n.global.t(column.titleKey);
+    if (!COUNTING_STATS.includes(column.field)) return stat;
+    return statMode === 'totals'
+        ? i18n.global.t('teamBuilder.stats.total', { stat })
+        : i18n.global.t('teamBuilder.stats.perGame', { stat });
+};
 
 export type CareerAverages = Record<string, number> & {
     games_played: number;
