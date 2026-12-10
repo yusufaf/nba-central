@@ -1,0 +1,25 @@
+{
+    "publicTeam": {
+        "loading": "Loading team…",
+        "notFound": {
+            "title": "This team isn't public",
+            "body": "The link may be wrong, or the owner made it private."
+        },
+        "buildYourOwn": "Build your own all-time franchise →",
+        "logoAlt": "{team} logo",
+        "jerseyAlt": "{team} jersey",
+        "byline": "by {username}",
+        "bylinePublished": "by {username} · published {date}",
+        "remix": "Remix this team",
+        "view3d": "View in 3D",
+        "hide3d": "Hide 3D",
+        "section3d": "3D view",
+        "startingFive": "Starting five",
+        "average": "Avg {rating}",
+        "bench": "Bench",
+        "coach": "Coach",
+        "gm": "GM",
+        "arena": "Arena",
+        "courtLabel": "{arena} court"
+    }
+}

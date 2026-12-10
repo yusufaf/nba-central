@@ -20,9 +20,14 @@ import { useUserTeamsStore } from "@/stores/userTeams";
 import { shareUrlFor } from "@/utils/shareUrl";
 import { track } from "@/lib/analytics";
 import { useDateFormat } from "@/composables/useDateFormat";
+import { getApiErrorMessage } from "@/composables/useApiErrorMessage";
+import { DEFAULT_TEAM_DESCRIPTION } from "@/constants/constants";
+import { useAreaMessages } from "@/i18n";
+import teamsEn from "@/i18n/locales/en/teams.json";
 import { IS_PREVIEW } from "@/utils/preview";
 import type { TeamSummary } from "@/models/api";
 
+const { t } = useAreaMessages(teamsEn);
 const router = useRouter();
 const userTeamsStore = useUserTeamsStore();
 const { isAuthenticated, isLoading: authLoading } = useLogto();
@@ -39,6 +44,10 @@ const deleting = ref(false);
 const { formatDate } = useDateFormat();
 const formatUpdatedAt = (updatedAt: number) => formatDate(updatedAt, "medium");
 
+// A saved default is a stored value, not the user's words.
+const descriptionOf = (team: TeamSummary) =>
+    team.description === DEFAULT_TEAM_DESCRIPTION ? t("teams.defaultDescription") : team.description;
+
 const openTeam = (teamUUID: string) => {
     router.push({ path: "/teambuilder", query: { team: teamUUID } });
 };
@@ -52,10 +61,10 @@ const copyLink = async (team: TeamSummary) => {
     try {
         await navigator.clipboard.writeText(shareUrlFor(team.teamUUID));
         track("share_clicked", { method: "copy", page: "teams" });
-        toast.success("Link copied");
+        toast.success(t("common.share.linkCopied"));
     } catch (err) {
         console.error("Clipboard write failed:", err);
-        toast.error("Couldn't copy — copy it from your browser's address bar");
+        toast.error(t("common.share.copyFailed"));
     }
 };
 
@@ -65,13 +74,11 @@ const handleDelete = async () => {
     deleting.value = true;
     try {
         await userTeamsStore.remove(teamToDelete.value.teamUUID);
-        toast.success(`Deleted ${teamToDelete.value.title}`);
+        toast.success(t("teams.delete.done", { name: teamToDelete.value.title }));
         showDeleteDialog.value = false;
         teamToDelete.value = null;
     } catch (err) {
-        toast.error(
-            err instanceof Error ? err.message : "Failed to delete team",
-        );
+        toast.error(getApiErrorMessage(err, t("teams.delete.failed")));
     } finally {
         deleting.value = false;
     }
@@ -89,40 +96,40 @@ onMounted(async () => {
         <PageTitle />
         <PageShell width="narrow">
             <div v-if="checkingSession" class="status-state">
-                <p class="status-copy">Loading your teams...</p>
+                <p class="status-copy">{{ t("teams.loading") }}</p>
             </div>
 
             <div v-else-if="!isAuthenticated" class="empty-state">
                 <div class="empty-state-icon">
                     <Shield class="h-10 w-10 text-primary-strong" />
                 </div>
-                <p class="empty-state-title">Sign in to see your teams</p>
+                <p class="empty-state-title">{{ t("teams.signedOut.title") }}</p>
                 <p class="empty-state-copy">
-                    You can build a team without an account. Sign in to save it and share it.
+                    {{ t("teams.signedOut.body") }}
                 </p>
                 <div class="empty-state-actions">
                     <Button v-if="!IS_PREVIEW" @click="router.push('/login')">
                         <LogIn class="h-4 w-4 mr-2" />
-                        Sign in
+                        {{ t("teams.signedOut.signIn") }}
                     </Button>
                     <Button
                         :variant="IS_PREVIEW ? 'default' : 'outline'"
                         @click="router.push('/teambuilder')"
                     >
                         <Plus class="h-4 w-4 mr-2" />
-                        Build a Team
+                        {{ t("teams.build") }}
                     </Button>
                 </div>
             </div>
 
             <div v-else-if="userTeamsStore.loading" class="status-state">
-                <p class="status-copy">Loading your teams...</p>
+                <p class="status-copy">{{ t("teams.loading") }}</p>
             </div>
 
             <div v-else-if="userTeamsStore.error" class="status-state">
                 <p class="status-copy error-copy">{{ userTeamsStore.error }}</p>
                 <Button variant="outline" @click="userTeamsStore.fetch()">
-                    Try again
+                    {{ t("common.tryAgain") }}
                 </Button>
             </div>
 
@@ -130,13 +137,13 @@ onMounted(async () => {
                 <div class="empty-state-icon">
                     <Shield class="h-10 w-10 text-primary-strong" />
                 </div>
-                <p class="empty-state-title">No teams yet</p>
+                <p class="empty-state-title">{{ t("teams.empty.title") }}</p>
                 <p class="empty-state-copy">
-                    You haven't created any teams. Head to Team Builder to put one together.
+                    {{ t("teams.empty.body") }}
                 </p>
                 <Button @click="router.push('/teambuilder')">
                     <Plus class="h-4 w-4 mr-2" />
-                    Build a Team
+                    {{ t("teams.build") }}
                 </Button>
             </div>
 
@@ -151,19 +158,19 @@ onMounted(async () => {
                     </CardHeader>
                     <CardContent class="team-card-content">
                         <p v-if="team.description" class="team-description">
-                            {{ team.description }}
+                            {{ descriptionOf(team) }}
                         </p>
                         <div class="team-meta">
                             <Badge variant="secondary" class="player-count-badge">
                                 <Users class="h-3 w-3 mr-1" />
-                                {{ team.playerCount ?? 0 }} {{ team.playerCount === 1 ? 'player' : 'players' }}
+                                {{ t("teams.playerCount", { count: team.playerCount ?? 0 }, team.playerCount ?? 0) }}
                             </Badge>
                             <Badge v-if="team.public" variant="outline" class="public-badge">
                                 <Globe class="h-3 w-3 mr-1" />
-                                Public
+                                {{ t("teams.public") }}
                             </Badge>
                             <span class="updated-at">
-                                Updated {{ formatUpdatedAt(team.updatedAt) }}
+                                {{ t("teams.updated", { date: formatUpdatedAt(team.updatedAt) }) }}
                             </span>
                         </div>
                         <div class="team-actions">
@@ -171,13 +178,13 @@ onMounted(async () => {
                                 class="open-button"
                                 @click="openTeam(team.teamUUID)"
                             >
-                                Open
+                                {{ t("teams.open") }}
                             </Button>
                             <Button
                                 v-if="team.public"
                                 variant="outline"
                                 size="icon"
-                                aria-label="Copy public link"
+                                :aria-label="t('teams.copyPublicLink')"
                                 @click="copyLink(team)"
                             >
                                 <Link2 class="h-4 w-4" />
@@ -185,7 +192,7 @@ onMounted(async () => {
                             <Button
                                 variant="outline"
                                 size="icon"
-                                aria-label="Delete team"
+                                :aria-label="t('teams.delete.label')"
                                 @click="confirmDelete(team)"
                             >
                                 <Trash2 class="h-4 w-4" />
@@ -198,9 +205,9 @@ onMounted(async () => {
 
         <ConfirmDialog
             v-model:open="showDeleteDialog"
-            title="Delete team?"
-            :description="`Are you sure you want to delete ${teamToDelete?.title}? This action cannot be undone.`"
-            confirm-text="Delete"
+            :title="t('teams.delete.title')"
+            :description="t('teams.delete.body', { name: teamToDelete?.title ?? '' })"
+            :confirm-text="t('common.delete')"
             variant="destructive"
             :loading="deleting"
             @confirm="handleDelete"

@@ -16,9 +16,44 @@ vi.mock("@logto/vue", () => ({
 }));
 
 import Teams from "@/views/Teams.vue";
+import { AxiosError, type AxiosResponse } from "axios";
+import { toast } from "vue-sonner";
 import { teamApi } from "@/network/api";
+import { loadLocale } from "@/i18n";
+import ConfirmDialog from "@/components/ui/confirm-dialog/ConfirmDialog.vue";
+import type { TeamSummary } from "@/models/api";
 
 enableAutoUnmount(afterEach);
+
+const summary = (overrides: Partial<TeamSummary>): TeamSummary => ({
+    teamUUID: "t1",
+    userUUID: "u1",
+    username: "someone",
+    title: "Team One",
+    description: "",
+    city: "",
+    country: "",
+    logoUrl: "",
+    jerseyUrl: "",
+    playerCount: 0,
+    favorited: false,
+    label: "",
+    public: false,
+    lastViewed: 1,
+    createdAt: 1,
+    updatedAt: 1,
+    ...overrides,
+});
+
+const twoTeams = [
+    summary({ teamUUID: "t1", title: "Solo", playerCount: 1, description: "Custom NBA Team" }),
+    summary({ teamUUID: "t2", title: "Trio", playerCount: 3, description: "My own words", public: true }),
+];
+
+const signInWith = (teams: TeamSummary[]) => {
+    isAuthenticated.value = true;
+    vi.mocked(teamApi.listTeams).mockResolvedValue({ success: true, data: { teams } });
+};
 
 const mountTeams = async () => {
     const router = createRouter({
@@ -87,5 +122,73 @@ describe("Teams", () => {
 
         expect(teamApi.listTeams).toHaveBeenCalledOnce();
         expect(wrapper.text()).not.toContain("Sign in to see your teams");
+    });
+
+    it("asks a signed-out visitor to sign in, in Spanish", async () => {
+        await loadLocale("es");
+        const { wrapper } = await mountTeams();
+
+        expect(wrapper.text()).toContain("Inicia sesión para ver tus equipos");
+        expect(wrapper.text()).toContain("Crear un equipo");
+    });
+
+    it("counts each team's players", async () => {
+        signInWith(twoTeams);
+        const { wrapper } = await mountTeams();
+
+        const badges = wrapper.findAll(".player-count-badge").map((badge) => badge.text());
+        expect(badges).toEqual(["1 player", "3 players"]);
+        expect(wrapper.text()).toContain("Custom NBA Team");
+    });
+
+    it("lists teams in Spanish, leaving the user's own words alone", async () => {
+        signInWith(twoTeams);
+        await loadLocale("es");
+        const { wrapper } = await mountTeams();
+
+        const badges = wrapper.findAll(".player-count-badge").map((badge) => badge.text());
+        expect(badges).toEqual(["1 jugador", "3 jugadores"]);
+        const descriptions = wrapper.findAll(".team-description").map((description) => description.text());
+        expect(descriptions).toEqual(["Equipo de la NBA personalizado", "My own words"]);
+        expect(wrapper.text()).toContain("Público");
+        expect(wrapper.find(".updated-at").text()).toMatch(/^Actualizado: /);
+        expect(wrapper.find('[aria-label="Copiar enlace público"]').exists()).toBe(true);
+    });
+
+    describe("deleting a team", () => {
+        const deleteFirst = async () => {
+            signInWith(twoTeams);
+            const { wrapper } = await mountTeams();
+            await wrapper.find('[aria-label="Delete team"]').trigger("click");
+            const dialog = wrapper.findComponent(ConfirmDialog);
+            expect(dialog.props("description")).toBe(
+                "Are you sure you want to delete Solo? This action cannot be undone.",
+            );
+            dialog.vm.$emit("confirm");
+            await flushPromises();
+        };
+
+        it("names the deleted team", async () => {
+            vi.mocked(teamApi.deleteTeam).mockResolvedValue({ success: true, data: undefined });
+            await deleteFirst();
+            expect(toast.success).toHaveBeenCalledWith("Deleted Solo");
+        });
+
+        it("explains a server failure instead of axios's status text", async () => {
+            vi.mocked(teamApi.deleteTeam).mockRejectedValue(
+                new AxiosError("Request failed with status code 500", "ERR_BAD_RESPONSE", undefined, undefined, {
+                    status: 500,
+                    data: {},
+                } as AxiosResponse),
+            );
+            await deleteFirst();
+            expect(toast.error).toHaveBeenCalledWith("Something went wrong on our end. Please try again later.");
+        });
+
+        it("passes other messages through", async () => {
+            vi.mocked(teamApi.deleteTeam).mockRejectedValue(new Error("nope"));
+            await deleteFirst();
+            expect(toast.error).toHaveBeenCalledWith("nope");
+        });
     });
 });

@@ -454,11 +454,6 @@
       "count": 11
     }
   },
-  "src/views/PublicTeam.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 20
-    }
-  },
   "src/views/Scores.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 4
@@ -487,11 +482,6 @@
   "src/views/TeamBuilder.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 4
-    }
-  },
-  "src/views/Teams.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 18
     }
   }
 }

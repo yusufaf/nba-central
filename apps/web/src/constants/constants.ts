@@ -50,6 +50,10 @@ export const DEFAULT_NOTIFICATION_PROPS = {
     textColor: "white",
 };
 
+// Stored as the description of a team saved without one, so it stays this exact
+// English text. My Teams translates it when it shows it.
+export const DEFAULT_TEAM_DESCRIPTION = "Custom NBA Team";
+
 export const DRAWER_SIDES: { [key: string]: DrawerSide } = {
     LEFT: "left",
     RIGHT: "right",

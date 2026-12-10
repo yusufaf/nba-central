@@ -92,6 +92,7 @@ import { DEFAULT_SEASON_LENGTH } from "@/sim/schedule";
 import { seasonQuery } from "@/sim/seasonLink";
 import { parseAppearance } from "@/utils/appearance";
 import type { PersonAppearance, StaffAppearance } from "@/constants/appearance";
+import { DEFAULT_TEAM_DESCRIPTION } from "@/constants/constants";
 import { track } from "@/lib/analytics";
 import { landingSource } from "@/lib/attribution";
 import type { DrawerSide, NBA2KRating, Player } from "@/models/types";
@@ -688,7 +689,7 @@ const resetTeam = () => {
     showUndoToast("Team cleared successfully", entryId);
 };
 
-const buildSavePayload = (defaultDescription = "Custom NBA Team") =>
+const buildSavePayload = (defaultDescription = DEFAULT_TEAM_DESCRIPTION) =>
     serializeTeam({
         teamName: teamName.value,
         teamDescription: teamDescription.value || defaultDescription,
