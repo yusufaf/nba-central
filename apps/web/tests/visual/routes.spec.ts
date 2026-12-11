@@ -581,6 +581,49 @@ test('real-team picker with a season chosen', async ({ page }) => {
     await expect(dialog).toHaveScreenshot('dialog-real-team.png');
 });
 
+// #382: the card clips what overflows it, so a row too wide to fit hides Save.
+for (const language of ['en', 'es']) {
+    for (const isPublic of [true, false]) {
+        test(`teambuilder header shows every button, ${language}, ${isPublic ? 'public' : 'private'}`, async ({ page }, testInfo) => {
+            test.skip(testInfo.project.name !== 'desktop', 'desktop widths only');
+            await page.addInitScript((code) => localStorage.setItem('nba-language', code), language);
+            await stubNetwork(page);
+            // Registered after stubNetwork, so it wins for this team.
+            await page.route('**/api/teams/get/header-team', (route) =>
+                route.fulfill({
+                    status: 200,
+                    contentType: 'application/json',
+                    body: JSON.stringify({
+                        success: true,
+                        data: { teamUUID: 'header-team', title: 'Header Check', public: isPublic, roster: [], username: 'visual' },
+                    }),
+                }),
+            );
+            await page.goto('/teambuilder?team=header-team');
+            await settle(page);
+            await expect(page.locator('#team-name')).toHaveValue('Header Check');
+            await expect(page.locator('html')).toHaveAttribute('lang', language);
+            const buttons = page.locator('.header-card .action-buttons button');
+            await expect(buttons).toHaveCount(isPublic ? 8 : 7);
+
+            for (const width of [1280, 1440, 1920]) {
+                await page.setViewportSize({ width, height: 900 });
+                const clipped = await buttons.evaluateAll((els) => {
+                    // .header fills the card inside its border, which is where the card clips.
+                    const visible = els[0].closest('.header')!.getBoundingClientRect();
+                    return els
+                        .filter((el) => {
+                            const box = el.getBoundingClientRect();
+                            return box.left < visible.left || box.right > visible.right || box.top < visible.top || box.bottom > visible.bottom;
+                        })
+                        .map((el) => el.textContent?.trim());
+                });
+                expect(clipped, `clipped at ${width} px`).toEqual([]);
+            }
+        });
+    }
+}
+
 // The baselines above run in dark (colorScheme in playwright.config.ts, and
 // Theme defaults to System). These are the same surfaces in the light theme.
 test.describe('light theme', () => {
