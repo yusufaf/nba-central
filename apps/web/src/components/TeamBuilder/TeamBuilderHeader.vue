@@ -281,26 +281,28 @@ const toggleCustomizationDialog = () => {
                         <CalendarDays class="h-4 w-4 mr-2" />
                         {{ t('teamBuilder.header.playSeason') }}
                     </Button>
-                    <Button
-                        data-testid="reset-button"
-                        @click="resetClick"
-                        size="sm"
-                        variant="outline"
-                        :title="t('teamBuilder.header.resetTitle')"
-                    >
-                        <RotateCcw class="h-4 w-4 mr-2" />
-                        {{ t('teamBuilder.header.reset') }}
-                    </Button>
-                    <Button
-                        @click="saveClick"
-                        size="sm"
-                        variant="default"
-                        :title="t('teamBuilder.header.saveTitle')"
-                        class="shadow-md"
-                    >
-                        <Save class="h-4 w-4 mr-2" />
-                        {{ t('teamBuilder.header.save') }}
-                    </Button>
+                    <div class="save-actions">
+                        <Button
+                            data-testid="reset-button"
+                            @click="resetClick"
+                            size="sm"
+                            variant="outline"
+                            :title="t('teamBuilder.header.resetTitle')"
+                        >
+                            <RotateCcw class="h-4 w-4 mr-2" />
+                            {{ t('teamBuilder.header.reset') }}
+                        </Button>
+                        <Button
+                            @click="saveClick"
+                            size="sm"
+                            variant="default"
+                            :title="t('teamBuilder.header.saveTitle')"
+                            class="shadow-md"
+                        >
+                            <Save class="h-4 w-4 mr-2" />
+                            {{ t('teamBuilder.header.save') }}
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -341,11 +343,13 @@ const toggleCustomizationDialog = () => {
     background-color: hsl(var(--card));
 }
 
+/* The buttons get all the leftover width, and minmax(0, ...) lets them wrap
+   instead of pushing past the card, which clips what overflows it. */
 .header-content {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto min-content minmax(0, 1fr);
     align-items: center;
-    gap: 2rem;
+    gap: 1.5rem 1rem;
 }
 
 .header-left {
@@ -405,7 +409,14 @@ const toggleCustomizationDialog = () => {
 
 .action-buttons {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.save-actions {
+    display: flex;
     gap: 0.5rem;
 }
 
@@ -435,7 +446,6 @@ const toggleCustomizationDialog = () => {
 @media (max-width: 1200px) {
     .header-content {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
     }
 
     .header-left,
@@ -460,7 +470,6 @@ const toggleCustomizationDialog = () => {
 
     .action-buttons {
         justify-content: center;
-        flex-wrap: wrap;
     }
 }
 
@@ -498,6 +507,10 @@ const toggleCustomizationDialog = () => {
 
     .action-buttons > * {
         width: 100%;
+    }
+
+    .save-actions {
+        flex-direction: column;
     }
 }
 </style>
