@@ -1,1 +1,0 @@
-var e=(e,{origin:t=window.location.origin,base:n=`/nba-central/pr-preview/pr-384/`,hash:r=!0}={})=>{let i=`/`+e.replace(/^\/+/,``),a=n.endsWith(`/`)?n:`${n}/`;return r?`${t}${a}#${i}`:`${t}${a}${i.slice(1)}`};export{e as t};
