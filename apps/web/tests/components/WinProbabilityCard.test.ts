@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import WinProbabilityCard from '@/components/BoxScore/WinProbabilityCard.vue';
 import type { ESPNGameSummary } from '@/models/types';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 type State = 'pre' | 'in' | 'post';
 

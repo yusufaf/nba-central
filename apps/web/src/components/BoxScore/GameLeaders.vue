@@ -1,7 +1,7 @@
 <template>
     <Card class="border-l-[0.1875rem] border-l-primary">
         <CardHeader class="pb-1 py-2">
-            <h3 class="font-semibold text-sm">Game Leaders</h3>
+            <h3 class="font-semibold text-sm">{{ t('game.leaders.title') }}</h3>
         </CardHeader>
         <CardContent class="p-3">
             <div class="grid grid-cols-3 gap-4">
@@ -9,7 +9,7 @@
                 <div v-if="pointsLeaders.length > 0">
                     <h4
                         class="uppercase tracking-wide text-xs font-semibold text-foreground/60 mb-1"
-                    >Points</h4>
+                    >{{ t('game.stats.points') }}</h4>
                     <div class="space-y-1.5">
                         <div
                             v-for="leader in pointsLeaders.slice(0, 3)"
@@ -39,7 +39,7 @@
                 <div v-if="reboundsLeaders.length > 0">
                     <h4
                         class="uppercase tracking-wide text-xs font-semibold text-foreground/60 mb-1"
-                    >Rebounds</h4>
+                    >{{ t('game.stats.rebounds') }}</h4>
                     <div class="space-y-1.5">
                         <div
                             v-for="leader in reboundsLeaders.slice(0, 3)"
@@ -69,7 +69,7 @@
                 <div v-if="assistsLeaders.length > 0">
                     <h4
                         class="uppercase tracking-wide text-xs font-semibold text-foreground/60 mb-1"
-                    >Assists</h4>
+                    >{{ t('game.stats.assists') }}</h4>
                     <div class="space-y-1.5">
                         <div
                             v-for="leader in assistsLeaders.slice(0, 3)"
@@ -101,6 +101,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import type { ESPNTeamPlayers, ESPNLeader, ESPNLeaderItem } from '@/models/types';
 
@@ -110,6 +111,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 
 // Extract leaders from boxscore players data
 const pointsLeaders = computed(() => {

@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import PlayByPlay from '@/components/BoxScore/PlayByPlay.vue';
 import type { ESPNPlay } from '@/models/types';
+import { loadLocale } from '@/i18n';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 const play = (id: string, text: string, type: string): ESPNPlay => ({
     id,
@@ -79,6 +84,27 @@ describe('PlayByPlay', () => {
         const wrapper = mountPlays(SWINGS);
         await filter(wrapper, /shots only/i)!.trigger('click');
         expect(visibleTexts(wrapper)).toEqual(['Away One misses layup']);
+        wrapper.unmount();
+    });
+
+    it('counts one play in the singular', () => {
+        const wrapper = mount(PlayByPlay, { props: { plays: PLAYS.slice(0, 1), competitors: [] }, attachTo: document.body });
+        expect(wrapper.text()).toContain('1 play');
+        expect(wrapper.text()).not.toContain('1 plays');
+        wrapper.unmount();
+    });
+
+    it("filters in Spanish by ESPN's English play types", async () => {
+        await loadLocale('es');
+        const wrapper = mountPlays(SWINGS);
+        const badges = wrapper.findAll('[data-testid="wp-badge"]').map((b) => b.text());
+        expect(badges.some((b) => b.startsWith('+6,0\u00a0% PV'))).toBe(true);
+
+        await filter(wrapper, /^Solo tiros$/)!.trigger('click');
+        expect(visibleTexts(wrapper)).toEqual(['Away One misses layup']);
+
+        await filter(wrapper, /^Solo faltas$/)!.trigger('click');
+        expect(wrapper.text()).toContain('No hay faltas en este periodo');
         wrapper.unmount();
     });
 });

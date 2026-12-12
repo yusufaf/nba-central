@@ -1,7 +1,7 @@
 <template>
     <Card>
         <CardHeader class="pb-1 py-1.5">
-            <SectionHeading>Team Statistics</SectionHeading>
+            <SectionHeading>{{ t('game.teamStats.title') }}</SectionHeading>
         </CardHeader>
         <CardContent class="space-y-3 p-3">
             <div v-for="stat in comparisonStats" :key="stat.name" class="stat-row">
@@ -25,7 +25,7 @@
                     <!-- Team Names -->
                     <div class="flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.08em] text-foreground/60 min-w-[6rem]">
                         <span class="text-right flex-1">{{ awayTeam.team.abbreviation }}</span>
-                        <span>vs</span>
+                        <span>{{ t('game.teamStats.vs') }}</span>
                         <span class="text-left flex-1">{{ homeTeam.team.abbreviation }}</span>
                     </div>
 
@@ -49,6 +49,7 @@
 <script setup lang="ts">
 import { formatPercentValue } from '@/i18n/format';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
 import type { ESPNBoxScoreTeam } from '@/models/types';
@@ -58,6 +59,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 
 const awayTeam = computed(() => props.teams[0]);
 const homeTeam = computed(() => props.teams[1]);
@@ -67,16 +69,16 @@ const comparisonStats = computed(() => {
     // sends that stat name, so a row for it used to sit here looking
     // configured while .filter() below silently dropped it every render.
     const stats = [
-        { name: 'fieldGoalPct', label: 'Field Goal %', isPercentage: true },
-        { name: 'threePointFieldGoalPct', label: 'Three Point %', isPercentage: true },
-        { name: 'freeThrowPct', label: 'Free Throw %', isPercentage: true },
-        { name: 'totalRebounds', label: 'Rebounds' },
-        { name: 'assists', label: 'Assists' },
-        { name: 'turnovers', label: 'Turnovers', lowerIsBetter: true },
-        { name: 'steals', label: 'Steals' },
-        { name: 'blocks', label: 'Blocks' },
-        { name: 'fastBreakPoints', label: 'Fast Break Points' },
-        { name: 'pointsInPaint', label: 'Points in Paint' },
+        { name: 'fieldGoalPct', label: t('game.teamStats.fieldGoalPct'), isPercentage: true },
+        { name: 'threePointFieldGoalPct', label: t('game.teamStats.threePointPct'), isPercentage: true },
+        { name: 'freeThrowPct', label: t('game.teamStats.freeThrowPct'), isPercentage: true },
+        { name: 'totalRebounds', label: t('game.stats.rebounds') },
+        { name: 'assists', label: t('game.stats.assists') },
+        { name: 'turnovers', label: t('game.stats.turnovers'), lowerIsBetter: true },
+        { name: 'steals', label: t('game.stats.steals') },
+        { name: 'blocks', label: t('game.stats.blocks') },
+        { name: 'fastBreakPoints', label: t('game.teamStats.fastBreakPoints') },
+        { name: 'pointsInPaint', label: t('game.teamStats.pointsInPaint') },
     ];
 
     return stats

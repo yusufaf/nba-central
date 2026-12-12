@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import BiggestPlays from '@/components/BoxScore/BiggestPlays.vue';
 import type { WpSwing } from '@/utils/winProbability';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 const swing = (rank: number, side: 'home' | 'away', actorDelta: number): WpSwing => ({
     rank,

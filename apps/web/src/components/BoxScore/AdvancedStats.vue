@@ -11,13 +11,13 @@
         <!-- Plus/Minus Leaders -->
         <Card>
             <CardHeader class="pb-1 py-2">
-                <SectionHeading>Plus/Minus Leaders</SectionHeading>
+                <SectionHeading>{{ t('game.advanced.plusMinus') }}</SectionHeading>
             </CardHeader>
             <CardContent class="p-3">
                 <div class="grid grid-cols-2 gap-3">
                     <!-- Positive Leaders -->
                     <div>
-                        <h4 class="font-bold text-success mb-1 text-[0.6875rem] uppercase tracking-[0.06em]">Top +/-</h4>
+                        <h4 class="font-bold text-success mb-1 text-[0.6875rem] uppercase tracking-[0.06em]">{{ t('game.advanced.top') }}</h4>
                         <div class="space-y-0.5">
                             <div
                                 v-for="leader in topPlusMinus"
@@ -32,7 +32,7 @@
 
                     <!-- Negative Leaders -->
                     <div>
-                        <h4 class="font-bold text-destructive-strong mb-1 text-[0.6875rem] uppercase tracking-[0.06em]">Bottom +/-</h4>
+                        <h4 class="font-bold text-destructive-strong mb-1 text-[0.6875rem] uppercase tracking-[0.06em]">{{ t('game.advanced.bottom') }}</h4>
                         <div class="space-y-0.5">
                             <div
                                 v-for="leader in bottomPlusMinus"
@@ -51,7 +51,7 @@
         <!-- Shooting Efficiency -->
         <Card>
             <CardHeader class="pb-1 py-2">
-                <SectionHeading>Shooting Efficiency</SectionHeading>
+                <SectionHeading>{{ t('game.advanced.shooting') }}</SectionHeading>
             </CardHeader>
             <CardContent class="p-3">
                 <div class="grid grid-cols-2 gap-3">
@@ -68,7 +68,7 @@
                             >
                                 <span class="truncate">{{ player.name }}</span>
                                 <span class="font-mono shrink-0 ml-1 tabular-nums">
-                                    {{ player.fg }} FG ({{ formatPercentValue(player.fgPct) }})
+                                    {{ t('game.advanced.fieldGoals', { shots: player.fg, pct: formatPercentValue(player.fgPct) }) }}
                                 </span>
                             </div>
                         </div>
@@ -80,7 +80,7 @@
         <!-- Bench Production -->
         <Card>
             <CardHeader class="pb-1 py-2">
-                <SectionHeading>Bench Production</SectionHeading>
+                <SectionHeading>{{ t('game.advanced.bench') }}</SectionHeading>
             </CardHeader>
             <CardContent class="p-3">
                 <div class="space-y-3">
@@ -91,20 +91,20 @@
                                 <span class="font-semibold text-[0.8125rem]">{{ team.team.displayName }}</span>
                             </div>
                             <span class="font-bold text-primary-strong text-[0.9375rem] tabular-nums">
-                                {{ getBenchPoints(team) }} pts
+                                {{ t('game.advanced.benchPoints', { points: getBenchPoints(team) }) }}
                             </span>
                         </div>
                         <div class="grid grid-cols-3 text-center gap-2 text-[0.8125rem]">
                             <div>
-                                <p class="text-foreground/50">Rebounds</p>
+                                <p class="text-foreground/50">{{ t('game.stats.rebounds') }}</p>
                                 <p class="font-semibold tabular-nums">{{ getBenchStat(team, 'REB') }}</p>
                             </div>
                             <div>
-                                <p class="text-foreground/50">Assists</p>
+                                <p class="text-foreground/50">{{ t('game.stats.assists') }}</p>
                                 <p class="font-semibold tabular-nums">{{ getBenchStat(team, 'AST') }}</p>
                             </div>
                             <div>
-                                <p class="text-foreground/50">FG%</p>
+                                <p class="text-foreground/50">{{ t('game.advanced.fgPct') }}</p>
                                 <p class="font-semibold tabular-nums">{{ formatPercentValue(getBenchFgPct(team)) }}</p>
                             </div>
                         </div>
@@ -118,6 +118,7 @@
 <script setup lang="ts">
 import { formatPercentValue } from '@/i18n/format';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
 import PlayerWpa from '@/components/BoxScore/PlayerWpa.vue';
@@ -132,6 +133,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 
 const topPlusMinus = computed(() => {
     const players: Array<{ id: string; name: string; value: number }> = [];

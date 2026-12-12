@@ -1,44 +1,4 @@
 {
-  "src/components/BoxScore/AdvancedStats.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 10
-    }
-  },
-  "src/components/BoxScore/BiggestPlays.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/BoxScore/GameHeader.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/BoxScore/GameLeaders.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/components/BoxScore/PlayByPlay.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 17
-    }
-  },
-  "src/components/BoxScore/PlayerWpa.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 8
-    }
-  },
-  "src/components/BoxScore/TeamStatsComparison.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
-  "src/components/BoxScore/WinProbabilityCard.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
   "src/components/CapFive/CapFiveArchive.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 2
@@ -202,11 +162,6 @@
   "src/components/scene3d/TeamScene3D.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 2
-    }
-  },
-  "src/views/BoxScore.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 12
     }
   },
   "src/views/CapFive.vue": {

@@ -1,6 +1,6 @@
 <template>
     <div>
-        <h4 class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/60 mb-1">Biggest Plays</h4>
+        <h4 class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/60 mb-1">{{ t('game.winProbability.biggestPlays') }}</h4>
         <ol class="space-y-0.5">
             <li v-for="swing in swings" :key="swing.point.playId">
                 <button
@@ -35,7 +35,10 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { formatDelta, periodLabel, type WpSwing, type WpTeamColor } from '@/utils/winProbability';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     swings: WpSwing[];

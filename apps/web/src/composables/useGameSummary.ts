@@ -2,6 +2,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { toast } from 'vue-sonner';
 import type { ESPNGameSummary } from '@/models/types';
 import { GameNotFoundError, getGameSummary, LIVE_SCORES_POLL_MS } from '@/network/scores';
+import { i18n } from '@/i18n';
 
 const AUTO_REFRESH_INTERVAL = LIVE_SCORES_POLL_MS;
 
@@ -38,8 +39,8 @@ export function useGameSummary(gameId: string) {
             console.error('Error fetching game summary:', err);
             if (!showLoadingState) return null;
             error.value = err instanceof GameNotFoundError
-                ? 'Game not found or not yet available'
-                : 'Failed to fetch game summary';
+                ? i18n.global.t('game.error.notFound')
+                : i18n.global.t('game.error.failed');
             toast.error(error.value);
             return null;
         } finally {
