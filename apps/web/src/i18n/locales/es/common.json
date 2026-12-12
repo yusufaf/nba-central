@@ -87,6 +87,17 @@
             "copyFailed": "No se pudo copiar. Cópialo de la barra de direcciones del navegador",
             "downloadCard": "Descargar tarjeta",
             "downloadFailed": "No se pudo descargar la tarjeta"
+        },
+        "arena": {
+            "opened": "inaugurada en {year}"
+        },
+        "imageError": {
+            "wrongType": "Elige una imagen PNG, JPEG o WebP.",
+            "tooBig": "Elige una imagen de menos de 10 MB.",
+            "unreadable": "No se pudo leer ese archivo como imagen.",
+            "resizeFailed": "Tu navegador no pudo cambiar el tamaño de la imagen.",
+            "photoTooBig": "No se pudo achicar lo suficiente esa foto. Prueba con una imagen más pequeña.",
+            "logoTooDetailed": "Ese logo tiene demasiados detalles para caber en 1 MB. Prueba con una imagen más simple."
         }
     }
 }

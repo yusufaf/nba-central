@@ -1,6 +1,7 @@
 import arenaData from '@/assets/data/arenas.json';
 import type { Arena } from '@/models/types';
 import type { ResolvedArena } from '@/models/api';
+import { i18n } from '@/i18n';
 import { formatNumber } from '@/i18n/format';
 
 const builtInArenas = arenaData as Arena[];
@@ -26,7 +27,7 @@ export const arenaDetails = (arena: {
     return [
         arena.location,
         capacity !== undefined ? formatCapacity(capacity) : null,
-        arena.openedYear ? `opened ${arena.openedYear}` : null,
+        arena.openedYear ? i18n.global.t('common.arena.opened', { year: arena.openedYear }) : null,
     ]
         .filter(Boolean)
         .join(' · ');

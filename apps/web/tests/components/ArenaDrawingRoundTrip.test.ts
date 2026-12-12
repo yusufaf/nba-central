@@ -3,6 +3,10 @@ import { mount, flushPromises } from "@vue/test-utils";
 import { nextTick, ref } from "vue";
 import ArenaSection from "@/components/TeamBuilder/ArenaSection.vue";
 import { installFakeCanvas, installFakeImages } from "../helpers/fakeCanvas";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 // The court drawing from the dialog through useCustomArenas to a stateful
 // API stub and back: draw and save, reopen, save unchanged, clear.

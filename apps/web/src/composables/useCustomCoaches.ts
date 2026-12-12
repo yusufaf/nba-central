@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import { i18n } from '@/i18n';
 import { customCoachApi } from '@/network/api';
 import { getApiErrorMessage } from '@/composables/useApiErrorMessage';
 import { useCurrentUser } from '@/composables/useCurrentUser';
@@ -7,6 +8,7 @@ import type { Coach } from '@/models/types';
 import type { StaffAppearance } from '@/constants/appearance';
 
 export function useCustomCoaches() {
+    const { t } = i18n.global;
     const { currentUser } = useCurrentUser();
     const customCoaches = ref<Coach[]>([]);
     const loading = ref(false);
@@ -21,12 +23,13 @@ export function useCustomCoaches() {
             if (response.success) {
                 customCoaches.value = response.data.customCoaches || [];
             } else {
-                error.value = response.error || 'Failed to fetch custom coaches';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.coach.loadFailed');
+                error.value = message;
+                toast.error(message);
             }
         } catch (err: any) {
-            error.value = err.message || 'Failed to fetch custom coaches';
-            toast.error('Failed to load custom coaches');
+            error.value = err.message || t('teamBuilder.custom.coach.loadFailed');
+            toast.error(t('teamBuilder.custom.coach.loadFailed'));
             console.error('Error fetching custom coaches:', err);
         } finally {
             loading.value = false;
@@ -41,15 +44,16 @@ export function useCustomCoaches() {
             const response = await customCoachApi.create(data);
             if (response.success) {
                 await fetchCustomCoaches();
-                toast.success(`Created ${data.name}`);
+                toast.success(t('teamBuilder.custom.created', { name: data.name }));
                 return response.data;
             } else {
-                error.value = response.error || 'Failed to create coach';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.coach.createFailed');
+                error.value = message;
+                toast.error(message);
                 return null;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to create coach');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.coach.createFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error creating coach:', err);
@@ -70,15 +74,16 @@ export function useCustomCoaches() {
             const response = await customCoachApi.update(coachUUID, data);
             if (response.success) {
                 await fetchCustomCoaches();
-                toast.success(`Updated ${data.name}`);
+                toast.success(t('teamBuilder.custom.updated', { name: data.name }));
                 return response.data;
             } else {
-                error.value = response.error || 'Failed to update coach';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.coach.updateFailed');
+                error.value = message;
+                toast.error(message);
                 return null;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to update coach');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.coach.updateFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error updating coach:', err);
@@ -96,15 +101,16 @@ export function useCustomCoaches() {
             const response = await customCoachApi.delete(coachUUID);
             if (response.success) {
                 await fetchCustomCoaches();
-                toast.success(`Deleted ${coachName}`);
+                toast.success(t('teamBuilder.custom.deleted', { name: coachName }));
                 return true;
             } else {
-                error.value = response.error || 'Failed to delete coach';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.coach.deleteFailed');
+                error.value = message;
+                toast.error(message);
                 return false;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to delete coach');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.coach.deleteFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error deleting coach:', err);
