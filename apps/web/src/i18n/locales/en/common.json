@@ -85,6 +85,17 @@
             "copyFailed": "Couldn't copy — copy it from your browser's address bar",
             "downloadCard": "Download card",
             "downloadFailed": "Failed to download card"
+        },
+        "arena": {
+            "opened": "opened {year}"
+        },
+        "imageError": {
+            "wrongType": "Choose a PNG, JPEG or WebP image.",
+            "tooBig": "Choose an image under 10 MB.",
+            "unreadable": "That file couldn't be read as an image.",
+            "resizeFailed": "Your browser couldn't resize the image.",
+            "photoTooBig": "That photo couldn't be made small enough. Try a smaller image.",
+            "logoTooDetailed": "That logo is too detailed to fit in 1 MB. Try a simpler image."
         }
     }
 }

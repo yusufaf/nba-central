@@ -1,5 +1,6 @@
 import { ref, watch, type InjectionKey } from 'vue';
 import { toast } from 'vue-sonner';
+import { i18n } from '@/i18n';
 import { customArenaApi } from '@/network/api';
 import { getApiErrorMessage } from '@/composables/useApiErrorMessage';
 import { useCurrentUser } from '@/composables/useCurrentUser';
@@ -11,7 +12,11 @@ import type { BuilderArena } from '@/composables/useTeamPersistence';
 // remove the current one, or left out to keep it as it is.
 export type ArenaImageChanges = Partial<Record<'photo' | 'logo' | 'drawing', Blob | null>>;
 
-const SLOT_NAMES = { photo: 'photo', logo: 'centre logo', drawing: 'drawing' } as const;
+const IMAGE_FAILED = {
+    photo: 'teamBuilder.custom.arena.imageFailed.photo',
+    logo: 'teamBuilder.custom.arena.imageFailed.logo',
+    drawing: 'teamBuilder.custom.arena.imageFailed.drawing',
+} as const;
 
 /**
  * The live copy of the team's linked arena, from your own list. Anything
@@ -32,6 +37,7 @@ export const findLiveArena = (arena: BuilderArena | null, customArenas: CustomAr
  * list and an edit shows on both without a refetch.
  */
 export function useCustomArenas() {
+    const { t } = i18n.global;
     const { currentUser } = useCurrentUser();
     const customArenas = ref<CustomArena[]>([]);
     const loading = ref(false);
@@ -43,11 +49,11 @@ export function useCustomArenas() {
             if (response.success) {
                 customArenas.value = response.data.customArenas;
             } else {
-                toast.error(response.error || 'Failed to load your arenas');
+                toast.error(response.error || t('teamBuilder.custom.arena.loadFailed'));
             }
         } catch (err) {
             console.error('Error fetching custom arenas:', err);
-            toast.error(getApiErrorMessage(err, 'Failed to load your arenas'));
+            toast.error(getApiErrorMessage(err, t('teamBuilder.custom.arena.loadFailed')));
         } finally {
             loading.value = false;
         }
@@ -75,7 +81,7 @@ export function useCustomArenas() {
         } catch (err) {
             console.error(`Error saving arena ${slot}:`, err);
             toast.error(
-                `The arena was saved, but its ${SLOT_NAMES[slot]} wasn't: ${getApiErrorMessage(err, 'please try again')}`,
+                t(IMAGE_FAILED[slot], { reason: getApiErrorMessage(err, t('teamBuilder.custom.arena.tryAgain')) }),
             );
             return false;
         }
@@ -92,18 +98,22 @@ export function useCustomArenas() {
                 ? await customArenaApi.update(arenaUUID, data)
                 : await customArenaApi.create(data);
             if (!response.success) {
-                toast.error(response.error || 'Failed to save the arena');
+                toast.error(response.error || t('teamBuilder.custom.arena.saveFailed'));
                 return null;
             }
             const photoSaved = await applyImage(response.data.arenaUUID, 'photo', images.photo);
             const logoSaved = await applyImage(response.data.arenaUUID, 'logo', images.logo);
             const drawingSaved = await applyImage(response.data.arenaUUID, 'drawing', images.drawing);
             await fetchCustomArenas();
-            if (photoSaved && logoSaved && drawingSaved) toast.success(`${arenaUUID ? 'Updated' : 'Created'} ${data.name}`);
+            if (photoSaved && logoSaved && drawingSaved) toast.success(
+                    arenaUUID
+                        ? t('teamBuilder.custom.updated', { name: data.name })
+                        : t('teamBuilder.custom.created', { name: data.name }),
+                );
             return customArenas.value.find((a) => a.arenaUUID === response.data.arenaUUID) ?? response.data;
         } catch (err) {
             console.error('Error saving arena:', err);
-            toast.error(getApiErrorMessage(err, 'Failed to save the arena'));
+            toast.error(getApiErrorMessage(err, t('teamBuilder.custom.arena.saveFailed')));
             return null;
         } finally {
             loading.value = false;
@@ -115,15 +125,15 @@ export function useCustomArenas() {
         try {
             const response = await customArenaApi.delete(arena.arenaUUID);
             if (!response.success) {
-                toast.error(response.error || 'Failed to delete the arena');
+                toast.error(response.error || t('teamBuilder.custom.arena.deleteFailed'));
                 return false;
             }
             customArenas.value = customArenas.value.filter((a) => a.arenaUUID !== arena.arenaUUID);
-            toast.success(`Deleted ${arena.name}`);
+            toast.success(t('teamBuilder.custom.deleted', { name: arena.name }));
             return true;
         } catch (err) {
             console.error('Error deleting arena:', err);
-            toast.error(getApiErrorMessage(err, 'Failed to delete the arena'));
+            toast.error(getApiErrorMessage(err, t('teamBuilder.custom.arena.deleteFailed')));
             return false;
         } finally {
             loading.value = false;

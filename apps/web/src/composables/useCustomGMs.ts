@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import { i18n } from '@/i18n';
 import { customGMApi } from '@/network/api';
 import { getApiErrorMessage } from '@/composables/useApiErrorMessage';
 import { useCurrentUser } from '@/composables/useCurrentUser';
@@ -7,6 +8,7 @@ import type { GM } from '@/models/types';
 import type { StaffAppearance } from '@/constants/appearance';
 
 export function useCustomGMs() {
+    const { t } = i18n.global;
     const { currentUser } = useCurrentUser();
     const customGMs = ref<GM[]>([]);
     const loading = ref(false);
@@ -21,12 +23,13 @@ export function useCustomGMs() {
             if (response.success) {
                 customGMs.value = response.data.customGMs || [];
             } else {
-                error.value = response.error || 'Failed to fetch custom GMs';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.gm.loadFailed');
+                error.value = message;
+                toast.error(message);
             }
         } catch (err: any) {
-            error.value = err.message || 'Failed to fetch custom GMs';
-            toast.error('Failed to load custom GMs');
+            error.value = err.message || t('teamBuilder.custom.gm.loadFailed');
+            toast.error(t('teamBuilder.custom.gm.loadFailed'));
             console.error('Error fetching custom GMs:', err);
         } finally {
             loading.value = false;
@@ -41,15 +44,16 @@ export function useCustomGMs() {
             const response = await customGMApi.create(data);
             if (response.success) {
                 await fetchCustomGMs();
-                toast.success(`Created ${data.name}`);
+                toast.success(t('teamBuilder.custom.created', { name: data.name }));
                 return response.data;
             } else {
-                error.value = response.error || 'Failed to create GM';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.gm.createFailed');
+                error.value = message;
+                toast.error(message);
                 return null;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to create GM');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.gm.createFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error creating GM:', err);
@@ -67,15 +71,16 @@ export function useCustomGMs() {
             const response = await customGMApi.update(gmUUID, data);
             if (response.success) {
                 await fetchCustomGMs();
-                toast.success(`Updated ${data.name}`);
+                toast.success(t('teamBuilder.custom.updated', { name: data.name }));
                 return response.data;
             } else {
-                error.value = response.error || 'Failed to update GM';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.gm.updateFailed');
+                error.value = message;
+                toast.error(message);
                 return null;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to update GM');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.gm.updateFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error updating GM:', err);
@@ -93,15 +98,16 @@ export function useCustomGMs() {
             const response = await customGMApi.delete(gmUUID);
             if (response.success) {
                 await fetchCustomGMs();
-                toast.success(`Deleted ${gmName}`);
+                toast.success(t('teamBuilder.custom.deleted', { name: gmName }));
                 return true;
             } else {
-                error.value = response.error || 'Failed to delete GM';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.gm.deleteFailed');
+                error.value = message;
+                toast.error(message);
                 return false;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to delete GM');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.gm.deleteFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error deleting GM:', err);

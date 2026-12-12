@@ -9,13 +9,14 @@ import { useCustomGMs } from '@/composables/useCustomGMs';
 import { useCustomPlayers } from '@/composables/useCustomPlayers';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
 
 mergeEnglish(teamBuilderEn);
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock('vue-sonner', () => ({ toast }));
 
-const api = vi.hoisted(() => ({ coach: { list: vi.fn() }, gm: { list: vi.fn() }, player: { list: vi.fn() } }));
+const api = vi.hoisted(() => ({ coach: { list: vi.fn(), create: vi.fn() }, gm: { list: vi.fn() }, player: { list: vi.fn() } }));
 vi.mock('@/network/api', () => ({
     customCoachApi: api.coach,
     customGMApi: api.gm,
@@ -120,5 +121,63 @@ describe('loading follows the session', () => {
         mountComposable(useEntities);
         await flushPromises();
         expect(entityApi.list).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('custom-entity toasts', () => {
+    const mountCoaches = () => {
+        const host = defineComponent({
+            setup() {
+                return { state: useCustomCoaches() };
+            },
+            render: () => h('div'),
+        });
+        wrapper = mount(host);
+        return (wrapper.vm as unknown as { state: ReturnType<typeof useCustomCoaches> }).state;
+    };
+
+    beforeEach(() => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    const coach = { name: 'Coach Vega', overallRating: 80, specialty: 'Balanced' };
+
+    it('names the coach it created', async () => {
+        api.coach.create.mockResolvedValue({ success: true, data: {} });
+        await mountCoaches().createCoach(coach);
+        expect(toast.success).toHaveBeenCalledWith('Created Coach Vega');
+    });
+
+    it('names the coach it created, in Spanish', async () => {
+        await loadLocale('es');
+        api.coach.create.mockResolvedValue({ success: true, data: {} });
+        await mountCoaches().createCoach(coach);
+        expect(toast.success).toHaveBeenCalledWith('Se creó Coach Vega');
+    });
+
+    it('says the create failed when the request gives no reason', async () => {
+        api.coach.create.mockRejectedValue({});
+        await mountCoaches().createCoach(coach);
+        expect(toast.error).toHaveBeenCalledWith('Failed to create coach');
+    });
+
+    it('says the create failed, in Spanish', async () => {
+        await loadLocale('es');
+        api.coach.create.mockRejectedValue({});
+        await mountCoaches().createCoach(coach);
+        expect(toast.error).toHaveBeenCalledWith('No se pudo crear el entrenador');
+    });
+
+    it('says the list failed when the server gives no reason', async () => {
+        api.gm.list.mockResolvedValue({ success: false });
+        currentUser.value = signedIn;
+        const host = defineComponent({ setup: () => ({ state: useCustomGMs() }), render: () => h('div') });
+        wrapper = mount(host);
+        await flushPromises();
+        expect(toast.error).toHaveBeenCalledWith('Failed to load custom GMs');
     });
 });

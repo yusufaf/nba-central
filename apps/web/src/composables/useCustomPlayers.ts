@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import { i18n } from '@/i18n';
 import { customPlayerApi } from '@/network/api';
 import { getApiErrorMessage } from '@/composables/useApiErrorMessage';
 import { useCurrentUser } from '@/composables/useCurrentUser';
@@ -7,6 +8,7 @@ import type { PersonAppearance } from '@/constants/appearance';
 import type { Player } from '@/models/types';
 
 export function useCustomPlayers() {
+    const { t } = i18n.global;
     const { currentUser } = useCurrentUser();
     const customPlayers = ref<Player[]>([]);
     const loading = ref(false);
@@ -21,12 +23,13 @@ export function useCustomPlayers() {
             if (response.success) {
                 customPlayers.value = response.data.customPlayers || [];
             } else {
-                error.value = response.error || 'Failed to fetch custom players';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.player.loadFailed');
+                error.value = message;
+                toast.error(message);
             }
         } catch (err: any) {
-            error.value = err.message || 'Failed to fetch custom players';
-            toast.error('Failed to load custom players');
+            error.value = err.message || t('teamBuilder.custom.player.loadFailed');
+            toast.error(t('teamBuilder.custom.player.loadFailed'));
             console.error('Error fetching custom players:', err);
         } finally {
             loading.value = false;
@@ -49,15 +52,16 @@ export function useCustomPlayers() {
             const response = await customPlayerApi.create(data);
             if (response.success) {
                 await fetchCustomPlayers();
-                toast.success(`Created ${data.name}`);
+                toast.success(t('teamBuilder.custom.created', { name: data.name }));
                 return response.data;
             } else {
-                error.value = response.error || 'Failed to create player';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.player.createFailed');
+                error.value = message;
+                toast.error(message);
                 return null;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to create player');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.player.createFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error creating player:', err);
@@ -83,15 +87,16 @@ export function useCustomPlayers() {
             const response = await customPlayerApi.update(playerUUID, data);
             if (response.success) {
                 await fetchCustomPlayers();
-                toast.success(`Updated ${data.name}`);
+                toast.success(t('teamBuilder.custom.updated', { name: data.name }));
                 return response.data;
             } else {
-                error.value = response.error || 'Failed to update player';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.player.updateFailed');
+                error.value = message;
+                toast.error(message);
                 return null;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to update player');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.player.updateFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error updating player:', err);
@@ -109,15 +114,16 @@ export function useCustomPlayers() {
             const response = await customPlayerApi.delete(playerUUID);
             if (response.success) {
                 await fetchCustomPlayers();
-                toast.success(`Deleted ${playerName}`);
+                toast.success(t('teamBuilder.custom.deleted', { name: playerName }));
                 return true;
             } else {
-                error.value = response.error || 'Failed to delete player';
-                toast.error(error.value ?? 'An error occurred');
+                const message = response.error || t('teamBuilder.custom.player.deleteFailed');
+                error.value = message;
+                toast.error(message);
                 return false;
             }
         } catch (err: any) {
-            const message = getApiErrorMessage(err, 'Failed to delete player');
+            const message = getApiErrorMessage(err, t('teamBuilder.custom.player.deleteFailed'));
             error.value = message;
             toast.error(message);
             console.error('Error deleting player:', err);

@@ -4,6 +4,10 @@ import { nextTick } from "vue";
 import CreateCustomArenaModal from "@/components/TeamBuilder/CreateCustomArenaModal.vue";
 import type { CourtDesign, CustomArena, CustomArenaPayload } from "@/models/api";
 import type { ArenaImageChanges } from "@/composables/useCustomArenas";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 let finishResize: (blob: Blob) => void = () => {};
 vi.mock("@/utils/arenaImage", () => ({

@@ -7,7 +7,7 @@ import { validateAvatarFile } from '@/utils/avatarImage';
  * URL, and handed back as a change. `change` is a new Blob to upload, null
  * to remove the saved image, or undefined to leave it as it is.
  */
-export function useImageChoice(prepare: (file: File) => Promise<Blob>, fallbackError: string) {
+export function useImageChoice(prepare: (file: File) => Promise<Blob>, fallbackError: () => string) {
     const change = ref<Blob | null | undefined>(undefined);
     const previewUrl = ref<string | null>(null);
     const error = ref<string | null>(null);
@@ -42,7 +42,7 @@ export function useImageChoice(prepare: (file: File) => Promise<Blob>, fallbackE
             setPreviewUrl(URL.createObjectURL(prepared));
         } catch (err) {
             if (current !== generation) return;
-            error.value = err instanceof Error ? err.message : fallbackError;
+            error.value = err instanceof Error ? err.message : fallbackError();
         } finally {
             if (current === generation) preparing.value = false;
         }

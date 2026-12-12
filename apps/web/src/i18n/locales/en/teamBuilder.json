@@ -352,6 +352,628 @@
                 "cleared": "Removed {name} as GM",
                 "changed": "Changed GM to {name}"
             }
+        },
+        "drawer": {
+            "sortBy": "Sort by...",
+            "ascending": "Ascending",
+            "descending": "Descending",
+            "filters": "Filters",
+            "emptyHint": "Try adjusting your search or filters",
+            "custom": "Custom",
+            "edit": "Edit {name}",
+            "delete": "Delete {name}",
+            "sort": {
+                "alphabetic": "Alphabetic",
+                "winPct": "Win Percentage",
+                "playoffWinPct": "Playoff Win Percentage",
+                "championships": "Championships",
+                "yearsCoached": "Years Coached",
+                "yearStarted": "Year Started Coaching",
+                "capacity": "Capacity"
+            },
+            "filter": {
+                "west": "Western Conference",
+                "east": "Eastern Conference"
+            }
+        },
+        "coach": {
+            "title": "Coach",
+            "add": "Add coach",
+            "drawerTitle": "Add Coach",
+            "createCustom": "Create Custom Coach",
+            "search": "Search for a coach",
+            "random": "Select random coach",
+            "hallOfFame": "Hall of Fame",
+            "legend": "Hall of Fame Coach",
+            "none": "No coaches found",
+            "filter": {
+                "currentSeason": "Current Season Only",
+                "hallOfFamer": "Hall of Famer"
+            },
+            "overallRating": "Overall Rating:",
+            "specialtyLabel": "Specialty:",
+            "regularSeason": "Regular Season:",
+            "playoffs": "Playoffs:",
+            "championships": "{count} Championship | {count} Championships",
+            "confTitles": "{count} Conf. Title | {count} Conf. Titles",
+            "honours": "{championships}, {confTitles}",
+            "specialty": {
+                "offensive": "Offensive",
+                "defensive": "Defensive",
+                "balanced": "Balanced"
+            },
+            "deleteDialog": {
+                "title": "Delete Custom Coach?",
+                "body": "Are you sure you want to delete {name}? This action cannot be undone."
+            }
+        },
+        "gm": {
+            "title": "General Manager",
+            "add": "Add GM",
+            "drawerTitle": "Add GM",
+            "createCustom": "Create Custom GM",
+            "search": "Search for a GM",
+            "random": "Select random GM",
+            "none": "No GMs found",
+            "deleteDialog": {
+                "title": "Delete Custom GM?",
+                "body": "Are you sure you want to delete {name}? This action cannot be undone."
+            }
+        },
+        "arena": {
+            "title": "Arena",
+            "add": "Add arena",
+            "drawerTitle": "Add Arena",
+            "create": "Create arena",
+            "search": "Search for an arena",
+            "random": "Select random arena",
+            "none": "No arenas found",
+            "yours": "Your arenas",
+            "nba": "NBA arenas",
+            "custom": "Custom",
+            "capacity": "Capacity: {capacity}",
+            "opened": "Opened {year}",
+            "editButton": "Edit arena",
+            "editNamed": "Edit {name}",
+            "deleteNamed": "Delete {name}",
+            "removeFromTeam": "Remove arena from team",
+            "courtLabel": "{arena} court",
+            "signInToCreate": "Sign in to create your own arenas",
+            "deleteDialog": {
+                "title": "Delete arena?",
+                "body": "{name} and its images will be deleted. Teams that use it keep its name and details. This can't be undone."
+            }
+        },
+        "custom": {
+            "created": "Created {name}",
+            "updated": "Updated {name}",
+            "deleted": "Deleted {name}",
+            "player": {
+                "loadFailed": "Failed to load custom players",
+                "createFailed": "Failed to create player",
+                "updateFailed": "Failed to update player",
+                "deleteFailed": "Failed to delete player"
+            },
+            "coach": {
+                "loadFailed": "Failed to load custom coaches",
+                "createFailed": "Failed to create coach",
+                "updateFailed": "Failed to update coach",
+                "deleteFailed": "Failed to delete coach"
+            },
+            "gm": {
+                "loadFailed": "Failed to load custom GMs",
+                "createFailed": "Failed to create GM",
+                "updateFailed": "Failed to update GM",
+                "deleteFailed": "Failed to delete GM"
+            },
+            "arena": {
+                "loadFailed": "Failed to load your arenas",
+                "saveFailed": "Failed to save the arena",
+                "deleteFailed": "Failed to delete the arena",
+                "tryAgain": "please try again",
+                "imageFailed": {
+                    "photo": "The arena was saved, but its photo wasn't: {reason}",
+                    "logo": "The arena was saved, but its centre logo wasn't: {reason}",
+                    "drawing": "The arena was saved, but its drawing wasn't: {reason}"
+                }
+            }
+        },
+        "creator": {
+            "defaultDescription": "Changes show in the preview as you make them.",
+            "saving": "Saving…",
+            "tabs": {
+                "profile": "Profile",
+                "body": "Body",
+                "face": "Face",
+                "hair": "Hair",
+                "gear": "Gear",
+                "outfit": "Outfit",
+                "pose": "Pose"
+            },
+            "name": "Name",
+            "characters": "{count}/{max} characters",
+            "overallRating": "Overall rating",
+            "ratingRange": "0 (Poor) – 99 (Elite)",
+            "player": {
+                "create": "Create player",
+                "edit": "Edit player",
+                "save": "Save player",
+                "namePlaceholder": "Nova Reyes",
+                "position": "Position",
+                "selectPosition": "Select position...",
+                "unnamed": "your player"
+            },
+            "positions": {
+                "PG": "PG - Point Guard",
+                "SG": "SG - Shooting Guard",
+                "SF": "SF - Small Forward",
+                "PF": "PF - Power Forward",
+                "C": "C - Center"
+            },
+            "jersey": {
+                "label": "Jersey number",
+                "invalid": "0-99, or 00",
+                "hint": "Worn when the team gives this player no number."
+            },
+            "coach": {
+                "create": "Create coach",
+                "edit": "Edit coach",
+                "save": "Save coach",
+                "namePlaceholder": "Coach Vega",
+                "unnamed": "your coach"
+            },
+            "gm": {
+                "create": "Create GM",
+                "edit": "Edit GM",
+                "save": "Save GM",
+                "namePlaceholder": "Exec Ortiz",
+                "unnamed": "your GM"
+            },
+            "specialty": {
+                "label": "Coaching specialty",
+                "select": "Select specialty...",
+                "offensive": "Offensive Minded",
+                "defensive": "Defensive Minded",
+                "balanced": "Balanced"
+            },
+            "teams": {
+                "label": "Teams (optional)",
+                "remove": "Remove {team}",
+                "none": "No teams selected",
+                "add": "Add a team",
+                "addPlaceholder": "Add a team...",
+                "count": "Teams this GM has managed ({count}/30 selected)"
+            },
+            "body": {
+                "archetype": "Archetype",
+                "custom": "Custom",
+                "manual": "Manual",
+                "frame": "Frame",
+                "height": "Height",
+                "feet": "Feet",
+                "inches": "Inches",
+                "weight": "Weight (lbs)",
+                "profileHint": "From the player's profile: 4′0″–8′11″, 100–400 lbs.",
+                "girth": "Girth",
+                "lean": "Lean",
+                "heavy": "Heavy",
+                "shoulders": "Shoulders",
+                "narrow": "Narrow",
+                "broad": "Broad",
+                "wingspan": "Wingspan",
+                "short": "Short",
+                "long": "Long",
+                "standard": "Standard",
+                "skin": "Skin",
+                "ageLook": "Age look",
+                "ageHint": "Greys the hair; Veteran adds a little girth."
+            },
+            "presets": {
+                "guard": "Guard",
+                "wing": "Wing",
+                "big": "Big"
+            },
+            "frames": {
+                "m": "Athletic M",
+                "f": "Athletic F"
+            },
+            "ages": {
+                "young": "Young",
+                "prime": "Prime",
+                "veteran": "Veteran"
+            },
+            "face": {
+                "facialHair": "Facial hair",
+                "noneFits": "No facial hair fits this frame yet.",
+                "colour": "Facial hair colour",
+                "eyebrows": "Eyebrows follow the hair colour."
+            },
+            "hair": {
+                "style": "Style",
+                "fitHint": "The styles that fit this frame's head.",
+                "colour": "Hair colour",
+                "ageGreys": "Age look greys this colour in 3D."
+            },
+            "hairStyles": {
+                "none": "None",
+                "buzzed": "Buzzed",
+                "parted": "Parted",
+                "long": "Long",
+                "buns": "Buns"
+            },
+            "facialHairStyles": {
+                "none": "None",
+                "beard": "Beard"
+            },
+            "poseLabel": "Pose",
+            "poses": {
+                "relaxed": "Relaxed",
+                "handsOnHips": "Hands on hips",
+                "armsCrossed": "Arms crossed",
+                "celebrate": "Celebrate"
+            },
+            "outfit": {
+                "label": "Outfit",
+                "primary": "Primary colour",
+                "secondary": "Secondary colour",
+                "hint": "The tie, collar and stripes."
+            },
+            "outfits": {
+                "suit": "Suit",
+                "polo": "Polo",
+                "tracksuit": "Tracksuit"
+            },
+            "accessories": {
+                "label": "Accessories",
+                "eyewearHint": "Goggles and glasses don't go together."
+            },
+            "accessoryNames": {
+                "headband": "Headband",
+                "armSleeve": "Arm sleeve",
+                "goggles": "Goggles",
+                "glasses": "Glasses"
+            },
+            "accessoryColours": {
+                "headband": "Headband colour",
+                "armSleeve": "Arm sleeve colour",
+                "goggles": "Goggles colour",
+                "glasses": "Glasses colour"
+            },
+            "describe": {
+                "player": "3D preview of {name}: {frame}, {hair}, {facial}, {pose}",
+                "playerWearing": "3D preview of {name}: {frame}, {hair}, {facial}, {pose}, wearing {gear}",
+                "staff": "{look}, {age} {outfit}",
+                "frame": {
+                    "m": "athletic male frame",
+                    "f": "athletic female frame"
+                },
+                "hair": {
+                    "none": "no hair",
+                    "buzzed": "buzzed hair",
+                    "parted": "parted hair",
+                    "long": "long hair",
+                    "buns": "buns hair"
+                },
+                "facial": {
+                    "none": "no facial hair",
+                    "beard": "beard"
+                },
+                "pose": {
+                    "relaxed": "relaxed",
+                    "handsOnHips": "hands on hips",
+                    "armsCrossed": "arms crossed",
+                    "celebrate": "celebrate"
+                },
+                "gear": {
+                    "headband": "a headband",
+                    "armSleeve": "an arm sleeve",
+                    "goggles": "goggles",
+                    "glasses": "glasses"
+                },
+                "age": {
+                    "young": "young",
+                    "prime": "prime",
+                    "veteran": "veteran"
+                },
+                "outfit": {
+                    "suit": "suit",
+                    "polo": "polo",
+                    "tracksuit": "tracksuit"
+                }
+            }
+        },
+        "preview3d": {
+            "dragToOrbit": "Drag to orbit",
+            "rotateLeft": "Rotate left",
+            "rotateRight": "Rotate right",
+            "resetView": "Reset view",
+            "stale": "The preview couldn't show this look. Your changes still save.",
+            "paused": "3D view paused"
+        },
+        "colourField": {
+            "custom": "Custom {label}",
+            "hex": "{label} hex",
+            "invalid": "Use #rrggbb",
+            "customColor": "Custom color"
+        },
+        "colours": {
+            "white": "White",
+            "black": "Black",
+            "red": "Red",
+            "royal": "Royal",
+            "royalBlue": "Royal blue",
+            "navy": "Navy",
+            "blue": "Blue",
+            "skyBlue": "Sky blue",
+            "cyan": "Cyan",
+            "teal": "Teal",
+            "green": "Green",
+            "purple": "Purple",
+            "gold": "Gold",
+            "amber": "Amber",
+            "burntOrange": "Burnt orange",
+            "teamOrange": "Team orange",
+            "crimson": "Crimson",
+            "slate": "Slate",
+            "charcoal": "Charcoal",
+            "grey": "Grey",
+            "warm": "Warm",
+            "cool": "Cool",
+            "darkBrown": "Dark brown",
+            "brown": "Brown",
+            "auburn": "Auburn",
+            "blonde": "Blonde",
+            "platinum": "Platinum",
+            "skinTone": "Skin tone {n}"
+        },
+        "arenaEditor": {
+            "create": "Create arena",
+            "edit": "Edit arena",
+            "save": "Save arena",
+            "description": "Your arena shows up in the Arena drawer next to the NBA ones.",
+            "tabs": {
+                "details": "Details",
+                "court": "Court",
+                "drawing": "Drawing",
+                "seats": "Seats",
+                "scoreboard": "Scoreboard",
+                "banners": "Banners",
+                "lighting": "Lighting"
+            },
+            "preview": {
+                "seats": "Preview of the arena's seating bowl",
+                "scoreboard": "Preview of the arena's scoreboard and ribbon",
+                "banners": "Preview of the arena's rafters banners",
+                "lighting": "Preview of the arena's lighting"
+            },
+            "name": "Name",
+            "namePlaceholder": "Harbor Pavilion",
+            "city": "City",
+            "cityPlaceholder": "Seattle, Washington",
+            "capacity": "Capacity",
+            "capacityHint": "Optional. 1 – {max}",
+            "capacityInvalid": "Enter a whole number from 1 to {max}.",
+            "opened": "Opened",
+            "openedHint": "Optional. 1850 – 2100, future years allowed",
+            "openedInvalid": "Enter a year from 1850 to 2100.",
+            "photo": {
+                "label": "Photo",
+                "hint": "Optional. PNG, JPEG or WebP, resized in the browser, 1 MB max.",
+                "alt": "Arena photo",
+                "replace": "Replace photo",
+                "remove": "Remove photo",
+                "preparing": "Preparing photo…",
+                "drop": "Drop an image or choose a file",
+                "where": "Shown in the drawer and on the arena tile.",
+                "unusable": "That photo couldn't be used."
+            },
+            "court": {
+                "remove": "Remove court",
+                "empty": "This arena has no court yet. A court shows behind your starting five, on your public team page and on the share card.",
+                "design": "Design a court"
+            },
+            "drawing": {
+                "label": "Court drawing",
+                "tooLarge": "This drawing is over 1 MB, too detailed to save. Undo a few strokes, or Clear and try a simpler design.",
+                "templateError": "Couldn't load your saved drawing, so changes to it can't be saved right now. Try reopening this dialog.",
+                "narrow": "Drawing on the court needs a wider screen.",
+                "narrowSaved": "Your drawing still shows here, and you can clear it.",
+                "clear": "Clear drawing",
+                "needsCourt": "Design a court first, then draw on it here. The drawing sits on top of the court, so you can change the court later and keep it.",
+                "goToCourt": "Go to Court"
+            },
+            "seats": {
+                "remove": "Remove seat design",
+                "empty": "This arena uses the standard seats. Pick colours and a pattern to make the bowl yours.",
+                "design": "Design the seats"
+            },
+            "colourNote": "Arena colours look the same in light and dark mode."
+        },
+        "courtDesign": {
+            "preview": "Court preview",
+            "floor": "Floor",
+            "paint": "Paint (keys and centre circle)",
+            "noPaint": "No paint",
+            "apron": "Apron",
+            "matchPaint": "Match paint",
+            "stained": "Stained wood",
+            "custom": "Custom",
+            "lines": "Lines",
+            "centreLogo": "Centre logo",
+            "logoNone": "None",
+            "logoTeam": "Team logo",
+            "logoUpload": "Upload",
+            "teamLogoHint": "Team logo uses whichever team plays here.",
+            "logoAlt": "Centre logo",
+            "preparingLogo": "Preparing logo…",
+            "replaceLogo": "Replace logo",
+            "chooseImage": "Choose image",
+            "removeLogo": "Remove logo",
+            "logoFormat": "PNG, JPEG or WebP. Resized to 512 pixels and kept as PNG.",
+            "logoMissing": "Choose an image, or pick None or Team logo.",
+            "logoUnusable": "That logo couldn't be used.",
+            "baseline": "Baseline text",
+            "baselineHint": "{count}/{max}. Colour picked for contrast with the apron.",
+            "sideline": "Sideline text",
+            "sidelinePlaceholder": "Seattle",
+            "woods": {
+                "maple": "Maple",
+                "honey": "Honey",
+                "walnut": "Walnut",
+                "ash": "Ash",
+                "ebony": "Ebony"
+            }
+        },
+        "seatDesign": {
+            "pattern": "Pattern",
+            "patterns": {
+                "solid": "Solid",
+                "sections": "Sections",
+                "rows": "Rows",
+                "gradient": "Gradient"
+            },
+            "secondaryHints": {
+                "solid": "Not used by Solid.",
+                "sections": "Every other section.",
+                "rows": "Every other pair of rows.",
+                "gradient": "The top rows; the primary is at the bottom."
+            },
+            "primary": "Primary colour",
+            "secondary": "Secondary colour",
+            "upperDeck": "Upper deck",
+            "upperDeckHint": "A second tier above the lower bowl. {depth}",
+            "depthDefault": "The bowl's depth follows the capacity on Details (none set, so it's sized for {seats} seats).",
+            "depth": "The bowl's depth follows the capacity on Details: {seats} seats."
+        },
+        "scoreboardDesign": {
+            "scoreboard": "Scoreboard",
+            "text": "Scoreboard text",
+            "textHint": "Up to {max} characters, on all four screens.",
+            "accent": "Accent colour",
+            "ribbon": "LED ribbon",
+            "ribbonText": "Ribbon text",
+            "ribbonHint": "Up to {max} characters. It scrolls around the bowl, except on touch screens or when Reduced motion is on.",
+            "ribbonColour": "Ribbon colour",
+            "welcome": "Welcome",
+            "welcomeTo": "Welcome to {name}"
+        },
+        "bannerDesign": {
+            "empty": "No banners yet. Hang championship or retired-number banners in the rafters.",
+            "name": "Banner {n}",
+            "kind": "Kind",
+            "kinds": {
+                "title": "Championship",
+                "number": "Retired number"
+            },
+            "title": "Title",
+            "titleHint": "Up to {max} characters. A year or a number reads best from far away.",
+            "subtitle": "Subtitle",
+            "subtitleHint": "Up to {max} characters.",
+            "colour": "Banner colour",
+            "moveUp": "Move banner {n} up",
+            "moveDown": "Move banner {n} down",
+            "remove": "Remove banner {n}",
+            "up": "Up",
+            "down": "Down",
+            "removeShort": "Remove",
+            "add": "Add banner",
+            "count": "{count} of {max}",
+            "defaultTitle": "Champions"
+        },
+        "lightingDesign": {
+            "preset": "Preset",
+            "presets": {
+                "broadcast": "Broadcast",
+                "theater": "Theater"
+            },
+            "hints": {
+                "broadcast": "Bright and even, like a TV game.",
+                "theater": "A dark bowl with the floor in a spotlight."
+            },
+            "tint": "Tint",
+            "tintHint": "Colours the arena's house lights. The court stays lit in white, and the scoreboard, ribbon and banners keep their own colours."
+        },
+        "drawing": {
+            "label": "Drawing canvas",
+            "tooLarge": "This drawing is too detailed to save - try Clear and a simpler design.",
+            "templateError": "Couldn't load the saved drawing, so changes can't be saved right now - try reopening this dialog.",
+            "strokeColour": "Stroke color",
+            "widths": {
+                "thin": "Thin",
+                "medium": "Medium",
+                "thick": "Thick"
+            },
+            "undo": "Undo",
+            "clear": "Clear",
+            "editingSaved": "Editing your saved drawing - Undo only covers strokes made in this session.",
+            "startOver": "Start over"
+        },
+        "customize": {
+            "title": "Team Customization",
+            "description": "Team Description",
+            "descriptionPlaceholder": "Enter team description...",
+            "historical": "Base on a Historical Team",
+            "historicalHint": "Picking a team fills in City and Country below — feel free to edit them afterward.",
+            "historicalSelect": "Select historical team...",
+            "historicalSearch": "Search team names...",
+            "historicalNone": "No team found.",
+            "city": "City",
+            "cityPlaceholder": "Enter city...",
+            "country": "Country",
+            "countryPlaceholder": "Enter country...",
+            "logo": "Team Logo",
+            "existingLogo": "Or select an existing team's logo:",
+            "current": "Current",
+            "allTime": "All-time",
+            "jersey": "Team Jersey",
+            "jerseyAlt": "Selected team jersey",
+            "pickJersey": "Pick a jersey",
+            "drawJersey": "Draw your own",
+            "jerseyDrawing": "Jersey drawing",
+            "jerseyTemplateError": "Couldn't load the jersey background, so drawing can't be saved right now - try reopening this dialog.",
+            "uniform": "Uniform Colours",
+            "shownIn3d": "Shown in the 3D view and on the 3D share card.",
+            "numbers": "Jersey Numbers",
+            "noPlayers": "Add players to give them numbers.",
+            "numberHint": "0 to 99, or 00. Leave blank for none.",
+            "uniformFields": {
+                "primary": "Primary",
+                "secondary": "Secondary",
+                "trim": "Trim",
+                "primaryColour": "Primary colour",
+                "secondaryColour": "Secondary colour",
+                "trimColour": "Trim colour",
+                "useJersey": "Use jersey colours"
+            }
+        },
+        "pickers": {
+            "searchPlaceholder": "Search team or franchise...",
+            "league": "League",
+            "decade": "Decade",
+            "allLeagues": "All leagues",
+            "allDecades": "All decades",
+            "decadeName": "{decade}s",
+            "expand": "Expand",
+            "logo": {
+                "title": "All-time team logos",
+                "collapse": "Collapse logo browser",
+                "expand": "Expand logo browser",
+                "count": "{count} logo | {count} logos",
+                "countOf": "{count} logo of {total} | {count} logos of {total}",
+                "none": "No logos match that search.",
+                "alt": "{team} logo"
+            },
+            "jersey": {
+                "title": "All-time team jerseys",
+                "collapse": "Collapse jersey browser",
+                "expand": "Expand jersey browser",
+                "count": "{count} jersey | {count} jerseys",
+                "countOf": "{count} jersey of {total} | {count} jerseys of {total}",
+                "none": "No jerseys match that search.",
+                "alternate": "Alternate",
+                "attribution": "Jersey artwork from the {source}.",
+                "source": "Basketball Jersey Database"
+            }
         }
     }
 }

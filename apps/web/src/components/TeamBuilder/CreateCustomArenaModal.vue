@@ -81,8 +81,8 @@ const previewLabel = computed(() => PREVIEW_LABELS[tab.value] ?? PREVIEW_LABELS.
 // Kept here, not in the Court tab, which unmounts while Details shows.
 const apronMode = ref<ApronMode>('match');
 const linesMode = ref<LinesMode>('custom');
-const photo = useImageChoice(resizeArenaPhoto, "That photo couldn't be used.");
-const logo = useImageChoice(resizeCourtLogo, "That logo couldn't be used.");
+const photo = useImageChoice(resizeArenaPhoto, () => "That photo couldn't be used.");
+const logo = useImageChoice(resizeCourtLogo, () => "That logo couldn't be used.");
 
 // The drawing lives here too, strokes and Undo included, so a tab switch
 // doesn't lose it. The saved drawing is flattened under the new strokes;

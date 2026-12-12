@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { i18n } from '@/i18n';
+import { i18n, loadLocale } from '@/i18n';
 import { arenaDetails, backfillArena, formatCapacity, parseCapacity } from '@/utils/arenaDetails';
 
 describe('parseCapacity', () => {
@@ -22,6 +22,13 @@ describe('arenaDetails', () => {
         ).toBe('Seattle, Washington · 18,600 · opened 2026');
         expect(arenaDetails({ location: 'Dallas, Texas', capacity: '19,200', openedYear: 2001 })).toBe(
             'Dallas, Texas · 19,200 · opened 2001',
+        );
+    });
+
+    it('writes the details in the app language', async () => {
+        await loadLocale('es');
+        expect(arenaDetails({ location: 'Monterrey', capacity: 18600, openedYear: 2026 })).toBe(
+            'Monterrey · 18.600 · inaugurada en 2026',
         );
     });
 

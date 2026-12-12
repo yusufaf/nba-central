@@ -3,6 +3,10 @@ import { mount, flushPromises } from "@vue/test-utils";
 import { nextTick, ref } from "vue";
 import ArenaSection from "@/components/TeamBuilder/ArenaSection.vue";
 import type { CustomArena } from "@/models/api";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 const harbor: CustomArena = {
     arenaUUID: "a1",
