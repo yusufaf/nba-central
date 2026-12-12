@@ -234,11 +234,6 @@
       "count": 15
     }
   },
-  "src/components/TeamBuilder/CoachSection.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 23
-    }
-  },
   "src/components/TeamBuilder/CourtDesignFields.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 26
@@ -247,11 +242,6 @@
   "src/components/TeamBuilder/CreateCustomArenaModal.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 48
-    }
-  },
-  "src/components/TeamBuilder/GMSection.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 12
     }
   },
   "src/components/TeamBuilder/HistoricalJerseyPicker.vue": {
@@ -309,74 +299,9 @@
       "count": 1
     }
   },
-  "src/components/TeamBuilder/creator/BuildSlider.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/TeamBuilder/creator/ColourField.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorAccessories.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorBodyTab.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 13
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorFaceTab.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorHairTab.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorOutfitTab.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorPoseTab.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorSheet.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
-  "src/components/TeamBuilder/creator/CreatorStaffBodyTab.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 10
-    }
-  },
-  "src/components/TeamBuilder/creator/CustomPlayerCreator.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 10
-    }
-  },
-  "src/components/TeamBuilder/creator/CustomStaffCreator.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 12
-    }
-  },
   "src/components/drawing/DrawingCanvas.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 4
-    }
-  },
-  "src/components/scene3d/PersonPreview3D.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 6
     }
   },
   "src/components/scene3d/Scene3DLoading.vue": {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ColorPicker } from '@/components/ui/color-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,6 +11,7 @@ import { normaliseHex } from '@/utils/court';
 const props = withDefaults(defineProps<{ label: string; swatches: Swatch[]; disabled?: boolean }>(), { disabled: false });
 const model = defineModel<string>({ required: true });
 
+const { t, locale } = useI18n();
 const id = useId();
 const swatchRow = ref<HTMLElement | null>(null);
 
@@ -80,7 +82,7 @@ const commit = () => {
                     class="creator-swatch"
                     :class="{ selected: i === selectedIndex }"
                     :style="{ backgroundColor: swatch.value }"
-                    :aria-label="swatch.label"
+                    :aria-label="t(swatch.labelKey, swatch.params ?? {})"
                     :aria-checked="i === selectedIndex"
                     :tabindex="i === focusIndex ? 0 : -1"
                     :disabled="disabled"
@@ -91,7 +93,7 @@ const commit = () => {
             <ColorPicker
                 :model-value="model"
                 :selected="isCustom"
-                :label="`Custom ${label.toLowerCase()}`"
+                :label="t('teamBuilder.colourField.custom', { label: label.toLocaleLowerCase(locale) })"
                 :disabled="disabled"
                 @update:model-value="fromPicker"
             />
@@ -103,7 +105,7 @@ const commit = () => {
             spellcheck="false"
             autocomplete="off"
             class="h-9 w-32 font-mono"
-            :aria-label="`${label} hex`"
+            :aria-label="t('teamBuilder.colourField.hex', { label })"
             :aria-invalid="invalid ? 'true' : undefined"
             :aria-describedby="invalid ? `${id}-error` : undefined"
             :disabled="disabled"
@@ -111,7 +113,7 @@ const commit = () => {
             @blur="commit"
             @keydown.enter.prevent="commit"
         />
-        <p v-if="invalid" :id="`${id}-error`" class="text-xs text-destructive-strong">Use #rrggbb</p>
+        <p v-if="invalid" :id="`${id}-error`" class="text-xs text-destructive-strong">{{ t('teamBuilder.colourField.invalid') }}</p>
     </div>
 </template>
 

@@ -51,6 +51,11 @@ vi.mock('@/lib/analytics', () => ({ track: mocks.track }));
 import PersonPreview3D from '@/components/scene3d/PersonPreview3D.vue';
 import Scene3DUnavailable from '@/components/scene3d/Scene3DUnavailable.vue';
 import { RESTORE_TIMEOUT_MS } from '@/components/scene3d/contextWatch';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const PERSON: PersonInput = {
     id: 'preview',
@@ -101,6 +106,12 @@ describe('PersonPreview3D', () => {
         mocks.previews[0].onRender?.();
         await flushPromises();
         expect(host.attributes('data-render-count')).toBe('3');
+    });
+
+    it('names its buttons in the app language', async () => {
+        await loadLocale('es');
+        const w = mountPreview();
+        expect(w.find('button[aria-label="Girar a la izquierda"]').exists()).toBe(true);
     });
 
     it('rotates and resets from its buttons', async () => {

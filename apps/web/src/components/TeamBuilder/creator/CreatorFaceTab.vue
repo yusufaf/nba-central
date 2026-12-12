@@ -5,6 +5,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { FACIAL_HAIR_STYLES, type FacialHairId, type PersonAppearance, type StaffAppearance } from '@/constants/appearance';
 import { FACIAL_HAIR_LABELS, HAIR_SWATCHES, facialHairFits } from '@/utils/appearanceOptions';
 import ColourField from './ColourField.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false });
 const look = defineModel<Look>('look', { required: true });
@@ -27,7 +30,7 @@ const setColour = (color: string) => {
 <template>
     <div class="grid gap-5">
         <div class="grid gap-2">
-            <Label id="creator-facial-label">Facial hair</Label>
+            <Label id="creator-facial-label">{{ t('teamBuilder.creator.face.facialHair') }}</Label>
             <ToggleGroup
                 type="single"
                 variant="outline"
@@ -38,19 +41,19 @@ const setColour = (color: string) => {
                 @update:model-value="chooseFacialHair"
             >
                 <ToggleGroupItem v-for="style in facialStyles" :key="style" :value="style">
-                    {{ FACIAL_HAIR_LABELS[style] }}
+                    {{ t(FACIAL_HAIR_LABELS[style]) }}
                 </ToggleGroupItem>
             </ToggleGroup>
-            <p v-if="facialStyles.length === 1" class="text-xs text-muted-foreground">No facial hair fits this frame yet.</p>
+            <p v-if="facialStyles.length === 1" class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.face.noneFits') }}</p>
         </div>
         <ColourField
             v-if="look.facialHair.style !== 'none'"
             :model-value="look.facialHair.color"
-            label="Facial hair colour"
+            :label="t('teamBuilder.creator.face.colour')"
             :swatches="HAIR_SWATCHES"
             :disabled="props.disabled"
             @update:model-value="setColour"
         />
-        <p class="text-xs text-muted-foreground">Eyebrows follow the hair colour.</p>
+        <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.face.eyebrows') }}</p>
     </div>
 </template>

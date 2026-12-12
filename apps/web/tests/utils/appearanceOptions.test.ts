@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { ACCESSORIES, APPEARANCE_FRAMES, FACIAL_HAIR_STYLES, HAIR_STYLES, type PersonAppearance } from '@/constants/appearance';
+import {
+    ACCESSORIES,
+    AGE_LOOKS,
+    APPEARANCE_FRAMES,
+    FACIAL_HAIR_STYLES,
+    HAIR_STYLES,
+    OUTFIT_STYLES,
+    POSES,
+    type PersonAppearance,
+} from '@/constants/appearance';
+import { loadLocale } from '@/i18n';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import { DEFAULT_APPEARANCE, DEFAULT_STAFF_APPEARANCE } from '@/utils/appearance';
 import {
     ACCESSORY_DEFAULT_COLOURS,
@@ -22,6 +33,9 @@ import {
     shownAccessories,
     wearAccessories,
 } from '@/utils/appearanceOptions';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const look = (change: Partial<PersonAppearance> = {}): PersonAppearance => ({ ...structuredClone(DEFAULT_APPEARANCE), ...change });
 
@@ -107,8 +121,37 @@ describe('appearanceLabel', () => {
         const label = (ids: (typeof ACCESSORIES)[number][]) =>
             appearanceLabel('Nova', { ...nova, accessories: ids.map((id) => ({ id, color: '#1c1c1c' })) });
         expect(label(['headband'])).toBe('3D preview of Nova: athletic female frame, long hair, no facial hair, hands on hips, wearing a headband');
-        expect(label(['headband', 'armSleeve', 'glasses'])).toMatch(/, wearing a headband, an arm sleeve and glasses$/);
+        expect(label(['headband', 'armSleeve', 'glasses'])).toMatch(/, wearing a headband, an arm sleeve, and glasses$/);
         expect(label(['goggles', 'glasses'])).toMatch(/, wearing goggles$/);
+    });
+
+    it('has a phrase for every frame, hair style, facial hair, pose, age and outfit', () => {
+        for (const frame of APPEARANCE_FRAMES)
+            for (const hair of HAIR_STYLES)
+                for (const facial of FACIAL_HAIR_STYLES)
+                    for (const pose of POSES) {
+                        const base = look({ frame, hair: { style: hair, color: '#000000' }, facialHair: { style: facial, color: '#000000' }, pose });
+                        expect(appearanceLabel('Nova', base)).toMatch(/^3D preview of Nova: /);
+                        for (const ageLook of AGE_LOOKS)
+                            for (const style of OUTFIT_STYLES) {
+                                const staff = { ...structuredClone(DEFAULT_STAFF_APPEARANCE), ...base, ageLook, outfit: { style, primary: '#000000', secondary: '#ffffff' } };
+                                expect(staffAppearanceLabel('Vega', staff)).toMatch(/^3D preview of Vega: /);
+                            }
+                    }
+    });
+
+    it('describes the look in the app language', async () => {
+        await loadLocale('es');
+        const nova = look({ frame: 'f', hair: { style: 'long', color: '#000000' }, pose: 'handsOnHips' });
+        expect(appearanceLabel('Nova', nova)).toBe(
+            'Vista previa 3D de Nova: complexión atlética femenina, pelo largo, sin vello facial, manos en la cintura',
+        );
+        const staff = staffAppearanceLabel('Coach Vega', {
+            ...structuredClone(DEFAULT_STAFF_APPEARANCE),
+            ageLook: 'veteran',
+            outfit: { style: 'tracksuit', primary: '#000000', secondary: '#ffffff' },
+        });
+        expect(staff).toMatch(/, conjunto deportivo veterano$/);
     });
 });
 

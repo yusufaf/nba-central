@@ -28,6 +28,10 @@ vi.mock('@/utils/arenaImage', () => ({
 }));
 
 import CreateCustomArenaModal from '@/components/TeamBuilder/CreateCustomArenaModal.vue';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const VENUE: VenueDesign = {
     version: 1,

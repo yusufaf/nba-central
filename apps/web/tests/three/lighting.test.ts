@@ -120,7 +120,7 @@ describe('poolCookie', () => {
 describe('the lighting invariants', () => {
     const white = luminance(irradiance(lightingRig(broadcast('#ffffff')), [0, 0, 0], UP));
 
-    it.for(LIGHT_SWATCHES.map((swatch) => [swatch.label, swatch.value]))('hold for a %s tint', ([, tint]) => {
+    it.for(LIGHT_SWATCHES.map((swatch) => [swatch.labelKey, swatch.value]))('hold for a %s tint', ([, tint]) => {
         const lit = lightingRig(broadcast(tint));
         const dark = lightingRig(theater(tint));
         const centre = irradiance(dark, [0, 0, 0], UP);

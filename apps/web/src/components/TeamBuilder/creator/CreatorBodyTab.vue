@@ -15,6 +15,9 @@ import {
 } from '@/utils/appearanceOptions';
 import BuildSlider from './BuildSlider.vue';
 import ColourField from './ColourField.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The Body tab: archetype presets, frame, the profile's height and weight,
 // the build sliders and skin.
@@ -53,7 +56,7 @@ const presetSize = (p: BodyProfile) => `${p.heightFeet}′${p.heightInches}″ �
 <template>
     <div class="grid gap-6">
         <div class="grid gap-2">
-            <Label id="creator-preset-label">Archetype</Label>
+            <Label id="creator-preset-label">{{ t('teamBuilder.creator.body.archetype') }}</Label>
             <ToggleGroup
                 type="single"
                 variant="outline"
@@ -64,20 +67,20 @@ const presetSize = (p: BodyProfile) => `${p.heightFeet}′${p.heightInches}″ �
                 @update:model-value="choosePreset"
             >
                 <ToggleGroupItem v-for="p in presets" :key="p.id" :value="p.id" class="h-auto flex-col gap-0.5 py-2">
-                    <span class="font-semibold">{{ p.label }}</span>
+                    <span class="font-semibold">{{ t(p.labelKey) }}</span>
                     <span class="text-xs tabular-nums">{{ presetSize(p) }}</span>
                 </ToggleGroupItem>
                 <!-- Display only: selected whenever nothing else matches. The sub-lines
                      inherit the item colour: muted grey fails contrast on the selected orange. -->
                 <ToggleGroupItem value="custom" class="h-auto flex-col gap-0.5 py-2">
-                    <span class="font-semibold">Custom</span>
-                    <span class="text-xs">Manual</span>
+                    <span class="font-semibold">{{ t('teamBuilder.creator.body.custom') }}</span>
+                    <span class="text-xs">{{ t('teamBuilder.creator.body.manual') }}</span>
                 </ToggleGroupItem>
             </ToggleGroup>
         </div>
 
         <div class="grid gap-2">
-            <Label id="creator-frame-label">Frame</Label>
+            <Label id="creator-frame-label">{{ t('teamBuilder.creator.body.frame') }}</Label>
             <ToggleGroup
                 type="single"
                 variant="outline"
@@ -88,17 +91,17 @@ const presetSize = (p: BodyProfile) => `${p.heightFeet}′${p.heightInches}″ �
                 @update:model-value="chooseFrame"
             >
                 <ToggleGroupItem v-for="frame in APPEARANCE_FRAMES" :key="frame" :value="frame">
-                    {{ FRAME_LABELS[frame] }}
+                    {{ t(FRAME_LABELS[frame]) }}
                 </ToggleGroupItem>
             </ToggleGroup>
         </div>
 
         <div class="grid gap-4 @min-[26rem]:grid-cols-2">
             <fieldset class="grid gap-2">
-                <legend class="mb-2 text-sm font-medium">Height</legend>
+                <legend class="mb-2 text-sm font-medium">{{ t('teamBuilder.creator.body.height') }}</legend>
                 <div class="grid grid-cols-2 gap-2">
                     <div class="grid gap-1">
-                        <Label for="creator-height-feet" class="text-xs text-muted-foreground">Feet</Label>
+                        <Label for="creator-height-feet" class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.body.feet') }}</Label>
                         <Input
                             id="creator-height-feet"
                             :model-value="Number.isFinite(profile.heightFeet) ? profile.heightFeet : ''"
@@ -112,7 +115,7 @@ const presetSize = (p: BodyProfile) => `${p.heightFeet}′${p.heightInches}″ �
                         />
                     </div>
                     <div class="grid gap-1">
-                        <Label for="creator-height-inches" class="text-xs text-muted-foreground">Inches</Label>
+                        <Label for="creator-height-inches" class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.body.inches') }}</Label>
                         <Input
                             id="creator-height-inches"
                             :model-value="Number.isFinite(profile.heightInches) ? profile.heightInches : ''"
@@ -128,7 +131,7 @@ const presetSize = (p: BodyProfile) => `${p.heightFeet}′${p.heightInches}″ �
                 </div>
             </fieldset>
             <div class="grid content-start gap-2">
-                <Label for="creator-weight" class="mb-2">Weight (lbs)</Label>
+                <Label for="creator-weight" class="mb-2">{{ t('teamBuilder.creator.body.weight') }}</Label>
                 <Input
                     id="creator-weight"
                     :model-value="Number.isFinite(profile.weightPounds) ? profile.weightPounds : ''"
@@ -141,24 +144,24 @@ const presetSize = (p: BodyProfile) => `${p.heightFeet}′${p.heightInches}″ �
                     @update:model-value="(v) => setProfile('weightPounds', v)"
                 />
             </div>
-            <p class="text-xs text-muted-foreground @min-[26rem]:col-span-2">From the player's profile: 4′0″–8′11″, 100–400 lbs.</p>
+            <p class="text-xs text-muted-foreground @min-[26rem]:col-span-2">{{ t('teamBuilder.creator.body.profileHint') }}</p>
         </div>
 
         <div class="grid gap-5">
-            <BuildSlider :model-value="look.build.girth" label="Girth" low="Lean" high="Heavy" :disabled="disabled" @update:model-value="(v) => setBuild('girth', v)" />
+            <BuildSlider :model-value="look.build.girth" :label="t('teamBuilder.creator.body.girth')" :low="t('teamBuilder.creator.body.lean')" :high="t('teamBuilder.creator.body.heavy')" :disabled="disabled" @update:model-value="(v) => setBuild('girth', v)" />
             <BuildSlider
                 :model-value="look.build.shoulders"
-                label="Shoulders"
-                low="Narrow"
-                high="Broad"
+                :label="t('teamBuilder.creator.body.shoulders')"
+                :low="t('teamBuilder.creator.body.narrow')"
+                :high="t('teamBuilder.creator.body.broad')"
                 :disabled="disabled"
                 @update:model-value="(v) => setBuild('shoulders', v)"
             />
             <BuildSlider
                 :model-value="look.build.wingspan"
-                label="Wingspan"
-                low="Short"
-                high="Long"
+                :label="t('teamBuilder.creator.body.wingspan')"
+                :low="t('teamBuilder.creator.body.short')"
+                :high="t('teamBuilder.creator.body.long')"
                 :disabled="disabled"
                 @update:model-value="(v) => setBuild('wingspan', v)"
             />
@@ -166,7 +169,7 @@ const presetSize = (p: BodyProfile) => `${p.heightFeet}′${p.heightInches}″ �
 
         <ColourField
             :model-value="look.skin"
-            label="Skin"
+            :label="t('teamBuilder.creator.body.skin')"
             :swatches="SKIN_SWATCHES"
             :disabled="disabled"
             @update:model-value="(skin) => (look = { ...look, skin })"

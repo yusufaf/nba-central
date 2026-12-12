@@ -21,6 +21,9 @@ import CreatorPoseTab from './CreatorPoseTab.vue';
 import CreatorSheet from './CreatorSheet.vue';
 import CreatorStaffBodyTab from './CreatorStaffBodyTab.vue';
 import type { CustomCoachPayload, CustomGMPayload, StaffHeight } from './types';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The creator in staff mode (#294): a custom coach's or GM's profile plus
 // their look. Real coaches and GMs never come here; they stay figurines.
@@ -33,18 +36,18 @@ const open = defineModel<boolean>('open', { default: false });
 
 const NAME_MAX = 100;
 const TABS = [
-    { value: 'profile', label: 'Profile' },
-    { value: 'body', label: 'Body' },
-    { value: 'face', label: 'Face' },
-    { value: 'hair', label: 'Hair' },
-    { value: 'outfit', label: 'Outfit' },
-    { value: 'pose', label: 'Pose' },
+    { value: 'profile', labelKey: 'teamBuilder.creator.tabs.profile' },
+    { value: 'body', labelKey: 'teamBuilder.creator.tabs.body' },
+    { value: 'face', labelKey: 'teamBuilder.creator.tabs.face' },
+    { value: 'hair', labelKey: 'teamBuilder.creator.tabs.hair' },
+    { value: 'outfit', labelKey: 'teamBuilder.creator.tabs.outfit' },
+    { value: 'pose', labelKey: 'teamBuilder.creator.tabs.pose' },
 ] as const;
-const SPECIALTIES: { value: CoachSpecialty; label: string }[] = [
-    { value: 'Offensive', label: 'Offensive Minded' },
-    { value: 'Defensive', label: 'Defensive Minded' },
-    { value: 'Balanced', label: 'Balanced' },
-];
+const specialties = computed<{ value: CoachSpecialty; label: string }[]>(() => [
+    { value: 'Offensive', label: t('teamBuilder.creator.specialty.offensive') },
+    { value: 'Defensive', label: t('teamBuilder.creator.specialty.defensive') },
+    { value: 'Balanced', label: t('teamBuilder.creator.specialty.balanced') },
+]);
 const nbaTeams = nbaTeamsData as NBATeam[];
 
 const name = ref('');
@@ -57,7 +60,31 @@ const tab = ref('profile');
 const webgl = ref(true);
 
 const isEditMode = computed(() => !!props.editing);
-const noun = computed(() => (props.kind === 'coach' ? 'coach' : 'GM'));
+// Whole messages per kind, so each language words its own noun.
+const title = computed(() =>
+    props.kind === 'coach'
+        ? isEditMode.value
+            ? t('teamBuilder.creator.coach.edit')
+            : t('teamBuilder.creator.coach.create')
+        : isEditMode.value
+          ? t('teamBuilder.creator.gm.edit')
+          : t('teamBuilder.creator.gm.create'),
+);
+const submitLabel = computed(() =>
+    props.kind === 'coach'
+        ? isEditMode.value
+            ? t('teamBuilder.creator.coach.save')
+            : t('teamBuilder.creator.coach.create')
+        : isEditMode.value
+          ? t('teamBuilder.creator.gm.save')
+          : t('teamBuilder.creator.gm.create'),
+);
+const unnamed = computed(() =>
+    props.kind === 'coach' ? t('teamBuilder.creator.coach.unnamed') : t('teamBuilder.creator.gm.unnamed'),
+);
+const namePlaceholder = computed(() =>
+    props.kind === 'coach' ? t('teamBuilder.creator.coach.namePlaceholder') : t('teamBuilder.creator.gm.namePlaceholder'),
+);
 
 const toDraft = (inches: number): StaffHeight => ({ feet: Math.floor(inches / 12), inches: inches % 12 });
 
@@ -112,7 +139,7 @@ watch(heightInches, (inches) => {
 
 // The name never reaches the preview, so typing it doesn't rebuild the figure.
 const preview = computed(() => previewStaff(props.kind, look.value));
-const previewLabel = computed(() => staffAppearanceLabel(name.value.trim() || `your ${noun.value}`, look.value));
+const previewLabel = computed(() => staffAppearanceLabel(name.value.trim() || unnamed.value, look.value));
 
 const isFormValid = computed(() => {
     const trimmed = name.value.trim();
@@ -136,7 +163,7 @@ const removeTeam = (abbr: string) => {
     teams.value = teams.value.filter((team) => team !== abbr);
 };
 
-const hairHint = computed(() => (look.value.ageLook === 'young' ? null : 'Age look greys this colour in 3D.'));
+const hairHint = computed(() => (look.value.ageLook === 'young' ? null : t('teamBuilder.creator.hair.ageGreys')));
 
 const submit = () => {
     if (!isFormValid.value || props.saving) return;
@@ -156,8 +183,8 @@ const submit = () => {
     <CreatorSheet
         v-model:open="open"
         v-model:tab="tab"
-        :title="isEditMode ? `Edit ${noun}` : `Create ${noun}`"
-        :submit-label="isEditMode ? `Save ${noun}` : `Create ${noun}`"
+        :title="title"
+        :submit-label="submitLabel"
         :saving="saving"
         :valid="isFormValid"
         :person="preview"
@@ -169,23 +196,23 @@ const submit = () => {
         <template #profile>
             <div class="grid gap-5">
                 <div class="grid gap-2">
-                    <Label for="creator-name">Name <span class="text-destructive-strong">*</span></Label>
+                    <Label for="creator-name">{{ t('teamBuilder.creator.name') }} <span class="text-destructive-strong">*</span></Label>
                     <Input
                         id="creator-name"
                         v-model="name"
                         :maxlength="NAME_MAX"
-                        :placeholder="kind === 'coach' ? 'Coach Vega' : 'Exec Ortiz'"
+                        :placeholder="namePlaceholder"
                         autocomplete="off"
                         class="h-11"
                         :disabled="saving"
                     />
-                    <p class="text-xs text-muted-foreground">{{ name.length }}/{{ NAME_MAX }} characters</p>
+                    <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.characters', { count: name.length, max: NAME_MAX }) }}</p>
                 </div>
 
                 <template v-if="kind === 'coach'">
                     <div class="grid gap-2">
                         <div class="flex items-baseline justify-between">
-                            <Label id="creator-rating-label">Overall rating</Label>
+                            <Label id="creator-rating-label">{{ t('teamBuilder.creator.overallRating') }}</Label>
                             <span class="text-2xl font-bold tabular-nums text-primary-strong" aria-hidden="true">{{ overallRating }}</span>
                         </div>
                         <Slider
@@ -193,20 +220,20 @@ const submit = () => {
                             :min="0"
                             :max="99"
                             :step="1"
-                            thumb-label="Overall rating"
+                            :thumb-label="t('teamBuilder.creator.overallRating')"
                             :disabled="saving"
                             @update:model-value="setRating"
                         />
-                        <p class="text-xs text-muted-foreground">0 (Poor) – 99 (Elite)</p>
+                        <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.ratingRange') }}</p>
                     </div>
                     <div class="grid gap-2">
-                        <Label id="creator-specialty-label">Coaching specialty <span class="text-destructive-strong">*</span></Label>
+                        <Label id="creator-specialty-label">{{ t('teamBuilder.creator.specialty.label') }} <span class="text-destructive-strong">*</span></Label>
                         <Select v-model="specialty" :disabled="saving">
                             <SelectTrigger class="h-11" aria-labelledby="creator-specialty-label">
-                                <SelectValue placeholder="Select specialty..." />
+                                <SelectValue :placeholder="t('teamBuilder.creator.specialty.select')" />
                             </SelectTrigger>
                             <SelectContent class="bg-surface-raised border-2 shadow-xl" position="popper">
-                                <SelectItem v-for="item in SPECIALTIES" :key="item.value" :value="item.value">
+                                <SelectItem v-for="item in specialties" :key="item.value" :value="item.value">
                                     {{ item.label }}
                                 </SelectItem>
                             </SelectContent>
@@ -215,7 +242,7 @@ const submit = () => {
                 </template>
 
                 <div v-else class="grid gap-2">
-                    <Label id="creator-teams-label">Teams (optional)</Label>
+                    <Label id="creator-teams-label">{{ t('teamBuilder.creator.teams.label') }}</Label>
                     <div
                         v-if="teams.length"
                         class="flex min-h-12 flex-wrap gap-2 rounded-lg border bg-muted/50 p-3"
@@ -227,7 +254,7 @@ const submit = () => {
                             <button
                                 type="button"
                                 class="ml-1 rounded-full p-0.5 hover:bg-destructive/20"
-                                :aria-label="`Remove ${abbr}`"
+                                :aria-label="t('teamBuilder.creator.teams.remove', { team: abbr })"
                                 :disabled="saving"
                                 @click="removeTeam(abbr)"
                             >
@@ -235,10 +262,10 @@ const submit = () => {
                             </button>
                         </Badge>
                     </div>
-                    <p v-else class="rounded-lg border bg-muted/50 p-3 text-center text-sm text-muted-foreground">No teams selected</p>
+                    <p v-else class="rounded-lg border bg-muted/50 p-3 text-center text-sm text-muted-foreground">{{ t('teamBuilder.creator.teams.none') }}</p>
                     <Select :disabled="saving || availableTeams.length === 0" @update:model-value="addTeam">
-                        <SelectTrigger class="h-11" aria-label="Add a team">
-                            <SelectValue placeholder="Add a team..." />
+                        <SelectTrigger class="h-11" :aria-label="t('teamBuilder.creator.teams.add')">
+                            <SelectValue :placeholder="t('teamBuilder.creator.teams.addPlaceholder')" />
                         </SelectTrigger>
                         <SelectContent class="bg-surface-raised border-2 shadow-xl max-h-60" position="popper">
                             <SelectItem v-for="team in availableTeams" :key="team.abbr" :value="team.abbr">
@@ -246,7 +273,7 @@ const submit = () => {
                             </SelectItem>
                         </SelectContent>
                     </Select>
-                    <p class="text-xs text-muted-foreground">Teams this GM has managed ({{ teams.length }}/30 selected)</p>
+                    <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.teams.count', { count: teams.length }) }}</p>
                 </div>
             </div>
         </template>

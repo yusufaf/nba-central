@@ -37,6 +37,11 @@ class ResizeObserverStub {
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
 
 import CustomPlayerCreator from '@/components/TeamBuilder/creator/CustomPlayerCreator.vue';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const latest = () => mocks.renders.at(-1)!;
 const person = () => latest().person;
@@ -414,5 +419,12 @@ describe('CustomPlayerCreator', () => {
             expect(label?.textContent?.trim()).toBeTruthy();
         }
         for (const slider of document.querySelectorAll('[role="slider"]')) expect(slider.getAttribute('aria-label')).toBeTruthy();
+    });
+
+    it('speaks the app language', async () => {
+        await loadLocale('es');
+        await mountCreator();
+        expect(document.body.textContent).toContain('Crear jugador');
+        expect([...document.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim())).toContain('Accesorios');
     });
 });

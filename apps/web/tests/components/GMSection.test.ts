@@ -4,6 +4,7 @@ import { nextTick } from "vue";
 import GMSection from "@/components/TeamBuilder/GMSection.vue";
 import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
 import { mergeEnglish } from "../helpers/i18n";
+import { loadLocale } from "@/i18n";
 
 mergeEnglish(teamBuilderEn);
 
@@ -191,6 +192,41 @@ describe("GMSection filters", () => {
         expect(westOnly.size).toBeGreaterThan(0);
         expect(eastOnly.size).toBeGreaterThan(0);
         expect(both).toEqual(new Set([...westOnly, ...eastOnly]));
+    });
+});
+
+describe("GMSection in the app language", () => {
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    it("titles the drawer and filters by conference as English does", async () => {
+        const countWest = async () => {
+            const wrapper = mountGMDrawerOpen();
+            await nextTick();
+            await nextTick();
+            findButton(i18nFilters()).click();
+            await nextTick();
+            filterCheckbox(i18nWest()).click();
+            await nextTick();
+            const count = gmNames().length;
+            wrapper.unmount();
+            document.body.innerHTML = "";
+            return count;
+        };
+        let i18nFilters = () => "Filters";
+        let i18nWest = () => "Western Conference";
+        const english = await countWest();
+
+        await loadLocale("es");
+        i18nFilters = () => "Filtros";
+        i18nWest = () => "Conferencia Oeste";
+        const wrapper = mountGMDrawerOpen();
+        await nextTick();
+        expect(document.body.textContent).toContain("Agregar GM");
+        wrapper.unmount();
+        document.body.innerHTML = "";
+        expect(await countWest()).toBe(english);
     });
 });
 

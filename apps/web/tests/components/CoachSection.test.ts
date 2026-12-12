@@ -5,6 +5,7 @@ import CoachSection from "@/components/TeamBuilder/CoachSection.vue";
 import coachesData from "@/assets/data/coaches.json";
 import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
 import { mergeEnglish } from "../helpers/i18n";
+import { loadLocale } from "@/i18n";
 
 mergeEnglish(teamBuilderEn);
 
@@ -157,6 +158,41 @@ describe("CoachSection filters", () => {
         const both = coachNames().length;
 
         expect(both).toBeLessThanOrEqual(currentOnly);
+        wrapper.unmount();
+    });
+});
+
+describe("CoachSection in the app language", () => {
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    it("counts championships and conference titles as whole phrases", async () => {
+        const wrapper = mountCoachDrawerOpen();
+        await flushPromises();
+        expect(document.body.textContent).toContain("1 Championship, 2 Conf. Titles");
+        wrapper.unmount();
+    });
+
+    it("counts them in Spanish, names a custom coach's specialty, and still filters", async () => {
+        api.coach.list.mockResolvedValue({
+            success: true,
+            data: { customCoaches: [{ coachUUID: "c1", name: "Coach Vega", overallRating: 80, specialty: "Offensive" }] },
+        });
+        await loadLocale("es");
+        const wrapper = mountCoachDrawerOpen();
+        await flushPromises();
+        expect(document.body.textContent).toContain("1 campeonato, 2 títulos de conf.");
+        expect(document.querySelector(".coach-item")?.textContent).toContain("Ofensivo");
+
+        const allCount = coachNames().length;
+        findButton("Filtros").click();
+        await nextTick();
+        filterCheckbox("Salón de la Fama").click();
+        await nextTick();
+        const hallOfFamers = (coachesData as { name: string }[]).filter((c) => c.name.endsWith("*")).length;
+        expect(coachNames().length).toBe(hallOfFamers);
+        expect(hallOfFamers).toBeLessThan(allCount);
         wrapper.unmount();
     });
 });

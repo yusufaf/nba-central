@@ -28,6 +28,10 @@ vi.mock('@/utils/arenaImage', () => ({
 }));
 
 import CreateCustomArenaModal from '@/components/TeamBuilder/CreateCustomArenaModal.vue';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const SEATS = { primary: '#1d4ed8', secondary: '#c9a227', pattern: 'rows' } as const;
 const SCOREBOARD = { text: 'OWLS', accent: '#22c55e' };

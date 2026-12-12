@@ -5,6 +5,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { HAIR_STYLES, type HairStyleId, type PersonAppearance, type StaffAppearance } from '@/constants/appearance';
 import { HAIR_LABELS, HAIR_SWATCHES, fits } from '@/utils/appearanceOptions';
 import ColourField from './ColourField.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<{ disabled?: boolean; colourHint?: string | null }>(), {
     disabled: false,
@@ -28,7 +31,7 @@ const setColour = (color: string) => {
 <template>
     <div class="grid gap-5">
         <div class="grid gap-2">
-            <Label id="creator-hair-label">Style</Label>
+            <Label id="creator-hair-label">{{ t('teamBuilder.creator.hair.style') }}</Label>
             <ToggleGroup
                 type="single"
                 variant="outline"
@@ -39,15 +42,15 @@ const setColour = (color: string) => {
                 @update:model-value="chooseHair"
             >
                 <ToggleGroupItem v-for="style in hairStyles" :key="style" :value="style">
-                    {{ HAIR_LABELS[style] }}
+                    {{ t(HAIR_LABELS[style]) }}
                 </ToggleGroupItem>
             </ToggleGroup>
-            <p class="text-xs text-muted-foreground">The styles that fit this frame's head.</p>
+            <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.hair.fitHint') }}</p>
         </div>
         <div class="grid gap-2">
             <ColourField
                 :model-value="look.hair.color"
-                label="Hair colour"
+                :label="t('teamBuilder.creator.hair.colour')"
                 :swatches="HAIR_SWATCHES"
                 :disabled="props.disabled"
                 @update:model-value="setColour"

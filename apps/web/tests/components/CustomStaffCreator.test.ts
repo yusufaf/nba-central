@@ -37,6 +37,11 @@ class ResizeObserverStub {
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
 
 import CustomStaffCreator from '@/components/TeamBuilder/creator/CustomStaffCreator.vue';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const person = () => mocks.renders.at(-1)!.person;
 const look = () => person().appearance as StaffAppearance;
@@ -213,5 +218,18 @@ describe('CustomStaffCreator', () => {
         await mountCreator('coach');
         expect(document.querySelector('[data-testid="unavailable-stub"]')).not.toBeNull();
         expect(document.querySelector('[data-testid="preview-stub"]')).toBeNull();
+    });
+
+    it('speaks the app language', async () => {
+        await loadLocale('es');
+        await mountCreator('coach');
+        expect(document.body.textContent).toContain('Crear entrenador');
+        expect([...document.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim())).toContain('Atuendo');
+        expect(mocks.renders.at(-1)!.label).toMatch(/^Vista previa 3D de tu entrenador: /);
+        wrapper!.unmount();
+        document.body.innerHTML = '';
+
+        await mountCreator('gm', { name: 'Exec Ortiz', isCustom: true, gmUUID: 'g1', teams: [] } as unknown as GM);
+        expect(document.body.textContent).toContain('Editar GM');
     });
 });
