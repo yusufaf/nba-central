@@ -91,7 +91,8 @@ describe("Standings", () => {
         await loadLocale("es");
         const wrapper = await mountStandings();
 
-        expect(wrapper.text()).toContain("Temporada 2026-27");
+        expect(wrapper.text()).toContain("Temporada 2026-27 (actualizado: ");
+        expect(wrapper.text()).not.toContain("..");
         expect(wrapper.text()).toContain("Conferencia Este");
         const rows = wrapper.findAll('[data-testid="standings-row"]');
         const charlotte = rows.find((row) => row.text().includes("Charlotte Hornets"))!;
