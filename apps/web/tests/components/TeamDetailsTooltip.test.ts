@@ -5,6 +5,11 @@ import TeamDetailsTooltip from "@/components/Scores/TeamDetailsTooltip.vue";
 import { loadStandings, resetStandings } from "@/composables/useStandings";
 import { LIVE_DATA_BASE_URL, STANDINGS_REFRESH_MS } from "@/constants/liveData";
 import standings from "../fixtures/liveData/standings.json";
+import { loadLocale } from "@/i18n";
+import scoresEn from "@/i18n/locales/en/scores.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(scoresEn);
 
 const Passthrough = { template: "<div><slot /></div>" };
 // Matched by its stubs key, so it needs no name of its own.
@@ -116,5 +121,17 @@ describe("TeamDetailsTooltip", () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(wrapper.text()).toContain("Streak: L1");
         expect(wrapper.text()).not.toContain("Streak: W3");
+    });
+
+    it("reads in Spanish, coloured from ESPN's raw streak", async () => {
+        vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(standings))));
+        await loadLocale("es");
+        const wrapper = mountTooltip();
+        await open(wrapper);
+
+        expect(wrapper.text()).toContain("1.º en la Conferencia Este");
+        expect(wrapper.text()).toContain("% de victorias de local: 100,0\u00a0%");
+        const streak = wrapper.findAll("div").find((div) => div.text() === "Racha: W3");
+        expect(streak?.classes()).toContain("text-success");
     });
 });

@@ -116,9 +116,7 @@ export const CONFERENCE_FILTER_TEAMS: Record<string, string[]> = {
 };
 
 export const HOME = "home";
-export const HOME_C = "Home";
 export const AWAY = "away";
-export const AWAY_C = "Away";
 
 /* Scoreboard */
 export const ZERO_CLOCK = "0.0";

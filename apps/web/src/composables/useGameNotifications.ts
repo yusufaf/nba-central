@@ -2,6 +2,7 @@ import { ref, type Ref } from "vue";
 import { useStorage } from "@vueuse/core";
 import { toast } from "vue-sonner";
 import type { ESPNEvent } from "@/models/types";
+import { i18n } from "@/i18n";
 
 export interface FollowedGame {
   uid: string;
@@ -66,8 +67,8 @@ export const useGameNotifications = () => {
     if (permission !== "granted") {
       toast.error(
         isNotificationsSupported()
-          ? "Please update your browser permissions to allow us to send you notifications"
-          : "This browser doesn't support notifications",
+          ? i18n.global.t("scores.notifications.permissionToast")
+          : i18n.global.t("scores.notifications.unsupportedToast"),
       );
     }
   };

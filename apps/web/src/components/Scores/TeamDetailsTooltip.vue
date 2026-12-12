@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { loadStandings, standingFor, standingsState } from "@/composables/useStandings";
 import { teamDetailsLines, type TooltipLine } from "@/utils/standings";
@@ -8,6 +9,8 @@ const props = defineProps<{
     competitorId: string;
     homeAway: string;
 }>();
+
+const { t } = useI18n();
 
 // From live/standings.json on the assets CDN, which setSeasonContextData
 // copies from ESPN hourly: the browser never calls ESPN for it (#218).
@@ -34,9 +37,9 @@ const toneClass: Record<NonNullable<TooltipLine["tone"]>, string> = {
                         </div>
                     </template>
                     <!-- Load failed, or a team the file doesn't list (an All-Star side). -->
-                    <div v-else-if="standingsState === 'ready' || standingsState === 'error'">Standings unavailable.</div>
+                    <div v-else-if="standingsState === 'ready' || standingsState === 'error'">{{ t("scores.tooltip.unavailable") }}</div>
                     <!-- Idle too, so the first render never flashes unavailable. -->
-                    <div v-else>Loading...</div>
+                    <div v-else>{{ t("scores.tooltip.loading") }}</div>
                 </div>
             </TooltipContent>
         </Tooltip>

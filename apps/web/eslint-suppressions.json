@@ -134,31 +134,6 @@
       "count": 6
     }
   },
-  "src/components/Scores/GameReplaysWarning.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/Scores/ManageNotifications.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 9
-    }
-  },
-  "src/components/Scores/OptionsMenu.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/components/Scores/ScoreCard.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
-  "src/components/Scores/TeamDetailsTooltip.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
   "src/components/Settings/AccountPanel.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 16
@@ -247,11 +222,6 @@
   "src/views/News.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 11
-    }
-  },
-  "src/views/Scores.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
     }
   },
   "src/views/Settings.vue": {
