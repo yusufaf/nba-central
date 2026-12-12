@@ -30,6 +30,7 @@ vi.mock('@/utils/arenaImage', () => ({
 import CreateCustomArenaModal from '@/components/TeamBuilder/CreateCustomArenaModal.vue';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
 
 mergeEnglish(teamBuilderEn);
 
@@ -100,6 +101,16 @@ afterEach(() => {
 });
 
 describe('the Seats tab', () => {
+    it('names the patterns in the app language, saving the same ids', async () => {
+        await loadLocale('es');
+        await mountModal(arena());
+        await openTab('Asientos');
+        await click(button('Diseñar los asientos')!);
+        expect(button('Liso')).toBeTruthy();
+        await click(button('Secciones')!);
+        expect((await submitted()).venue).toMatchObject({ seats: { pattern: 'sections' } });
+    });
+
     it("shows the standard bowl and Design the seats for a new arena, which saves no venue", async () => {
         await mountModal(null);
         await typeInto('#arena-name', 'Harbor Pavilion');

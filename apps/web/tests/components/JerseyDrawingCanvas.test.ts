@@ -2,6 +2,10 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import JerseyDrawingCanvas from "@/components/TeamBuilder/JerseyDrawingCanvas.vue";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 // jsdom has no ResizeObserver, which reka-ui's ColorArea/ColorSlider use to
 // track their own size. The picker only opens inside a test that drives it,

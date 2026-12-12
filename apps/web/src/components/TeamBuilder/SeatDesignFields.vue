@@ -14,6 +14,9 @@ import {
     patternChip,
     type SeatedVenue,
 } from '@/utils/venue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The Seats tab's settings (#295). Every change replaces the venue, so the
 // arena being edited is never changed in place.
@@ -33,15 +36,15 @@ const choosePattern = (pattern: unknown) => {
 
 const depthHint = computed(() =>
     props.capacity === null
-        ? `The bowl's depth follows the capacity on Details (none set, so it's sized for ${formatCapacity(DEFAULT_CAPACITY)} seats).`
-        : `The bowl's depth follows the capacity on Details: ${formatCapacity(props.capacity)} seats.`,
+        ? t('teamBuilder.seatDesign.depthDefault', { seats: formatCapacity(DEFAULT_CAPACITY) })
+        : t('teamBuilder.seatDesign.depth', { seats: formatCapacity(props.capacity) }),
 );
 </script>
 
 <template>
     <div class="grid gap-5">
         <div class="grid gap-2">
-            <Label id="seat-pattern-label">Pattern</Label>
+            <Label id="seat-pattern-label">{{ t('teamBuilder.seatDesign.pattern') }}</Label>
             <ToggleGroup
                 type="single"
                 variant="outline"
@@ -62,14 +65,14 @@ const depthHint = computed(() =>
                         :style="patternChip(pattern, venue.seats)"
                         aria-hidden="true"
                     />
-                    {{ SEAT_PATTERN_LABELS[pattern] }}
+                    {{ t(SEAT_PATTERN_LABELS[pattern]) }}
                 </ToggleGroupItem>
             </ToggleGroup>
         </div>
 
         <ColourField
             :model-value="venue.seats.primary"
-            label="Primary colour"
+            :label="t('teamBuilder.seatDesign.primary')"
             :swatches="SEAT_SWATCHES"
             :disabled="disabled"
             @update:model-value="(colour) => setSeat('primary', colour)"
@@ -77,12 +80,12 @@ const depthHint = computed(() =>
         <div class="grid gap-2">
             <ColourField
                 :model-value="venue.seats.secondary"
-                label="Secondary colour"
+                :label="t('teamBuilder.seatDesign.secondary')"
                 :swatches="SEAT_SWATCHES"
                 :disabled="disabled"
                 @update:model-value="(colour) => setSeat('secondary', colour)"
             />
-            <p class="text-xs text-muted-foreground">{{ SECONDARY_HINTS[venue.seats.pattern] }}</p>
+            <p class="text-xs text-muted-foreground">{{ t(SECONDARY_HINTS[venue.seats.pattern]) }}</p>
         </div>
 
         <div class="grid gap-1">
@@ -94,10 +97,10 @@ const depthHint = computed(() =>
                     aria-describedby="seat-upper-deck-hint"
                     @update:checked="setUpperDeck"
                 />
-                <Label for="seat-upper-deck">Upper deck</Label>
+                <Label for="seat-upper-deck">{{ t('teamBuilder.seatDesign.upperDeck') }}</Label>
             </div>
             <p id="seat-upper-deck-hint" class="text-xs text-muted-foreground">
-                A second tier above the lower bowl. {{ depthHint }}
+                {{ t('teamBuilder.seatDesign.upperDeckHint', { depth: depthHint }) }}
             </p>
         </div>
     </div>

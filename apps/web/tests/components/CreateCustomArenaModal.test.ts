@@ -6,6 +6,7 @@ import type { CourtDesign, CustomArena, CustomArenaPayload } from "@/models/api"
 import type { ArenaImageChanges } from "@/composables/useCustomArenas";
 import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
 import { mergeEnglish } from "../helpers/i18n";
+import { loadLocale } from "@/i18n";
 
 mergeEnglish(teamBuilderEn);
 
@@ -77,6 +78,31 @@ afterEach(() => {
 });
 
 describe("CreateCustomArenaModal", () => {
+    it("reads a capacity typed with Spanish grouping as a whole number", async () => {
+        await loadLocale("es");
+        const wrapper = await mountModal(null);
+        expect(document.querySelector('[role="dialog"] h2')?.textContent?.trim()).toBe("Crear arena");
+        expect([...document.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim())).toContain("Iluminación");
+        expect((document.querySelector("#arena-capacity") as HTMLInputElement).placeholder).toBe("18.600");
+
+        await typeInto("#arena-name", "Harbor Pavilion");
+        await typeInto("#arena-capacity", "20.000");
+        expect((await submitted(wrapper))[0].capacity).toBe(20000);
+        await typeInto("#arena-capacity", "18.600");
+        expect((await submitted(wrapper))[0].capacity).toBe(18600);
+        wrapper.unmount();
+    });
+
+    it("words the capacity limit with the language's grouping", async () => {
+        const wrapper = await mountModal(null);
+        await typeInto("#arena-capacity", "0");
+        expect(document.querySelector("#arena-capacity-hint")?.textContent?.trim()).toBe("Enter a whole number from 1 to 200,000.");
+        await loadLocale("es");
+        await flushPromises();
+        expect(document.querySelector("#arena-capacity-hint")?.textContent?.trim()).toBe("Escribe un número entero del 1 al 200.000.");
+        wrapper.unmount();
+    });
+
     it("drops a photo whose resize finishes after the dialog moved on to another arena", async () => {
         globalThis.URL.createObjectURL = vi.fn(() => "blob:new");
         globalThis.URL.revokeObjectURL = vi.fn();

@@ -20,7 +20,18 @@ import {
     POSE_LABELS,
     SKIN_SWATCHES,
 } from '@/utils/appearanceOptions';
-import { BANNER_SWATCHES, LED_SWATCHES, LIGHT_SWATCHES, SEAT_SWATCHES } from '@/utils/venue';
+import { COURT_WOODS, LINE_PRESETS, PAINT_SWATCHES } from '@/utils/court';
+import {
+    BANNER_KIND_LABELS,
+    BANNER_SWATCHES,
+    LED_SWATCHES,
+    LIGHT_SWATCHES,
+    LIGHTING_PRESET_HINTS,
+    LIGHTING_PRESET_LABELS,
+    SEAT_PATTERN_LABELS,
+    SEAT_SWATCHES,
+    SECONDARY_HINTS,
+} from '@/utils/venue';
 import { mergeEnglish } from '../helpers/i18n';
 
 mergeEnglish(teamBuilderEn);
@@ -42,6 +53,11 @@ const keys = [
         (swatches) => swatches.map((swatch) => swatch.labelKey),
     ),
     ...Object.values(BODY_PRESETS).flatMap((presets) => presets.map((preset) => preset.labelKey)),
+    ...[SEAT_PATTERN_LABELS, SECONDARY_HINTS, BANNER_KIND_LABELS, LIGHTING_PRESET_LABELS, LIGHTING_PRESET_HINTS].flatMap(
+        (labels) => Object.values(labels),
+    ),
+    ...Object.values(COURT_WOODS).map((wood) => wood.labelKey),
+    ...[...PAINT_SWATCHES, ...LINE_PRESETS].map((swatch) => swatch.labelKey),
 ].filter((key): key is string => key !== undefined);
 
 describe('keys held in constants', () => {

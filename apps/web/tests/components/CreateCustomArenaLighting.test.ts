@@ -30,6 +30,7 @@ vi.mock('@/utils/arenaImage', () => ({
 import CreateCustomArenaModal from '@/components/TeamBuilder/CreateCustomArenaModal.vue';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
 
 mergeEnglish(teamBuilderEn);
 
@@ -104,6 +105,16 @@ const pressed = (label: string) => {
 };
 
 describe('the Lighting tab (#298)', () => {
+    it('names the presets in the app language, saving the same ids', async () => {
+        await loadLocale('es');
+        await mountModal(arena());
+        await openTab('Iluminación');
+        expect(pressed('Transmisión')).toBe(true);
+        expect(swatch('Blanco').getAttribute('aria-checked')).toBe('true');
+        await click(preset('Teatro')!);
+        expect(lastScene().venue).toEqual({ version: 1, lighting: { preset: 'theater', tint: '#ffffff' } });
+    });
+
     it('starts on Broadcast and White for an arena without lighting', async () => {
         await mountModal(arena());
         await openTab('Lighting');

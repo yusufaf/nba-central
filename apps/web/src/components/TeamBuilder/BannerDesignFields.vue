@@ -24,6 +24,9 @@ import {
     removeBanner,
     setBanner,
 } from '@/utils/venue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The Banners tab's settings (#297): up to eight rafters banners, one
 // accordion panel each so eight stay short at 390px. Every change replaces
@@ -57,7 +60,8 @@ const chooseKind = (index: number, kind: unknown) => {
 };
 
 // The moved banner's panel stays open, and focus stays on the button pressed,
-// or its sibling once that one is disabled at the end of the list.
+// or its sibling once that one is disabled at the end of the list. Found by
+// data-move, not the label, which is in the app language.
 const move = async (from: number, to: number, direction: 'up' | 'down') => {
     venue.value = moveBanner(venue.value, from, to);
     open.value = String(to);
@@ -66,7 +70,7 @@ const move = async (from: number, to: number, direction: 'up' | 'down') => {
     // The reopened panel mounts a few ticks later: the parent's new venue first, then the panel.
     for (let tick = 0; tick < 5; tick++) {
         await nextTick();
-        const button = list.value?.querySelector<HTMLButtonElement>(`[aria-label="Move banner ${to + 1} ${target}"]`);
+        const button = list.value?.querySelector<HTMLButtonElement>(`[data-move="${to}-${target}"]`);
         if (button) return button.focus();
     }
 };
@@ -83,7 +87,7 @@ const remove = (index: number) => {
 <template>
     <div ref="list" class="grid gap-4">
         <p v-if="banners().length === 0" class="text-sm text-muted-foreground">
-            No banners yet. Hang championship or retired-number banners in the rafters.
+            {{ t('teamBuilder.bannerDesign.empty') }}
         </p>
 
         <Accordion
@@ -105,14 +109,14 @@ const remove = (index: number) => {
                             :style="{ background: banner.color }"
                             aria-hidden="true"
                         />
-                        <span class="shrink-0">Banner {{ index + 1 }}</span>
+                        <span class="shrink-0">{{ t('teamBuilder.bannerDesign.name', { n: index + 1 }) }}</span>
                         <span class="truncate font-normal text-muted-foreground">{{ banner.title }}</span>
                     </span>
                 </AccordionTrigger>
                 <AccordionContent>
                     <div class="grid gap-5 pb-2">
                         <div class="grid gap-2">
-                            <Label :id="`banner-${index}-kind-label`">Kind</Label>
+                            <Label :id="`banner-${index}-kind-label`">{{ t('teamBuilder.bannerDesign.kind') }}</Label>
                             <ToggleGroup
                                 type="single"
                                 variant="outline"
@@ -123,13 +127,13 @@ const remove = (index: number) => {
                                 @update:model-value="(kind) => chooseKind(index, kind)"
                             >
                                 <ToggleGroupItem v-for="kind in BANNER_KINDS" :key="kind" :value="kind">
-                                    {{ BANNER_KIND_LABELS[kind] }}
+                                    {{ t(BANNER_KIND_LABELS[kind]) }}
                                 </ToggleGroupItem>
                             </ToggleGroup>
                         </div>
 
                         <div class="grid gap-2">
-                            <Label :for="`banner-${index}-title`">Title</Label>
+                            <Label :for="`banner-${index}-title`">{{ t('teamBuilder.bannerDesign.title') }}</Label>
                             <Input
                                 :id="`banner-${index}-title`"
                                 :model-value="banner.title"
@@ -140,12 +144,12 @@ const remove = (index: number) => {
                                 @update:model-value="(title) => set(index, { title: String(title) })"
                             />
                             <p :id="`banner-${index}-title-hint`" class="text-xs text-muted-foreground">
-                                Up to {{ BANNER_TITLE_MAX }} characters. A year or a number reads best from far away.
+                                {{ t('teamBuilder.bannerDesign.titleHint', { max: BANNER_TITLE_MAX }) }}
                             </p>
                         </div>
 
                         <div class="grid gap-2">
-                            <Label :for="`banner-${index}-subtitle`">Subtitle</Label>
+                            <Label :for="`banner-${index}-subtitle`">{{ t('teamBuilder.bannerDesign.subtitle') }}</Label>
                             <Input
                                 :id="`banner-${index}-subtitle`"
                                 :model-value="banner.subtitle"
@@ -156,13 +160,13 @@ const remove = (index: number) => {
                                 @update:model-value="(subtitle) => set(index, { subtitle: String(subtitle) })"
                             />
                             <p :id="`banner-${index}-subtitle-hint`" class="text-xs text-muted-foreground">
-                                Up to {{ BANNER_SUBTITLE_MAX }} characters.
+                                {{ t('teamBuilder.bannerDesign.subtitleHint', { max: BANNER_SUBTITLE_MAX }) }}
                             </p>
                         </div>
 
                         <ColourField
                             :model-value="banner.color"
-                            label="Banner colour"
+                            :label="t('teamBuilder.bannerDesign.colour')"
                             :swatches="BANNER_SWATCHES"
                             :disabled="disabled"
                             @update:model-value="(color) => set(index, { color })"
@@ -174,22 +178,24 @@ const remove = (index: number) => {
                                 variant="outline"
                                 size="sm"
                                 :disabled="disabled || index === 0"
-                                :aria-label="`Move banner ${index + 1} up`"
+                                :aria-label="t('teamBuilder.bannerDesign.moveUp', { n: index + 1 })"
+                                :data-move="`${index}-up`"
                                 @click="move(index, index - 1, 'up')"
                             >
                                 <ArrowUp aria-hidden="true" />
-                                Up
+                                {{ t('teamBuilder.bannerDesign.up') }}
                             </Button>
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
                                 :disabled="disabled || index === banners().length - 1"
-                                :aria-label="`Move banner ${index + 1} down`"
+                                :aria-label="t('teamBuilder.bannerDesign.moveDown', { n: index + 1 })"
+                                :data-move="`${index}-down`"
                                 @click="move(index, index + 1, 'down')"
                             >
                                 <ArrowDown aria-hidden="true" />
-                                Down
+                                {{ t('teamBuilder.bannerDesign.down') }}
                             </Button>
                             <Button
                                 type="button"
@@ -197,11 +203,11 @@ const remove = (index: number) => {
                                 size="sm"
                                 class="ml-auto text-destructive-strong"
                                 :disabled="disabled"
-                                :aria-label="`Remove banner ${index + 1}`"
+                                :aria-label="t('teamBuilder.bannerDesign.remove', { n: index + 1 })"
                                 @click="remove(index)"
                             >
                                 <Trash2 aria-hidden="true" />
-                                Remove
+                                {{ t('teamBuilder.bannerDesign.removeShort') }}
                             </Button>
                         </div>
                     </div>
@@ -217,10 +223,10 @@ const remove = (index: number) => {
                 @click="add"
             >
                 <Plus aria-hidden="true" />
-                Add banner
+                {{ t('teamBuilder.bannerDesign.add') }}
             </Button>
             <p class="text-xs text-muted-foreground" aria-live="polite">
-                {{ banners().length }} of {{ BANNERS_MAX }}
+                {{ t('teamBuilder.bannerDesign.count', { count: banners().length, max: BANNERS_MAX }) }}
             </p>
         </div>
     </div>

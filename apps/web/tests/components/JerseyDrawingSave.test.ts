@@ -3,6 +3,10 @@ import { mount, flushPromises } from "@vue/test-utils";
 import JerseyDrawingCanvas from "@/components/TeamBuilder/JerseyDrawingCanvas.vue";
 import jerseyTemplate from "@/assets/basketball_jersey.png";
 import { installFakeCanvas, installFakeImages } from "../helpers/fakeCanvas";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 class ResizeObserverStub {
     observe() {}

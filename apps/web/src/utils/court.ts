@@ -7,31 +7,31 @@ import { seededRandom } from './seededRandom';
 
 export type CourtWood = CourtDesign['wood'];
 
-export const COURT_WOODS: Record<CourtWood, { label: string; base: string; stain: number }> = {
+export const COURT_WOODS: Record<CourtWood, { labelKey: string; base: string; stain: number }> = {
     // `stain` darkens the floor into the apron when the apron is null. Each
     // one is tuned so every plank tone stays clear of the luminance band
     // where neither black nor white text reaches 4.5:1 (tests/utils/court.test.ts).
-    maple: { label: 'Maple', base: '#dcb886', stain: 0.45 },
-    honey: { label: 'Honey', base: '#d08c4c', stain: 0.45 },
-    walnut: { label: 'Walnut', base: '#7b4f30', stain: 0.35 },
-    ash: { label: 'Ash', base: '#ddd3c2', stain: 0.3 },
-    ebony: { label: 'Ebony', base: '#2e2723', stain: 0.3 },
+    maple: { labelKey: 'teamBuilder.courtDesign.woods.maple', base: '#dcb886', stain: 0.45 },
+    honey: { labelKey: 'teamBuilder.courtDesign.woods.honey', base: '#d08c4c', stain: 0.45 },
+    walnut: { labelKey: 'teamBuilder.courtDesign.woods.walnut', base: '#7b4f30', stain: 0.35 },
+    ash: { labelKey: 'teamBuilder.courtDesign.woods.ash', base: '#ddd3c2', stain: 0.3 },
+    ebony: { labelKey: 'teamBuilder.courtDesign.woods.ebony', base: '#2e2723', stain: 0.3 },
 };
 
 export const PAINT_SWATCHES = [
-    { label: 'Purple', value: '#4b2a7b' },
-    { label: 'Green', value: '#0f6b3c' },
-    { label: 'Burnt orange', value: '#c2410c' },
-    { label: 'Royal blue', value: '#1d4ed8' },
-    { label: 'Red', value: '#b91c1c' },
-    { label: 'Black', value: '#111111' },
-    { label: 'Gold', value: '#f59e0b' },
-    { label: 'Teal', value: '#0e7490' },
+    { labelKey: 'teamBuilder.colours.purple', value: '#4b2a7b' },
+    { labelKey: 'teamBuilder.colours.green', value: '#0f6b3c' },
+    { labelKey: 'teamBuilder.colours.burntOrange', value: '#c2410c' },
+    { labelKey: 'teamBuilder.colours.royalBlue', value: '#1d4ed8' },
+    { labelKey: 'teamBuilder.colours.red', value: '#b91c1c' },
+    { labelKey: 'teamBuilder.colours.black', value: '#111111' },
+    { labelKey: 'teamBuilder.colours.gold', value: '#f59e0b' },
+    { labelKey: 'teamBuilder.colours.teal', value: '#0e7490' },
 ];
 
 export const LINE_PRESETS = [
-    { label: 'White', value: '#ffffff' },
-    { label: 'Black', value: '#111111' },
+    { labelKey: 'teamBuilder.colours.white', value: '#ffffff' },
+    { labelKey: 'teamBuilder.colours.black', value: '#111111' },
 ];
 
 export const BASELINE_TEXT_MAX = 20;

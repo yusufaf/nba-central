@@ -13,6 +13,7 @@ import {
     type VenueDesign,
     type VenueLighting,
 } from '@/constants/venue';
+import { i18n } from '@/i18n';
 import type { Swatch } from '@/utils/appearanceOptions';
 
 // Shared by the Seats tab and the 3D bowl, so it lives outside src/three. The
@@ -37,18 +38,19 @@ export const SEAT_SWATCHES: Swatch[] = [
     { value: '#c9a227', labelKey: 'teamBuilder.colours.gold' },
 ];
 
+// The label and hint maps hold message keys; the UI translates them.
 export const SEAT_PATTERN_LABELS: Record<SeatPatternId, string> = {
-    solid: 'Solid',
-    sections: 'Sections',
-    rows: 'Rows',
-    gradient: 'Gradient',
+    solid: 'teamBuilder.seatDesign.patterns.solid',
+    sections: 'teamBuilder.seatDesign.patterns.sections',
+    rows: 'teamBuilder.seatDesign.patterns.rows',
+    gradient: 'teamBuilder.seatDesign.patterns.gradient',
 };
 
 export const SECONDARY_HINTS: Record<SeatPatternId, string> = {
-    solid: 'Not used by Solid.',
-    sections: 'Every other section.',
-    rows: 'Every other pair of rows.',
-    gradient: 'The top rows; the primary is at the bottom.',
+    solid: 'teamBuilder.seatDesign.secondaryHints.solid',
+    sections: 'teamBuilder.seatDesign.secondaryHints.sections',
+    rows: 'teamBuilder.seatDesign.secondaryHints.rows',
+    gradient: 'teamBuilder.seatDesign.secondaryHints.gradient',
 };
 
 // A venue whose Seats tab is designed: both seat keys are there.
@@ -90,9 +92,14 @@ export const newScoreboard = (arenaName: string): NonNullable<VenueDesign['score
     accent: '#ef4444',
 });
 
+// Written in the app language when the ribbon is added; from then on it's the
+// user's own text.
 export const newRibbon = (arenaName: string): NonNullable<VenueDesign['ribbon']> => {
     const name = arenaName.trim();
-    return { text: (name ? `Welcome to ${name}` : 'Welcome').slice(0, RIBBON_TEXT_MAX), color: '#f59e0b' };
+    const text = name
+        ? i18n.global.t('teamBuilder.scoreboardDesign.welcomeTo', { name })
+        : i18n.global.t('teamBuilder.scoreboardDesign.welcome');
+    return { text: text.slice(0, RIBBON_TEXT_MAX), color: '#f59e0b' };
 };
 
 // Banner fabric colours (#297).
@@ -108,13 +115,13 @@ export const BANNER_SWATCHES: Swatch[] = [
 ];
 
 export const BANNER_KIND_LABELS: Record<BannerKindId, string> = {
-    title: 'Championship',
-    number: 'Retired number',
+    title: 'teamBuilder.bannerDesign.kinds.title',
+    number: 'teamBuilder.bannerDesign.kinds.number',
 };
 
 export const newBanner = (): VenueBanner => ({
     kind: 'title',
-    title: 'Champions',
+    title: i18n.global.t('teamBuilder.bannerDesign.defaultTitle'),
     subtitle: '',
     color: BANNER_SWATCHES[0].value,
 });
@@ -136,13 +143,13 @@ export const LIGHT_SWATCHES: Swatch[] = [
 ];
 
 export const LIGHTING_PRESET_LABELS: Record<LightingPresetId, string> = {
-    broadcast: 'Broadcast',
-    theater: 'Theater',
+    broadcast: 'teamBuilder.lightingDesign.presets.broadcast',
+    theater: 'teamBuilder.lightingDesign.presets.theater',
 };
 
 export const LIGHTING_PRESET_HINTS: Record<LightingPresetId, string> = {
-    broadcast: 'Bright and even, like a TV game.',
-    theater: 'A dark bowl with the floor in a spotlight.',
+    broadcast: 'teamBuilder.lightingDesign.hints.broadcast',
+    theater: 'teamBuilder.lightingDesign.hints.theater',
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;

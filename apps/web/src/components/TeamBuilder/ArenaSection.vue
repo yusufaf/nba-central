@@ -56,6 +56,9 @@ import {
     Pencil,
     Building2,
 } from "lucide-vue-next";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{
     selectedDrawerSide: DrawerSide;
@@ -86,12 +89,19 @@ const { customArenas, loading: savingArena, saveArena, deleteArena: deleteCustom
 
 const search = ref<string>("");
 
-const sortOptions = ["Alphabetic", "Capacity"];
+// Values stay English ids; only the labels follow the language.
+const sortOptions = computed(() => [
+    { value: "Alphabetic", label: t("teamBuilder.drawer.sort.alphabetic") },
+    { value: "Capacity", label: t("teamBuilder.drawer.sort.capacity") },
+]);
 
 /* Sorting and Filtering */
 const selectedSort = ref<string | null>(null);
 const selectedFilters = ref<string[]>([]);
-const ARENA_FILTERS = ["Western Conference", "Eastern Conference"];
+const arenaFilters = computed(() => [
+    { value: "Western Conference", label: t("teamBuilder.drawer.filter.west") },
+    { value: "Eastern Conference", label: t("teamBuilder.drawer.filter.east") },
+]);
 const sortDirection = ref<SortDirection>("asc");
 
 type ListedArena = Arena | CustomArena;
@@ -209,7 +219,7 @@ const arenaToDelete = ref<CustomArena | null>(null);
 
 const openCreateModal = () => {
     if (!currentUser.value) {
-        toast.info("Sign in to create your own arenas");
+        toast.info(t("teamBuilder.arena.signInToCreate"));
         return;
     }
     editingArena.value = null;
@@ -262,7 +272,7 @@ const handleDeleteArena = async () => {
             <Card class="section-card border-0">
                 <CardContent class="pt-6">
                 <div class="card-title-section">
-                    <h3 class="card-title">Arena</h3>
+                    <h3 class="card-title">{{ t("teamBuilder.arena.title") }}</h3>
                 </div>
                 <Separator class="mb-4" />
                 <div class="main-card-section">
@@ -271,7 +281,7 @@ const handleDeleteArena = async () => {
                         size="icon"
                         variant="outline"
                         class="rounded-full h-16 w-16"
-                        aria-label="Add arena"
+                        :aria-label="t('teamBuilder.arena.add')"
                         @click="showArenaDrawer = true"
                     >
                         <Plus class="h-8 w-8" />
@@ -282,7 +292,7 @@ const handleDeleteArena = async () => {
                             class="arena-card-court overflow-hidden rounded shadow-md"
                             data-testid="arena-court"
                         >
-                            <CourtFloor :court="liveArena.court" :logo-url="logoFor(liveArena)" :drawing-url="liveArena.drawingUrl" :label="`${liveArena.name} court`" />
+                            <CourtFloor :court="liveArena.court" :logo-url="logoFor(liveArena)" :drawing-url="liveArena.drawingUrl" :label="t('teamBuilder.arena.courtLabel', { arena: liveArena.name })" />
                         </div>
                         <img
                             v-else-if="shownImage && !imageFailed"
@@ -296,7 +306,7 @@ const handleDeleteArena = async () => {
                         </div>
                         <div class="flex items-center justify-center gap-2 mt-3">
                             <div class="arena-name !mt-0">{{ shownArena.name }}</div>
-                            <Badge v-if="isCustomArena(shownArena)" variant="secondary" class="text-xs uppercase">Custom</Badge>
+                            <Badge v-if="isCustomArena(shownArena)" variant="secondary" class="text-xs uppercase">{{ t("teamBuilder.arena.custom") }}</Badge>
                             <ExternalLinksMenu
                                 v-else
                                 :links="[{ label: 'Wikipedia', url: getWikipediaUrl(shownArena.name) }]"
@@ -312,7 +322,7 @@ const handleDeleteArena = async () => {
                             class="mt-3"
                             @click="openEditModal(liveArena)"
                         >
-                            Edit arena
+                            {{ t("teamBuilder.arena.editButton") }}
                         </Button>
                     </template>
                 </div>
@@ -322,7 +332,7 @@ const handleDeleteArena = async () => {
                         @click="deleteArena"
                         variant="ghost"
                         size="icon"
-                        aria-label="Remove arena from team"
+                        :aria-label="t('teamBuilder.arena.removeFromTeam')"
                         :class="[
                             'text-destructive-strong hover:text-destructive-strong hover:bg-destructive/10',
                             { 'invisible pointer-events-none': !teamArena }
@@ -341,7 +351,7 @@ const handleDeleteArena = async () => {
                 class="w-[28rem] max-w-full flex flex-col"
             >
                 <SheetHeader>
-                    <SheetTitle class="text-foreground text-xl">Add Arena</SheetTitle>
+                    <SheetTitle class="text-foreground text-xl">{{ t("teamBuilder.arena.drawerTitle") }}</SheetTitle>
                 </SheetHeader>
 
                 <Button
@@ -350,7 +360,7 @@ const handleDeleteArena = async () => {
                     variant="default"
                 >
                     <Plus class="h-4 w-4 mr-2" />
-                    Create arena
+                    {{ t("teamBuilder.arena.create") }}
                 </Button>
 
                 <div class="drawer-header-controls">
@@ -358,7 +368,7 @@ const handleDeleteArena = async () => {
                     <div class="relative search-wrapper">
                         <Input
                             v-model="search"
-                            placeholder="Search for an arena"
+                            :placeholder="t('teamBuilder.arena.search')"
                             type="search"
                             class="pr-10 h-11 focus-visible:ring-offset-0 outline-offset-[-0.125rem]"
                         />
@@ -373,14 +383,14 @@ const handleDeleteArena = async () => {
                                 size="icon"
                                 variant="outline"
                                 class="sort-direction-btn"
-                                :title="sortDirection === 'asc' ? 'Ascending' : 'Descending'"
+                                :title="sortDirection === 'asc' ? t('teamBuilder.drawer.ascending') : t('teamBuilder.drawer.descending')"
                             >
                                 <ArrowUp v-if="sortDirection === 'asc'" class="h-4 w-4" />
                                 <ArrowDown v-else class="h-4 w-4" />
                             </Button>
                             <Select v-model="selectedSort">
                                 <SelectTrigger class="sort-select-trigger">
-                                    <SelectValue placeholder="Sort by..." />
+                                    <SelectValue :placeholder="t('teamBuilder.drawer.sortBy')" />
                                 </SelectTrigger>
                                 <SelectContent
                                     class="bg-surface-raised border-2 shadow-xl"
@@ -389,11 +399,11 @@ const handleDeleteArena = async () => {
                                 >
                                     <SelectItem
                                         v-for="option in sortOptions"
-                                        :key="option"
-                                        :value="option"
+                                        :key="option.value"
+                                        :value="option.value"
                                         class="cursor-pointer hover:!bg-accent focus:!bg-accent"
                                     >
-                                        {{ option }}
+                                        {{ option.label }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -405,7 +415,7 @@ const handleDeleteArena = async () => {
                         <DropdownMenu>
                             <DropdownMenuTrigger as-child>
                                 <Button variant="default" class="flex-1 h-11">
-                                    Filters
+                                    {{ t("teamBuilder.drawer.filters") }}
                                     <span v-if="selectedFilters.length > 0" class="ml-2 text-xs bg-primary-foreground text-primary rounded-full px-2 py-0.5">
                                         {{ selectedFilters.length }}
                                     </span>
@@ -416,13 +426,13 @@ const handleDeleteArena = async () => {
                                 :side-offset="8"
                             >
                                 <DropdownMenuCheckboxItem
-                                    v-for="filter in ARENA_FILTERS"
-                                    :key="filter"
-                                    :model-value="selectedFilters.includes(filter)"
-                                    @update:model-value="() => toggleFilter(filter)"
+                                    v-for="filter in arenaFilters"
+                                    :key="filter.value"
+                                    :model-value="selectedFilters.includes(filter.value)"
+                                    @update:model-value="() => toggleFilter(filter.value)"
                                     class="cursor-pointer focus:!bg-accent"
                                 >
-                                    {{ filter }}
+                                    {{ filter.label }}
                                 </DropdownMenuCheckboxItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
@@ -430,7 +440,7 @@ const handleDeleteArena = async () => {
                         <Button
                             size="icon"
                             variant="default"
-                            title="Select random arena"
+                            :title="t('teamBuilder.arena.random')"
                             @click="selectRandomArena"
                             class="rounded-full shrink-0 w-11 h-11"
                         >
@@ -449,15 +459,15 @@ const handleDeleteArena = async () => {
                     <!-- Empty State -->
                     <div v-if="!hasResults" class="flex flex-col items-center justify-center py-12 px-4 text-center">
                         <Building2 class="h-16 w-16 text-muted-foreground/50 mb-4" aria-hidden="true" />
-                        <h3 class="text-lg font-semibold text-foreground mb-2">No arenas found</h3>
+                        <h3 class="text-lg font-semibold text-foreground mb-2">{{ t("teamBuilder.arena.none") }}</h3>
                         <p class="text-sm text-muted-foreground">
-                            Try adjusting your search or filters
+                            {{ t("teamBuilder.drawer.emptyHint") }}
                         </p>
                     </div>
 
                     <div v-else class="pr-6">
                         <section v-if="visibleCustomArenas.length > 0" aria-labelledby="your-arenas-heading" class="arena-group">
-                            <h4 id="your-arenas-heading" class="arena-group-heading">Your arenas</h4>
+                            <h4 id="your-arenas-heading" class="arena-group-heading">{{ t("teamBuilder.arena.yours") }}</h4>
                             <div class="arena-list">
                                 <div
                                     v-for="arena in visibleCustomArenas"
@@ -486,10 +496,10 @@ const handleDeleteArena = async () => {
                                             <Building2 class="h-5 w-5" aria-hidden="true" />
                                         </span>
                                         <span class="flex-1 min-w-0">
-                                            <Badge variant="secondary" class="text-xs uppercase mb-1">Custom</Badge>
+                                            <Badge variant="secondary" class="text-xs uppercase mb-1">{{ t("teamBuilder.arena.custom") }}</Badge>
                                             <span class="arena-name-improved block font-bold text-base mb-2">{{ arena.name }}</span>
-                                            <span v-if="arena.capacity" class="block text-sm text-muted-foreground">Capacity: {{ formatCapacity(arena.capacity) }}</span>
-                                            <span v-if="arena.openedYear" class="block text-sm text-muted-foreground">Opened {{ arena.openedYear }}</span>
+                                            <span v-if="arena.capacity" class="block text-sm text-muted-foreground">{{ t("teamBuilder.arena.capacity", { capacity: formatCapacity(arena.capacity) }) }}</span>
+                                            <span v-if="arena.openedYear" class="block text-sm text-muted-foreground">{{ t("teamBuilder.arena.opened", { year: arena.openedYear }) }}</span>
                                         </span>
                                     </button>
                                     <div class="flex flex-col gap-1">
@@ -497,7 +507,7 @@ const handleDeleteArena = async () => {
                                             size="icon"
                                             variant="ghost"
                                             class="h-8 w-8 hover:bg-primary/20"
-                                            :aria-label="`Edit ${arena.name}`"
+                                            :aria-label="t('teamBuilder.arena.editNamed', { name: arena.name })"
                                             @click="openEditModal(arena)"
                                         >
                                             <Pencil class="h-4 w-4" />
@@ -506,7 +516,7 @@ const handleDeleteArena = async () => {
                                             size="icon"
                                             variant="ghost"
                                             class="h-8 w-8 hover:bg-destructive/20 hover:text-destructive-strong"
-                                            :aria-label="`Delete ${arena.name}`"
+                                            :aria-label="t('teamBuilder.arena.deleteNamed', { name: arena.name })"
                                             @click="openDeleteDialog(arena)"
                                         >
                                             <Trash2 class="h-4 w-4" />
@@ -521,7 +531,7 @@ const handleDeleteArena = async () => {
                             :aria-labelledby="visibleCustomArenas.length > 0 ? 'nba-arenas-heading' : undefined"
                             class="arena-group"
                         >
-                            <h4 v-if="visibleCustomArenas.length > 0" id="nba-arenas-heading" class="arena-group-heading">NBA arenas</h4>
+                            <h4 v-if="visibleCustomArenas.length > 0" id="nba-arenas-heading" class="arena-group-heading">{{ t("teamBuilder.arena.nba") }}</h4>
                             <div class="arena-list">
                                 <div
                                     v-for="arena in filteredArenaData"
@@ -532,8 +542,8 @@ const handleDeleteArena = async () => {
                                     <img :src="arena.imgLink" alt="" class="arena-list-image rounded-md object-cover flex-shrink-0" />
                                     <div class="flex-1 min-w-0">
                                         <div class="arena-name-improved font-bold text-base mb-2">{{ arena.name }}</div>
-                                        <div class="text-sm text-muted-foreground">Capacity: {{ builtInCapacity(arena.capacity) }}</div>
-                                        <div class="text-sm text-muted-foreground">Opened {{ arena.openedYear }}</div>
+                                        <div class="text-sm text-muted-foreground">{{ t("teamBuilder.arena.capacity", { capacity: builtInCapacity(arena.capacity) }) }}</div>
+                                        <div class="text-sm text-muted-foreground">{{ t("teamBuilder.arena.opened", { year: arena.openedYear }) }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -553,9 +563,9 @@ const handleDeleteArena = async () => {
 
         <ConfirmDialog
             v-model:open="showDeleteDialog"
-            title="Delete arena?"
-            :description="`${arenaToDelete?.name} and its images will be deleted. Teams that use it keep its name and details. This can't be undone.`"
-            confirm-text="Delete"
+            :title="t('teamBuilder.arena.deleteDialog.title')"
+            :description="t('teamBuilder.arena.deleteDialog.body', { name: arenaToDelete?.name ?? '' })"
+            :confirm-text="t('common.delete')"
             variant="destructive"
             :loading="savingArena"
             @confirm="handleDeleteArena"

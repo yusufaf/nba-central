@@ -33,6 +33,7 @@ import {
     withSeatDesign,
     withoutSeatDesign,
 } from '@/utils/venue';
+import { loadLocale } from '@/i18n';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import { mergeEnglish } from '../helpers/i18n';
 
@@ -115,6 +116,13 @@ describe('newScoreboard and newRibbon', () => {
         expect(newRibbon(' Harbor Pavilion ')).toEqual({ text: 'Welcome to Harbor Pavilion', color: '#f59e0b' });
         expect(newRibbon('').text).toBe('Welcome');
         expect(newRibbon('An Arena Whose Name Runs Past The Limit').text).toHaveLength(32);
+    });
+
+    it('write the ribbon and a new banner in the app language', async () => {
+        await loadLocale('es');
+        expect(newRibbon('Harbor Pavilion').text).toBe('Bienvenidos a Harbor Pavilion');
+        expect(newRibbon('').text).toBe('Bienvenidos');
+        expect(newBanner().title).toBe('Campeones');
     });
 });
 
