@@ -27,14 +27,14 @@ export const defaultUpperDeck = (capacity: number | null): boolean => (capacity 
 
 // The first is the scene's standard seat colour (SCENE_COLOURS.seat).
 export const SEAT_SWATCHES: Swatch[] = [
-    { value: '#2a3140', label: 'Slate' },
-    { value: '#16181d', label: 'Black' },
-    { value: '#b91c1c', label: 'Red' },
-    { value: '#1d4ed8', label: 'Royal' },
-    { value: '#1d2a44', label: 'Navy' },
-    { value: '#0f6b3c', label: 'Green' },
-    { value: '#4b2a7b', label: 'Purple' },
-    { value: '#c9a227', label: 'Gold' },
+    { value: '#2a3140', labelKey: 'teamBuilder.colours.slate' },
+    { value: '#16181d', labelKey: 'teamBuilder.colours.black' },
+    { value: '#b91c1c', labelKey: 'teamBuilder.colours.red' },
+    { value: '#1d4ed8', labelKey: 'teamBuilder.colours.royal' },
+    { value: '#1d2a44', labelKey: 'teamBuilder.colours.navy' },
+    { value: '#0f6b3c', labelKey: 'teamBuilder.colours.green' },
+    { value: '#4b2a7b', labelKey: 'teamBuilder.colours.purple' },
+    { value: '#c9a227', labelKey: 'teamBuilder.colours.gold' },
 ];
 
 export const SEAT_PATTERN_LABELS: Record<SeatPatternId, string> = {
@@ -75,14 +75,14 @@ export const withoutSeatDesign = (venue: VenueDesign): VenueDesign | null => {
 
 // LED colours: bright, since they're lit screens on a black panel.
 export const LED_SWATCHES: Swatch[] = [
-    { value: '#ffffff', label: 'White' },
-    { value: '#f59e0b', label: 'Amber' },
-    { value: '#ef4444', label: 'Red' },
-    { value: '#22c55e', label: 'Green' },
-    { value: '#06b6d4', label: 'Cyan' },
-    { value: '#3b82f6', label: 'Blue' },
-    { value: '#a855f7', label: 'Purple' },
-    { value: '#c9a227', label: 'Gold' },
+    { value: '#ffffff', labelKey: 'teamBuilder.colours.white' },
+    { value: '#f59e0b', labelKey: 'teamBuilder.colours.amber' },
+    { value: '#ef4444', labelKey: 'teamBuilder.colours.red' },
+    { value: '#22c55e', labelKey: 'teamBuilder.colours.green' },
+    { value: '#06b6d4', labelKey: 'teamBuilder.colours.cyan' },
+    { value: '#3b82f6', labelKey: 'teamBuilder.colours.blue' },
+    { value: '#a855f7', labelKey: 'teamBuilder.colours.purple' },
+    { value: '#c9a227', labelKey: 'teamBuilder.colours.gold' },
 ];
 
 export const newScoreboard = (arenaName: string): NonNullable<VenueDesign['scoreboard']> => ({
@@ -97,14 +97,14 @@ export const newRibbon = (arenaName: string): NonNullable<VenueDesign['ribbon']>
 
 // Banner fabric colours (#297).
 export const BANNER_SWATCHES: Swatch[] = [
-    { value: '#1d2a44', label: 'Navy' },
-    { value: '#b91c1c', label: 'Red' },
-    { value: '#1d4ed8', label: 'Royal' },
-    { value: '#0f6b3c', label: 'Green' },
-    { value: '#4b2a7b', label: 'Purple' },
-    { value: '#c9a227', label: 'Gold' },
-    { value: '#16181d', label: 'Black' },
-    { value: '#f5f5f4', label: 'White' },
+    { value: '#1d2a44', labelKey: 'teamBuilder.colours.navy' },
+    { value: '#b91c1c', labelKey: 'teamBuilder.colours.red' },
+    { value: '#1d4ed8', labelKey: 'teamBuilder.colours.royal' },
+    { value: '#0f6b3c', labelKey: 'teamBuilder.colours.green' },
+    { value: '#4b2a7b', labelKey: 'teamBuilder.colours.purple' },
+    { value: '#c9a227', labelKey: 'teamBuilder.colours.gold' },
+    { value: '#16181d', labelKey: 'teamBuilder.colours.black' },
+    { value: '#f5f5f4', labelKey: 'teamBuilder.colours.white' },
 ];
 
 export const BANNER_KIND_LABELS: Record<BannerKindId, string> = {
@@ -125,14 +125,14 @@ export const DEFAULT_LIGHTING: VenueLighting = { preset: 'broadcast', tint: '#ff
 
 // House-light tints; the first is no tint.
 export const LIGHT_SWATCHES: Swatch[] = [
-    { value: '#ffffff', label: 'White' },
-    { value: '#ffd6a5', label: 'Warm' },
-    { value: '#cfe0ff', label: 'Cool' },
-    { value: '#ef4444', label: 'Red' },
-    { value: '#3b82f6', label: 'Blue' },
-    { value: '#a855f7', label: 'Purple' },
-    { value: '#22c55e', label: 'Green' },
-    { value: '#f5c542', label: 'Gold' },
+    { value: '#ffffff', labelKey: 'teamBuilder.colours.white' },
+    { value: '#ffd6a5', labelKey: 'teamBuilder.colours.warm' },
+    { value: '#cfe0ff', labelKey: 'teamBuilder.colours.cool' },
+    { value: '#ef4444', labelKey: 'teamBuilder.colours.red' },
+    { value: '#3b82f6', labelKey: 'teamBuilder.colours.blue' },
+    { value: '#a855f7', labelKey: 'teamBuilder.colours.purple' },
+    { value: '#22c55e', labelKey: 'teamBuilder.colours.green' },
+    { value: '#f5c542', labelKey: 'teamBuilder.colours.gold' },
 ];
 
 export const LIGHTING_PRESET_LABELS: Record<LightingPresetId, string> = {

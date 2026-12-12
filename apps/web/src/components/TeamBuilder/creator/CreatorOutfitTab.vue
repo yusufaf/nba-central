@@ -5,6 +5,9 @@ import { OUTFIT_STYLES, STAFF_ACCESSORIES, type OutfitStyleId, type StaffAppeara
 import { OUTFIT_LABELS, OUTFIT_SWATCHES } from '@/utils/appearanceOptions';
 import ColourField from './ColourField.vue';
 import CreatorAccessories from './CreatorAccessories.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // A coach's or GM's Outfit tab: the style, its two colours and glasses.
 defineProps<{ disabled?: boolean }>();
@@ -23,7 +26,7 @@ const setColour = (key: 'primary' | 'secondary', color: string) => {
 <template>
     <div class="grid gap-5">
         <div class="grid gap-2">
-            <Label id="creator-outfit-label">Outfit</Label>
+            <Label id="creator-outfit-label">{{ t('teamBuilder.creator.outfit.label') }}</Label>
             <ToggleGroup
                 type="single"
                 variant="outline"
@@ -34,13 +37,13 @@ const setColour = (key: 'primary' | 'secondary', color: string) => {
                 @update:model-value="chooseStyle"
             >
                 <ToggleGroupItem v-for="style in OUTFIT_STYLES" :key="style" :value="style">
-                    {{ OUTFIT_LABELS[style] }}
+                    {{ t(OUTFIT_LABELS[style]) }}
                 </ToggleGroupItem>
             </ToggleGroup>
         </div>
         <ColourField
             :model-value="look.outfit.primary"
-            label="Primary colour"
+            :label="t('teamBuilder.creator.outfit.primary')"
             :swatches="OUTFIT_SWATCHES"
             :disabled="disabled"
             @update:model-value="(color) => setColour('primary', color)"
@@ -48,12 +51,12 @@ const setColour = (key: 'primary' | 'secondary', color: string) => {
         <div class="grid gap-2">
             <ColourField
                 :model-value="look.outfit.secondary"
-                label="Secondary colour"
+                :label="t('teamBuilder.creator.outfit.secondary')"
                 :swatches="OUTFIT_SWATCHES"
                 :disabled="disabled"
                 @update:model-value="(color) => setColour('secondary', color)"
             />
-            <p class="text-xs text-muted-foreground">The tie, collar and stripes.</p>
+            <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.outfit.hint') }}</p>
         </div>
         <CreatorAccessories
             :model-value="look.accessories"

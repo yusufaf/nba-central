@@ -19,6 +19,9 @@ import CreatorHairTab from './CreatorHairTab.vue';
 import CreatorPoseTab from './CreatorPoseTab.vue';
 import CreatorSheet from './CreatorSheet.vue';
 import type { CustomPlayerPayload } from './types';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<{ editingPlayer?: Player | null; saving?: boolean }>(), {
     editingPlayer: null,
@@ -27,21 +30,21 @@ const props = withDefaults(defineProps<{ editingPlayer?: Player | null; saving?:
 const emit = defineEmits<{ submit: [data: CustomPlayerPayload] }>();
 const open = defineModel<boolean>('open', { default: false });
 
-const POSITIONS: { value: PlayerPosition; label: string }[] = [
-    { value: 'PG', label: 'PG - Point Guard' },
-    { value: 'SG', label: 'SG - Shooting Guard' },
-    { value: 'SF', label: 'SF - Small Forward' },
-    { value: 'PF', label: 'PF - Power Forward' },
-    { value: 'C', label: 'C - Center' },
-];
+const positions = computed<{ value: PlayerPosition; label: string }[]>(() => [
+    { value: 'PG', label: t('teamBuilder.creator.positions.PG') },
+    { value: 'SG', label: t('teamBuilder.creator.positions.SG') },
+    { value: 'SF', label: t('teamBuilder.creator.positions.SF') },
+    { value: 'PF', label: t('teamBuilder.creator.positions.PF') },
+    { value: 'C', label: t('teamBuilder.creator.positions.C') },
+]);
 const NAME_MAX = 100;
 const TABS = [
-    { value: 'profile', label: 'Profile' },
-    { value: 'body', label: 'Body' },
-    { value: 'face', label: 'Face' },
-    { value: 'hair', label: 'Hair' },
-    { value: 'gear', label: 'Gear' },
-    { value: 'pose', label: 'Pose' },
+    { value: 'profile', labelKey: 'teamBuilder.creator.tabs.profile' },
+    { value: 'body', labelKey: 'teamBuilder.creator.tabs.body' },
+    { value: 'face', labelKey: 'teamBuilder.creator.tabs.face' },
+    { value: 'hair', labelKey: 'teamBuilder.creator.tabs.hair' },
+    { value: 'gear', labelKey: 'teamBuilder.creator.tabs.gear' },
+    { value: 'pose', labelKey: 'teamBuilder.creator.tabs.pose' },
 ] as const;
 
 const name = ref('');
@@ -96,7 +99,7 @@ watch(
 // Leaves out the name and rating: neither changes the figure, so typing
 // them doesn't rebuild it.
 const preview = computed(() => previewPerson({ position: position.value, ...profile.value }, look.value));
-const previewLabel = computed(() => appearanceLabel(name.value.trim() || 'your player', look.value));
+const previewLabel = computed(() => appearanceLabel(name.value.trim() || t('teamBuilder.creator.player.unnamed'), look.value));
 
 const within = (value: number, min: number, max: number) => Number.isInteger(value) && value >= min && value <= max;
 const isFormValid = computed(() => {
@@ -145,8 +148,8 @@ const submit = () => {
     <CreatorSheet
         v-model:open="open"
         v-model:tab="tab"
-        :title="isEditMode ? 'Edit player' : 'Create player'"
-        :submit-label="isEditMode ? 'Save player' : 'Create player'"
+        :title="isEditMode ? t('teamBuilder.creator.player.edit') : t('teamBuilder.creator.player.create')"
+        :submit-label="isEditMode ? t('teamBuilder.creator.player.save') : t('teamBuilder.creator.player.create')"
         :saving="saving"
         :valid="isFormValid"
         :person="preview"
@@ -158,26 +161,26 @@ const submit = () => {
         <template #profile>
             <div class="grid gap-5">
                 <div class="grid gap-2">
-                    <Label for="creator-name">Name <span class="text-destructive-strong">*</span></Label>
+                    <Label for="creator-name">{{ t('teamBuilder.creator.name') }} <span class="text-destructive-strong">*</span></Label>
                     <Input
                         id="creator-name"
                         v-model="name"
                         :maxlength="NAME_MAX"
-                        placeholder="Nova Reyes"
+                        :placeholder="t('teamBuilder.creator.player.namePlaceholder')"
                         autocomplete="off"
                         class="h-11"
                         :disabled="saving"
                     />
-                    <p class="text-xs text-muted-foreground">{{ name.length }}/{{ NAME_MAX }} characters</p>
+                    <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.characters', { count: name.length, max: NAME_MAX }) }}</p>
                 </div>
                 <div class="grid gap-2">
-                    <Label id="creator-position-label">Position <span class="text-destructive-strong">*</span></Label>
+                    <Label id="creator-position-label">{{ t('teamBuilder.creator.player.position') }} <span class="text-destructive-strong">*</span></Label>
                     <Select v-model="position" :disabled="saving">
                         <SelectTrigger class="h-11" aria-labelledby="creator-position-label">
-                            <SelectValue placeholder="Select position..." />
+                            <SelectValue :placeholder="t('teamBuilder.creator.player.selectPosition')" />
                         </SelectTrigger>
                         <SelectContent class="bg-surface-raised border-2 shadow-xl" position="popper">
-                            <SelectItem v-for="pos in POSITIONS" :key="pos.value" :value="pos.value">
+                            <SelectItem v-for="pos in positions" :key="pos.value" :value="pos.value">
                                 {{ pos.label }}
                             </SelectItem>
                         </SelectContent>
@@ -185,7 +188,7 @@ const submit = () => {
                 </div>
                 <div class="grid gap-2">
                     <div class="flex items-baseline justify-between">
-                        <Label id="creator-rating-label">Overall rating</Label>
+                        <Label id="creator-rating-label">{{ t('teamBuilder.creator.overallRating') }}</Label>
                         <span class="text-2xl font-bold tabular-nums text-primary-strong" aria-hidden="true">{{ overallRating }}</span>
                     </div>
                     <Slider
@@ -193,11 +196,11 @@ const submit = () => {
                         :min="0"
                         :max="99"
                         :step="1"
-                        thumb-label="Overall rating"
+                        :thumb-label="t('teamBuilder.creator.overallRating')"
                         :disabled="saving"
                         @update:model-value="setRating"
                     />
-                    <p class="text-xs text-muted-foreground">0 (Poor) – 99 (Elite)</p>
+                    <p class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.ratingRange') }}</p>
                 </div>
             </div>
         </template>
@@ -217,7 +220,7 @@ const submit = () => {
         <template #gear>
             <div class="grid gap-5">
                 <div class="grid gap-2">
-                    <Label for="creator-number">Jersey number</Label>
+                    <Label for="creator-number">{{ t('teamBuilder.creator.jersey.label') }}</Label>
                     <Input
                         id="creator-number"
                         :model-value="numberDraft"
@@ -231,7 +234,7 @@ const submit = () => {
                         @update:model-value="setNumber"
                     />
                     <p id="creator-number-hint" class="text-xs" :class="numberInvalid ? 'text-destructive-strong' : 'text-muted-foreground'">
-                        {{ numberInvalid ? '0-99, or 00' : 'Worn when the team gives this player no number.' }}
+                        {{ numberInvalid ? t('teamBuilder.creator.jersey.invalid') : t('teamBuilder.creator.jersey.hint') }}
                     </p>
                 </div>
                 <CreatorAccessories

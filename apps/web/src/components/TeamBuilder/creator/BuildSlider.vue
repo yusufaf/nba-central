@@ -3,6 +3,9 @@ import { formatFixed } from '@/i18n/format';
 import { computed, useId } from 'vue';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // One build slider, -1..1 in tenths; 0 is the body as its weight makes it.
 const props = defineProps<{ label: string; low: string; high: string; disabled?: boolean }>();
@@ -39,7 +42,7 @@ const onUpdate = (value: number[] | undefined) => {
         />
         <div class="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
             <span>{{ low }}</span>
-            <span>Standard</span>
+            <span>{{ t('teamBuilder.creator.body.standard') }}</span>
             <span>{{ high }}</span>
         </div>
     </div>

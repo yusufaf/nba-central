@@ -4,6 +4,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PersonPreview3DAsync, Scene3DUnavailable } from '@/components/scene3d';
 import type { ScenePerson } from '@/components/scene3d/people';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The creator's sheet, shared by players and staff: the pinned 3D preview,
 // the tab list under it and the footer. Each tab's controls come in through
@@ -19,9 +22,9 @@ withDefaults(
         person: ScenePerson;
         label: string;
         webgl: boolean;
-        tabs: readonly { value: string; label: string }[];
+        tabs: readonly { value: string; labelKey: string }[];
     }>(),
-    { description: 'Changes show in the preview as you make them.', saving: false },
+    { description: undefined, saving: false },
 );
 const emit = defineEmits<{ submit: [] }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -34,7 +37,7 @@ const tab = defineModel<string>('tab', { required: true });
             <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="emit('submit')">
                 <DialogHeader class="px-6 pt-6 pr-16 text-left">
                     <DialogTitle>{{ title }}</DialogTitle>
-                    <DialogDescription>{{ description }}</DialogDescription>
+                    <DialogDescription>{{ description ?? t('teamBuilder.creator.defaultDescription') }}</DialogDescription>
                 </DialogHeader>
 
                 <!-- One scroller. In a narrow sheet the preview and the tab list
@@ -56,7 +59,7 @@ const tab = defineModel<string>('tab', { required: true });
                             <TabsList
                                 class="creator-tabs sticky z-[var(--z-sticky)] grid h-auto w-full grid-cols-3 gap-1"
                             >
-                                <TabsTrigger v-for="item in tabs" :key="item.value" :value="item.value">{{ item.label }}</TabsTrigger>
+                                <TabsTrigger v-for="item in tabs" :key="item.value" :value="item.value">{{ t(item.labelKey) }}</TabsTrigger>
                             </TabsList>
 
                             <TabsContent v-for="item in tabs" :key="item.value" :value="item.value" class="mt-0 pt-4">
@@ -67,9 +70,9 @@ const tab = defineModel<string>('tab', { required: true });
                 </div>
 
                 <DialogFooter class="flex-row justify-end gap-2 border-t border-border px-6 py-4 *:flex-1 @min-[32rem]:*:flex-none">
-                    <Button type="button" variant="outline" :disabled="saving" @click="open = false">Cancel</Button>
+                    <Button type="button" variant="outline" :disabled="saving" @click="open = false">{{ t('common.cancel') }}</Button>
                     <Button type="submit" :disabled="!valid || saving">
-                        {{ saving ? 'Saving…' : submitLabel }}
+                        {{ saving ? t('teamBuilder.creator.saving') : submitLabel }}
                     </Button>
                 </DialogFooter>
             </form>

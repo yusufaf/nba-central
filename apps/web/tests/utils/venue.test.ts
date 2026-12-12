@@ -33,6 +33,10 @@ import {
     withSeatDesign,
     withoutSeatDesign,
 } from '@/utils/venue';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 describe('venue values', () => {
     it("starts the seat swatches with today's seat colour", () => {

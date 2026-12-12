@@ -5,6 +5,22 @@ import { THEME_OPTIONS } from '@/constants/preferences';
 import { ratingSourceKey } from '@/constants/ratings';
 import { i18n } from '@/i18n';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import {
+    ACCESSORY_COLOUR_LABELS,
+    ACCESSORY_LABELS,
+    AGE_LOOK_LABELS,
+    BODY_PRESETS,
+    FACIAL_HAIR_LABELS,
+    FRAME_LABELS,
+    GEAR_SWATCHES,
+    HAIR_LABELS,
+    HAIR_SWATCHES,
+    OUTFIT_LABELS,
+    OUTFIT_SWATCHES,
+    POSE_LABELS,
+    SKIN_SWATCHES,
+} from '@/utils/appearanceOptions';
+import { BANNER_SWATCHES, LED_SWATCHES, LIGHT_SWATCHES, SEAT_SWATCHES } from '@/utils/venue';
 import { mergeEnglish } from '../helpers/i18n';
 
 mergeEnglish(teamBuilderEn);
@@ -19,6 +35,13 @@ const keys = [
     ...DRAWER_OPTIONS.map((option) => option.labelKey),
     ...STAT_COLUMNS.flatMap((column) => [column.labelKey, column.titleKey]),
     ...(['current', 'all-time', 'classic-peak', undefined] as const).map(ratingSourceKey),
+    ...[FRAME_LABELS, HAIR_LABELS, FACIAL_HAIR_LABELS, POSE_LABELS, ACCESSORY_LABELS, ACCESSORY_COLOUR_LABELS, OUTFIT_LABELS, AGE_LOOK_LABELS].flatMap(
+        (labels) => Object.values(labels),
+    ),
+    ...[SKIN_SWATCHES, HAIR_SWATCHES, GEAR_SWATCHES, OUTFIT_SWATCHES, SEAT_SWATCHES, LED_SWATCHES, BANNER_SWATCHES, LIGHT_SWATCHES].flatMap(
+        (swatches) => swatches.map((swatch) => swatch.labelKey),
+    ),
+    ...Object.values(BODY_PRESETS).flatMap((presets) => presets.map((preset) => preset.labelKey)),
 ].filter((key): key is string => key !== undefined);
 
 describe('keys held in constants', () => {

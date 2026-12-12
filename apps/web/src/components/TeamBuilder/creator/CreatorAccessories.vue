@@ -3,8 +3,11 @@ import { computed } from 'vue';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { ACCESSORIES, type AccessoryId, type PersonAppearance } from '@/constants/appearance';
-import { ACCESSORY_LABELS, GEAR_SWATCHES, recolourAccessory, wearAccessories } from '@/utils/appearanceOptions';
+import { ACCESSORY_COLOUR_LABELS, ACCESSORY_LABELS, GEAR_SWATCHES, recolourAccessory, wearAccessories } from '@/utils/appearanceOptions';
 import ColourField from './ColourField.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // Staff are offered only glasses (STAFF_ACCESSORIES); players everything.
 const props = withDefaults(defineProps<{ disabled?: boolean; options?: readonly AccessoryId[] }>(), {
@@ -22,7 +25,7 @@ const wear = (ids: unknown) => {
 <template>
     <div class="grid gap-5">
         <div class="grid gap-2">
-            <Label id="creator-accessories-label">Accessories</Label>
+            <Label id="creator-accessories-label">{{ t('teamBuilder.creator.accessories.label') }}</Label>
             <ToggleGroup
                 type="multiple"
                 variant="outline"
@@ -33,16 +36,16 @@ const wear = (ids: unknown) => {
                 @update:model-value="wear"
             >
                 <ToggleGroupItem v-for="id in options" :key="id" :value="id">
-                    {{ ACCESSORY_LABELS[id] }}
+                    {{ t(ACCESSORY_LABELS[id]) }}
                 </ToggleGroupItem>
             </ToggleGroup>
-            <p v-if="bothEyewear" class="text-xs text-muted-foreground">Goggles and glasses don't go together.</p>
+            <p v-if="bothEyewear" class="text-xs text-muted-foreground">{{ t('teamBuilder.creator.accessories.eyewearHint') }}</p>
         </div>
         <ColourField
             v-for="a in model"
             :key="a.id"
             :model-value="a.color"
-            :label="`${ACCESSORY_LABELS[a.id]} colour`"
+            :label="t(ACCESSORY_COLOUR_LABELS[a.id])"
             :swatches="GEAR_SWATCHES"
             :disabled="disabled"
             @update:model-value="(color) => (model = recolourAccessory(model, a.id, color))"

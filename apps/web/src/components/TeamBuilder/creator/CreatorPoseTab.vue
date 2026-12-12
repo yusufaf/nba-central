@@ -3,6 +3,9 @@ import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { POSES, type PersonAppearance, type PoseId, type StaffAppearance } from '@/constants/appearance';
 import { POSE_LABELS } from '@/utils/appearanceOptions';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false });
 const look = defineModel<Look>('look', { required: true });
@@ -16,7 +19,7 @@ const choosePose = (pose: unknown) => {
 
 <template>
     <div class="grid gap-2">
-        <Label id="creator-pose-label">Pose</Label>
+        <Label id="creator-pose-label">{{ t('teamBuilder.creator.poseLabel') }}</Label>
         <ToggleGroup
             type="single"
             variant="outline"
@@ -27,7 +30,7 @@ const choosePose = (pose: unknown) => {
             @update:model-value="choosePose"
         >
             <ToggleGroupItem v-for="pose in POSES" :key="pose" :value="pose">
-                {{ POSE_LABELS[pose] }}
+                {{ t(POSE_LABELS[pose]) }}
             </ToggleGroupItem>
         </ToggleGroup>
     </div>
