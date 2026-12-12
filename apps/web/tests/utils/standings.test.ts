@@ -7,9 +7,13 @@ import {
     standingsByTeam,
     teamDetailsLines,
 } from "@/utils/standings";
-import { i18n } from "@/i18n";
+import { i18n, loadLocale } from "@/i18n";
+import scoresEn from "@/i18n/locales/en/scores.json";
+import { mergeEnglish } from "../helpers/i18n";
 import type { GameStatus, ScheduleFile, ScheduleGame, StandingsFile } from "@/models/liveData";
 import standingsFixture from "../fixtures/liveData/standings.json";
+
+mergeEnglish(scoresEn);
 
 const standings = standingsByTeam(standingsFixture as StandingsFile);
 
@@ -137,5 +141,16 @@ describe("teamDetailsLines", () => {
         const { conference, team } = standings.get("20")!;
         const lines = teamDetailsLines({ conference, team: { ...team, streak: "" } }, "home");
         expect(lines.some((line) => line.text.startsWith("Streak"))).toBe(false);
+    });
+
+    it("writes the lines in Spanish", async () => {
+        await loadLocale("es");
+        expect(teamDetailsLines(standings.get("19")!, "away")).toEqual([
+            { text: "13.º en la Conferencia Este" },
+            { text: "Racha: L2", tone: "negative" },
+            { text: "Puesto: 13", tone: "negative" },
+            { text: "% de victorias total: 0,0\u00a0%" },
+            { text: "Juegos detrás del líder: 2,5" },
+        ]);
     });
 });

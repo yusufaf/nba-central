@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useI18n } from "vue-i18n";
 import { replaySearchDate } from "@/utils/date";
+
+const { t } = useI18n();
 
 /* 2-Way Bound Props */
 const showReplayConfirm = defineModel<boolean>("showReplayConfirm");
@@ -16,10 +19,10 @@ const navigateToReplays = () => {
 <template>
     <ConfirmDialog
         v-model:open="showReplayConfirm"
-        title="External Website"
-        description="This will take you to an external website to access full game replays for today's slate of games. View at your own risk 🙂"
-        confirm-text="Continue"
-        cancel-text="Cancel"
+        :title="t('scores.replays.title')"
+        :description="t('scores.replays.body')"
+        :confirm-text="t('scores.replays.continue')"
+        :cancel-text="t('common.cancel')"
         @confirm="navigateToReplays"
     />
 </template>

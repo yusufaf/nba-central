@@ -1,4 +1,5 @@
-import { AWAY_C, HOME, HOME_C } from "@/constants/constants";
+import { HOME } from "@/constants/constants";
+import { i18n } from "@/i18n";
 import type { ConferenceName, ScheduleFile, StandingsFile, StandingsTeam } from "@/models/liveData";
 import { formatNumber, formatOrdinal, formatPercent, formatRate } from "@/i18n/format";
 
@@ -70,18 +71,33 @@ const percent = (fraction: number) => formatPercent(fraction, 1);
  */
 export const teamDetailsLines = ({ conference, team }: TeamStanding, homeAway: string): TooltipLine[] => {
     const lines: TooltipLine[] = [
-        { text: `${formatOrdinal(team.seed)} in ${conference === "East" ? "Eastern" : "Western"} Conference` },
+        {
+            text:
+                conference === "East"
+                    ? i18n.global.t("scores.tooltip.east", { ordinal: formatOrdinal(team.seed) })
+                    : i18n.global.t("scores.tooltip.west", { ordinal: formatOrdinal(team.seed) }),
+        },
     ];
     if (team.streak) {
-        lines.push({ text: `Streak: ${team.streak}`, tone: team.streak.startsWith("W") ? "positive" : "negative" });
+        // Coloured from ESPN's raw streak ("W3"), never from the translated text.
+        lines.push({
+            text: i18n.global.t("scores.tooltip.streak", { streak: team.streak }),
+            tone: team.streak.startsWith("W") ? "positive" : "negative",
+        });
     }
     lines.push(
-        { text: `Seed: ${team.seed}`, tone: team.seed <= 10 ? "positive" : "negative" },
-        { text: `Overall Win Pct: ${percent(team.winPercent)}` },
+        { text: i18n.global.t("scores.tooltip.seed", { seed: formatNumber(team.seed) }), tone: team.seed <= 10 ? "positive" : "negative" },
+        { text: i18n.global.t("scores.tooltip.overall", { pct: percent(team.winPercent) }) },
     );
     const isHome = homeAway === HOME;
     const venuePct = recordWinPercent(isHome ? team.home : team.road);
-    if (venuePct !== null) lines.push({ text: `${isHome ? HOME_C : AWAY_C} Win Pct: ${percent(venuePct)}` });
-    lines.push({ text: `Games Behind 1st: ${team.gamesBehind}` });
+    if (venuePct !== null) {
+        lines.push({
+            text: isHome
+                ? i18n.global.t("scores.tooltip.home", { pct: percent(venuePct) })
+                : i18n.global.t("scores.tooltip.away", { pct: percent(venuePct) }),
+        });
+    }
+    lines.push({ text: i18n.global.t("scores.tooltip.gamesBehind", { gamesBehind: formatNumber(team.gamesBehind) }) });
     return lines;
 };
