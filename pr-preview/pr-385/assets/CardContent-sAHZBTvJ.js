@@ -1,1 +1,0 @@
-import{D as e,G as t,H as n,S as r,Tt as i,Vt as a}from"./i18n-DnxIJIdE.js";import{t as o}from"./utils-BiyX7irU.js";var s=e({__name:`CardContent`,props:{class:{type:[Boolean,null,String,Object,Array]}},setup(e){let s=e;return(e,c)=>(n(),r(`div`,{class:a(i(o)(`p-6 pt-0`,s.class))},[t(e.$slots,`default`)],2))}});export{s as t};
