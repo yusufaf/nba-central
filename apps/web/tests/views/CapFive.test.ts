@@ -12,8 +12,11 @@ vi.mock('@/components/CapFive/capFiveCard', () => ({
 }));
 
 import { createRouter, createMemoryHistory, type Router } from 'vue-router';
+import { toast } from 'vue-sonner';
 import { capFiveApi } from '@/network/api';
+import { loadLocale } from '@/i18n';
 import CapFive from '@/views/CapFive.vue';
+import CapFiveShare from '@/components/CapFive/CapFiveShare.vue';
 import { capFivePuzzleNumber, readCapFiveGames, writeCapFiveGame, type StoredCapFiveGame } from '@/utils/capFive';
 import { candidates, picks, puzzleView, result } from '../helpers/capFive';
 
@@ -172,6 +175,76 @@ describe('CapFive', () => {
     it('says when there is no puzzle today', async () => {
         getPuzzle.mockRejectedValue(Object.assign(new Error('Gone'), { response: { status: 410 } }));
         expect((await mountPage()).text()).toContain('No puzzle today');
+    });
+
+    it('remakes the card after a language switch', async () => {
+        const w = await mountPage();
+        await lockIn(w);
+        // By uid: test-utils wraps a <script setup> vm in a fresh proxy on every find.
+        const first = w.findComponent(CapFiveShare).vm.$.uid;
+
+        await loadLocale('es');
+        await flushPromises();
+        expect(w.findComponent(CapFiveShare).vm.$.uid).not.toBe(first);
+        expect(w.get('[data-testid="share-copy"]').text()).toBe('Copiar resultado');
+    });
+});
+
+describe('CapFive in Spanish', () => {
+    beforeEach(() => loadLocale('es'));
+
+    it('plays in Spanish', async () => {
+        // The shared fixture gives every candidate SF; Allen gets PF as in the positions test.
+        const [first, ...rest] = puzzleView.candidates;
+        getPuzzle.mockResolvedValue({
+            success: true,
+            data: { ...puzzleView, candidates: [{ ...first, positions: ['PF', 'N'] }, ...rest] },
+        });
+        const w = await mountPage();
+        expect(w.get('h1').text()).toBe('Cap Five');
+        expect(w.text()).toContain('Diario #12 · Elige cinco. No te pases del tope.');
+        expect(w.get('[data-testid="lock-in-button"]').text()).toBe('Elige 5 más');
+        expect(w.findAll('[data-testid="cap-five-slot"]')[0]!.text()).toBe('Elige un jugador');
+        expect(candidateButton(w, 'Stephen Curry').text()).toContain('Actual');
+        expect(candidateButton(w, 'Ray Allen').findAll('.flex-wrap > *').map((b) => b.text())).toEqual([
+            'PF',
+            'Clásico',
+        ]);
+
+        for (const id of picks) await candidateButton(w, candidates.find((c) => c.id === id)!.name).trigger('click');
+        expect(w.get('[data-testid="lock-in-button"]').text()).toBe('Confirmar alineación');
+        await w.get('[data-testid="lock-in-button"]').trigger('click');
+        await flushPromises();
+
+        expect(w.text()).toContain('Tu quinteto');
+        expect(w.text()).toContain('Total 412 · Tope 415 · Elegidos 5/5');
+        expect(w.text()).toContain('Muy cerca');
+        expect(w.text()).toContain('Tus estadísticas');
+        expect(w.text()).toContain('Perfectos');
+    });
+
+    it('keeps the share text language-neutral in Spanish', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+        const w = await mountPage();
+        await lockIn(w);
+        await w.get('[data-testid="share-copy"]').trigger('click');
+        await flushPromises();
+        expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^Cap Five #12 412\/415 /));
+        expect(toast.success).toHaveBeenCalledWith('Resultado copiado');
+    });
+
+    it('lists the archive in Spanish', async () => {
+        seed('2026-11-01', { total: 415 });
+        seed('2026-10-31', { busted: true, total: 431 });
+        seed('2026-10-30');
+        const links = archiveLinks(await mountPage());
+        expect(links.slice(0, 4).map((l) => l.findAll('span').at(-1)!.text())).toEqual([
+            'Perfecto',
+            'Te pasaste',
+            '412/415',
+            'Jugar',
+        ]);
     });
 });
 

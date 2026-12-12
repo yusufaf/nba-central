@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Check, Star } from 'lucide-vue-next';
+import { useI18n } from 'vue-i18n';
 import { Badge } from '@/components/ui/badge';
 import RatingChip from '@/components/RatingChip.vue';
 import { CAP_FIVE_LINEUP_SIZE } from '@/constants/capFive';
@@ -16,6 +17,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ toggle: [id: string] }>();
+const { t } = useI18n();
 
 const full = computed(() => props.picks.length >= CAP_FIVE_LINEUP_SIZE);
 const ratingOf = computed(() => new Map(props.result?.candidates.map((c) => [c.id, c.rating]) ?? []));
@@ -24,7 +26,7 @@ const isPicked = (id: string) => props.picks.includes(id);
 </script>
 
 <template>
-    <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2" :aria-label="result ? 'Today\'s pool, rated' : 'Pick five players'">
+    <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2" :aria-label="result ? t('daily.capFive.candidates.rated') : t('daily.capFive.candidates.pick')">
         <li v-for="candidate in candidates" :key="candidate.id">
             <!-- Picking: toggle buttons. Revealed: the same rows, read-only. -->
             <component
@@ -45,11 +47,11 @@ const isPicked = (id: string) => props.picks.includes(id);
                 <span class="flex min-w-0 flex-1 flex-col gap-1">
                     <span class="flex items-center gap-1 truncate font-semibold">
                         {{ candidate.name }}
-                        <Check v-if="isPicked(candidate.id)" class="size-4 shrink-0 text-primary" aria-label="Picked" />
+                        <Check v-if="isPicked(candidate.id)" class="size-4 shrink-0 text-primary" :aria-label="t('daily.capFive.candidates.picked')" />
                         <Star
                             v-if="result && inOptimal.has(candidate.id)"
                             class="size-4 shrink-0 text-rating-elite"
-                            aria-label="In the perfect lineup"
+                            :aria-label="t('daily.capFive.candidates.optimal')"
                         />
                     </span>
                     <span class="flex flex-wrap gap-1">
@@ -57,7 +59,11 @@ const isPicked = (id: string) => props.picks.includes(id);
                         <!-- "legend" on the wire is a 2K All-Time or Classic team rating:
                              "Classic" is 2K's own word, and unlike "Retired" it's
                              still true of an active player missing from 2K's rosters. -->
-                        <Badge variant="outline">{{ candidate.era === 'current' ? 'Current' : 'Classic' }}</Badge>
+                        <Badge variant="outline">{{
+                            candidate.era === 'current'
+                                ? t('daily.capFive.candidates.current')
+                                : t('daily.capFive.candidates.classic')
+                        }}</Badge>
                     </span>
                 </span>
                 <RatingChip v-if="result && ratingOf.has(candidate.id)" :rating="ratingOf.get(candidate.id)!" />

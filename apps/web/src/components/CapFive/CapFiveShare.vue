@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Copy, Download, Share2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
+import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
 import { usePreparedCard } from '@/composables/usePreparedCard';
 import { track } from '@/lib/analytics';
@@ -15,6 +16,7 @@ const props = defineProps<{
     /** An archive game, whose link names its day. */
     archive: boolean;
 }>();
+const { t } = useI18n();
 
 const text = computed(() =>
     capFiveShareText(props.result, props.streak, capFiveShareUrl(props.result.date, props.archive)),
@@ -28,10 +30,10 @@ const copy = async () => {
     try {
         await navigator.clipboard.writeText(text.value);
         shared('copy');
-        toast.success('Result copied');
+        toast.success(t('daily.share.copied'));
     } catch (err) {
         console.error('Copying the Cap Five result failed:', err);
-        toast.error("Couldn't copy the result");
+        toast.error(t('daily.share.copyFailed'));
     }
 };
 
@@ -44,7 +46,7 @@ const shareNatively = async () => {
     } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         console.error('Sharing the Cap Five result failed:', err);
-        toast.error("Couldn't open the share sheet");
+        toast.error(t('common.share.shareSheetFailed'));
     }
 };
 
@@ -62,15 +64,15 @@ const download = () => saveCard(`cap-five-${props.result.puzzleNumber}.png`, () 
     <div class="flex flex-wrap gap-2">
         <Button size="sm" data-testid="share-copy" @click="copy">
             <Copy aria-hidden="true" />
-            Copy result
+            {{ t('daily.share.copyResult') }}
         </Button>
         <Button v-if="canShareNatively" size="sm" variant="outline" data-testid="share-native" @click="shareNatively">
             <Share2 aria-hidden="true" />
-            Share…
+            {{ t('common.share.share') }}
         </Button>
         <Button size="sm" variant="outline" data-testid="share-download" :disabled="downloading" @click="download">
             <Download aria-hidden="true" />
-            Download image
+            {{ t('daily.share.downloadImage') }}
         </Button>
     </div>
 </template>

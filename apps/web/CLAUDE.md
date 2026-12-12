@@ -224,6 +224,13 @@ feeds both configs, so a message that breaks the build fails a test).
   used by views of different areas calls `useAreaMessages` with an area of its
   own (`RealTeamPicker`, on the builder and the sim game page; `QuarterScores`
   and `PlayerStatsTable`, `boxScore`, on the game page and the sim).
+- Both daily games use one area, `daily`: `daily.*` for copy they share
+  (states, archive, stats, the share buttons and toasts), `daily.era.*` and
+  `daily.capFive.*` for their own. Their share text (`dailyEraShareText`,
+  `capFiveShareText`) stays language-neutral: brand name, score and emoji.
+  The downloaded result card follows the player's language, so the views key
+  the share block by language too; the link-preview cards (`*PreviewCard.vue`,
+  `render:og`) stay English and keep their suppressions.
 - Period labels (`Q1`, `OT`, `OT2`) are `common.period.*`, built by
   `periodLabel` (`utils/winProbability.ts`) for the game page and the box
   score tables. The score card keeps its own column labels (`OT` alone,

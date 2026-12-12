@@ -13,9 +13,13 @@ import CapFiveStats from '@/components/CapFive/CapFiveStats.vue';
 import CapFiveArchive from '@/components/CapFive/CapFiveArchive.vue';
 import { useCapFive } from '@/composables/useCapFive';
 import { useDateFormat } from '@/composables/useDateFormat';
+import { useAreaMessages } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
 import { CAP_FIVE_LINEUP_SIZE } from '@/constants/capFive';
 import { parseIsoDate, toIsoDate } from '@/utils/date';
 import type { CapFiveCandidateView } from '@/models/api';
+
+const { t, locale } = useAreaMessages(dailyEn);
 
 // Destructured so the template sees top-level refs.
 const { status, puzzle, picks, result, archive, submitting, date, today, games, stats, load, toggle, submit } =
@@ -100,6 +104,15 @@ const left = computed(() => CAP_FIVE_LINEUP_SIZE - picks.value.length);
 const shareStreak = computed(() =>
     !archive.value && date.value === today.value ? stats.value.currentStreak : null,
 );
+const subtitle = computed(() =>
+    [
+        puzzleNumber.value ? t('daily.number', { n: puzzleNumber.value }) : null,
+        viewingArchive.value && dateLabel.value ? dateLabel.value : null,
+        t('daily.capFive.tagline'),
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
 </script>
 
 <template>
@@ -108,12 +121,10 @@ const shareStreak = computed(() =>
             <!-- A narrow game column inside the narrow shell, as in DailyEra.vue. -->
             <Card class="mx-auto flex w-full max-w-[40rem] flex-col gap-5 p-4 sm:p-8">
                 <header class="flex flex-col gap-1">
-                    <h1 ref="heading" tabindex="-1" class="text-[2rem] font-bold">Cap Five</h1>
-                    <p class="text-sm text-foreground/60">
-                        <template v-if="puzzleNumber">Daily #{{ puzzleNumber }} · </template>
-                        <template v-if="viewingArchive && dateLabel">{{ dateLabel }} · </template>
-                        Pick five. Stay under the cap. Ratings stay hidden until you lock in.
-                    </p>
+                    <h1 ref="heading" tabindex="-1" class="text-[2rem] font-bold">
+                        {{ t('common.dailyGames.capFive.name') }}
+                    </h1>
+                    <p class="text-sm text-foreground/60">{{ subtitle }}</p>
                     <!-- The archive list leaves today out, so this is the way back
                          mid-game. A link from an archive date; a button on plain
                          /cap-five after midnight, where a link to /cap-five would be
@@ -124,7 +135,7 @@ const shareStreak = computed(() =>
                         data-testid="today-link"
                         class="self-start rounded-sm text-sm text-primary-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        Back to today's puzzle
+                        {{ t('daily.backToToday') }}
                     </RouterLink>
                     <button
                         v-else-if="viewingArchive"
@@ -133,21 +144,21 @@ const shareStreak = computed(() =>
                         class="cursor-pointer self-start rounded-sm text-sm text-primary-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         @click="playToday"
                     >
-                        Back to today's puzzle
+                        {{ t('daily.backToToday') }}
                     </button>
                 </header>
 
                 <p v-if="status === 'loading'" class="text-foreground/80">
-                    {{ viewingArchive ? 'Loading the pool…' : "Loading today's pool…" }}
+                    {{ viewingArchive ? t('daily.capFive.loading.day') : t('daily.capFive.loading.today') }}
                 </p>
 
                 <p v-else-if="status === 'unavailable'">
-                    {{ viewingArchive ? 'No puzzle for this day.' : 'No puzzle today. Check back tomorrow.' }}
+                    {{ viewingArchive ? t('daily.unavailable.day') : t('daily.unavailable.today') }}
                 </p>
 
                 <div v-else-if="status === 'error'" class="flex flex-col items-start gap-3">
-                    <p>{{ viewingArchive ? "Couldn't load this puzzle." : "Couldn't load today's puzzle." }}</p>
-                    <Button @click="retry">Try again</Button>
+                    <p>{{ viewingArchive ? t('daily.loadFailed.day') : t('daily.loadFailed.today') }}</p>
+                    <Button @click="retry">{{ t('common.tryAgain') }}</Button>
                 </div>
 
                 <template v-else-if="status === 'picking' && puzzle">
@@ -160,7 +171,7 @@ const shareStreak = computed(() =>
                             data-testid="lock-in-button"
                             @click="submit"
                         >
-                            {{ left > 0 ? `Pick ${left} more` : 'Lock in lineup' }}
+                            {{ left > 0 ? t('daily.capFive.pickMore', { left }) : t('daily.capFive.lockIn') }}
                         </Button>
                         <CapFiveCredit :game-version="gameVersion" />
                     </div>
@@ -169,9 +180,9 @@ const shareStreak = computed(() =>
                 <template v-else-if="status === 'submitted' && result">
                     <CapFiveLineup :candidates="candidates" :picks="picks" :cap="cap" :result="result" />
                     <CapFiveResult :result="result" @next="playToday" />
-                    <!-- Keyed by streak too: the card is rendered once. -->
+                    <!-- Keyed by streak and language too: the card is rendered once. -->
                     <CapFiveShare
-                        :key="`${date}:${shareStreak}`"
+                        :key="`${date}:${shareStreak}:${locale}`"
                         :result="result"
                         :streak="shareStreak"
                         :archive="viewingArchive || archive"
@@ -181,8 +192,8 @@ const shareStreak = computed(() =>
                 </template>
 
                 <div v-else-if="status === 'expired'" class="flex flex-col items-start gap-3">
-                    <p>This puzzle is no longer playable.</p>
-                    <Button @click="playToday">Play today's puzzle</Button>
+                    <p>{{ t('daily.noLongerPlayable') }}</p>
+                    <Button @click="playToday">{{ t('daily.playToday') }}</Button>
                 </div>
             </Card>
             <CapFiveArchive v-if="today" :games="games" :today="today" :current="date" />

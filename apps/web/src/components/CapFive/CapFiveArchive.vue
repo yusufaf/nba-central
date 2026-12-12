@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Card } from '@/components/ui/card';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { parseIsoDate } from '@/utils/date';
@@ -20,6 +21,7 @@ const props = defineProps<{
 }>();
 
 const { formatDate } = useDateFormat();
+const { t } = useI18n();
 
 const TONE_CLASS = {
     success: 'text-success',
@@ -41,9 +43,9 @@ const rows = computed(() =>
 <template>
     <Card v-if="rows.length" class="mx-auto flex w-full max-w-[40rem] flex-col gap-4 p-4 sm:p-8">
         <div class="flex flex-col gap-1">
-            <h2 class="text-[1.125rem] font-semibold">Archive</h2>
+            <h2 class="text-[1.125rem] font-semibold">{{ t('daily.archive.title') }}</h2>
             <p class="text-sm text-foreground/80">
-                Earlier puzzles you can still play. A lineup locked in after its day doesn't count toward your streak.
+                {{ t('daily.archive.intro') }} {{ t('daily.capFive.archiveNote') }}
             </p>
         </div>
         <ul class="grid gap-2 sm:grid-cols-2">

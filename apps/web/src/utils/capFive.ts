@@ -4,6 +4,7 @@ import { ratingTier, type RatingTier } from "@/constants/ratings";
 import { addDays, daysBetween, parseIsoDate } from "@/utils/date";
 import { archiveDays } from "@/utils/dailyEra";
 import { appUrl } from "@/utils/appUrl";
+import { i18n } from "@/i18n";
 
 export interface StoredCapFiveGame {
     result: CapFiveResult;
@@ -125,11 +126,11 @@ export interface CapFiveDayStatus {
 
 /** An archive row's status: Play until a lineup is locked in, then its outcome. */
 export const capFiveDayStatus = (game: StoredCapFiveGame | undefined): CapFiveDayStatus => {
-    if (!game) return { label: "Play", tone: "play" };
+    if (!game) return { label: i18n.global.t("daily.archive.play"), tone: "play" };
     const { result } = game;
     const grade = capFiveGrade(result);
-    if (grade === "perfect") return { label: "Perfect", tone: "success" };
-    if (grade === "bust") return { label: "Bust", tone: "destructive" };
+    if (grade === "perfect") return { label: i18n.global.t("daily.capFive.grade.perfect"), tone: "success" };
+    if (grade === "bust") return { label: i18n.global.t("daily.capFive.grade.bust"), tone: "destructive" };
     return { label: `${result.total}/${result.optimal.total}`, tone: "muted" };
 };
 
