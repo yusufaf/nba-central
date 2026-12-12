@@ -97,7 +97,8 @@
             "wonFrom": "{team} won after being down to {wp}",
             "neverBelow": "{team} never fell below {wp}",
             "credit": "Credit goes to the player who shot, turned the ball over or rebounded, and a foul's swing goes to the player it sends to the free-throw line. Assists, steals, blocks, fouls with no free throws, team rebounds, team turnovers, timeouts, substitutions and reviews go to no one, so a team's players don't add up to its total.",
-            "unknownPlayer": "Unknown player"
+            "unknownPlayer": "Unknown player",
+            "source": "Win probability: ESPN Analytics."
         }
     }
 }
