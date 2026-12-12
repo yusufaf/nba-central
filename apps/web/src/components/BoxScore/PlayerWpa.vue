@@ -28,7 +28,7 @@
                     <p class="text-foreground/50">{{ t('game.wpa.excitement') }}</p>
                     <p class="font-bold text-[0.9375rem] tabular-nums">{{ formatFixed(excitementIndex, 1) }}</p>
                     <p class="text-foreground/60 text-[0.6875rem]">
-                        {{ t('game.wpa.movement') }}<template v-if="final"> {{ t('game.wpa.typical') }}</template>
+                        {{ excitementNote }}
                     </p>
                 </div>
                 <div v-if="final && comebackText" data-testid="wpa-comeback">
@@ -136,6 +136,10 @@ const lvp = computed(() => {
 });
 
 const excitementIndex = computed(() => excitement(props.series));
+// Joined here: a whitespace-only text node at the start of a <template v-if> is dropped.
+const excitementNote = computed(() =>
+    props.final ? `${t('game.wpa.movement')} ${t('game.wpa.typical')}` : t('game.wpa.movement'),
+);
 
 const comebackText = computed(() => {
     const result = comeback(props.series);

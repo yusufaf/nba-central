@@ -100,7 +100,7 @@ describe('PlayerWpa', () => {
         expect(excitement).toContain('0.6');
         // A partial game isn't comparable to a typical full one.
         expect(excitement).not.toContain('typical game');
-        expect(mountCard({ final: true }).get('[data-testid="wpa-excitement"]').text()).toContain('typical game');
+        expect(mountCard({ final: true }).get('[data-testid="wpa-excitement"]').text()).toContain('movement. A typical game');
     });
 
     it('renders nothing for an empty series', () => {
