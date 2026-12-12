@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
+import { useI18n } from 'vue-i18n';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { seasonDecades, seasonLabel, type DailyEraGuess } from '@/utils/dailyEra';
 
 const props = defineProps<{ guessed: DailyEraGuess[]; disabled?: boolean }>();
+const { t } = useI18n();
 const season = defineModel<number | null>('season', { default: null });
 
 const decades = seasonDecades();
@@ -45,7 +47,7 @@ const seasons = computed(() => decades.find((d) => d.label === decade.value)?.se
             size="sm"
             variant="outline"
             class="grid grid-cols-5 gap-1 md:grid-cols-9"
-            aria-label="Decade"
+            :aria-label="t('daily.era.decade')"
             @update:model-value="pickDecade"
         >
             <ToggleGroupItem

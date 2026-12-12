@@ -1,0 +1,133 @@
+{
+    "daily": {
+        "number": "Daily #{n}",
+        "backToToday": "Back to today's puzzle",
+        "playToday": "Play today's puzzle",
+        "noLongerPlayable": "This puzzle is no longer playable.",
+        "nextPuzzleIn": "Next puzzle in {time}",
+        "unavailable": {
+            "today": "No puzzle today. Check back tomorrow.",
+            "day": "No puzzle for this day."
+        },
+        "loadFailed": {
+            "today": "Couldn't load today's puzzle.",
+            "day": "Couldn't load this puzzle."
+        },
+        "archive": {
+            "title": "Archive",
+            "intro": "Earlier puzzles you can still play.",
+            "play": "Play"
+        },
+        "stats": {
+            "title": "Your stats",
+            "played": "Played",
+            "streak": "Streak",
+            "best": "Best"
+        },
+        "share": {
+            "copyResult": "Copy result",
+            "downloadImage": "Download image",
+            "copied": "Result copied",
+            "copyFailed": "Couldn't copy the result"
+        },
+        "era": {
+            "tagline": "Guess the season this jersey was worn",
+            "loading": {
+                "today": "Loading today's jersey…",
+                "day": "Loading the jersey…"
+            },
+            "imageAlt": {
+                "today": "Today's mystery jersey",
+                "day": "The mystery jersey"
+            },
+            "pickSeason": "Pick a season",
+            "guessSeason": "Guess {season}",
+            "guessesLeft": "{left} of {max} guesses left",
+            "guessFailed": "Couldn't check that guess. Try again.",
+            "decade": "Decade",
+            "guesses": "Your guesses",
+            "band": {
+                "hit": "Correct",
+                "close": "Within 3 seasons",
+                "near": "Within 10 seasons",
+                "far": "More than 10 away"
+            },
+            "direction": {
+                "later": "Later",
+                "earlier": "Earlier"
+            },
+            "reveal": {
+                "solved": "Got it in {attempts}/{max}",
+                "lost": "Out of guesses",
+                "jerseyAlt": "{team} jersey",
+                "puzzleJerseyAlt": "The puzzle's jersey",
+                "builder": "Build a team in this jersey"
+            },
+            "credit": "Jersey art: {source}",
+            "archive": {
+                "solved": "Solved {attempts}/{max}",
+                "missed": "Missed",
+                "inProgress": "In progress"
+            },
+            "archiveNote": "Archive games don't count toward your streak.",
+            "stats": {
+                "winRate": "Win %",
+                "distribution": "Guess distribution"
+            },
+            "card": {
+                "guesses": "Guesses"
+            }
+        },
+        "capFive": {
+            "tagline": "Pick five. Stay under the cap. Ratings stay hidden until you lock in.",
+            "loading": {
+                "today": "Loading today's pool…",
+                "day": "Loading the pool…"
+            },
+            "pickMore": "Pick {left} more",
+            "lockIn": "Lock in lineup",
+            "submitFailed": "Couldn't submit your lineup. Try again.",
+            "lineup": {
+                "label": "Your lineup",
+                "title": "Your five",
+                "total": "Total {total}",
+                "cap": "Cap {cap}",
+                "picked": "Picked {picked}/{size}",
+                "empty": "Pick a player",
+                "unknownPlayer": "Unknown player"
+            },
+            "candidates": {
+                "pick": "Pick five players",
+                "rated": "Today's pool, rated",
+                "picked": "Picked",
+                "optimal": "In the perfect lineup",
+                "current": "Current",
+                "classic": "Classic"
+            },
+            "grade": {
+                "perfect": "Perfect",
+                "close": "Close",
+                "near": "Near",
+                "far": "Far",
+                "bust": "Bust"
+            },
+            "result": {
+                "overCap": "{total} is over the {cap} cap",
+                "perfectIs": "Perfect is {total}",
+                "average": "Your average {average}",
+                "optimal": "The one lineup hit {total}, like this one | {count} lineups hit {total}, like this one",
+                "builderPicks": "Play your five in the Team Builder",
+                "builderPerfect": "Play the perfect five"
+            },
+            "credit": "Ratings: NBA {version} via {site}, frozen for this puzzle. Not affiliated with 2K or the NBA.",
+            "cardCredit": "Ratings: NBA {version} via {site}",
+            "stats": {
+                "perfect": "Perfect"
+            },
+            "archiveNote": "A lineup locked in after its day doesn't count toward your streak.",
+            "card": {
+                "tiers": "Picks by rating tier"
+            }
+        }
+    }
+}

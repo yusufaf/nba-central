@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import DailyEraStats from '@/components/DailyEra/DailyEraStats.vue';
 import type { DailyEraStats as Stats } from '@/utils/dailyEra';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const stats: Stats = { played: 4, wins: 3, currentStreak: 2, bestStreak: 5, distribution: [2, 0, 1, 0] };
 
@@ -36,5 +41,13 @@ describe('DailyEraStats', () => {
         const note = "Archive games don't count toward your streak.";
         expect(mountStats().text()).not.toContain(note);
         expect(mountStats({ archive: true }).text()).toContain(note);
+    });
+
+    it('labels the stats in Spanish', async () => {
+        await loadLocale('es');
+        const w = mountStats({ archive: true });
+        expect(w.findAll('dt').map((d) => d.text())).toEqual(['Jugados', '% ganados', 'Racha', 'Mejor']);
+        expect(w.text()).toContain('Distribución de intentos');
+        expect(w.text()).toContain('Los retos del archivo no cuentan para tu racha.');
     });
 });

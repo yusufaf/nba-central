@@ -9,6 +9,11 @@ import DailyEraReveal from '@/components/DailyEra/DailyEraReveal.vue';
 import historicalJerseysData from '@/assets/data/historicalJerseys.json';
 import type { HistoricalJersey } from '@/models/types';
 import { mediaIdFromJerseyUrl } from '@/utils/historicalJersey';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const row = (historicalJerseysData as HistoricalJersey[]).find((r) => r.slot === 'home-road')!;
 const mediaId = mediaIdFromJerseyUrl(row.jersey)!;
@@ -92,5 +97,19 @@ describe('DailyEraReveal', () => {
         const wrapper = mountReveal();
         expect(wrapper.text()).toContain("Play today's puzzle");
         expect(wrapper.text()).not.toContain('Next puzzle in');
+    });
+
+    it('reveals in Spanish', async () => {
+        await loadLocale('es');
+        const won = mountReveal();
+        expect(won.text()).toContain('Acertaste en 2/4');
+        expect(won.text()).toContain('Crea un equipo con esta camiseta');
+        expect(won.text()).toContain('Próximo reto en');
+        expect(won.text()).toContain('Diseño de camisetas: Basketball Jersey Database');
+        expect(won.find('img').attributes('alt')).toBe('Camiseta de Vancouver Grizzlies');
+
+        const lost = mountReveal({ answer: null, solved: false });
+        expect(lost.text()).toContain('Sin intentos');
+        expect(lost.find('img').attributes('alt')).toBe('La camiseta del reto');
     });
 });

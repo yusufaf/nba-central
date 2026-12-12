@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import SeasonPicker from '@/components/DailyEra/SeasonPicker.vue';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const mountPicker = (props: Record<string, unknown> = {}) =>
     mount(SeasonPicker, { props: { guessed: [], season: null, ...props } });
@@ -20,6 +25,11 @@ describe('SeasonPicker', () => {
         const wrapper = mountPicker();
         expect(wrapper.findAll('[aria-label="Decade"] button')).toHaveLength(9);
         expect(seasonButtons(wrapper)[0]!.text()).toBe('1980-81');
+    });
+
+    it('names the decade group in Spanish', async () => {
+        await loadLocale('es');
+        expect(mountPicker().findAll('[aria-label="Década"] button')).toHaveLength(9);
     });
 
     it("shows a decade's ten seasons and picks one", async () => {

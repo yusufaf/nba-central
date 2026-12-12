@@ -1,5 +1,6 @@
 import { computed, getCurrentScope, onScopeDispose, ref } from "vue";
 import { toast } from "vue-sonner";
+import { i18n } from "@/i18n";
 import { dailyEraApi } from "@/network/api";
 import { track } from "@/lib/analytics";
 import {
@@ -243,7 +244,7 @@ export const useDailyEra = () => {
                 status.value = "expired";
             } else {
                 console.error("Daily Era guess failed:", failure ?? res?.error);
-                toast.error("Couldn't check that guess. Try again.");
+                toast.error(i18n.global.t("daily.era.guessFailed"));
             }
             return false;
         }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
 import DailyEraCredit from '@/components/DailyEra/DailyEraCredit.vue';
 import { track } from '@/lib/analytics';
@@ -18,6 +19,7 @@ const props = defineProps<{
     date: string;
 }>();
 const emit = defineEmits<{ next: [] }>();
+const { t } = useI18n();
 
 // The bundled row gives the full, uncropped art and the builder link. Only a
 // home/road jersey can be a puzzle, so anything else means a stale bundle.
@@ -53,7 +55,11 @@ const onBuilderClick = () => track('daily_era_builder_clicked', { puzzleNumber: 
         <!-- Only the result is live: the countdown below ticks every second. -->
         <div class="flex flex-col gap-4" aria-live="polite" data-testid="reveal-result">
             <h2 class="text-[1.125rem] font-semibold">
-                {{ solved ? `Got it in ${attempts}/${DAILY_ERA_MAX_ATTEMPTS}` : 'Out of guesses' }}
+                {{
+                    solved
+                        ? t('daily.era.reveal.solved', { attempts, max: DAILY_ERA_MAX_ATTEMPTS })
+                        : t('daily.era.reveal.lost')
+                }}
             </h2>
             <div v-if="answer" class="flex flex-col gap-1">
                 <p class="text-[1.5rem] font-bold tabular-nums">{{ answer.runLabel }}</p>
@@ -64,7 +70,7 @@ const onBuilderClick = () => track('daily_era_builder_clicked', { puzzleNumber: 
             <img
                 class="mx-auto max-h-[24rem] w-full object-contain"
                 :src="jersey?.jersey ?? fallbackImageUrl"
-                :alt="answer ? `${answer.teamName} jersey` : 'The puzzle\'s jersey'"
+                :alt="answer ? t('daily.era.reveal.jerseyAlt', { team: answer.teamName }) : t('daily.era.reveal.puzzleJerseyAlt')"
             />
         </div>
         <DailyEraCredit />
@@ -74,15 +80,16 @@ const onBuilderClick = () => track('daily_era_builder_clicked', { puzzleNumber: 
                 data-testid="builder-link"
                 @click="onBuilderClick"
             >
-                Build a team in this jersey
+                {{ t('daily.era.reveal.builder') }}
             </RouterLink>
         </Button>
-        <p v-if="msLeft > 0" class="text-sm text-foreground/80">
-            Next puzzle in
-            <span class="font-bold tabular-nums">{{ formatCountdown(msLeft) }}</span>
-        </p>
+        <i18n-t v-if="msLeft > 0" keypath="daily.nextPuzzleIn" tag="p" class="text-sm text-foreground/80">
+            <template #time>
+                <span class="font-bold tabular-nums">{{ formatCountdown(msLeft) }}</span>
+            </template>
+        </i18n-t>
         <Button v-else variant="outline" class="self-start" @click="emit('next')">
-            Play today's puzzle
+            {{ t('daily.playToday') }}
         </Button>
     </section>
 </template>

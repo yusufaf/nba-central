@@ -44,49 +44,9 @@
       "count": 2
     }
   },
-  "src/components/DailyEra/DailyEraArchive.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
-  "src/components/DailyEra/DailyEraCredit.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
   "src/components/DailyEra/DailyEraPreviewCard.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 3
-    }
-  },
-  "src/components/DailyEra/DailyEraReveal.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/components/DailyEra/DailyEraShare.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/DailyEra/DailyEraShareCard.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 5
-    }
-  },
-  "src/components/DailyEra/DailyEraStats.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/DailyEra/GuessList.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/DailyEra/SeasonPicker.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
     }
   },
   "src/components/Home/HomePreviewCard.vue": {
@@ -162,11 +122,6 @@
   "src/views/CapFive.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 15
-    }
-  },
-  "src/views/DailyEra.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 17
     }
   },
   "src/views/Settings.vue": {
