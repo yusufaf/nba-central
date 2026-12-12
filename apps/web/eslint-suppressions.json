@@ -24,19 +24,9 @@
       "count": 17
     }
   },
-  "src/components/BoxScore/PlayerStatsTable.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 6
-    }
-  },
   "src/components/BoxScore/PlayerWpa.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 8
-    }
-  },
-  "src/components/BoxScore/QuarterScores.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
     }
   },
   "src/components/BoxScore/TeamStatsComparison.vue": {

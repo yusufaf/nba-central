@@ -1,0 +1,25 @@
+{
+    "standings": {
+        "loading": "Cargando posiciones...",
+        "unavailable": "Las posiciones no están disponibles en este momento.",
+        "summary": "Temporada {season}. Actualizado: {updated}. No oficial; puede ir por detrás de los resultados en vivo.",
+        "conference": {
+            "east": "Conferencia Este",
+            "west": "Conferencia Oeste"
+        },
+        "columns": {
+            "team": "Equipo",
+            "wins": "G",
+            "losses": "P",
+            "winPercent": "PCT",
+            "gamesBehind": "JD",
+            "lastTen": "U10",
+            "streak": "RACHA",
+            "next": "Próximo"
+        },
+        "next": {
+            "home": "vs {opponent} {day}",
+            "away": "{'@'} {opponent} {day}"
+        }
+    }
+}
