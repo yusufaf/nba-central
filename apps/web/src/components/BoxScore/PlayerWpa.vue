@@ -62,7 +62,7 @@
 
             <p class="text-[0.6875rem] text-foreground/60">
                 {{ t('game.wpa.credit') }}
-                {{ t('game.winProbability.source') }}.
+                {{ t('game.wpa.source') }}
             </p>
         </CardContent>
     </Card>

@@ -110,7 +110,7 @@ describe('PlayerWpa', () => {
     });
 
     it("explains that players don't add up to the team", () => {
-        expect(mountCard().text()).toContain("a team's players don't add up to its total");
+        expect(mountCard().text()).toContain("a team's players don't add up to its total. Win probability: ESPN Analytics.");
     });
 
     it("falls back to 'Unknown player' when a team has no statistics", () => {

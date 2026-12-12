@@ -97,7 +97,8 @@
             "wonFrom": "{team} ganó tras caer hasta {wp}",
             "neverBelow": "{team} nunca bajó de {wp}",
             "credit": "El crédito es para el jugador que tiró, perdió el balón o tomó el rebote, y el cambio de una falta es para el jugador al que manda a la línea de tiros libres. Las asistencias, los robos, los bloqueos, las faltas sin tiros libres, los rebotes y pérdidas de equipo, los tiempos muertos, los cambios de jugador y las revisiones no se le asignan a nadie, así que los jugadores de un equipo no suman su total.",
-            "unknownPlayer": "Jugador desconocido"
+            "unknownPlayer": "Jugador desconocido",
+            "source": "Probabilidad de victoria: ESPN Analytics."
         }
     }
 }
