@@ -38,20 +38,6 @@ export const espnGameDay = (date: string | Date): string => {
     return `${year}${month}${day}`;
 };
 
-const ESPN_WEEKDAY_FORMAT = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    weekday: "short",
-});
-
-/**
- * The short weekday ESPN files a game under ("Mon"), from the same Eastern
- * date. Empty for a date that doesn't parse.
- */
-export const espnGameWeekday = (date: string | Date): string => {
-    const d = new Date(date);
-    return Number.isNaN(d.getTime()) ? "" : ESPN_WEEKDAY_FORMAT.format(d);
-};
-
 /** ISO 8601 calendar date (YYYY-MM-DD), for the ?date= query param. */
 export const toIsoDate = (d: Date): string => {
     const year = d.getFullYear();
@@ -153,6 +139,16 @@ const AUTO_DATE: Record<DateStyle, { words: boolean; options: Intl.DateTimeForma
 
 // The weekday stays a word in every format, in the app language.
 const weekday = (d: Date, lng: LanguageCode) => d.toLocaleDateString(dateLocale(lng, true), { weekday: "long" });
+
+/**
+ * A game's short weekday ("Mon", es "lun") in the app language, on the
+ * Eastern date ESPN files the game under. Empty for a date that doesn't parse.
+ */
+export const espnGameWeekday = (date: string | Date, lng: LanguageCode = appLanguage()): string => {
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString(dateLocale(lng, true), { timeZone: "America/New_York", weekday: "short" });
+};
 
 // h23, not hour12: false - some engines write the hour after midnight as 24.
 const hourCycle = (format: TimeFormat): Intl.DateTimeFormatOptions =>

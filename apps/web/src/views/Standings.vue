@@ -5,9 +5,12 @@ import PageShell from "@/layouts/PageShell.vue";
 import StandingsTable from "@/components/Standings/StandingsTable.vue";
 import { getSchedule, getStandings } from "@/network/liveData";
 import { useDateFormat } from "@/composables/useDateFormat";
+import { useAreaMessages } from "@/i18n";
+import standingsEn from "@/i18n/locales/en/standings.json";
 import { nextGames } from "@/utils/standings";
 import type { ScheduleFile, StandingsFile } from "@/models/liveData";
 
+const { t } = useAreaMessages(standingsEn);
 const { formatDateTime } = useDateFormat();
 
 const standings = shallowRef<StandingsFile | null>(null);
@@ -52,15 +55,19 @@ const upcoming = computed(() => nextGames(schedule.value, now.value));
         <PageTitle />
         <PageShell flush>
             <p v-if="state === 'loading'" class="text-center text-foreground/60" role="status">
-                Loading standings...
+                {{ t("standings.loading") }}
             </p>
             <p v-else-if="state === 'error' || !standings" class="text-center text-foreground/60" role="status">
-                Standings aren't available right now.
+                {{ t("standings.unavailable") }}
             </p>
             <template v-else>
                 <p class="mb-4 text-center text-sm text-foreground/60">
-                    {{ standings.season.displayName }} season. Updated {{ formatDateTime(standings.generatedAt) }}.
-                    Unofficial; may lag behind live results.
+                    {{
+                        t("standings.summary", {
+                            season: standings.season.displayName,
+                            updated: formatDateTime(standings.generatedAt),
+                        })
+                    }}
                 </p>
                 <div class="@container">
                     <div class="grid gap-4 @min-[64rem]:grid-cols-2">

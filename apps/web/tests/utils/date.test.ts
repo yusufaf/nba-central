@@ -33,6 +33,10 @@ describe("espnGameWeekday", () => {
         expect(espnGameWeekday("2026-10-27T00:00Z")).toBe("Mon");
     });
 
+    it("names the weekday in the app language, still on the Eastern date", () => {
+        expect(espnGameWeekday("2026-10-27T00:00:00Z", "es")).toBe("lun");
+    });
+
     it("is empty for a date that doesn't parse, like espnGameDay", () => {
         expect(espnGameWeekday("not a date")).toBe("");
     });

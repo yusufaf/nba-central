@@ -222,7 +222,12 @@ feeds both configs, so a message that breaks the build fails a test).
   view imports its own area's `en` file and calls `useAreaMessages(homeEn)`, so
   English rides in the view's chunk. Other locales load on demand. A component
   used by views of different areas calls `useAreaMessages` with an area of its
-  own (`RealTeamPicker`, on the builder and the sim game page).
+  own (`RealTeamPicker`, on the builder and the sim game page; `QuarterScores`
+  and `PlayerStatsTable`, `boxScore`, on the game page and the sim).
+- Period labels (`Q1`, `OT`, `OT2`) are `common.period.*`, built by
+  `periodLabel` (`utils/winProbability.ts`) for the game page and the box
+  score tables. The score card keeps its own column labels (`OT` alone,
+  else `1OT`, `2OT`; `T`) as `scores.card.*`.
 - Non-`en` plural branches follow the language's `Intl.PluralRules`
   categories in CLDR order, not vue-i18n's default 2-branch rule: es, fr and
   pt-BR have `one | many | other`, and ja and zh-CN no `|` at all. A browser
@@ -262,8 +267,10 @@ Formatting (#364):
 - Ordinals pick a `common.ordinal.*` message by `Intl.PluralRules(lng, {
   type: 'ordinal' })`; a language without that category uses `other`.
   vue-i18n has no ordinal support.
-- Machine-facing formats stay fixed: ESPN's Eastern-time day and weekday,
-  the replay site's search date (`replaySearchDate`), SVG coordinates.
+- Machine-facing formats stay fixed: ESPN's Eastern-time day, the replay
+  site's search date (`replaySearchDate`), SVG coordinates. `/standings`
+  shows a game's weekday (`espnGameWeekday`) in the app language, still on
+  its Eastern date.
 - Nothing under `src/sim/**` imports `@/i18n`: those modules are bundled into
   web workers. Return numbers and let the component format them
   (`leaderRows`' `perGame`).

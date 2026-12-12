@@ -7,24 +7,29 @@ import NewsCard from "@/components/NewsCard.vue";
 import { Input } from "@/components/ui/input";
 import { Search, X, RefreshCw } from "lucide-vue-next";
 import type { NewsArticle, NewsSource } from "@/models/api";
+import { useAreaMessages } from "@/i18n";
+import newsEn from "@/i18n/locales/en/news.json";
 
 type Filter = "All" | NewsSource;
+
+const { t } = useAreaMessages(newsEn);
 
 const articles = ref<NewsArticle[]>([]);
 const activeFilter = ref<Filter>("All");
 const filters: Filter[] = ["All", "ESPN", "Reddit", "Bluesky"];
 const searchQuery = ref("");
 const isLoading = ref(true);
-const errorMessage = ref<string | null>(null);
+// A flag, not text, so the message follows a language switch while it is shown.
+const loadFailed = ref(false);
 
 const fetchNews = async () => {
     try {
         isLoading.value = true;
-        errorMessage.value = null;
+        loadFailed.value = false;
         articles.value = await newsApi.getNews();
     } catch (e) {
         console.error("Failed to fetch news", e);
-        errorMessage.value = "Unable to load news right now. Please try again.";
+        loadFailed.value = true;
     } finally {
         isLoading.value = false;
     }
@@ -77,14 +82,14 @@ onMounted(() => {
                     <Input
                         v-model="searchQuery"
                         type="search"
-                        placeholder="Search headlines, summaries, authors..."
+                        :placeholder="t('news.searchPlaceholder')"
                         class="search-input"
                     />
                     <button
                         v-if="searchQuery"
                         @click="clearSearch"
                         class="clear-btn"
-                        aria-label="Clear search"
+                        :aria-label="t('news.clearSearch')"
                     >
                         <X class="w-4 h-4" />
                     </button>
@@ -93,10 +98,10 @@ onMounted(() => {
                     @click="fetchNews"
                     :disabled="isLoading"
                     class="refresh-btn"
-                    aria-label="Refresh news"
+                    :aria-label="t('news.refreshLabel')"
                 >
                     <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': isLoading }" />
-                    <span>Refresh</span>
+                    <span>{{ t("news.refresh") }}</span>
                 </button>
             </div>
 
@@ -109,16 +114,18 @@ onMounted(() => {
                     class="filter-pill"
                     :class="{ active: activeFilter === filter }"
                 >
-                    <span>{{ filter }}</span>
+                    <span>{{ filter === "All" ? t("news.all") : filter }}</span>
                     <span class="count">{{ sourceCounts[filter] }}</span>
                 </button>
             </div>
 
             <!-- Result summary -->
-            <div v-if="!isLoading && !errorMessage" class="result-summary">
-                Showing {{ filteredArticles.length }}
-                {{ filteredArticles.length === 1 ? "article" : "articles" }}
-                <span v-if="searchQuery">for "{{ searchQuery }}"</span>
+            <div v-if="!isLoading && !loadFailed" class="result-summary">
+                {{
+                    searchQuery
+                        ? t("news.showingFor", { count: filteredArticles.length, query: searchQuery }, filteredArticles.length)
+                        : t("news.showing", { count: filteredArticles.length }, filteredArticles.length)
+                }}
             </div>
 
             <!-- States -->
@@ -126,14 +133,14 @@ onMounted(() => {
                 <div class="spinner animate-spin" />
             </div>
 
-            <div v-else-if="errorMessage" class="state-wrap state-error">
-                <p>{{ errorMessage }}</p>
-                <button @click="fetchNews" class="retry-btn">Retry</button>
+            <div v-else-if="loadFailed" class="state-wrap state-error">
+                <p>{{ t("news.loadFailed") }}</p>
+                <button @click="fetchNews" class="retry-btn">{{ t("news.retry") }}</button>
             </div>
 
             <div v-else-if="filteredArticles.length === 0" class="state-wrap state-empty">
-                <p v-if="searchQuery">No results for "{{ searchQuery }}"</p>
-                <p v-else>No news found for {{ activeFilter }}</p>
+                <p v-if="searchQuery">{{ t("news.noResults", { query: searchQuery }) }}</p>
+                <p v-else>{{ activeFilter === "All" ? t("news.emptyAll") : t("news.emptySource", { source: activeFilter }) }}</p>
             </div>
 
             <!-- Grid -->

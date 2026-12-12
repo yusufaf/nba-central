@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { reactive } from "vue";
+import { computed, reactive } from "vue";
+import { useI18n } from "vue-i18n";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import SectionHeading from "@/components/layout/SectionHeading.vue";
@@ -14,10 +15,11 @@ const props = defineProps<{
     nextGames: Map<string, NextGame>;
 }>();
 
-const TITLES: Record<ConferenceName, string> = {
-    East: "Eastern Conference",
-    West: "Western Conference",
-};
+const { t } = useI18n();
+
+const title = computed(() =>
+    props.conference === "East" ? t("standings.conference.east") : t("standings.conference.west"),
+);
 
 const logoByName = new Map(currentTeamLogos.map((team) => [team.name, team.logo]));
 
@@ -33,28 +35,30 @@ const endsGroup = (index: number) => index === 5 || index === 9;
 const nextGameLabel = (team: StandingsTeam) => {
     const game = props.nextGames.get(team.espnId);
     if (!game) return "";
-    const label = `${game.home ? "vs" : "@"} ${game.opponent}`;
     const day = espnGameWeekday(game.date);
-    return day ? `${label} ${day}` : label;
+    const label = game.home
+        ? t("standings.next.home", { opponent: game.opponent, day })
+        : t("standings.next.away", { opponent: game.opponent, day });
+    return label.trim();
 };
 </script>
 
 <template>
     <Card class="@container" :data-conference="conference">
         <CardContent class="p-3">
-            <SectionHeading class="mb-2">{{ TITLES[conference] }}</SectionHeading>
+            <SectionHeading class="mb-2">{{ title }}</SectionHeading>
             <Table class="whitespace-nowrap tabular-nums">
                 <TableHeader>
                     <TableRow class="text-xs uppercase text-foreground/60">
                         <TableHead class="h-9 px-2 w-8 text-right">#</TableHead>
-                        <TableHead class="h-9 px-2">Team</TableHead>
-                        <TableHead class="h-9 px-2 text-right">W</TableHead>
-                        <TableHead class="h-9 px-2 text-right">L</TableHead>
-                        <TableHead class="h-9 px-2 text-right">PCT</TableHead>
-                        <TableHead class="h-9 px-2 text-right">GB</TableHead>
-                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">L10</TableHead>
-                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">STRK</TableHead>
-                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell">Next</TableHead>
+                        <TableHead class="h-9 px-2">{{ t("standings.columns.team") }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right">{{ t("standings.columns.wins") }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right">{{ t("standings.columns.losses") }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right">{{ t("standings.columns.winPercent") }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right">{{ t("standings.columns.gamesBehind") }}</TableHead>
+                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">{{ t("standings.columns.lastTen") }}</TableHead>
+                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">{{ t("standings.columns.streak") }}</TableHead>
+                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell">{{ t("standings.columns.next") }}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
