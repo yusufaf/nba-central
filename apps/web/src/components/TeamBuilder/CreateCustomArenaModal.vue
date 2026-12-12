@@ -448,7 +448,7 @@ const handleSubmit = () => {
                                         :max-bytes="MAX_COURT_DRAWING_BYTES"
                                         :brush-scale="COURT_DRAWING_SCALE"
                                         :editing-saved="!!drawingBase"
-:label="t('teamBuilder.arenaEditor.drawing.label')"
+                                        :label="t('teamBuilder.arenaEditor.drawing.label')"
                                         :too-large-message="t('teamBuilder.arenaEditor.drawing.tooLarge')"
                                         :template-error-message="t('teamBuilder.arenaEditor.drawing.templateError')"
                                         @commit="onDrawingCommit"
