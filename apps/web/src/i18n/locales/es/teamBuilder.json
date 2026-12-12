@@ -947,11 +947,11 @@
             }
         },
         "pickers": {
-            "searchPlaceholder": "Busca un equipo o una franquicia...",
+            "searchPlaceholder": "Equipo o franquicia...",
             "league": "Liga",
             "decade": "Década",
-            "allLeagues": "Todas las ligas",
-            "allDecades": "Todas las décadas",
+            "allLeagues": "Ligas",
+            "allDecades": "Décadas",
             "decadeName": "Años {decade}",
             "expand": "Ampliar",
             "logo": {
