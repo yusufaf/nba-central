@@ -48,8 +48,8 @@
             "guesses": "Tus intentos",
             "band": {
                 "hit": "Correcto",
-                "close": "Hasta 3 temporadas",
-                "near": "Hasta 10 temporadas",
+                "close": "A 3 o menos",
+                "near": "A 10 o menos",
                 "far": "A más de 10"
             },
             "direction": {
