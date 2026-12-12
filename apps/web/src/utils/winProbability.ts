@@ -2,6 +2,7 @@ import type { ESPNGameSummary, ESPNPlay, ESPNTeamInfo, ESPNWinProbability } from
 import { contrastRatio, normaliseHex } from '@/utils/court';
 import { appLanguage, formatPercent } from '@/i18n/format';
 import type { LanguageCode } from '@/i18n/languages';
+import { i18n } from '@/i18n';
 
 export type WpSide = 'home' | 'away';
 
@@ -66,9 +67,9 @@ export const elapsedSeconds = (period: number, clock: string): number | null => 
 export const gameLength = (periods: number) => secondsBefore(Math.max(periods, REGULATION_PERIODS) + 1);
 
 export const periodLabel = (period: number) => {
-    if (period <= REGULATION_PERIODS) return `Q${period}`;
+    if (period <= REGULATION_PERIODS) return i18n.global.t('common.period.quarter', { n: period });
     const overtime = period - REGULATION_PERIODS;
-    return overtime === 1 ? 'OT' : `OT${overtime}`;
+    return i18n.global.t('common.period.overtime', { n: overtime }, overtime);
 };
 
 // Plays a team is credited with that aren't basketball actions, so they never

@@ -1,0 +1,83 @@
+{
+    "scores": {
+        "games": "{count} partido | {count} de partidos | {count} partidos",
+        "conference": {
+            "all": "TODOS",
+            "east": "ESTE",
+            "west": "OESTE",
+            "cross": "E vs O"
+        },
+        "manageNotifications": "Administrar notificaciones",
+        "replays": {
+            "button": "REPETICIONES",
+            "buttonTitle": "Enlace secreto",
+            "title": "Sitio web externo",
+            "body": "Esto te llevará a un sitio web externo para ver repeticiones completas de los partidos de hoy. Míralas bajo tu propio riesgo 🙂",
+            "continue": "Continuar"
+        },
+        "options": {
+            "more": "Más",
+            "hideScores": "Ocultar marcadores",
+            "hideFinished": "Ocultar partidos terminados",
+            "shortNames": "Usar nombres cortos"
+        },
+        "card": {
+            "follow": "Notificarme sobre este partido",
+            "unfollow": "Dejar de notificarme sobre este partido",
+            "homeRecord": "{record} local",
+            "awayRecord": "{record} visita",
+            "overtime": "TE",
+            "overtimeNumbered": "{n}TE",
+            "total": "T",
+            "clockQuarter": "{clock} - {n}C",
+            "clockOvertime": "{clock} - {n}TE",
+            "halftime": "Medio tiempo",
+            "playersToWatch": "Jugadores a seguir",
+            "topPerformers": "Mejores actuaciones"
+        },
+        "empty": {
+            "noGames": {
+                "title": "No hay partidos programados",
+                "body": "No hay partidos de la NBA el {date}."
+            },
+            "conference": {
+                "east": "No hay partidos de la Conferencia Este",
+                "west": "No hay partidos de la Conferencia Oeste",
+                "cross": "No hay partidos Este vs. Oeste",
+                "other": "No hay partidos que coincidan",
+                "body": "Ningún partido de este día coincide con el filtro de conferencia.",
+                "action": "Mostrar todos los partidos"
+            },
+            "finished": {
+                "title": "Todos los partidos terminaron",
+                "body": "«Ocultar partidos terminados» está activado, así que se ocultan todos los resultados.",
+                "action": "Mostrar partidos terminados"
+            }
+        },
+        "notifications": {
+            "description": "Recibe una notificación del navegador cuando cambie el marcador de los partidos que sigues. Haz clic en la campana de un partido para seguirlo.",
+            "browser": "Notificaciones del navegador:",
+            "enabled": "Activadas",
+            "blocked": "Bloqueadas",
+            "notEnabled": "Desactivadas",
+            "enable": "Activar notificaciones",
+            "unsupported": "Este navegador no admite notificaciones.",
+            "blockedHelp": "Las notificaciones están bloqueadas. Cambia los permisos del sitio en tu navegador para permitirlas.",
+            "empty": "Aún no sigues ningún partido.",
+            "permissionToast": "Cambia los permisos de tu navegador para que podamos enviarte notificaciones",
+            "unsupportedToast": "Este navegador no admite notificaciones"
+        },
+        "tooltip": {
+            "east": "{ordinal} en la Conferencia Este",
+            "west": "{ordinal} en la Conferencia Oeste",
+            "streak": "Racha: {streak}",
+            "seed": "Puesto: {seed}",
+            "overall": "% de victorias total: {pct}",
+            "home": "% de victorias de local: {pct}",
+            "away": "% de victorias de visita: {pct}",
+            "gamesBehind": "Juegos detrás del líder: {gamesBehind}",
+            "unavailable": "Posiciones no disponibles.",
+            "loading": "Cargando..."
+        }
+    }
+}

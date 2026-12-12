@@ -1,0 +1,12 @@
+{
+    "boxScore": {
+        "team": "Team",
+        "total": "Total",
+        "player": "Player",
+        "starters": "Starters",
+        "bench": "Bench",
+        "didNotPlay": "Did Not Play ({count})",
+        "dnp": "DNP",
+        "teamTotals": "Team Totals"
+    }
+}

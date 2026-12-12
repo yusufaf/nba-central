@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { loadLocale } from "@/i18n";
 import { mount } from "@vue/test-utils";
 import QuarterScores from "@/components/BoxScore/QuarterScores.vue";
 import type { ESPNCompetitor, ESPNLineScore, ESPNTeamPlayers } from "@/models/types";
@@ -116,5 +117,16 @@ describe("QuarterScores", () => {
         expect(() =>
             mount(QuarterScores, { props: { competitors: [] } }),
         ).not.toThrow();
+    });
+
+    it("labels the header in Spanish", async () => {
+        await loadLocale("es");
+        const quarters = [25, 30, 28, 22].map((n) => ({ displayValue: String(n) }));
+        const wrapper = mount(QuarterScores, {
+            props: { competitors: [competitor("away", quarters), competitor("home", quarters)] },
+        });
+
+        const headers = wrapper.findAll("th").map((th) => th.text());
+        expect(headers).toEqual(["Equipo", "C1", "C2", "C3", "C4", "Total"]);
     });
 });

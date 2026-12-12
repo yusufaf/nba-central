@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { loadLocale } from "@/i18n";
 import { mount } from "@vue/test-utils";
 import PlayerStatsTable from "@/components/BoxScore/PlayerStatsTable.vue";
 import type { ESPNPlayerStat, ESPNPlayerStatistics, ESPNTeamInfo } from "@/models/types";
@@ -63,5 +64,27 @@ describe("PlayerStatsTable DNP rows", () => {
         const [, dnpCell] = rowFor(wrapper, "Player 2").findAll("td");
 
         expect(dnpCell.text()).toBe("DNP");
+    });
+
+    it("labels the table in Spanish and keeps ESPN's DNP reason", async () => {
+        await loadLocale("es");
+        const wrapper = mountTable([
+            player("1", { starter: true }),
+            player("2"),
+            player("3", { didNotPlay: true, reason: "COACH'S DECISION" }),
+        ]);
+
+        const text = wrapper.text();
+        expect(text).toContain("Jugador");
+        expect(text).toContain("Titulares");
+        expect(text).toContain("Banca");
+        expect(text).toContain("Totales del equipo");
+
+        const toggle = wrapper.findAll("button").find((b) => b.text().includes("No jugaron ("));
+        expect(toggle).toBeDefined();
+        await toggle!.trigger("click");
+
+        const [, dnpCell] = rowFor(wrapper, "Player 3").findAll("td");
+        expect(dnpCell.text()).toBe("No jugó — COACH'S DECISION");
     });
 });

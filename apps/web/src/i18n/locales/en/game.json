@@ -1,0 +1,103 @@
+{
+    "game": {
+        "loading": "Loading game data...",
+        "backToScores": "Back to Scores",
+        "error": {
+            "notFound": "Game not found or not yet available",
+            "failed": "Failed to fetch game summary"
+        },
+        "tabs": {
+            "boxScore": "Box Score",
+            "playByPlay": "Play-by-Play",
+            "teamStats": "Team Stats",
+            "advanced": "Advanced"
+        },
+        "unavailable": {
+            "teamPlayers": "Statistics not available for {team}",
+            "players": "Player statistics not yet available",
+            "plays": "Play-by-play not available for this game",
+            "teams": "Team statistics not yet available",
+            "advanced": "Advanced statistics not yet available"
+        },
+        "status": {
+            "scheduled": "Scheduled",
+            "final": "Final",
+            "live": "{clock} - {period}"
+        },
+        "stats": {
+            "points": "Points",
+            "rebounds": "Rebounds",
+            "assists": "Assists",
+            "turnovers": "Turnovers",
+            "steals": "Steals",
+            "blocks": "Blocks"
+        },
+        "leaders": {
+            "title": "Game Leaders"
+        },
+        "winProbability": {
+            "title": "Win Probability",
+            "source": "Win probability: ESPN Analytics",
+            "chart": "Win probability chart",
+            "chartSummary": "Win probability chart, {home} {homeWp} to {away} {awayWp}",
+            "biggestPlays": "Biggest Plays"
+        },
+        "playByPlay": {
+            "filters": {
+                "all": "All",
+                "allLabel": "All plays",
+                "shot": "Shots",
+                "shotLabel": "Shots only",
+                "foul": "Fouls",
+                "foulLabel": "Fouls only",
+                "turnover": "Turnovers",
+                "turnoverLabel": "Turnovers only",
+                "swing": "Big swings",
+                "swingLabel": "Big swings only"
+            },
+            "plays": "{count} play | {count} plays",
+            "scoringPlay": "Scoring play",
+            "swing": "{delta} WP",
+            "swingFor": "for the team that made the play",
+            "empty": {
+                "all": "No plays in this period",
+                "shot": "No shot plays in this period",
+                "foul": "No foul plays in this period",
+                "turnover": "No turnover plays in this period",
+                "swing": "No big-swing plays in this period"
+            }
+        },
+        "teamStats": {
+            "title": "Team Statistics",
+            "vs": "vs",
+            "fieldGoalPct": "Field Goal %",
+            "threePointPct": "Three Point %",
+            "freeThrowPct": "Free Throw %",
+            "fastBreakPoints": "Fast Break Points",
+            "pointsInPaint": "Points in Paint"
+        },
+        "advanced": {
+            "plusMinus": "Plus/Minus Leaders",
+            "top": "Top +/-",
+            "bottom": "Bottom +/-",
+            "shooting": "Shooting Efficiency",
+            "fieldGoals": "{shots} FG ({pct})",
+            "bench": "Bench Production",
+            "benchPoints": "{points} pts",
+            "fgPct": "FG%"
+        },
+        "wpa": {
+            "title": "Win Probability Added",
+            "mvp": "Game MVP",
+            "lvp": "Game LVP",
+            "excitement": "Excitement",
+            "movement": "Total win probability movement.",
+            "typical": "A typical game measures about 7.6.",
+            "comeback": "Comeback",
+            "wonFrom": "{team} won after being down to {wp}",
+            "neverBelow": "{team} never fell below {wp}",
+            "credit": "Credit goes to the player who shot, turned the ball over or rebounded, and a foul's swing goes to the player it sends to the free-throw line. Assists, steals, blocks, fouls with no free throws, team rebounds, team turnovers, timeouts, substitutions and reviews go to no one, so a team's players don't add up to its total.",
+            "unknownPlayer": "Unknown player"
+        }
+    }
+}
