@@ -20,6 +20,9 @@ import type { TeamUniform } from '@/models/api';
 import type { RosterNumbers, RosterRow } from '@/utils/rosterNumbers';
 import type { CurrentTeamLogo } from '@/models/types';
 import currentTeamLogosData from '@/assets/data/currentTeamLogos.json';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface HistoricalTeam {
     name: string;
@@ -82,39 +85,39 @@ const handleFileChange = (event: Event) => {
             @interact-outside="onDialogInteractOutside"
         >
             <DialogHeader>
-                <DialogTitle>Team Customization</DialogTitle>
+                <DialogTitle>{{ t('teamBuilder.customize.title') }}</DialogTitle>
             </DialogHeader>
 
             <div class="space-y-8">
                 <!-- Team Description -->
                 <div class="space-y-2 pb-4">
-                    <Label for="team-description" class="text-base font-semibold text-foreground">Team Description</Label>
+                    <Label for="team-description" class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.description') }}</Label>
                     <textarea
                         id="team-description"
                         v-model="teamDescription"
                         class="flex min-h-[7.5rem] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus:!border-primary-strong focus-visible:!border-primary-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                        placeholder="Enter team description..."
+                        :placeholder="t('teamBuilder.customize.descriptionPlaceholder')"
                     />
                 </div>
 
                 <!-- Historical Team -->
                 <div class="space-y-2 pb-4">
-                    <Label class="text-base font-semibold text-foreground">Base on a Historical Team</Label>
+                    <Label class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.historical') }}</Label>
                     <HistoricalTeamCombobox @select="handleHistoricalTeamSelect" />
                     <p class="text-xs text-muted-foreground">
-                        Picking a team fills in City and Country below — feel free to edit them afterward.
+                        {{ t('teamBuilder.customize.historicalHint') }}
                     </p>
                 </div>
 
                 <!-- City -->
                 <div class="space-y-2 pb-4">
-                    <Label for="team-city" class="text-base font-semibold text-foreground">City</Label>
+                    <Label for="team-city" class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.city') }}</Label>
                     <div class="relative">
                         <MapPin class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="team-city"
                             v-model="teamCity"
-                            placeholder="Enter city..."
+                            :placeholder="t('teamBuilder.customize.cityPlaceholder')"
                             class="pl-10"
                         />
                     </div>
@@ -122,13 +125,13 @@ const handleFileChange = (event: Event) => {
 
                 <!-- Country -->
                 <div class="space-y-2 pb-4">
-                    <Label for="team-country" class="text-base font-semibold text-foreground">Country</Label>
+                    <Label for="team-country" class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.country') }}</Label>
                     <div class="relative">
                         <Flag class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             id="team-country"
                             v-model="teamCountry"
-                            placeholder="Enter country..."
+                            :placeholder="t('teamBuilder.customize.countryPlaceholder')"
                             class="pl-10"
                         />
                     </div>
@@ -136,7 +139,7 @@ const handleFileChange = (event: Event) => {
 
                 <!-- Team Logo Upload -->
                 <div class="space-y-2 pb-4">
-                    <Label for="team-logo-upload" class="text-base font-semibold text-foreground">Team Logo</Label>
+                    <Label for="team-logo-upload" class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.logo') }}</Label>
                     <div class="relative">
                         <Paperclip class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
                         <input
@@ -151,11 +154,11 @@ const handleFileChange = (event: Event) => {
 
                 <!-- Existing Team Logos -->
                 <div class="space-y-2 pb-4">
-                    <Label class="text-base font-semibold text-foreground">Or select an existing team's logo:</Label>
+                    <Label class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.existingLogo') }}</Label>
                     <Tabs default-value="current">
                         <TabsList class="grid w-full grid-cols-2">
-                            <TabsTrigger value="current">Current</TabsTrigger>
-                            <TabsTrigger value="all-time">All-time</TabsTrigger>
+                            <TabsTrigger value="current">{{ t('teamBuilder.customize.current') }}</TabsTrigger>
+                            <TabsTrigger value="all-time">{{ t('teamBuilder.customize.allTime') }}</TabsTrigger>
                         </TabsList>
                         <TabsContent value="current" class="mt-4">
                             <div class="team-logos">
@@ -181,14 +184,14 @@ const handleFileChange = (event: Event) => {
 
                 <!-- Team Jersey -->
                 <div class="space-y-2">
-                    <Label class="text-base font-semibold text-foreground">Team Jersey</Label>
+                    <Label class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.jersey') }}</Label>
                     <div v-if="teamJersey" class="jersey-preview">
-                        <img :src="teamJersey" alt="Selected team jersey" class="jersey-preview-image" />
+                        <img :src="teamJersey" :alt="t('teamBuilder.customize.jerseyAlt')" class="jersey-preview-image" />
                     </div>
                     <Tabs :default-value="(teamJersey ?? '').startsWith('data:') ? 'draw' : 'pick'">
                         <TabsList class="grid w-full grid-cols-2">
-                            <TabsTrigger value="pick">Pick a jersey</TabsTrigger>
-                            <TabsTrigger value="draw">Draw your own</TabsTrigger>
+                            <TabsTrigger value="pick">{{ t('teamBuilder.customize.pickJersey') }}</TabsTrigger>
+                            <TabsTrigger value="draw">{{ t('teamBuilder.customize.drawJersey') }}</TabsTrigger>
                         </TabsList>
                         <TabsContent value="pick" class="mt-4">
                             <HistoricalJerseyPicker
@@ -203,14 +206,14 @@ const handleFileChange = (event: Event) => {
                 </div>
 
                 <div class="space-y-2">
-                    <h3 class="text-base font-semibold text-foreground">Uniform Colours</h3>
-                    <p class="text-sm text-muted-foreground">Shown in the 3D view and on the 3D share card.</p>
+                    <h3 class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.uniform') }}</h3>
+                    <p class="text-sm text-muted-foreground">{{ t('teamBuilder.customize.shownIn3d') }}</p>
                     <UniformColourFields v-model:uniform="teamUniform" :jersey-url="teamJersey" />
                 </div>
 
                 <div class="space-y-2">
-                    <h3 class="text-base font-semibold text-foreground">Jersey Numbers</h3>
-                    <p class="text-sm text-muted-foreground">Shown in the 3D view and on the 3D share card.</p>
+                    <h3 class="text-base font-semibold text-foreground">{{ t('teamBuilder.customize.numbers') }}</h3>
+                    <p class="text-sm text-muted-foreground">{{ t('teamBuilder.customize.shownIn3d') }}</p>
                     <RosterNumberFields v-model:numbers="teamNumbers" :roster="roster" />
                 </div>
             </div>

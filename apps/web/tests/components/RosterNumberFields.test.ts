@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import RosterNumberFields from '@/components/TeamBuilder/RosterNumberFields.vue';
 import type { RosterNumbers, RosterRow } from '@/utils/rosterNumbers';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const ROSTER: RosterRow[] = [
     { slot: 1, label: 'PG', name: 'Gary Payton' },
@@ -112,5 +117,10 @@ describe('RosterNumberFields', () => {
         expect(w.findAll('input')).toHaveLength(0);
         expect(w.find('[data-testid="number-hint"]').exists()).toBe(false);
         expect(w.text()).toContain('Add players to give them numbers.');
+    });
+
+    it('shows the empty hint in the app language', async () => {
+        await loadLocale('es');
+        expect(mountFields({}, []).text()).toContain('Agrega jugadores para darles números.');
     });
 });

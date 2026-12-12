@@ -4,6 +4,9 @@
 // value whenever the cleaned value doesn't change ("23a" over "23").
 import { useId } from 'vue';
 import { cleanNumber, withNumber, type RosterNumbers, type RosterRow } from '@/utils/rosterNumbers';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 defineProps<{ roster: RosterRow[] }>();
 const numbers = defineModel<RosterNumbers>('numbers', { default: () => ({}) });
@@ -22,9 +25,9 @@ const onNumberInput = (slot: number, event: Event) => {
 </script>
 
 <template>
-    <p v-if="!roster.length" class="text-sm text-muted-foreground">Add players to give them numbers.</p>
+    <p v-if="!roster.length" class="text-sm text-muted-foreground">{{ t('teamBuilder.customize.noPlayers') }}</p>
     <template v-else>
-        <p :id="`${idPrefix}-hint`" data-testid="number-hint" class="text-sm text-muted-foreground">0 to 99, or 00. Leave blank for none.</p>
+        <p :id="`${idPrefix}-hint`" data-testid="number-hint" class="text-sm text-muted-foreground">{{ t('teamBuilder.customize.numberHint') }}</p>
         <ul class="grid gap-2 sm:grid-cols-2">
             <li v-for="row in roster" :key="row.slot" class="flex items-center gap-3">
                 <input

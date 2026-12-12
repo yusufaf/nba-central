@@ -274,6 +274,19 @@ Conventions:
 - Constants hold keys or ids, never translated text: `ROUTES`, `DAILY_GAMES`,
   `TYPE_WRITER_WORDS`, `THEME_OPTIONS`, `PRESET_LABELS`. Never call `t()` at
   module scope.
+- `appearanceOptions.ts`, `venue.ts` and `court.ts` hold keys too (swatch
+  and preset `labelKey`s, label maps); their sentence and default-text
+  builders (`appearanceLabel`, `newRibbon`, `newBanner`) call
+  `i18n.global.t`. A default text is written in the app language when the
+  part is created; from then on it's the user's own text.
+- A prop whose default is text defaults to `undefined` and falls back to
+  `t()` where it renders (`ConfirmDialog`, `DrawingCanvas`, `CreatorSheet`):
+  `withDefaults` is hoisted out of `setup`, so a default can't call `t()`.
+- Code finds elements by `data-*` hooks, never by translated text
+  (`BannerDesignFields`' `data-move`).
+- A translated label folded into another message is lowercased with
+  `toLocaleLowerCase(locale)` (`ColourField`). Fine for the planned
+  languages; a language that capitalises nouns needs its own message.
 - Sentinels and stored values stay ids: `DEFAULT_TEAM_NAME`,
   `DEFAULT_TEAM_DESCRIPTION`, `'Custom player'`, and `scores.selectedView`'s
   `'Default'`/`'List'`. Translate them at display time.

@@ -10,6 +10,11 @@ vi.mock('@/utils/jerseyColours', async (importOriginal) => ({
 }));
 
 import UniformColourFields from '@/components/TeamBuilder/UniformColourFields.vue';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const SAMPLED: TeamUniform = { primary: '#112233', secondary: '#445566', trim: '#ffffff' };
 
@@ -72,6 +77,15 @@ describe('UniformColourFields', () => {
         await flushPromises();
         picker(w, 0).vm.$emit('update:modelValue', 'nope');
         expect(w.emitted('update:uniform')).toBeUndefined();
+    });
+
+    it('labels its pickers and the reset in the app language', async () => {
+        const w = mountFields();
+        await flushPromises();
+        expect(swatch(w, 'Primary').exists()).toBe(true);
+        await loadLocale('es');
+        await flushPromises();
+        expect(w.findAll('button').some((b) => b.text() === 'Usar los colores de la camiseta')).toBe(true);
     });
 
     it('Use jersey colours emits null and is disabled without an override', async () => {
