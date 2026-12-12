@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import Standings from "@/views/Standings.vue";
+import { loadLocale } from "@/i18n";
 import { LIVE_DATA_BASE_URL } from "@/constants/liveData";
 import standings from "../fixtures/liveData/standings.json";
 import schedule from "../fixtures/liveData/schedule.json";
@@ -84,5 +85,17 @@ describe("Standings", () => {
         const wrapper = await mountStandings();
         expect(wrapper.findAll('[data-testid="standings-row"]')).toHaveLength(30);
         expect(wrapper.text()).not.toContain("vs WSH");
+    });
+
+    it("reads in Spanish", async () => {
+        await loadLocale("es");
+        const wrapper = await mountStandings();
+
+        expect(wrapper.text()).toContain("Temporada 2026-27");
+        expect(wrapper.text()).toContain("Conferencia Este");
+        const rows = wrapper.findAll('[data-testid="standings-row"]');
+        const charlotte = rows.find((row) => row.text().includes("Charlotte Hornets"))!;
+        expect(charlotte.text()).toContain("vs WSH lun");
+        expect(rows.some((row) => /@ [A-Z]{2,3} [a-zé]{2,4}/.test(row.text()))).toBe(true);
     });
 });

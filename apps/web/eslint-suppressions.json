@@ -144,11 +144,6 @@
       "count": 4
     }
   },
-  "src/components/Standings/StandingsTable.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 8
-    }
-  },
   "src/components/TeamBuilder/TeamScene3DDialog.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 3
@@ -174,11 +169,6 @@
       "count": 17
     }
   },
-  "src/views/News.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 11
-    }
-  },
   "src/views/Settings.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 41
@@ -192,11 +182,6 @@
   "src/views/SimSeason.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 21
-    }
-  },
-  "src/views/Standings.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
     }
   }
 }
