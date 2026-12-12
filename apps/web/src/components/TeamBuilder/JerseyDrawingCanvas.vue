@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import DrawingCanvas from "@/components/drawing/DrawingCanvas.vue";
 import jerseyTemplate from "@/assets/basketball_jersey.png";
 import { useDrawing } from "@/composables/useDrawing";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 // Matches basketball_jersey.png's natural size - fixed rather than read at
 // runtime so the canvas has its final resolution on first paint instead of
@@ -59,8 +62,8 @@ const startOver = () => {
         :max-bytes="MAX_JERSEY_DATA_URL_BYTES"
         :editing-saved="isEditingSavedDrawing"
         max-width="20rem"
-        label="Jersey drawing"
-        template-error-message="Couldn't load the jersey background, so drawing can't be saved right now - try reopening this dialog."
+        :label="t('teamBuilder.customize.jerseyDrawing')"
+        :template-error-message="t('teamBuilder.customize.jerseyTemplateError')"
         @commit="onCommit"
     >
         <template #actions>
@@ -71,7 +74,7 @@ const startOver = () => {
                 size="sm"
                 @click="startOver"
             >
-                Start over
+                {{ t('teamBuilder.drawing.startOver') }}
             </Button>
         </template>
     </DrawingCanvas>

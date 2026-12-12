@@ -3,6 +3,11 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { nextTick } from "vue";
 import TeamCustomizationDialog from "@/components/TeamBuilder/TeamCustomizationDialog.vue";
 import currentTeamLogos from "@/assets/data/currentTeamLogos.json";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+import { loadLocale } from "@/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 let wrapper: VueWrapper | undefined;
 
@@ -38,6 +43,12 @@ afterEach(() => {
 });
 
 describe("TeamCustomizationDialog current logos", () => {
+    it("is titled in the app language", async () => {
+        await loadLocale("es");
+        await mountOpen();
+        expect(document.querySelector('[role="dialog"] h2')?.textContent?.trim()).toBe("Personalización del equipo");
+    });
+
     it("lists every current team's logo on the Current tab", async () => {
         await mountOpen();
 

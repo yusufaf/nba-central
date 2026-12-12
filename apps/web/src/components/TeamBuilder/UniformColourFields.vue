@@ -8,6 +8,9 @@ import { ColorPicker } from '@/components/ui/color-picker';
 import type { TeamUniform } from '@/models/api';
 import { HOME_KIT, loadJerseyColours } from '@/utils/jerseyColours';
 import { normaliseHex } from '@/utils/court';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{ jerseyUrl?: string }>();
 const uniform = defineModel<TeamUniform | null>('uniform', { default: null });
@@ -32,9 +35,9 @@ const effective = computed(() => uniform.value ?? sampled.value ?? HOME_KIT);
 const waiting = computed(() => !uniform.value && !sampled.value);
 
 const FIELDS = [
-    { key: 'primary', label: 'Primary' },
-    { key: 'secondary', label: 'Secondary' },
-    { key: 'trim', label: 'Trim' },
+    { key: 'primary', labelKey: 'teamBuilder.customize.uniformFields.primary', colourKey: 'teamBuilder.customize.uniformFields.primaryColour' },
+    { key: 'secondary', labelKey: 'teamBuilder.customize.uniformFields.secondary', colourKey: 'teamBuilder.customize.uniformFields.secondaryColour' },
+    { key: 'trim', labelKey: 'teamBuilder.customize.uniformFields.trim', colourKey: 'teamBuilder.customize.uniformFields.trimColour' },
 ] as const;
 
 const set = (key: keyof TeamUniform, value: string) => {
@@ -49,12 +52,12 @@ const set = (key: keyof TeamUniform, value: string) => {
         <div v-for="field in FIELDS" :key="field.key" class="flex items-center gap-2">
             <ColorPicker
                 :model-value="effective[field.key]"
-                :label="`${field.label} colour`"
+                :label="t(field.colourKey)"
                 :disabled="waiting"
                 @update:model-value="(value: string) => set(field.key, value)"
             />
-            <span class="text-sm text-foreground">{{ field.label }}</span>
+            <span class="text-sm text-foreground">{{ t(field.labelKey) }}</span>
         </div>
-        <Button variant="outline" size="sm" :disabled="!uniform" @click="uniform = null">Use jersey colours</Button>
+        <Button variant="outline" size="sm" :disabled="!uniform" @click="uniform = null">{{ t('teamBuilder.customize.uniformFields.useJersey') }}</Button>
     </div>
 </template>
