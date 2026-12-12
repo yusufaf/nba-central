@@ -224,26 +224,6 @@
       "count": 8
     }
   },
-  "src/components/TeamBuilder/ArenaSection.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 21
-    }
-  },
-  "src/components/TeamBuilder/BannerDesignFields.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 15
-    }
-  },
-  "src/components/TeamBuilder/CourtDesignFields.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 26
-    }
-  },
-  "src/components/TeamBuilder/CreateCustomArenaModal.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 48
-    }
-  },
   "src/components/TeamBuilder/HistoricalJerseyPicker.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 16
@@ -264,24 +244,9 @@
       "count": 2
     }
   },
-  "src/components/TeamBuilder/LightingDesignFields.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
   "src/components/TeamBuilder/RosterNumberFields.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 2
-    }
-  },
-  "src/components/TeamBuilder/ScoreboardDesignFields.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 10
-    }
-  },
-  "src/components/TeamBuilder/SeatDesignFields.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 5
     }
   },
   "src/components/TeamBuilder/TeamCustomizationDialog.vue": {
@@ -297,11 +262,6 @@
   "src/components/TeamBuilder/UniformColourFields.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 1
-    }
-  },
-  "src/components/drawing/DrawingCanvas.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
     }
   },
   "src/components/scene3d/Scene3DLoading.vue": {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { i18n, loadLocale } from '@/i18n';
-import { arenaDetails, backfillArena, formatCapacity, parseCapacity } from '@/utils/arenaDetails';
+import { arenaDetails, backfillArena, formatCapacity, parseCapacity, parseCapacityInput } from '@/utils/arenaDetails';
 
 describe('parseCapacity', () => {
     it("reads arenas.json's comma-grouped strings and passes numbers through", () => {
@@ -12,6 +12,22 @@ describe('parseCapacity', () => {
         for (const value of ['', 'n/a', null, undefined, Number.NaN]) {
             expect(parseCapacity(value)).toBeUndefined();
         }
+    });
+});
+
+describe('parseCapacityInput', () => {
+    it('reads whole groups of three as grouping, with either separator', () => {
+        expect(parseCapacityInput('18.600')).toBe(18600);
+        expect(parseCapacityInput('20.000')).toBe(20000);
+        expect(parseCapacityInput('1.234.567')).toBe(1234567);
+        expect(parseCapacityInput('19,200')).toBe(19200);
+        expect(parseCapacityInput('18600')).toBe(18600);
+    });
+
+    it('leaves anything else to parseCapacity, so a fraction stays a fraction', () => {
+        expect(parseCapacityInput('18.6')).toBe(18.6);
+        expect(parseCapacityInput('1.2,345')).toBe(parseCapacity('1.2,345'));
+        expect(parseCapacityInput('n/a')).toBeUndefined();
     });
 });
 

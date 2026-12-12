@@ -30,6 +30,7 @@ vi.mock('@/utils/arenaImage', () => ({
 import CreateCustomArenaModal from '@/components/TeamBuilder/CreateCustomArenaModal.vue';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
 
 mergeEnglish(teamBuilderEn);
 
@@ -87,7 +88,7 @@ const submitted = async () => {
 const byLabel = (label: string) => document.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement;
 const triggers = () =>
     [...document.querySelectorAll('button[aria-controls]')].filter((el) =>
-        /^Banner \d/.test(el.textContent?.trim() ?? ''),
+        /^(Banner|Estandarte) \d/.test(el.textContent?.trim() ?? ''),
     ) as HTMLButtonElement[];
 const titleInput = (index: number) => document.getElementById(`banner-${index}-title`) as HTMLInputElement | null;
 const lastScene = () => mocks.scene.at(-1)!;
@@ -165,6 +166,17 @@ describe('the Banners tab (#297)', () => {
         await click(byLabel('Move banner 3 up'));
         expect(titleInput(1)!.value).toBe('WEST');
         expect(document.activeElement).toBe(byLabel('Move banner 2 up'));
+    });
+
+    it('keeps focus on the move buttons in another language', async () => {
+        await loadLocale('es');
+        await mountModal(arena({ venue: { version: 1, banners: [{ ...BANNER }, { ...RETIRED }] } }));
+        await openTab('Estandartes');
+        await click(triggers()[1]);
+        await click(byLabel('Subir el estandarte 2'));
+        expect(titleInput(0)!.value).toBe('23');
+        // Banner 1 is now first, so its Up is disabled and focus moves to Down.
+        expect(document.activeElement).toBe(byLabel('Bajar el estandarte 1'));
     });
 
     it('removes banners, and the venue once nothing is left', async () => {

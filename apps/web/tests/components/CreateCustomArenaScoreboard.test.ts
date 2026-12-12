@@ -30,6 +30,7 @@ vi.mock('@/utils/arenaImage', () => ({
 import CreateCustomArenaModal from '@/components/TeamBuilder/CreateCustomArenaModal.vue';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import { mergeEnglish } from '../helpers/i18n';
+import { loadLocale } from '@/i18n';
 
 mergeEnglish(teamBuilderEn);
 
@@ -99,6 +100,15 @@ afterEach(() => {
 });
 
 describe('the Scoreboard tab', () => {
+    it('writes a new ribbon and the preview label in the app language', async () => {
+        await loadLocale('es');
+        await mountModal(arena());
+        await openTab('Marcador');
+        expect(lastScene().label).toBe('Vista previa del marcador y la cinta LED de la arena');
+        await click(checkbox('venue-ribbon'));
+        expect(lastScene().venue).toEqual({ version: 1, ribbon: { text: 'Bienvenidos a Harbor Pavilion', color: '#f59e0b' } });
+    });
+
     it('starts with both parts off for a new arena, which saves no venue', async () => {
         await mountModal(null);
         await typeInto('#arena-name', 'Harbor Pavilion');

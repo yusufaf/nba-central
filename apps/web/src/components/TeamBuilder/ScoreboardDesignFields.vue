@@ -5,6 +5,9 @@ import { Label } from '@/components/ui/label';
 import ColourField from './creator/ColourField.vue';
 import { RIBBON_TEXT_MAX, SCOREBOARD_TEXT_MAX, type VenueDesign } from '@/constants/venue';
 import { LED_SWATCHES, newRibbon, newScoreboard, setVenuePart } from '@/utils/venue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The Scoreboard tab's settings (#296): the centre-hung scoreboard and the
 // LED ribbon, each its own opt-in. Every change replaces the venue, so the
@@ -39,11 +42,11 @@ const setRibbon = (change: Partial<NonNullable<VenueDesign['ribbon']>>) => {
                     :disabled="disabled"
                     @update:checked="toggleScoreboard"
                 />
-                <Label for="venue-scoreboard">Scoreboard</Label>
+                <Label for="venue-scoreboard">{{ t('teamBuilder.scoreboardDesign.scoreboard') }}</Label>
             </div>
             <template v-if="venue?.scoreboard">
                 <div class="grid gap-2">
-                    <Label for="scoreboard-text">Scoreboard text</Label>
+                    <Label for="scoreboard-text">{{ t('teamBuilder.scoreboardDesign.text') }}</Label>
                     <Input
                         id="scoreboard-text"
                         :model-value="venue.scoreboard.text"
@@ -54,12 +57,12 @@ const setRibbon = (change: Partial<NonNullable<VenueDesign['ribbon']>>) => {
                         @update:model-value="(text) => setScoreboard({ text: String(text) })"
                     />
                     <p id="scoreboard-text-hint" class="text-xs text-muted-foreground">
-                        Up to {{ SCOREBOARD_TEXT_MAX }} characters, on all four screens.
+                        {{ t('teamBuilder.scoreboardDesign.textHint', { max: SCOREBOARD_TEXT_MAX }) }}
                     </p>
                 </div>
                 <ColourField
                     :model-value="venue.scoreboard.accent"
-                    label="Accent colour"
+                    :label="t('teamBuilder.scoreboardDesign.accent')"
                     :swatches="LED_SWATCHES"
                     :disabled="disabled"
                     @update:model-value="(accent) => setScoreboard({ accent })"
@@ -75,11 +78,11 @@ const setRibbon = (change: Partial<NonNullable<VenueDesign['ribbon']>>) => {
                     :disabled="disabled"
                     @update:checked="toggleRibbon"
                 />
-                <Label for="venue-ribbon">LED ribbon</Label>
+                <Label for="venue-ribbon">{{ t('teamBuilder.scoreboardDesign.ribbon') }}</Label>
             </div>
             <template v-if="venue?.ribbon">
                 <div class="grid gap-2">
-                    <Label for="ribbon-text">Ribbon text</Label>
+                    <Label for="ribbon-text">{{ t('teamBuilder.scoreboardDesign.ribbonText') }}</Label>
                     <Input
                         id="ribbon-text"
                         :model-value="venue.ribbon.text"
@@ -90,12 +93,12 @@ const setRibbon = (change: Partial<NonNullable<VenueDesign['ribbon']>>) => {
                         @update:model-value="(text) => setRibbon({ text: String(text) })"
                     />
                     <p id="ribbon-text-hint" class="text-xs text-muted-foreground">
-                        Up to {{ RIBBON_TEXT_MAX }} characters. It scrolls around the bowl, except on touch screens or when Reduced motion is on.
+                        {{ t('teamBuilder.scoreboardDesign.ribbonHint', { max: RIBBON_TEXT_MAX }) }}
                     </p>
                 </div>
                 <ColourField
                     :model-value="venue.ribbon.color"
-                    label="Ribbon colour"
+                    :label="t('teamBuilder.scoreboardDesign.ribbonColour')"
                     :swatches="LED_SWATCHES"
                     :disabled="disabled"
                     @update:model-value="(color) => setRibbon({ color })"

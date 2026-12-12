@@ -11,6 +11,9 @@ import {
     lightingDesign,
     setLighting,
 } from '@/utils/venue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The Lighting tab's settings (#298). Lighting always exists, so there is no
 // opt-in: the tab starts on standard lighting (Broadcast, White), which is
@@ -33,7 +36,7 @@ const chooseTint = (tint: string) => {
 <template>
     <div class="grid gap-5">
         <div class="grid gap-2">
-            <Label id="lighting-preset-label">Preset</Label>
+            <Label id="lighting-preset-label">{{ t('teamBuilder.lightingDesign.preset') }}</Label>
             <ToggleGroup
                 type="single"
                 variant="outline"
@@ -49,9 +52,9 @@ const chooseTint = (tint: string) => {
                     :value="preset"
                     class="h-auto flex-col gap-1 py-2 whitespace-normal"
                 >
-                    <span>{{ LIGHTING_PRESET_LABELS[preset] }}</span>
+                    <span>{{ t(LIGHTING_PRESET_LABELS[preset]) }}</span>
                     <!-- The button's own text colour, so the hint reads on the selected (primary) fill too. -->
-                    <span class="text-xs font-normal opacity-80">{{ LIGHTING_PRESET_HINTS[preset] }}</span>
+                    <span class="text-xs font-normal opacity-80">{{ t(LIGHTING_PRESET_HINTS[preset]) }}</span>
                 </ToggleGroupItem>
             </ToggleGroup>
         </div>
@@ -59,14 +62,13 @@ const chooseTint = (tint: string) => {
         <div class="grid gap-2">
             <ColourField
                 :model-value="lighting.tint"
-                label="Tint"
+                :label="t('teamBuilder.lightingDesign.tint')"
                 :swatches="LIGHT_SWATCHES"
                 :disabled="disabled"
                 @update:model-value="chooseTint"
             />
             <p class="text-xs text-muted-foreground">
-                Colours the arena's house lights. The court stays lit in white, and the scoreboard, ribbon and banners
-                keep their own colours.
+                {{ t('teamBuilder.lightingDesign.tintHint') }}
             </p>
         </div>
     </div>

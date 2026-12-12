@@ -5,6 +5,7 @@ import ArenaSection from "@/components/TeamBuilder/ArenaSection.vue";
 import type { CustomArena } from "@/models/api";
 import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
 import { mergeEnglish } from "../helpers/i18n";
+import { loadLocale } from "@/i18n";
 
 mergeEnglish(teamBuilderEn);
 
@@ -182,6 +183,18 @@ describe("ArenaSection with custom arenas", () => {
         expect(wrapper.find(".main-card-section img").attributes("src")).toBe(foundry.photoUrl);
         expect(wrapper.find(".arena-details").text()).toBe("Seattle, Washington · 18,600 · opened 2026");
         expect(findButton("Edit arena")).toBeTruthy();
+        wrapper.unmount();
+    });
+
+    it("shows the card and the drawer in the app language", async () => {
+        await loadLocale("es");
+        const { wrapper } = mountSection({ name: "Harbor Pavilion", isCustom: true, arenaUUID: "a1" });
+        await settle();
+
+        expect(wrapper.find(".arena-details").text()).toBe("Seattle, Washington · 18.600 · inaugurada en 2026");
+        const harborItem = document.querySelector('[data-testid="custom-arena-item"]')!;
+        expect(harborItem.textContent).toContain("Capacidad: 18.600");
+        expect(harborItem.textContent).toContain("Inaugurada en 2026");
         wrapper.unmount();
     });
 
