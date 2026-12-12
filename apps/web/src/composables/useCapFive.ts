@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 import { toast } from "vue-sonner";
+import { i18n } from "@/i18n";
 import { capFiveApi } from "@/network/api";
 import { track } from "@/lib/analytics";
 import { CAP_FIVE_LINEUP_SIZE } from "@/constants/capFive";
@@ -123,7 +124,7 @@ export const useCapFive = () => {
                 status.value = "expired";
             } else {
                 console.error("Cap Five submit failed:", failure ?? res?.error);
-                toast.error("Couldn't submit your lineup. Try again.");
+                toast.error(i18n.global.t("daily.capFive.submitFailed"));
             }
             return false;
         }

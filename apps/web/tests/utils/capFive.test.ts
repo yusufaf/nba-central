@@ -15,6 +15,11 @@ import {
     type StoredCapFiveGame,
 } from '@/utils/capFive';
 import { candidates, result } from '../helpers/capFive';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const game = (over: Partial<StoredCapFiveGame['result']> = {}, archive = false): StoredCapFiveGame => ({
     result: result(over),
@@ -166,6 +171,14 @@ describe('archive', () => {
         ['an archive game', game({ total: 415 }, true), { label: 'Perfect', tone: 'success' }],
     ])('labels %s', (_label, stored, status) => {
         expect(capFiveDayStatus(stored)).toEqual(status);
+    });
+
+    it('labels archive days in Spanish', async () => {
+        await loadLocale('es');
+        expect(capFiveDayStatus(undefined).label).toBe('Jugar');
+        expect(capFiveDayStatus(game({ total: 415 })).label).toBe('Perfecto');
+        expect(capFiveDayStatus(game({ busted: true, total: 431 })).label).toBe('Te pasaste');
+        expect(capFiveDayStatus(game()).label).toBe('412/415');
     });
 });
 

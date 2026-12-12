@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
 import RatingChip from '@/components/RatingChip.vue';
 import CapFiveCredit from '@/components/CapFive/CapFiveCredit.vue';
 import { averageRating } from '@/constants/ratings';
-import { capFiveGrade, type CapFiveGrade } from '@/utils/capFive';
+import { capFiveGrade } from '@/utils/capFive';
 import { formatCountdown, nextPuzzleAt } from '@/utils/dailyEra';
 import { lineupBuilderLink } from '@/utils/builderLineup';
 import { track } from '@/lib/analytics';
@@ -13,19 +14,41 @@ import type { CapFiveResult } from '@/models/api';
 
 const props = defineProps<{ result: CapFiveResult }>();
 const emit = defineEmits<{ next: [] }>();
-
-const GRADE_LABEL = {
-    perfect: 'Perfect',
-    close: 'Close',
-    near: 'Near',
-    far: 'Far',
-    bust: 'Bust',
-} satisfies Record<CapFiveGrade, string>;
+const { t } = useI18n();
 
 const grade = computed(() => capFiveGrade(props.result));
+const gradeLabel = computed(() => {
+    switch (grade.value) {
+        case 'perfect':
+            return t('daily.capFive.grade.perfect');
+        case 'close':
+            return t('daily.capFive.grade.close');
+        case 'near':
+            return t('daily.capFive.grade.near');
+        case 'far':
+            return t('daily.capFive.grade.far');
+        case 'bust':
+            return t('daily.capFive.grade.bust');
+        default: {
+            // A new CapFiveGrade without a case fails type-check here.
+            const unhandled: never = grade.value;
+            return unhandled;
+        }
+    }
+});
 const byId = computed(() => new Map(props.result.candidates.map((c) => [c.id, c])));
 const optimalPlayers = computed(() => props.result.optimal.lineup.map((id) => byId.value.get(id)!).filter(Boolean));
 const teamAverage = computed(() => averageRating(props.result.picks.map((id) => byId.value.get(id)?.rating)));
+const scoreLine = computed(() =>
+    [
+        props.result.busted
+            ? t('daily.capFive.result.overCap', { total: props.result.total, cap: props.result.cap })
+            : t('daily.capFive.result.perfectIs', { total: props.result.optimal.total }),
+        teamAverage.value !== null ? t('daily.capFive.result.average', { average: teamAverage.value }) : null,
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
 
 // The perfect five gets its own link only when it isn't the visitor's own.
 const perfectIsYours = computed(() => {
@@ -58,18 +81,20 @@ onUnmounted(stopTimer);
         <!-- Only the score is live: the countdown below ticks every second. -->
         <div class="flex flex-col gap-1" aria-live="polite" data-testid="cap-five-score">
             <p class="text-sm font-semibold uppercase tracking-wide" :class="grade === 'bust' ? 'text-destructive' : 'text-primary-strong'">
-                {{ GRADE_LABEL[grade] }}
+                {{ gradeLabel }}
             </p>
             <p class="text-[2.5rem] font-bold leading-none tabular-nums">{{ result.total }} / {{ result.optimal.total }}</p>
-            <p class="text-sm text-foreground/80">
-                <template v-if="result.busted">{{ result.total }} is over the {{ result.cap }} cap</template>
-                <template v-else>Perfect is {{ result.optimal.total }}</template>
-                <template v-if="teamAverage !== null"> · Your average {{ teamAverage }}</template>
-            </p>
+            <p class="text-sm text-foreground/80">{{ scoreLine }}</p>
         </div>
         <div class="flex flex-col gap-2">
             <h2 class="text-sm font-semibold">
-                {{ result.optimal.count === 1 ? 'The one lineup' : `${result.optimal.count} lineups` }} hit {{ result.optimal.total }}, like this one
+                {{
+                    t(
+                        'daily.capFive.result.optimal',
+                        { count: result.optimal.count, total: result.optimal.total },
+                        result.optimal.count,
+                    )
+                }}
             </h2>
             <ul class="flex flex-col gap-1" data-testid="cap-five-optimal">
                 <li v-for="player in optimalPlayers" :key="player.id" class="flex items-center justify-between gap-2 text-sm">
@@ -81,22 +106,23 @@ onUnmounted(stopTimer);
         <div class="flex flex-col gap-2 sm:flex-row">
             <Button as-child class="w-full sm:w-auto">
                 <RouterLink :to="lineupBuilderLink(result.picks)" data-testid="builder-link-picks" @click="onBuilderClick('picks')">
-                    Play your five in the Team Builder
+                    {{ t('daily.capFive.result.builderPicks') }}
                 </RouterLink>
             </Button>
             <Button v-if="!perfectIsYours" as-child variant="outline" class="w-full sm:w-auto">
                 <RouterLink :to="lineupBuilderLink(result.optimal.lineup)" data-testid="builder-link-perfect" @click="onBuilderClick('perfect')">
-                    Play the perfect five
+                    {{ t('daily.capFive.result.builderPerfect') }}
                 </RouterLink>
             </Button>
         </div>
         <CapFiveCredit :game-version="result.gameVersion" />
-        <p v-if="msLeft > 0" class="text-sm text-foreground/80">
-            Next puzzle in
-            <span class="font-bold tabular-nums">{{ formatCountdown(msLeft) }}</span>
-        </p>
+        <i18n-t v-if="msLeft > 0" keypath="daily.nextPuzzleIn" tag="p" class="text-sm text-foreground/80">
+            <template #time>
+                <span class="font-bold tabular-nums">{{ formatCountdown(msLeft) }}</span>
+            </template>
+        </i18n-t>
         <Button v-else variant="outline" class="self-start" @click="emit('next')">
-            Play today's puzzle
+            {{ t('daily.playToday') }}
         </Button>
     </section>
 </template>

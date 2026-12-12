@@ -7,6 +7,11 @@ import CapFiveResult from '@/components/CapFive/CapFiveResult.vue';
 import { track } from '@/lib/analytics';
 import { result } from '../helpers/capFive';
 import type { CapFiveResult as Result } from '@/models/api';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 let wrapper: VueWrapper | null = null;
 
@@ -59,5 +64,45 @@ describe('CapFiveResult builder links', () => {
     it('still offers a busted lineup', () => {
         mountResult(result({ busted: true, total: 430 }));
         expect(link('builder-link-picks')).toBeDefined();
+    });
+});
+
+describe('CapFiveResult text', () => {
+    const score = () => wrapper!.get('[data-testid="cap-five-score"]').text();
+    const heading = () => wrapper!.get('h2').text();
+
+    it('names one perfect lineup in the singular', () => {
+        mountResult(result({ optimal: { ...result().optimal, count: 1 } }));
+        expect(heading()).toBe('The one lineup hit 415, like this one');
+        wrapper!.unmount();
+
+        mountResult(result());
+        expect(heading()).toBe('3 lineups hit 415, like this one');
+        expect(score()).toContain('Close');
+        expect(score()).toContain('Perfect is 415 · Your average 82');
+        wrapper!.unmount();
+
+        mountResult(result({ busted: true, total: 430 }));
+        expect(score()).toContain('Bust');
+        expect(score()).toContain('430 is over the 415 cap · Your average 82');
+    });
+
+    it('reads in Spanish', async () => {
+        await loadLocale('es');
+        mountResult(result());
+        expect(score()).toContain('Muy cerca');
+        expect(score()).toContain('El máximo es 415 · Tu promedio: 82');
+        expect(heading()).toBe('3 alineaciones suman 415, como esta');
+        expect(link('builder-link-picks')!.text()).toBe('Lleva tu quinteto al creador de equipos');
+        expect(wrapper!.text()).toContain('Valoraciones: NBA 2K27 vía 2kratings.com');
+        wrapper!.unmount();
+
+        mountResult(result({ optimal: { ...result().optimal, count: 1 } }));
+        expect(heading()).toBe('La única alineación que suma 415 es esta');
+        wrapper!.unmount();
+
+        mountResult(result({ busted: true, total: 430 }));
+        expect(score()).toContain('Te pasaste');
+        expect(score()).toContain('430 supera el tope de 415');
     });
 });

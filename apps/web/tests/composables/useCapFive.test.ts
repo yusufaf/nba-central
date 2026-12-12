@@ -12,6 +12,11 @@ import { track } from '@/lib/analytics';
 import { useCapFive } from '@/composables/useCapFive';
 import { readCapFiveGames, writeCapFiveGame } from '@/utils/capFive';
 import { picks, puzzleView, result } from '../helpers/capFive';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const DAY = '2026-11-02';
 const getPuzzle = vi.mocked(capFiveApi.getPuzzle);
@@ -157,5 +162,15 @@ describe('useCapFive', () => {
         await game.submit();
         expect(game.status.value).toBe('expired');
         expect(readCapFiveGames()).toEqual({});
+    });
+
+    it('warns in Spanish when a submit fails', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        await loadLocale('es');
+        const game = await loaded();
+        pickAll(game);
+        submitApi.mockRejectedValueOnce(new Error('network'));
+        await game.submit();
+        expect(toast.error).toHaveBeenCalledWith('No se pudo enviar tu alineación. Inténtalo de nuevo.');
     });
 });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import RatingChip from '@/components/RatingChip.vue';
 import { CAP_FIVE_LINEUP_SIZE } from '@/constants/capFive';
 import { capFiveShortName } from '@/utils/capFive';
@@ -11,6 +12,7 @@ const props = defineProps<{
     cap: number;
     result?: CapFiveResult | null;
 }>();
+const { t } = useI18n();
 
 const nameOf = computed(() => new Map(props.candidates.map((c) => [c.id, c.name])));
 const ratingOf = computed(() => new Map(props.result?.candidates.map((c) => [c.id, c.rating]) ?? []));
@@ -19,7 +21,7 @@ const ratingOf = computed(() => new Map(props.result?.candidates.map((c) => [c.i
 const slots = computed(() => {
     const filled = Array.from({ length: CAP_FIVE_LINEUP_SIZE }, (_, i) => {
         const id = props.picks[i];
-        return id ? { id, full: nameOf.value.get(id) ?? 'Unknown player' } : null;
+        return id ? { id, full: nameOf.value.get(id) ?? t('daily.capFive.lineup.unknownPlayer') } : null;
     });
     const shorts = filled.map((slot) => slot && capFiveShortName(slot.full));
     return filled.map((slot, i) =>
@@ -29,18 +31,24 @@ const slots = computed(() => {
         },
     );
 });
+const summary = computed(() =>
+    [
+        props.result ? t('daily.capFive.lineup.total', { total: props.result.total }) : null,
+        t('daily.capFive.lineup.cap', { cap: props.cap }),
+        t('daily.capFive.lineup.picked', { picked: props.picks.length, size: CAP_FIVE_LINEUP_SIZE }),
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
 </script>
 
 <template>
     <!-- @container: the switch to five columns follows the Text size setting,
          which a media query's rem ignores. -->
-    <section aria-label="Your lineup" class="@container flex flex-col gap-2">
+    <section :aria-label="t('daily.capFive.lineup.label')" class="@container flex flex-col gap-2">
         <div class="flex items-baseline justify-between text-sm">
-            <span class="font-semibold">Your five</span>
-            <span class="tabular-nums text-foreground/80">
-                <template v-if="result">Total {{ result.total }} · </template>
-                Cap {{ cap }} · Picked {{ picks.length }}/{{ CAP_FIVE_LINEUP_SIZE }}
-            </span>
+            <span class="font-semibold">{{ t('daily.capFive.lineup.title') }}</span>
+            <span class="tabular-nums text-foreground/80">{{ summary }}</span>
         </div>
         <ol class="grid grid-cols-1 gap-1 @min-[34rem]:grid-cols-5">
             <li
@@ -57,7 +65,7 @@ const slots = computed(() => {
                     <span class="max-w-full truncate @min-[34rem]:hidden">{{ slot.full }}</span>
                     <span class="hidden max-w-full truncate @min-[34rem]:block">{{ slot.short }}</span>
                 </template>
-                <span v-else class="max-w-full truncate">Pick a player</span>
+                <span v-else class="max-w-full truncate">{{ t('daily.capFive.lineup.empty') }}</span>
                 <RatingChip v-if="slot && ratingOf.has(slot.id)" :rating="ratingOf.get(slot.id)!" />
             </li>
         </ol>

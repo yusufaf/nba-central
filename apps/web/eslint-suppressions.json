@@ -1,47 +1,7 @@
 {
-  "src/components/CapFive/CapFiveArchive.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
-    }
-  },
-  "src/components/CapFive/CapFiveCandidates.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/components/CapFive/CapFiveCredit.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
-  "src/components/CapFive/CapFiveLineup.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 6
-    }
-  },
   "src/components/CapFive/CapFivePreviewCard.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 5
-    }
-  },
-  "src/components/CapFive/CapFiveResult.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 11
-    }
-  },
-  "src/components/CapFive/CapFiveShare.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/CapFive/CapFiveShareCard.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 7
-    }
-  },
-  "src/components/CapFive/CapFiveStats.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 2
     }
   },
   "src/components/DailyEra/DailyEraPreviewCard.vue": {
@@ -117,11 +77,6 @@
   "src/components/scene3d/TeamScene3D.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 2
-    }
-  },
-  "src/views/CapFive.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 15
     }
   },
   "src/views/Settings.vue": {
