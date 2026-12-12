@@ -398,7 +398,7 @@ describe('DailyEra in Spanish', () => {
         await flushPromises();
 
         const row = w.get('[data-testid="guess-row"]');
-        expect(row.text()).toContain('Hasta 10 temporadas');
+        expect(row.text()).toContain('A 10 o menos');
         expect(row.text()).toContain('Después');
         expect(w.find('[aria-label="Tus intentos"]').exists()).toBe(true);
 
