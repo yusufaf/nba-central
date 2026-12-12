@@ -14,6 +14,11 @@ import { downloadBlobAsFile } from '@/utils/downloadFile';
 import { renderDailyEraCard } from '@/components/DailyEra/dailyEraCard';
 import DailyEraShare from '@/components/DailyEra/DailyEraShare.vue';
 import { close, far, hit } from '../helpers/dailyEraShare';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const IMAGE = 'https://cdn.example/daily-era/abc.webp';
 const daily = {
@@ -113,6 +118,26 @@ describe('DailyEraShare copy and share', () => {
         await w.get('[data-testid="share-copy"]').trigger('click');
         await flushPromises();
         expect(track).not.toHaveBeenCalled();
+    });
+});
+
+describe('DailyEraShare in Spanish', () => {
+    it('copies the same text and speaks Spanish', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        await loadLocale('es');
+        Object.assign(navigator, { share: vi.fn().mockRejectedValue(new DOMException('no gesture', 'NotAllowedError')) });
+        const w = mount(DailyEraShare, { props: daily });
+        expect(w.get('[data-testid="share-copy"]').text()).toBe('Copiar resultado');
+        expect(w.get('[data-testid="share-download"]').text()).toBe('Descargar imagen');
+
+        await w.get('[data-testid="share-copy"]').trigger('click');
+        await flushPromises();
+        expect(writeText).toHaveBeenCalledWith(TEXT);
+        expect(toast.success).toHaveBeenCalledWith('Resultado copiado');
+
+        await w.get('[data-testid="share-native"]').trigger('click');
+        await flushPromises();
+        expect(toast.error).toHaveBeenCalledWith('No se pudo abrir el menú para compartir');
     });
 });
 

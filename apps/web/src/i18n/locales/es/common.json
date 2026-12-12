@@ -87,7 +87,9 @@
             "linkCopied": "Enlace copiado",
             "copyFailed": "No se pudo copiar. Cópialo de la barra de direcciones del navegador",
             "downloadCard": "Descargar tarjeta",
-            "downloadFailed": "No se pudo descargar la tarjeta"
+            "downloadFailed": "No se pudo descargar la tarjeta",
+            "shareSheetFailed": "No se pudo abrir el menú para compartir",
+            "imageFailed": "No se pudo crear la imagen"
         },
         "arena": {
             "opened": "inaugurada en {year}"

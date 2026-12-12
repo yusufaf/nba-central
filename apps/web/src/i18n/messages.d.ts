@@ -16,5 +16,6 @@ declare module 'vue-i18n' {
         boxScore?: (typeof import('./locales/en/boxScore.json'))['boxScore'];
         standings?: (typeof import('./locales/en/standings.json'))['standings'];
         news?: (typeof import('./locales/en/news.json'))['news'];
+        daily?: (typeof import('./locales/en/daily.json'))['daily'];
     }
 }

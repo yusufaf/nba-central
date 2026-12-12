@@ -85,7 +85,9 @@
             "linkCopied": "Link copied",
             "copyFailed": "Couldn't copy — copy it from your browser's address bar",
             "downloadCard": "Download card",
-            "downloadFailed": "Failed to download card"
+            "downloadFailed": "Failed to download card",
+            "shareSheetFailed": "Couldn't open the share sheet",
+            "imageFailed": "Couldn't make the image"
         },
         "arena": {
             "opened": "opened {year}"

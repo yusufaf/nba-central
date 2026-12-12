@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { toast } from 'vue-sonner';
+import { i18n } from '@/i18n';
 import { downloadBlobAsFile } from '@/utils/downloadFile';
 
 /**
@@ -54,7 +55,7 @@ export const usePreparedCard = (render: () => Promise<Blob>, what: string) => {
             onSaved();
         } catch (err) {
             console.error(`Making the ${what} card failed:`, err);
-            toast.error("Couldn't make the image");
+            toast.error(i18n.global.t('common.share.imageFailed'));
         } finally {
             downloading.value = false;
         }
