@@ -2,24 +2,24 @@
     <Card>
         <CardHeader>
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-lg font-bold">Play-by-Play</h3>
+                <h3 class="text-lg font-bold">{{ t('game.tabs.playByPlay') }}</h3>
 
                 <!-- Filter Toggle Group -->
                 <ToggleGroup v-model="selectedFilter" type="single" size="sm" class="flex-wrap justify-start">
-                    <ToggleGroupItem value="all" aria-label="All plays">
-                        All
+                    <ToggleGroupItem value="all" :aria-label="t('game.playByPlay.filters.allLabel')">
+                        {{ t('game.playByPlay.filters.all') }}
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="shot" aria-label="Shots only">
-                        Shots
+                    <ToggleGroupItem value="shot" :aria-label="t('game.playByPlay.filters.shotLabel')">
+                        {{ t('game.playByPlay.filters.shot') }}
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="foul" aria-label="Fouls only">
-                        Fouls
+                    <ToggleGroupItem value="foul" :aria-label="t('game.playByPlay.filters.foulLabel')">
+                        {{ t('game.playByPlay.filters.foul') }}
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="turnover" aria-label="Turnovers only">
-                        Turnovers
+                    <ToggleGroupItem value="turnover" :aria-label="t('game.playByPlay.filters.turnoverLabel')">
+                        {{ t('game.playByPlay.filters.turnover') }}
                     </ToggleGroupItem>
-                    <ToggleGroupItem v-if="hasBigSwings" value="swing" aria-label="Big swings only">
-                        Big swings
+                    <ToggleGroupItem v-if="hasBigSwings" value="swing" :aria-label="t('game.playByPlay.filters.swingLabel')">
+                        {{ t('game.playByPlay.filters.swing') }}
                     </ToggleGroupItem>
                 </ToggleGroup>
             </div>
@@ -34,7 +34,7 @@
                     variant="outline"
                     size="sm"
                 >
-                    {{ getPeriodLabel(period) }}
+                    {{ periodLabel(period) }}
                 </Button>
             </div>
 
@@ -49,9 +49,9 @@
                     >
                         <AccordionTrigger class="px-4 py-3 hover:bg-muted/50">
                             <div class="flex items-center justify-between w-full pr-2">
-                                <span class="font-semibold">{{ getPeriodLabel(period) }}</span>
+                                <span class="font-semibold">{{ periodLabel(period) }}</span>
                                 <span class="text-sm text-muted-foreground">
-                                    {{ getFilteredPlaysForPeriod(period).length }} plays
+                                    {{ t('game.playByPlay.plays', { count: getFilteredPlaysForPeriod(period).length }, getFilteredPlaysForPeriod(period).length) }}
                                 </span>
                             </div>
                         </AccordionTrigger>
@@ -78,7 +78,7 @@
                                                 {{ play.text }}
                                             </p>
                                             <p v-if="play.scoringPlay" class="text-xs text-muted-foreground mt-1">
-                                                Scoring play
+                                                {{ t('game.playByPlay.scoringPlay') }}
                                             </p>
                                             <span
                                                 v-if="bigSwing(play)"
@@ -86,8 +86,8 @@
                                                 class="mt-1 inline-block rounded px-1.5 py-0.5 text-[0.6875rem] font-semibold tabular-nums"
                                                 :class="swingOf(play)! > 0 ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive-strong'"
                                             >
-                                                {{ formatDelta(swingOf(play)!) }} WP
-                                                <span class="sr-only">for the team that made the play</span>
+                                                {{ t('game.playByPlay.swing', { delta: formatDelta(swingOf(play)!) }) }}
+                                                <span class="sr-only">{{ t('game.playByPlay.swingFor') }}</span>
                                             </span>
                                         </div>
 
@@ -99,7 +99,7 @@
                                 </div>
 
                                 <div v-if="getFilteredPlaysForPeriod(period).length === 0" class="px-4 py-8 text-center text-muted-foreground">
-                                    No {{ FILTER_NOUNS[selectedFilter] ?? '' }} plays in this period
+                                    {{ emptyText }}
                                 </div>
                             </div>
                         </AccordionContent>
@@ -112,6 +112,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -119,7 +120,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { ESPNPlay, ESPNCompetitor } from '@/models/types';
 import { useReducedMotion } from '@/composables/useDisplayPreferences';
-import { formatDelta, isBigSwing } from '@/utils/winProbability';
+import { formatDelta, isBigSwing, periodLabel } from '@/utils/winProbability';
 
 interface Props {
     plays: ESPNPlay[];
@@ -129,10 +130,25 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 
 const selectedFilter = ref<string>('all');
 
-const FILTER_NOUNS: Record<string, string> = { shot: 'shot', foul: 'foul', turnover: 'turnover', swing: 'big-swing' };
+// One whole message per filter, so each language words its own sentence.
+const emptyText = computed(() => {
+    switch (selectedFilter.value) {
+        case 'shot':
+            return t('game.playByPlay.empty.shot');
+        case 'foul':
+            return t('game.playByPlay.empty.foul');
+        case 'turnover':
+            return t('game.playByPlay.empty.turnover');
+        case 'swing':
+            return t('game.playByPlay.empty.swing');
+        default:
+            return t('game.playByPlay.empty.all');
+    }
+});
 
 const swingOf = (play: ESPNPlay) => props.wpByPlayId?.get(play.id);
 const bigSwing = (play: ESPNPlay) => isBigSwing(swingOf(play) ?? 0);
@@ -179,12 +195,6 @@ const getFilteredPlaysForPeriod = (period: number) => {
     return filteredPlays.value
         .filter(p => p.period.number === period)
         .sort((a, b) => parseInt(b.sequenceNumber) - parseInt(a.sequenceNumber));
-};
-
-const getPeriodLabel = (period: number): string => {
-    if (period <= 4) return `Q${period}`;
-    if (period === 5) return 'OT';
-    return `OT${period - 4}`;
 };
 
 const reduceMotion = useReducedMotion();

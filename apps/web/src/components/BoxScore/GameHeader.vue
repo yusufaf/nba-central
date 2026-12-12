@@ -3,7 +3,7 @@
         <!-- Back Button -->
         <Button @click="emit('back')" variant="ghost" class="mb-2 text-xs px-2 py-1 h-auto">
             <ChevronLeft :size="14" class="mr-1" />
-            Back to Scores
+            {{ t('game.backToScores') }}
         </Button>
 
         <!-- Main Header Card -->
@@ -97,12 +97,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, MapPin, Calendar, Tv } from 'lucide-vue-next';
 import type { ESPNGameSummary } from '@/models/types';
 import { isWinningTeam } from '@/utils/lineScore';
+import { periodLabel } from '@/utils/winProbability';
 import { getTeamLogo as resolveTeamLogo } from '@/utils/teamLogo';
 import { useDateFormat } from '@/composables/useDateFormat';
 
@@ -112,6 +114,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 const emit = defineEmits<{
     back: [];
 }>();
@@ -144,13 +147,14 @@ const homeTeamRecord = computed(() => {
 
 const statusText = computed(() => {
     const status = competition.value?.status;
-    if (!status) return 'Scheduled';
+    if (!status) return t('game.status.scheduled');
     if (status.type.state === 'pre') {
-        return status.type.shortDetail || 'Scheduled';
+        return status.type.shortDetail || t('game.status.scheduled');
     } else if (status.type.state === 'in') {
-        return `${status.displayClock} - Q${status.period}`;
+        if (!status.period) return status.displayClock ?? '';
+        return t('game.status.live', { clock: status.displayClock, period: periodLabel(status.period) });
     } else {
-        return status.type.detail || 'Final';
+        return status.type.detail || t('game.status.final');
     }
 });
 

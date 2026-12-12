@@ -36,7 +36,7 @@
                 text-anchor="middle"
             >{{ label.text }}</text>
             <text class="wp-label" :x="padL - 0.375 * rem" :y="padT" dominant-baseline="hanging" text-anchor="end">{{ teams.home }}</text>
-            <text class="wp-label" :x="padL - 0.375 * rem" :y="midY" dominant-baseline="middle" text-anchor="end">50%</text>
+            <text class="wp-label" :x="padL - 0.375 * rem" :y="midY" dominant-baseline="middle" text-anchor="end">{{ formatWp(0.5) }}</text>
             <text class="wp-label" :x="padL - 0.375 * rem" :y="padT + plotH" text-anchor="end">{{ teams.away }}</text>
 
             <path data-testid="wp-area" :d="areaPath" :fill="colors.home.fill" fill-opacity="0.2" :clip-path="`url(#${aboveId})`" />
@@ -106,6 +106,7 @@
 
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import { useDisplayPreferences } from '@/composables/useDisplayPreferences';
 import {
@@ -127,6 +128,7 @@ const props = defineProps<{
     periods: number;
     activePlayId: string | null;
 }>();
+const { t } = useI18n();
 
 // The svg, not its wrapper: a grid row can stretch the wrapper taller.
 const chart = ref<SVGSVGElement | null>(null);
@@ -229,8 +231,13 @@ const tooltipStyle = computed(() => {
 
 const ariaLabel = computed(() => {
     const last = props.series.at(-1);
-    if (!last) return 'Win probability chart';
-    return `Win probability chart, ${props.teams.home} ${formatWp(last.homeWp)} to ${props.teams.away} ${formatWp(1 - last.homeWp)}`;
+    if (!last) return t('game.winProbability.chart');
+    return t('game.winProbability.chartSummary', {
+        home: props.teams.home,
+        homeWp: formatWp(last.homeWp),
+        away: props.teams.away,
+        awayWp: formatWp(1 - last.homeWp),
+    });
 });
 </script>
 

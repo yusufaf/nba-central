@@ -2,7 +2,7 @@
     <Card v-if="visible" class="border-l-[0.1875rem] border-l-primary mb-2">
         <CardHeader class="pb-1 py-2">
             <div class="flex items-center justify-between gap-2">
-                <h3 class="font-semibold text-sm">Win Probability</h3>
+                <h3 class="font-semibold text-sm">{{ t('game.winProbability.title') }}</h3>
                 <p v-if="isLive && lastPoint" data-testid="wp-live" class="flex items-center gap-3 text-[0.75rem] font-semibold tabular-nums">
                     <span class="inline-flex items-center gap-1">
                         <span class="inline-block size-2 rounded-full" :style="{ background: colors.home.fill }" />
@@ -34,13 +34,14 @@
                     @select="activePlayId = $event"
                 />
             </div>
-            <p class="mt-2 text-[0.6875rem] text-muted-foreground">Win probability: ESPN Analytics</p>
+            <p class="mt-2 text-[0.6875rem] text-muted-foreground">{{ t('game.winProbability.source') }}</p>
         </CardContent>
     </Card>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useResolvedTheme } from '@/composables/useDisplayPreferences';
 import type { ESPNGameSummary } from '@/models/types';
@@ -49,6 +50,7 @@ import WinProbabilityChart from '@/components/BoxScore/WinProbabilityChart.vue';
 import BiggestPlays from '@/components/BoxScore/BiggestPlays.vue';
 
 const props = defineProps<{ gameSummary: ESPNGameSummary }>();
+const { t } = useI18n();
 
 const competition = computed(() => props.gameSummary.header?.competitions?.[0]);
 const home = computed(() => competition.value?.competitors?.find((c) => c.homeAway === 'home'));

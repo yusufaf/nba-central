@@ -3,6 +3,10 @@ import { mount } from '@vue/test-utils';
 import AdvancedStats from '@/components/BoxScore/AdvancedStats.vue';
 import type { ESPNCompetitor, ESPNGameSummary } from '@/models/types';
 import type { WpPoint } from '@/utils/winProbability';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 const NAMES = ['FG', '+/-', 'PTS', 'REB', 'AST'];
 

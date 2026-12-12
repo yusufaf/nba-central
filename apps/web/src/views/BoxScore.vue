@@ -4,7 +4,7 @@
         <div v-if="loading" class="flex items-center justify-center min-h-[50vh]">
             <div class="text-center">
                 <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-strong mx-auto mb-4"></div>
-                <p class="text-muted-foreground">Loading game data...</p>
+                <p class="text-muted-foreground">{{ t('game.loading') }}</p>
             </div>
         </div>
 
@@ -13,10 +13,10 @@
             <div class="text-center max-w-[31.25rem] mx-auto p-6">
                 <p class="text-destructive-strong text-lg font-semibold mb-2">{{ error }}</p>
                 <Button @click="() => fetchGameSummary()" variant="outline" class="mt-4">
-                    Try Again
+                    {{ t('common.tryAgain') }}
                 </Button>
                 <Button @click="() => backToScores()" variant="ghost" class="mt-2 ml-2">
-                    Back to Scores
+                    {{ t('game.backToScores') }}
                 </Button>
             </div>
         </div>
@@ -41,10 +41,10 @@
             <!-- Tabs Navigation -->
             <Tabs default-value="box-score" class="mt-2">
                 <TabsList class="grid w-full grid-cols-4 h-auto bg-muted/30 p-1 gap-0.5 border-b border-b-primary/10">
-                    <TabsTrigger value="box-score" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">Box Score</TabsTrigger>
-                    <TabsTrigger value="play-by-play" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">Play-by-Play</TabsTrigger>
-                    <TabsTrigger value="team-stats" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">Team Stats</TabsTrigger>
-                    <TabsTrigger value="advanced" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">Advanced</TabsTrigger>
+                    <TabsTrigger value="box-score" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">{{ t('game.tabs.boxScore') }}</TabsTrigger>
+                    <TabsTrigger value="play-by-play" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">{{ t('game.tabs.playByPlay') }}</TabsTrigger>
+                    <TabsTrigger value="team-stats" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">{{ t('game.tabs.teamStats') }}</TabsTrigger>
+                    <TabsTrigger value="advanced" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">{{ t('game.tabs.advanced') }}</TabsTrigger>
                 </TabsList>
 
                 <!-- Box Score Tab -->
@@ -73,13 +73,13 @@
                                 :is-away-team="index === 0"
                             />
                             <div v-else class="text-center py-8 text-muted-foreground">
-                                <p>Statistics not available for {{ teamPlayers.team.displayName }}</p>
+                                <p>{{ t('game.unavailable.teamPlayers', { team: teamPlayers.team.displayName }) }}</p>
                             </div>
                         </div>
                     </div>
 
                     <div v-else class="text-center py-12 text-muted-foreground">
-                        <p>Player statistics not yet available</p>
+                        <p>{{ t('game.unavailable.players') }}</p>
                     </div>
                 </TabsContent>
 
@@ -92,7 +92,7 @@
                         :wp-by-play-id="wpByPlayId"
                     />
                     <div v-else class="text-center py-12 text-muted-foreground">
-                        <p>Play-by-play not available for this game</p>
+                        <p>{{ t('game.unavailable.plays') }}</p>
                     </div>
                 </TabsContent>
 
@@ -103,7 +103,7 @@
                         :teams="gameSummary.boxscore.teams"
                     />
                     <div v-else class="text-center py-12 text-muted-foreground">
-                        <p>Team statistics not yet available</p>
+                        <p>{{ t('game.unavailable.teams') }}</p>
                     </div>
                 </TabsContent>
 
@@ -117,7 +117,7 @@
                         :final="final"
                     />
                     <div v-else class="text-center py-12 text-muted-foreground">
-                        <p>Advanced statistics not yet available</p>
+                        <p>{{ t('game.unavailable.advanced') }}</p>
                     </div>
                 </TabsContent>
             </Tabs>
@@ -129,6 +129,8 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useGameSummary } from '@/composables/useGameSummary';
+import { useAreaMessages } from '@/i18n';
+import gameEn from '@/i18n/locales/en/game.json';
 import { toIsoDate } from '@/utils/date';
 import { summaryWpSeries, swingByPlayId } from '@/utils/winProbability';
 import PageShell from '@/layouts/PageShell.vue';
@@ -143,6 +145,7 @@ import TeamStatsComparison from '@/components/BoxScore/TeamStatsComparison.vue';
 import PlayByPlay from '@/components/BoxScore/PlayByPlay.vue';
 import AdvancedStats from '@/components/BoxScore/AdvancedStats.vue';
 
+const { t } = useAreaMessages(gameEn);
 const route = useRoute();
 const router = useRouter();
 const gameId = route.params.gameId as string;

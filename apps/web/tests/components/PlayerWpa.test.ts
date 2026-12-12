@@ -3,6 +3,11 @@ import { mount } from '@vue/test-utils';
 import PlayerWpa from '@/components/BoxScore/PlayerWpa.vue';
 import type { ESPNCompetitor, ESPNPlay, ESPNTeamPlayers } from '@/models/types';
 import { buildWpSeries } from '@/utils/winProbability';
+import { loadLocale } from '@/i18n';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 // [clock, acting team, athlete, type, home score, away score, homeWp]
 type Row = [string, 'H' | 'A' | null, string | null, string, number, number, number];
@@ -122,5 +127,12 @@ describe('PlayerWpa', () => {
             .findAll('[data-testid="wpa-team"] img')
             .map((img) => img.attributes('src'));
         expect(logos).toEqual(['SA.png', 'NY.png']);
+    });
+
+    it('reads in Spanish', async () => {
+        await loadLocale('es');
+        const wrapper = mountCard();
+        expect(wrapper.get('[data-testid="wpa-comeback"]').text()).toContain('NY ganó tras caer hasta 38\u00a0%');
+        expect(wrapper.text()).toContain('MVP del partido');
     });
 });
