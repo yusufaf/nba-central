@@ -18,5 +18,6 @@ declare module 'vue-i18n' {
         news?: (typeof import('./locales/en/news.json'))['news'];
         daily?: (typeof import('./locales/en/daily.json'))['daily'];
         sim?: (typeof import('./locales/en/sim.json'))['sim'];
+        settings?: (typeof import('./locales/en/settings.json'))['settings'];
     }
 }

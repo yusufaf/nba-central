@@ -36,6 +36,7 @@ import { settingsSync } from '@/composables/useSettingsSync';
 import { PREFERENCE_SECTIONS } from '@/constants/preferences';
 import { consumeDataDeletedFlag } from '@/composables/useAccountData';
 import type { UserDataExport } from '@/models/api';
+import { loadLocale } from '@/i18n';
 
 const mountAccountTab = async () => {
     const router = createRouter({
@@ -160,6 +161,18 @@ describe('Settings account: export', () => {
             'Your data is too large to export in one file',
         );
         expect(downloads).toEqual([]);
+    });
+
+    it('falls back to a retry hint when the export fails without a reason', async () => {
+        vi.mocked(accountDataApi.exportData).mockRejectedValue({});
+        const wrapper = await mountAccountTab();
+
+        await button(wrapper, 'Download my data').trigger('click');
+        await flushPromises();
+
+        expect(wrapper.find('[data-testid="export-error"]').text()).toBe(
+            "Couldn't download your data. Please try again.",
+        );
     });
 });
 
@@ -297,6 +310,73 @@ describe('Settings account: sign-in links', () => {
 
         expect(wrapper.findAll('a').some((a) => a.attributes('href')?.includes('/account/'))).toBe(
             false,
+        );
+    });
+});
+
+describe('Settings account in Spanish', () => {
+    beforeEach(() => loadLocale('es'));
+
+    it('reads the account tab in Spanish', async () => {
+        vi.stubEnv('VITE_LOGTO_ENDPOINT', 'https://auth.example');
+        const wrapper = await mountAccountTab();
+
+        for (const text of ['Inicio de sesión', 'Sesión iniciada como hooper', 'Tus datos', 'Exportar']) {
+            expect(wrapper.text()).toContain(text);
+        }
+        for (const name of ['Cerrar sesión', 'Descargar mis datos', 'Eliminar mis datos']) {
+            expect(button(wrapper, name)).toBeDefined();
+        }
+        const links = wrapper.findAll('a').map((a) => a.text());
+        expect(links).toContain('Cambiar correo');
+        expect(links).toContain('Cambiar contraseña');
+    });
+
+    it('asks for the Spanish phrase before deleting', async () => {
+        const wrapper = await mountAccountTab();
+        await button(wrapper, 'Eliminar mis datos').trigger('click');
+        await flushPromises();
+
+        expect(dialog()!.textContent).toContain('¿Eliminar tus datos de NBA Central?');
+        const label = dialog()!.querySelector('label[for="delete-data-confirmation"]')!;
+        expect(label.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+            'Escribe eliminar mis datos para confirmar',
+        );
+        expect(dialogButton('Eliminar para siempre').disabled).toBe(true);
+
+        await typeConfirmation('delete my data');
+        expect(dialogButton('Eliminar para siempre').disabled).toBe(true);
+
+        await typeConfirmation('  Eliminar Mis Datos ');
+        expect(dialogButton('Eliminar para siempre').disabled).toBe(false);
+    });
+
+    it('says the delete failed in Spanish', async () => {
+        vi.mocked(accountDataApi.deleteData).mockRejectedValue({
+            response: { status: 500, data: { success: false, error: 'Failed to delete your data' } },
+        });
+        const wrapper = await mountAccountTab();
+        await button(wrapper, 'Eliminar mis datos').trigger('click');
+        await flushPromises();
+
+        await typeConfirmation('eliminar mis datos');
+        dialogButton('Eliminar para siempre').click();
+        await flushPromises();
+
+        expect(dialog()!.querySelector('[data-testid="delete-error"]')?.textContent).toContain(
+            'No se pudieron eliminar tus datos',
+        );
+    });
+
+    it('says the export failed in Spanish', async () => {
+        vi.mocked(accountDataApi.exportData).mockRejectedValue({});
+        const wrapper = await mountAccountTab();
+
+        await button(wrapper, 'Descargar mis datos').trigger('click');
+        await flushPromises();
+
+        expect(wrapper.find('[data-testid="export-error"]').text()).toBe(
+            'No se pudieron descargar tus datos. Inténtalo de nuevo.',
         );
     });
 });

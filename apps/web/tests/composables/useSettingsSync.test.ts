@@ -14,6 +14,7 @@ vi.mock('vue-sonner', () => ({ toast: { error: vi.fn() } }));
 import { settingsApi } from '@/network/api';
 import { toast } from 'vue-sonner';
 import { settingsSync, useSettingsSync } from '@/composables/useSettingsSync';
+import { loadLocale } from '@/i18n';
 import { usePlayerStatsPreferences } from '@/composables/usePlayerStatsPreferences';
 import { useScoresPreferences } from '@/composables/useScoresPreferences';
 
@@ -201,7 +202,23 @@ describe('a failed save', () => {
 
         expect(preferences.value.useShortNames).toBe(true);
         expect(toast.error).toHaveBeenCalledTimes(1);
+        expect(toast.error).toHaveBeenCalledWith("Couldn't save your settings. The change was undone.");
         expect(useSettingsSync().isSaving('scores.useShortNames')).toBe(false);
+    });
+
+    it('says the save failed in Spanish', async () => {
+        await loadLocale('es');
+        serverHas({ 'scores.useShortNames': true });
+        await settingsSync.start('user-1');
+        vi.mocked(settingsApi.update).mockRejectedValue(new Error('Network Error'));
+
+        const { preferences } = useScoresPreferences();
+        preferences.value.useShortNames = false;
+        await flushPromises();
+
+        expect(toast.error).toHaveBeenCalledWith(
+            'No se pudo guardar tu configuración. Se deshizo el cambio.',
+        );
     });
 
     it('reverts when the API answers success: false', async () => {

@@ -3,15 +3,15 @@ import { useLogto } from '@logto/vue';
 import { accountDataApi } from '@/network/api';
 import { settingsSync } from '@/composables/useSettingsSync';
 import { getApiErrorMessage } from '@/composables/useApiErrorMessage';
+import { i18n } from '@/i18n';
 import { PREFERENCE_SECTIONS } from '@/constants/preferences';
 import { downloadBlobAsFile } from '@/utils/downloadFile';
 
-// What the user types to enable the delete. Not their username: accounts
-// made with an email alone have none.
-export const DELETE_CONFIRMATION_PHRASE = 'delete my data';
-
-export const matchesDeleteConfirmation = (typed: string) =>
-    typed.trim().toLowerCase() === DELETE_CONFIRMATION_PHRASE;
+// `phrase` is what the user types to enable the delete: the app language's
+// settings.account.delete.phrase. Not their username: accounts made with an
+// email alone have none.
+export const matchesDeleteConfirmation = (typed: string, phrase: string) =>
+    typed.trim().toLowerCase() === phrase.toLowerCase();
 
 // sessionStorage, like the session-expired flag: signing out leaves the page
 // (Logto's end-session endpoint, then back to origin), and main.ts reads
@@ -57,7 +57,7 @@ export function useAccountData() {
     const exporting = ref(false);
     const exportError = ref<string | null>(null);
     const deleting = ref(false);
-    const deleteError = ref<string | null>(null);
+    const deleteFailed = ref(false);
 
     const exportData = async () => {
         if (exporting.value) return;
@@ -71,7 +71,7 @@ export function useAccountData() {
             });
             downloadBlobAsFile(blob, `nba-central-data-${response.data.exportedAt.slice(0, 10)}.json`);
         } catch (err) {
-            exportError.value = getApiErrorMessage(err, 'Please try again.');
+            exportError.value = getApiErrorMessage(err, i18n.global.t('settings.account.export.retry'));
         } finally {
             exporting.value = false;
         }
@@ -80,7 +80,7 @@ export function useAccountData() {
     const deleteData = async () => {
         if (deleting.value) return;
         deleting.value = true;
-        deleteError.value = null;
+        deleteFailed.value = false;
         try {
             const response = await accountDataApi.deleteData();
             if (!response.success) throw new Error(response.error);
@@ -88,8 +88,7 @@ export function useAccountData() {
             console.error('Failed to delete account data:', err);
             // The server deletes in an order that any retry can finish, so
             // a partial delete is safe to send again.
-            deleteError.value =
-                "Couldn't delete your data. Some of it may already be gone, but it's safe to try again.";
+            deleteFailed.value = true;
             deleting.value = false;
             return;
         }
@@ -110,5 +109,5 @@ export function useAccountData() {
         }
     };
 
-    return { exporting, exportError, exportData, deleting, deleteError, deleteData };
+    return { exporting, exportError, exportData, deleting, deleteFailed, deleteData };
 }

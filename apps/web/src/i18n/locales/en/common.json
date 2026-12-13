@@ -61,6 +61,7 @@
             "loadTeams": "Couldn't load your teams."
         },
         "session": { "expired": "Your session expired. Please sign in again." },
+        "settingsSaveFailed": "Couldn't save your settings. The change was undone.",
         "feedback": {
             "title": "Send feedback",
             "description": "Bugs, ideas, missing teams - anything. It lands straight in the maintainer's inbox.",

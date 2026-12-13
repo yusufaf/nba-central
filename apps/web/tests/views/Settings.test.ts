@@ -42,7 +42,7 @@ import { Slider } from '@/components/ui/slider';
 import { useDisplayPreferences } from '@/composables/useDisplayPreferences';
 import { profileApi, settingsApi } from '@/network/api';
 import { settingsSync } from '@/composables/useSettingsSync';
-import { i18n, LANGUAGE_STORAGE_KEY } from '@/i18n';
+import { i18n, LANGUAGE_STORAGE_KEY, loadLocale } from '@/i18n';
 
 const makeRouter = () =>
     createRouter({
@@ -315,6 +315,113 @@ describe('Settings', () => {
         expect(settingsApi.get).toHaveBeenCalledTimes(2);
         expect(wrapper.find('#setting-hide-scores').exists()).toBe(true);
     });
+
+    it('follows a language switch', async () => {
+        const { wrapper } = await mountAt('/settings');
+        await loadLocale('es');
+        await flushPromises();
+
+        expect(wrapper.find('h1').text()).toBe('Configuración');
+        expect(wrapper.text()).toContain('Formato de temporada');
+        expect(wrapper.text()).not.toContain('Season format');
+        expect(wrapper.text()).toContain('Hoy: ');
+    });
+});
+
+describe('Settings in Spanish', () => {
+    beforeEach(() => loadLocale('es'));
+
+    const groupButtons = (wrapper: Awaited<ReturnType<typeof mountAt>>['wrapper'], label: string) =>
+        wrapper
+            .find(`[aria-label="${label}"]`)
+            .findAll('button')
+            .map((b) => b.text());
+
+    it('reads the preferences in Spanish', async () => {
+        const { wrapper } = await mountAt('/settings');
+
+        expect(wrapper.find('h1').text()).toBe('Configuración');
+        expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
+            'Preferencias',
+            'Cuenta',
+        ]);
+        for (const text of [
+            'Se guarda en tu cuenta a medida que la cambias',
+            'Estadísticas de jugadores',
+            'Formato de temporada',
+            'Ocultar partidos terminados',
+            'Confirmar antes de vaciar',
+            'Pantalla',
+            '"LAL @ BOS" en lugar de',
+        ]) {
+            expect(wrapper.text()).toContain(text);
+        }
+        expect(groupButtons(wrapper, 'Valores')).toEqual(['Por partido', 'Totales']);
+        expect(groupButtons(wrapper, 'Filtro de conferencia')).toEqual(['Todos', 'Este', 'Oeste', 'E vs O']);
+        expect(groupButtons(wrapper, 'Diseño')).toEqual(['Predeterminada', 'Lista']);
+        expect(groupButtons(wrapper, 'Duración del aviso para deshacer')).toEqual([
+            '5 s',
+            '8 s',
+            '15 s',
+            '30 s',
+        ]);
+        expect(groupButtons(wrapper, 'Lado del panel')).toEqual(['Izquierda', 'Derecha']);
+        expect(groupButtons(wrapper, 'Tema')).toEqual(['Sistema', 'Claro', 'Oscuro']);
+        expect(groupButtons(wrapper, 'Formato de fecha')).toEqual([
+            'Automático',
+            'AAAA-MM-DD',
+            'DD/MM/AAAA',
+            'MM/DD/AAAA',
+        ]);
+        expect(groupButtons(wrapper, 'Formato de hora')).toEqual(['Automático', '12 horas', '24 horas']);
+        expect(groupButtons(wrapper, 'Reducir movimiento')).toEqual(['Sistema', 'Reducir', 'Permitir']);
+        expect(wrapper.find('[aria-label="Tamaño del texto"] [role="slider"]').exists()).toBe(true);
+        expect(wrapper.text()).toMatch(/Hoy: /);
+        expect(wrapper.text()).toMatch(/Ahora: /);
+        expect(wrapper.find('[data-testid="text-size-sample"]').text()).toMatch(/^Hawks en Magic, /);
+    });
+
+    it('says which theme and motion System follows, in Spanish', async () => {
+        const original = window.matchMedia;
+        window.matchMedia = vi.fn((media: string) =>
+            Object.assign(new EventTarget(), {
+                media,
+                matches: media === '(prefers-color-scheme: dark)',
+            }),
+        ) as unknown as typeof window.matchMedia;
+        try {
+            const { wrapper } = await mountAt('/settings');
+            const row = (label: string) =>
+                wrapper.find(`[aria-label="${label}"]`).element.closest('.setting-row')?.textContent;
+            expect(row('Tema')).toContain(
+                'La opción Sistema sigue a este dispositivo, que está en modo oscuro.',
+            );
+            expect(row('Reducir movimiento')).toContain('que permite el movimiento.');
+        } finally {
+            window.matchMedia = original;
+        }
+    });
+
+    it('marks a field that is saving in Spanish', async () => {
+        vi.mocked(settingsApi.update).mockReturnValue(new Promise(() => {}) as never);
+        const { wrapper } = await mountAt('/settings');
+
+        await wrapper.find<HTMLInputElement>('#setting-hide-scores').setValue(false);
+        await flushPromises();
+
+        expect(wrapper.find('[data-testid="setting-saving"]').attributes('aria-label')).toBe('Guardando');
+    });
+
+    it('offers a retry in Spanish when the settings could not be loaded', async () => {
+        settingsSync.stop();
+        vi.mocked(settingsApi.get).mockRejectedValueOnce(new Error('down'));
+        await settingsSync.start('u1');
+
+        const { wrapper } = await mountAt('/settings');
+
+        expect(wrapper.text()).toContain('No se pudo cargar tu configuración.');
+        expect(wrapper.findAll('button').some((b) => b.text().includes('Intentar de nuevo'))).toBe(true);
+    });
 });
 
 describe('Settings profile card', () => {
@@ -482,5 +589,52 @@ describe('Settings profile card', () => {
 
         expect(uploadError()).toBe('Avatar must be under 1 MB');
         expect(settingsApi.update).not.toHaveBeenCalled();
+    });
+
+    describe('in Spanish', () => {
+        beforeEach(() => loadLocale('es'));
+
+        it('shows the profile card in Spanish', async () => {
+            vi.mocked(profileApi.getStats).mockRejectedValueOnce(new Error('down'));
+            const failed = await mountAt('/settings');
+            expect(failed.wrapper.text()).toContain('No se pudieron cargar tus totales.');
+            expect(
+                failed.wrapper.findAll('button').some((b) => b.text().includes('Volver a cargar')),
+            ).toBe(true);
+            failed.wrapper.unmount();
+
+            const { wrapper } = await mountAt('/settings');
+            const card = wrapper.find('[data-testid="profile-card"]');
+            expect(card.text()).toContain('Miembro desde el ');
+            expect(card.findAll('dt').map((dt) => dt.text())).toEqual([
+                'Equipos guardados',
+                'Publicados',
+                'Entrenadores propios',
+                'GM propios',
+                'Jugadores propios',
+            ]);
+            expect(card.find('[data-testid="change-avatar"]').attributes('aria-label')).toBe(
+                'Cambiar avatar',
+            );
+        });
+
+        it('opens the avatar picker in Spanish', async () => {
+            const { wrapper } = await mountAt('/settings');
+            const picker = await openPicker(wrapper);
+
+            expect(picker.textContent).toContain('Elige tu avatar');
+            expect(picker.textContent).toContain('Se muestra en Configuración y en el menú.');
+            expect(picker.textContent).toContain('PNG, JPEG o WebP, de hasta 10 MB.');
+            expect(picker.querySelector('[aria-label="Sin avatar"]')).not.toBeNull();
+            expect(picker.querySelector('[aria-label="Avatar generado 1"]')).not.toBeNull();
+            expect(
+                [...picker.querySelectorAll('button')].some((b) =>
+                    b.textContent?.includes('Subir una imagen'),
+                ),
+            ).toBe(true);
+
+            await chooseFile(fileOf('image/gif', 1000));
+            expect(uploadError()).toBe('Elige una imagen PNG, JPEG o WebP.');
+        });
     });
 });

@@ -3,7 +3,6 @@ import { formatPercentValue } from '@/i18n/format';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { RefreshCw } from 'lucide-vue-next';
-import { useI18n } from 'vue-i18n';
 import { usePreferredDark, usePreferredReducedMotion } from '@vueuse/core';
 import PageShell from '@/layouts/PageShell.vue';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
@@ -23,7 +22,7 @@ import { useTeamBuilderPreferences } from '@/composables/useTeamBuilderPreferenc
 import { useDisplayPreferences } from '@/composables/useDisplayPreferences';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useSettingsSync } from '@/composables/useSettingsSync';
-import { VIEW_OPTIONS } from '@/constants/constants';
+import { DRAWER_OPTIONS, VIEW_OPTIONS } from '@/constants/constants';
 import type { SeasonFormat, StatDisplayMode } from '@/constants/playerStats';
 import {
     FONT_SCALES,
@@ -35,12 +34,14 @@ import {
 } from '@/constants/preferences';
 import type { DateFormat, TimeFormat } from '@/utils/date';
 import type { DrawerSide } from '@/models/types';
+import settingsEn from '@/i18n/locales/en/settings.json';
+import { useAreaMessages } from '@/i18n';
 
-const { t } = useI18n();
+const { t } = useAreaMessages(settingsEn);
 
 const TABS = [
-    { value: 'preferences', label: 'Preferences' },
-    { value: 'account', label: 'Account' },
+    { value: 'preferences', labelKey: 'settings.tabs.preferences' },
+    { value: 'account', labelKey: 'settings.tabs.account' },
 ] as const;
 type Tab = (typeof TABS)[number]['value'];
 const DEFAULT_TAB: Tab = 'preferences';
@@ -90,55 +91,54 @@ const seasonFormatOptions: { value: SeasonFormat; sample: string }[] = [
     { value: 'YYYY+1', sample: '2011' },
 ];
 
-const statModeOptions: { value: StatDisplayMode; label: string }[] = [
-    { value: 'per_game', label: 'Per game' },
-    { value: 'totals', label: 'Totals' },
+const statModeOptions: { value: StatDisplayMode; labelKey: string }[] = [
+    { value: 'per_game', labelKey: 'settings.playerStats.statValues.perGame' },
+    { value: 'totals', labelKey: 'settings.playerStats.statValues.totals' },
 ];
 
 const conferenceOptions = [
-    { value: 'ALL', label: 'All' },
-    { value: 'EAST', label: 'East' },
-    { value: 'WEST', label: 'West' },
-    { value: 'CROSS', label: 'E v W' },
+    { value: 'ALL', labelKey: 'settings.scores.conference.all' },
+    { value: 'EAST', labelKey: 'settings.scores.conference.east' },
+    { value: 'WEST', labelKey: 'settings.scores.conference.west' },
+    { value: 'CROSS', labelKey: 'settings.scores.conference.cross' },
 ];
 
 const undoToastOptions: UndoToastSeconds[] = ['5', '8', '15', '30'];
 
-const drawerSideOptions: { value: DrawerSide; label: string }[] = [
-    { value: 'left', label: 'Left' },
-    { value: 'right', label: 'Right' },
+const dateFormatOptions: { value: DateFormat; labelKey: string }[] = [
+    { value: 'auto', labelKey: 'settings.display.dateFormat.auto' },
+    { value: 'YYYY-MM-DD', labelKey: 'settings.display.dateFormat.ymd' },
+    { value: 'DD/MM/YYYY', labelKey: 'settings.display.dateFormat.dmy' },
+    { value: 'MM/DD/YYYY', labelKey: 'settings.display.dateFormat.mdy' },
 ];
 
-const dateFormatOptions: { value: DateFormat; label: string }[] = [
-    { value: 'auto', label: 'Automatic' },
-    { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD' },
-    { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY' },
-    { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY' },
+const timeFormatOptions: { value: TimeFormat; labelKey: string }[] = [
+    { value: 'auto', labelKey: 'settings.display.timeFormat.auto' },
+    { value: '12h', labelKey: 'settings.display.timeFormat.hours12' },
+    { value: '24h', labelKey: 'settings.display.timeFormat.hours24' },
 ];
 
-const timeFormatOptions: { value: TimeFormat; label: string }[] = [
-    { value: 'auto', label: 'Automatic' },
-    { value: '12h', label: '12-hour' },
-    { value: '24h', label: '24-hour' },
-];
-
-const reducedMotionOptions: { value: ReducedMotion; label: string }[] = [
-    { value: 'system', label: 'System' },
-    { value: 'reduce', label: 'Reduce' },
-    { value: 'allow', label: 'Allow' },
+const reducedMotionOptions: { value: ReducedMotion; labelKey: string }[] = [
+    { value: 'system', labelKey: 'settings.display.motion.system' },
+    { value: 'reduce', labelKey: 'settings.display.motion.reduce' },
+    { value: 'allow', labelKey: 'settings.display.motion.allow' },
 ];
 
 // A sample of each format, so a choice shows what it does on the spot.
 const now = new Date();
-const dateSample = computed(() => `Today: ${formatDate(now, 'long')}`);
-const timeSample = computed(() => `Now: ${formatTime(now)}`);
-const themeDescription = computed(
-    () => `System follows this device, which is set to ${osDark.value ? 'dark' : 'light'}.`,
+const dateDescription = computed(() =>
+    t('settings.display.dateFormat.description', { date: formatDate(now, 'long') }),
 );
-const motionDescription = computed(
-    () =>
-        'Turns off non-essential animation, like the home page video and the typing headline. ' +
-        `System follows this device, which ${osMotion.value === 'reduce' ? 'asks for less motion' : 'allows motion'}.`,
+const timeDescription = computed(() =>
+    t('settings.display.timeFormat.description', { time: formatTime(now) }),
+);
+const themeDescription = computed(() =>
+    osDark.value ? t('settings.display.theme.followsDark') : t('settings.display.theme.followsLight'),
+);
+const motionDescription = computed(() =>
+    osMotion.value === 'reduce'
+        ? t('settings.display.motion.followsReduce')
+        : t('settings.display.motion.followsAllow'),
 );
 
 // While the thumb is dragged, the step under it previews on a sample line
@@ -188,7 +188,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
 
 <template>
     <PageShell width="narrow">
-        <h1 class="mb-6 text-[2rem] font-bold">Settings</h1>
+        <h1 class="mb-6 text-[2rem] font-bold">{{ t('common.nav.settings') }}</h1>
 
         <ProfileCard class="mb-6" />
 
@@ -200,7 +200,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                     :value="tab.value"
                     class="px-4 py-2 font-medium text-foreground/60 hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:font-semibold data-[state=active]:text-primary-strong"
                 >
-                    {{ tab.label }}
+                    {{ t(tab.labelKey) }}
                 </TabsTrigger>
             </TabsList>
 
@@ -210,32 +210,31 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                     class="text-foreground/60"
                     role="status"
                 >
-                    Loading your settings...
+                    {{ t('settings.preferences.loading') }}
                 </p>
 
                 <Card v-else-if="status === 'error'" class="p-6">
-                    <p class="font-semibold">Couldn't load your settings.</p>
+                    <p class="font-semibold">{{ t('settings.preferences.loadFailed') }}</p>
                     <p class="mt-1 text-[0.8125rem] text-foreground/60">
-                        Until they load, changes you make elsewhere stay on this device.
+                        {{ t('settings.preferences.loadFailedHint') }}
                     </p>
                     <Button variant="outline" size="sm" class="mt-4" @click="retry">
                         <RefreshCw class="size-4" />
-                        Try again
+                        {{ t('common.tryAgain') }}
                     </Button>
                 </Card>
 
                 <div v-else class="flex flex-col gap-8">
                     <p class="text-[0.8125rem] text-foreground/60">
-                        Saved to your account as you change them, and used on every device
-                        you sign in on.
+                        {{ t('settings.preferences.intro') }}
                     </p>
 
                     <section class="flex flex-col gap-3">
-                        <SectionHeading>Player stats</SectionHeading>
+                        <SectionHeading>{{ t('settings.playerStats.title') }}</SectionHeading>
                         <Card class="px-6 py-2">
                             <SettingRow
-                                label="Season format"
-                                description="How seasons are labelled in a player's stats table."
+                                :label="t('settings.playerStats.seasonFormat.label')"
+                                :description="t('settings.playerStats.seasonFormat.description')"
                                 :saving="isSaving('playerStats.seasonFormat')"
                             >
                                 <ToggleGroup
@@ -243,7 +242,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="flex-wrap justify-start"
-                                    aria-label="Season format"
+                                    :aria-label="t('settings.playerStats.seasonFormat.label')"
                                     :model-value="playerStats.seasonFormat"
                                     :disabled="isSaving('playerStats.seasonFormat')"
                                     @update:model-value="setSeasonFormat"
@@ -259,8 +258,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Stat values"
-                                description="Averages per game, or season sums."
+                                :label="t('settings.playerStats.statValues.label')"
+                                :description="t('settings.playerStats.statValues.description')"
                                 :saving="isSaving('playerStats.statMode')"
                             >
                                 <ToggleGroup
@@ -268,7 +267,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="justify-start"
-                                    aria-label="Stat values"
+                                    :aria-label="t('settings.playerStats.statValues.label')"
                                     :model-value="playerStats.statMode"
                                     :disabled="isSaving('playerStats.statMode')"
                                     @update:model-value="setStatMode"
@@ -278,14 +277,14 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
 
                             <SettingRow
-                                label="Career summary row"
-                                description="Totals line pinned to the bottom of the table."
+                                :label="t('settings.playerStats.careerSummary.label')"
+                                :description="t('settings.playerStats.careerSummary.description')"
                                 label-for="setting-show-career-summary"
                                 :saving="isSaving('playerStats.showCareerSummary')"
                             >
@@ -298,8 +297,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Highlight career highs"
-                                description="Each column's best season, in orange."
+                                :label="t('settings.playerStats.careerHighs.label')"
+                                :description="t('settings.playerStats.careerHighs.description')"
                                 label-for="setting-highlight-career-highs"
                                 :saving="isSaving('playerStats.highlightCareerHighs')"
                             >
@@ -314,11 +313,11 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                     </section>
 
                     <section class="flex flex-col gap-3">
-                        <SectionHeading>Scores</SectionHeading>
+                        <SectionHeading>{{ t('settings.scores.title') }}</SectionHeading>
                         <Card class="px-6 py-2">
                             <SettingRow
-                                label="Conference filter"
-                                description="Which games the scoreboard opens on."
+                                :label="t('settings.scores.conference.label')"
+                                :description="t('settings.scores.conference.description')"
                                 :saving="isSaving('scores.conferenceFilter')"
                             >
                                 <ToggleGroup
@@ -326,7 +325,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="flex-wrap justify-start"
-                                    aria-label="Conference filter"
+                                    :aria-label="t('settings.scores.conference.label')"
                                     :model-value="scores.conferenceFilter"
                                     :disabled="isSaving('scores.conferenceFilter')"
                                     @update:model-value="setConferenceFilter"
@@ -336,14 +335,14 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
 
                             <SettingRow
-                                label="Layout"
-                                description="Game cards in a grid, or a compact list."
+                                :label="t('settings.scores.layout.label')"
+                                :description="t('settings.scores.layout.description')"
                                 :saving="isSaving('scores.selectedView')"
                             >
                                 <ToggleGroup
@@ -351,7 +350,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="justify-start"
-                                    aria-label="Layout"
+                                    :aria-label="t('settings.scores.layout.label')"
                                     :model-value="scores.selectedView"
                                     :disabled="isSaving('scores.selectedView')"
                                     @update:model-value="setSelectedView"
@@ -367,8 +366,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Short matchup names"
-                                description="&quot;LAL @ BOS&quot; instead of full team names."
+                                :label="t('settings.scores.shortNames.label')"
+                                :description="t('settings.scores.shortNames.description')"
                                 label-for="setting-use-short-names"
                                 :saving="isSaving('scores.useShortNames')"
                             >
@@ -381,8 +380,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Hide scores"
-                                description="Spoiler-free scoreboard: no scores on any game card."
+                                :label="t('settings.scores.hideScores.label')"
+                                :description="t('settings.scores.hideScores.description')"
                                 label-for="setting-hide-scores"
                                 :saving="isSaving('scores.hideScores')"
                             >
@@ -395,8 +394,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Hide finished games"
-                                description="Only show games that haven't ended."
+                                :label="t('settings.scores.hideFinished.label')"
+                                :description="t('settings.scores.hideFinished.description')"
                                 label-for="setting-hide-finished-games"
                                 :saving="isSaving('scores.hideFinishedGames')"
                             >
@@ -411,11 +410,11 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                     </section>
 
                     <section class="flex flex-col gap-3">
-                        <SectionHeading>Team builder</SectionHeading>
+                        <SectionHeading>{{ t('settings.teamBuilder.title') }}</SectionHeading>
                         <Card class="px-6 py-2">
                             <SettingRow
-                                label="Confirm before resetting"
-                                description="Ask before Reset clears the team. Off, it clears right away and you can undo it. Deleting a saved team or a custom coach, GM or player always asks."
+                                :label="t('settings.teamBuilder.confirmReset.label')"
+                                :description="t('settings.teamBuilder.confirmReset.description')"
                                 label-for="setting-confirm-destructive"
                                 :saving="isSaving('teamBuilder.confirmDestructive')"
                             >
@@ -428,8 +427,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Undo notification"
-                                description="How long the Undo button stays up after removing a player or resetting the team."
+                                :label="t('settings.teamBuilder.undo.label')"
+                                :description="t('settings.teamBuilder.undo.description')"
                                 :saving="isSaving('teamBuilder.undoToastSeconds')"
                             >
                                 <ToggleGroup
@@ -437,7 +436,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="justify-start"
-                                    aria-label="Undo toast duration"
+                                    :aria-label="t('settings.teamBuilder.undo.groupLabel')"
                                     :model-value="teamBuilder.undoToastSeconds"
                                     :disabled="isSaving('teamBuilder.undoToastSeconds')"
                                     @update:model-value="setUndoToastSeconds"
@@ -447,14 +446,14 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="seconds"
                                         :value="seconds"
                                     >
-                                        {{ seconds }}s
+                                        {{ t('settings.teamBuilder.undo.seconds', { seconds }) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
 
                             <SettingRow
-                                label="Show actions on new cards"
-                                description="Players join the roster with their card flipped to View Stats, Replace and Compare."
+                                :label="t('settings.teamBuilder.flipNewCards.label')"
+                                :description="t('settings.teamBuilder.flipNewCards.description')"
                                 label-for="setting-flip-new-cards"
                                 :saving="isSaving('teamBuilder.flipNewCards')"
                             >
@@ -467,8 +466,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Drawer side"
-                                description="Where the coach, GM and arena pickers open."
+                                :label="t('settings.teamBuilder.drawerSide.label')"
+                                :description="t('settings.teamBuilder.drawerSide.description')"
                                 :saving="isSaving('teamBuilder.drawerSide')"
                             >
                                 <ToggleGroup
@@ -476,17 +475,17 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="justify-start"
-                                    aria-label="Drawer side"
+                                    :aria-label="t('settings.teamBuilder.drawerSide.label')"
                                     :model-value="teamBuilder.drawerSide"
                                     :disabled="isSaving('teamBuilder.drawerSide')"
                                     @update:model-value="setDrawerSide"
                                 >
                                     <ToggleGroupItem
-                                        v-for="option in drawerSideOptions"
+                                        v-for="option in DRAWER_OPTIONS"
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
@@ -494,14 +493,14 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                     </section>
 
                     <section class="flex flex-col gap-3">
-                        <SectionHeading>Display</SectionHeading>
+                        <SectionHeading>{{ t('settings.display.title') }}</SectionHeading>
                         <Card class="px-6 py-2">
                             <SettingRow :label="t('common.language.label')" :description="t('common.language.deviceOnly')">
                                 <LanguageToggleGroup />
                             </SettingRow>
 
                             <SettingRow
-                                label="Theme"
+                                :label="t('common.theme.label')"
                                 :description="themeDescription"
                                 :saving="isSaving('display.theme')"
                             >
@@ -510,7 +509,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="flex-wrap justify-start"
-                                    aria-label="Theme"
+                                    :aria-label="t('common.theme.label')"
                                     :model-value="display.theme"
                                     :disabled="isSaving('display.theme')"
                                     @update:model-value="setTheme"
@@ -526,8 +525,8 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                             </SettingRow>
 
                             <SettingRow
-                                label="Date format"
-                                :description="`Dates on Scores, game pages, News and your teams. ${dateSample}`"
+                                :label="t('settings.display.dateFormat.label')"
+                                :description="dateDescription"
                                 :saving="isSaving('display.dateFormat')"
                             >
                                 <ToggleGroup
@@ -535,7 +534,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="flex-wrap justify-start"
-                                    aria-label="Date format"
+                                    :aria-label="t('settings.display.dateFormat.label')"
                                     :model-value="display.dateFormat"
                                     :disabled="isSaving('display.dateFormat')"
                                     @update:model-value="setDateFormat"
@@ -545,14 +544,14 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
 
                             <SettingRow
-                                label="Time format"
-                                :description="`Game start times. ${timeSample}`"
+                                :label="t('settings.display.timeFormat.label')"
+                                :description="timeDescription"
                                 :saving="isSaving('display.timeFormat')"
                             >
                                 <ToggleGroup
@@ -560,7 +559,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="flex-wrap justify-start"
-                                    aria-label="Time format"
+                                    :aria-label="t('settings.display.timeFormat.label')"
                                     :model-value="display.timeFormat"
                                     :disabled="isSaving('display.timeFormat')"
                                     @update:model-value="setTimeFormat"
@@ -570,13 +569,13 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
 
                             <SettingRow
-                                label="Reduced motion"
+                                :label="t('settings.display.motion.label')"
                                 :description="motionDescription"
                                 :saving="isSaving('display.reducedMotion')"
                             >
@@ -585,7 +584,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     variant="outline"
                                     size="sm"
                                     class="flex-wrap justify-start"
-                                    aria-label="Reduced motion"
+                                    :aria-label="t('settings.display.motion.label')"
                                     :model-value="display.reducedMotion"
                                     :disabled="isSaving('display.reducedMotion')"
                                     @update:model-value="setReducedMotion"
@@ -595,20 +594,20 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                         :key="option.value"
                                         :value="option.value"
                                     >
-                                        {{ option.label }}
+                                        {{ t(option.labelKey) }}
                                     </ToggleGroupItem>
                                 </ToggleGroup>
                             </SettingRow>
 
                             <SettingRow
-                                label="Text size"
-                                description="Scales text and spacing across the app. Drag to preview; it applies and saves when you let go."
+                                :label="t('settings.display.textSize.label')"
+                                :description="t('settings.display.textSize.description')"
                                 :saving="isSaving('display.fontScale')"
                             >
                                 <!-- Not disabled while saving like the other controls:
                                      that would drop keyboard focus after every arrow
                                      key. A step taken mid-save is sent once it settles. -->
-                                <div role="group" aria-label="Text size" class="flex flex-col gap-2">
+                                <div role="group" :aria-label="t('settings.display.textSize.label')" class="flex flex-col gap-2">
                                 <div class="flex items-center gap-3">
                                     <Slider
                                         class="w-40"
@@ -630,7 +629,7 @@ const setTheme = choose<Theme>((v) => (display.value.theme = v));
                                     :style="{ '--sample-scale': fontScaleSampleRatio }"
                                     data-testid="text-size-sample"
                                 >
-                                    Hawks at Magic, {{ formatTime(now) }}
+                                    {{ t('settings.display.textSize.sample', { time: formatTime(now) }) }}
                                 </p>
                                 </div>
                             </SettingRow>

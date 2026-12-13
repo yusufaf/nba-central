@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Pencil, RefreshCw } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +12,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { profileApi } from '@/network/api';
 import type { UserStats } from '@/models/api';
 
+const { t } = useI18n();
 const { currentUser } = useCurrentUser();
 const { status } = useSettingsSync();
 const { formatDate } = useDateFormat();
@@ -22,7 +24,7 @@ const canEdit = computed(() => status.value === 'ready');
 
 const memberSince = computed(() => {
     const date = currentUser.value?.memberSince;
-    return date ? `Member since ${formatDate(date, 'medium')}` : null;
+    return date ? t('settings.profile.memberSince', { date: formatDate(date, 'medium') }) : null;
 });
 
 const stats = ref<UserStats | null>(null);
@@ -42,12 +44,12 @@ const loadStats = async () => {
 
 onMounted(loadStats);
 
-const STAT_LABELS: { key: keyof UserStats; label: string }[] = [
-    { key: 'teams', label: 'Saved teams' },
-    { key: 'publishedTeams', label: 'Published' },
-    { key: 'customCoaches', label: 'Custom coaches' },
-    { key: 'customGMs', label: 'Custom GMs' },
-    { key: 'customPlayers', label: 'Custom players' },
+const STAT_LABELS: { key: keyof UserStats; labelKey: string }[] = [
+    { key: 'teams', labelKey: 'settings.profile.stats.teams' },
+    { key: 'publishedTeams', labelKey: 'settings.profile.stats.publishedTeams' },
+    { key: 'customCoaches', labelKey: 'settings.profile.stats.customCoaches' },
+    { key: 'customGMs', labelKey: 'settings.profile.stats.customGMs' },
+    { key: 'customPlayers', labelKey: 'settings.profile.stats.customPlayers' },
 ];
 </script>
 
@@ -58,7 +60,7 @@ const STAT_LABELS: { key: keyof UserStats; label: string }[] = [
                 type="button"
                 class="group relative shrink-0 self-start rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default sm:self-center"
                 :disabled="!canEdit"
-                aria-label="Change avatar"
+                :aria-label="t('settings.profile.changeAvatar')"
                 data-testid="change-avatar"
                 @click="pickerOpen = true"
             >
@@ -75,7 +77,7 @@ const STAT_LABELS: { key: keyof UserStats; label: string }[] = [
             <div class="flex min-w-0 flex-1 flex-col gap-3">
                 <div class="min-w-0">
                     <p class="truncate text-[1.125rem] font-semibold">
-                        {{ currentUser?.username ?? 'Your account' }}
+                        {{ currentUser?.username ?? t('settings.profile.yourAccount') }}
                     </p>
                     <p v-if="memberSince" class="text-[0.8125rem] text-foreground/60">
                         {{ memberSince }}
@@ -86,10 +88,10 @@ const STAT_LABELS: { key: keyof UserStats; label: string }[] = [
                     v-if="statsFailed"
                     class="flex flex-wrap items-center gap-3 text-[0.8125rem] text-foreground/60"
                 >
-                    Couldn't load your counts.
+                    {{ t('settings.profile.countsFailed') }}
                     <Button variant="outline" size="sm" @click="loadStats">
                         <RefreshCw class="size-4" />
-                        Reload counts
+                        {{ t('settings.profile.reloadCounts') }}
                     </Button>
                 </div>
                 <!-- auto-fit at 6.5rem: five counts in a row on a laptop, two or
@@ -106,7 +108,7 @@ const STAT_LABELS: { key: keyof UserStats; label: string }[] = [
                         :data-testid="`stat-${stat.key}`"
                     >
                         <dt class="order-2 text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/50">
-                            {{ stat.label }}
+                            {{ t(stat.labelKey) }}
                         </dt>
                         <dd class="order-1 text-[1.125rem] font-bold tabular-nums">
                             {{ stats ? stats[stat.key] : '–' }}

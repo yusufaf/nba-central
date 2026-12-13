@@ -1,0 +1,183 @@
+{
+    "settings": {
+        "tabs": {
+            "preferences": "Preferences",
+            "account": "Account"
+        },
+        "saving": "Saving",
+        "preferences": {
+            "loading": "Loading your settings...",
+            "loadFailed": "Couldn't load your settings.",
+            "loadFailedHint": "Until they load, changes you make elsewhere stay on this device.",
+            "intro": "Saved to your account as you change them, and used on every device you sign in on."
+        },
+        "playerStats": {
+            "title": "Player stats",
+            "seasonFormat": {
+                "label": "Season format",
+                "description": "How seasons are labelled in a player's stats table."
+            },
+            "statValues": {
+                "label": "Stat values",
+                "description": "Averages per game, or season sums.",
+                "perGame": "Per game",
+                "totals": "Totals"
+            },
+            "careerSummary": {
+                "label": "Career summary row",
+                "description": "Totals line pinned to the bottom of the table."
+            },
+            "careerHighs": {
+                "label": "Highlight career highs",
+                "description": "Each column's best season, in orange."
+            }
+        },
+        "scores": {
+            "title": "Scores",
+            "conference": {
+                "label": "Conference filter",
+                "description": "Which games the scoreboard opens on.",
+                "all": "All",
+                "east": "East",
+                "west": "West",
+                "cross": "E v W"
+            },
+            "layout": {
+                "label": "Layout",
+                "description": "Game cards in a grid, or a compact list."
+            },
+            "shortNames": {
+                "label": "Short matchup names",
+                "description": "\"LAL {'@'} BOS\" instead of full team names."
+            },
+            "hideScores": {
+                "label": "Hide scores",
+                "description": "Spoiler-free scoreboard: no scores on any game card."
+            },
+            "hideFinished": {
+                "label": "Hide finished games",
+                "description": "Only show games that haven't ended."
+            }
+        },
+        "teamBuilder": {
+            "title": "Team builder",
+            "confirmReset": {
+                "label": "Confirm before resetting",
+                "description": "Ask before Reset clears the team. Off, it clears right away and you can undo it. Deleting a saved team or a custom coach, GM or player always asks."
+            },
+            "undo": {
+                "label": "Undo notification",
+                "description": "How long the Undo button stays up after removing a player or resetting the team.",
+                "groupLabel": "Undo toast duration",
+                "seconds": "{seconds}s"
+            },
+            "flipNewCards": {
+                "label": "Show actions on new cards",
+                "description": "Players join the roster with their card flipped to View Stats, Replace and Compare."
+            },
+            "drawerSide": {
+                "label": "Drawer side",
+                "description": "Where the coach, GM and arena pickers open."
+            }
+        },
+        "display": {
+            "title": "Display",
+            "theme": {
+                "followsDark": "System follows this device, which is set to dark.",
+                "followsLight": "System follows this device, which is set to light."
+            },
+            "dateFormat": {
+                "label": "Date format",
+                "description": "Dates on Scores, game pages, News and your teams. Today: {date}",
+                "auto": "Automatic",
+                "ymd": "YYYY-MM-DD",
+                "dmy": "DD/MM/YYYY",
+                "mdy": "MM/DD/YYYY"
+            },
+            "timeFormat": {
+                "label": "Time format",
+                "description": "Game start times. Now: {time}",
+                "auto": "Automatic",
+                "hours12": "12-hour",
+                "hours24": "24-hour"
+            },
+            "motion": {
+                "label": "Reduced motion",
+                "followsReduce": "Turns off non-essential animation, like the home page video and the typing headline. System follows this device, which asks for less motion.",
+                "followsAllow": "Turns off non-essential animation, like the home page video and the typing headline. System follows this device, which allows motion.",
+                "system": "System",
+                "reduce": "Reduce",
+                "allow": "Allow"
+            },
+            "textSize": {
+                "label": "Text size",
+                "description": "Scales text and spacing across the app. Drag to preview; it applies and saves when you let go.",
+                "sample": "Hawks at Magic, {time}"
+            }
+        },
+        "profile": {
+            "changeAvatar": "Change avatar",
+            "yourAccount": "Your account",
+            "memberSince": "Member since {date}",
+            "countsFailed": "Couldn't load your counts.",
+            "reloadCounts": "Reload counts",
+            "stats": {
+                "teams": "Saved teams",
+                "publishedTeams": "Published",
+                "customCoaches": "Custom coaches",
+                "customGMs": "Custom GMs",
+                "customPlayers": "Custom players"
+            }
+        },
+        "avatar": {
+            "title": "Choose your avatar",
+            "description": "Pick one made for your account, or upload an image. It shows on Settings and in the menu.",
+            "label": "Avatar",
+            "none": "No avatar",
+            "generated": "Generated avatar {n}",
+            "uploaded": "Your uploaded image",
+            "uploading": "Uploading...",
+            "upload": "Upload an image",
+            "fileHint": "PNG, JPEG or WebP, up to 10 MB. It's cropped to a square.",
+            "uploadFailed": "Couldn't upload your image."
+        },
+        "account": {
+            "signIn": {
+                "title": "Sign-in",
+                "signedInAs": "Signed in as {username}",
+                "signedIn": "Signed in",
+                "description": "Your yusufaf.dev sign-in. Settings here apply to NBA Central only."
+            },
+            "email": {
+                "label": "Email",
+                "description": "Change the email you sign in with, on yusufaf.dev.",
+                "change": "Change email"
+            },
+            "password": {
+                "label": "Password",
+                "description": "Change it once for every yusufaf.dev app.",
+                "change": "Change password"
+            },
+            "dataTitle": "Your data",
+            "export": {
+                "label": "Export",
+                "description": "Your teams with their full rosters, your custom coaches, GMs and players, and your settings, as one JSON file. Images are included as links.",
+                "button": "Download my data",
+                "preparing": "Preparing...",
+                "failed": "Couldn't download your data. {reason}",
+                "retry": "Please try again."
+            },
+            "delete": {
+                "label": "Delete",
+                "description": "Permanently deletes your teams, including published ones (their links stop working), your custom coaches, GMs and players, your settings and your avatar. Your yusufaf.dev sign-in stays, here and in other apps.",
+                "button": "Delete my data",
+                "title": "Delete your NBA Central data?",
+                "body": "This can't be undone. Download your data first if you want a copy. You'll be signed out when it's done.",
+                "confirm": "Delete permanently",
+                "typeToConfirm": "Type {phrase} to confirm",
+                "phrase": "delete my data",
+                "failed": "Couldn't delete your data. Some of it may already be gone, but it's safe to try again."
+            }
+        }
+    }
+}

@@ -14,26 +14,6 @@
       "count": 6
     }
   },
-  "src/components/Settings/AccountPanel.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 16
-    }
-  },
-  "src/components/Settings/AvatarPickerDialog.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 10
-    }
-  },
-  "src/components/Settings/ProfileCard.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/Settings/SettingRow.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
   "src/components/TeamBuilder/TeamScene3DDialog.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 3
@@ -47,11 +27,6 @@
   "src/components/scene3d/TeamScene3D.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 2
-    }
-  },
-  "src/views/Settings.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 41
     }
   }
 }
