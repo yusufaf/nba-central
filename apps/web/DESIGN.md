@@ -77,6 +77,11 @@ themes.
 
 Inter, self-hosted via `@fontsource-variable/inter`. Body is `0.9375rem/1.6`.
 
+Inter has no CJK glyphs: after it the stack falls to `system-ui`, PingFang SC,
+Hiragino Sans and Noto Sans CJK (Windows picks Microsoft YaHei or Yu Gothic
+from `<html lang>`). Japanese (`[lang|='ja']`) puts Hiragino Sans and Noto Sans
+CJK JP ahead of `system-ui` and the Chinese fonts.
+
 | Role | Size | Weight | Notes |
 | --- | --- | --- | --- |
 | Display | 2.5rem | 800 | Scores, the number that is the point of the screen |

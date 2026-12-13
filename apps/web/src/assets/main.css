@@ -209,7 +209,8 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 0.25rem);
 
-  --font-sans: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont,
+  --font-sans: 'Inter Variable', Inter, system-ui, 'PingFang SC', 'Hiragino Sans',
+    'Noto Sans CJK SC', 'Noto Sans CJK JP', -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 }
 
@@ -229,6 +230,15 @@
      carries .dark inside the light theme. */
   .dark {
     color: hsl(var(--foreground));
+  }
+
+  /* Chinese and Japanese share Han characters but draw them differently, so a
+     Japanese page, or the switcher's 日本語, puts the Japanese fonts first. */
+  [lang|='ja'] {
+    --font-sans: 'Inter Variable', Inter, 'Hiragino Sans', 'Noto Sans CJK JP',
+      system-ui, 'PingFang SC', 'Noto Sans CJK SC', -apple-system,
+      BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    font-family: var(--font-sans);
   }
 
   body {
