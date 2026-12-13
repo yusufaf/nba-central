@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import gameSummaryFixture from './fixtures/game-summary.json' with { type: 'json' };
 import publicTeamFixture from './fixtures/public-team.json' with { type: 'json' };
@@ -622,6 +624,157 @@ for (const language of ['en', 'es']) {
             }
         });
     }
+}
+
+// Every message as `area.key.path → text`, read from the locale files.
+const flatValues = (code: string): Map<string, string> => {
+    const dir = fileURLToPath(new URL(`../../src/i18n/locales/${code}/`, import.meta.url));
+    const values = new Map<string, string>();
+    const walk = (node: unknown, path: string) => {
+        if (typeof node === 'string') values.set(path, node);
+        else if (node && typeof node === 'object') {
+            for (const [key, child] of Object.entries(node)) walk(child, path ? `${path}.${key}` : key);
+        }
+    };
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+        walk(JSON.parse(readFileSync(`${dir}${file}`, 'utf8')), '');
+    }
+    return values;
+};
+
+// A message's whole-line texts, lowercased because innerText applies
+// text-transform (SectionHeading is uppercase). Interpolated parts are
+// dropped: they never match a rendered line exactly.
+const uiStrings = (value: string): string[] =>
+    value
+        .split(' | ')
+        .map((part) => part.trim().toLowerCase())
+        .filter((part) => part && !part.includes('{'));
+
+// Texts only one language has, so a rendered line that matches one can only
+// have come from that language's messages. Values the two languages share on
+// purpose (PTS, Playoffs, Final) drop out.
+const onlyIn = (code: string, other: string): Set<string> => {
+    const mine = flatValues(code);
+    const theirs = flatValues(other);
+    const theirParts = new Set([...theirs.values()].flatMap(uiStrings));
+    return new Set(
+        [...mine]
+            .filter(([key, value]) => theirs.get(key) !== value)
+            .flatMap(([, value]) => uiStrings(value))
+            .filter((part) => !theirParts.has(part)),
+    );
+};
+// Lines that match an English message but come from data that stays English
+// (#359): the box score's column heads are ESPN's own `statistics.names`.
+const STAYS_ENGLISH = new Set(['fg', 'ft', 'stl', 'blk']);
+const ENGLISH_ONLY = new Set([...onlyIn('en', 'es')].filter((text) => !STAYS_ENGLISH.has(text)));
+const SPANISH_ONLY = onlyIn('es', 'en');
+
+const textLines = async (page: Page, selector: string): Promise<string[]> =>
+    (await page.locator(selector).innerText())
+        .split('\n')
+        .map((line) => line.trim().toLowerCase())
+        .filter(Boolean);
+
+test.describe('Spanish browser', () => {
+    test.use({ locale: 'es-MX' });
+
+    const routes = [
+        ...ROUTES,
+        { path: '/game/401859965', name: 'boxscore', summary: true },
+        { path: '/sim/game', name: 'sim-game' },
+        { path: '/sim/season', name: 'sim-season' },
+    ] as { path: string; name: string; clock?: string; offline?: boolean; summary?: boolean }[];
+
+    for (const { path, name, clock, offline, summary } of routes) {
+        test(`route ${name} renders in Spanish`, async ({ page }) => {
+            if (clock) await page.clock.setFixedTime(new Date(clock));
+            await stubNetwork(page);
+            if (offline) await cutEspn(page);
+            if (summary) {
+                await page.route('**/api/scores/game/**', (route) =>
+                    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(gameSummaryFixture) }),
+                );
+            }
+            await page.goto(path);
+            await settle(page);
+
+            await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+            await expect(page.getByTestId('mobile-menu-trigger')).toHaveAttribute('aria-label', 'Menú');
+            // Picked from the browser, not stored as a choice.
+            expect(await page.evaluate(() => localStorage.getItem('nba-language'))).toBeNull();
+
+            // Header, view and footer: no line of English UI copy.
+            expect((await textLines(page, '.app-shell')).filter((line) => ENGLISH_ONLY.has(line))).toEqual([]);
+            // The view's own copy rendered in Spanish. Not `main`: some views nest their own.
+            expect((await textLines(page, '.app-main')).some((line) => SPANISH_ONLY.has(line))).toBe(true);
+        });
+    }
+});
+
+// The items of the desktop nav whose label breaks onto a second line. Each
+// label's text nodes are measured, not the items: the list stretches every
+// item to one height, and a flex item's own box is one rect however its text
+// wraps. Only text is measured, so the Daily chevron doesn't count.
+const wrappedItems = (page: Page): Promise<string[]> =>
+    page.evaluate(() =>
+        [...document.querySelectorAll('.desktop-nav ul > *')]
+            .filter((item) => {
+                const tops: number[] = [];
+                const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                    if (!node.textContent?.trim()) continue;
+                    const range = document.createRange();
+                    range.selectNodeContents(node);
+                    tops.push(...[...range.getClientRects()].map((rect) => rect.top));
+                }
+                return tops.some((top) => Math.abs(top - tops[0]) > 1);
+            })
+            .map((item) => item.textContent?.trim() ?? ''),
+    );
+
+// Each language's NAV_BREAKPOINTS entry in Header.vue, in rem.
+for (const [language, rem] of [['en', 79], ['es', 87]] as const) {
+    test(`header nav fits on one line, ${language}`, async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'desktop', 'desktop widths only');
+        await page.addInitScript((code) => localStorage.setItem('nba-language', code), language);
+        await stubNetwork(page);
+        await page.goto('/');
+        await settle(page);
+
+        // Signed in, the header has no theme button and the login link is the
+        // user menu at its widest: avatar 1.5 + gap .375 + name truncated at
+        // max-w-40 (10) + gap .375 + chevron 1 = 13.25rem.
+        await page.evaluate(() => {
+            document.querySelector('.desktop-nav .theme-trigger')?.remove();
+            const login = document.querySelector('.desktop-nav .login')!;
+            const user = document.createElement('span');
+            user.style.cssText = 'display: inline-block; width: 13.25rem';
+            login.replaceChildren(user);
+        });
+
+        for (const width of [rem * 16, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            const nav = page.locator('.desktop-nav');
+            await expect(nav, `nav shown at ${width} px`).toBeVisible();
+            expect(await wrappedItems(page), `wrapped at ${width} px`).toEqual([]);
+            const edges = await page.evaluate(() => ({
+                login: document.querySelector('.desktop-nav .login')!.getBoundingClientRect().right,
+                nav: document.querySelector('.desktop-nav')!.getBoundingClientRect().right,
+                viewport: document.documentElement.clientWidth,
+            }));
+            expect(edges.login, `login inside the nav at ${width} px`).toBeLessThanOrEqual(edges.nav + 1);
+            expect(edges.nav, `nav inside the viewport at ${width} px`).toBeLessThanOrEqual(edges.viewport + 1);
+        }
+
+        // Too narrow for any language: the check has to see the wrap.
+        await page.setViewportSize({ width: 960, height: 900 });
+        await page.evaluate(() => {
+            (document.querySelector('.desktop-nav') as HTMLElement).style.display = 'flex';
+        });
+        expect(await wrappedItems(page)).not.toEqual([]);
+    });
 }
 
 // The baselines above run in dark (colorScheme in playwright.config.ts, and

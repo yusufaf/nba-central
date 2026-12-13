@@ -2,7 +2,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toast } from 'vue-sonner';
 import { chooseLanguage, i18n } from '@/i18n';
-import { isLanguageCode, LANGUAGES } from '@/i18n/languages';
+import { isLanguageCode, LANGUAGES, type Language } from '@/i18n/languages';
 
 /**
  * The language for the header's and Settings' switchers. Stored on this
@@ -20,5 +20,9 @@ export const useLanguageControl = () => {
         });
     };
 
-    return { language: computed(() => i18n.global.locale.value), languages: LANGUAGES, setLanguage };
+    // Widened from the registry's literal types: the switchers still offer a
+    // Beta chip when no shipped language happens to be beta.
+    const languages: readonly Language[] = LANGUAGES;
+
+    return { language: computed(() => i18n.global.locale.value), languages, setLanguage };
 };

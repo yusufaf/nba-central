@@ -31,6 +31,9 @@ export default defineConfig({
         // screenshot the wrong branch.
         baseURL: `http://127.0.0.1:${PORT}`,
         colorScheme: 'dark',
+        // Spanish is picked from the browser now, so the baselines must not
+        // follow the OS language. Spanish checks set their own locale.
+        locale: 'en-US',
         screenshot: 'only-on-failure',
     },
 

@@ -191,7 +191,11 @@ feeds both configs, so a message that breaks the build fails a test).
 - `src/i18n/languages.ts` is the import-free registry: `code`, `nativeName`,
   `dir`, `dateLocale`, `status`. `resolveLanguage(navigator.languages)` maps
   regional codes (`es-MX` to `es`, `pt` to `pt-BR`) and only ever auto-picks a
-  `complete` language; `beta` ones are opt-in.
+  `complete` language; `beta` ones are opt-in. Spanish is `complete` (#372),
+  so a Spanish browser gets it without touching the switcher.
+- `playwright.config.ts` pins `locale: 'en-US'`, so the visual baselines
+  don't follow the OS language. The Spanish checks in `routes.spec.ts` set
+  their own `locale` with `test.use`.
 - `src/i18n/index.ts` exports `i18n`, `loadLocale(code)`, `initialLanguage`,
   `chooseLanguage`, `useAreaMessages` and `syncDocumentLanguage` (called in
   `App.vue`, keeps `<html lang>` and `dir` in step). `main.ts` waits for
