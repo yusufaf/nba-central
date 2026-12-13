@@ -1,1 +1,0 @@
-var e=`https://d2s6ea2hcvgd9x.cloudfront.net`,t=`${e}/live`,n=432e5,r=9e5,i=9e5;export{i as a,t as i,n,r,e as t};
