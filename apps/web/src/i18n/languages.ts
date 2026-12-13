@@ -11,7 +11,7 @@ export interface Language {
 
 export const LANGUAGES = [
     { code: 'en', nativeName: 'English', dir: 'ltr', dateLocale: 'en-US', status: 'complete' },
-    { code: 'es', nativeName: 'Español', dir: 'ltr', dateLocale: 'es-419', status: 'beta' },
+    { code: 'es', nativeName: 'Español', dir: 'ltr', dateLocale: 'es-419', status: 'complete' },
 ] as const satisfies readonly Language[];
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];

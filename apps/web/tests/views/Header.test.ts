@@ -372,7 +372,7 @@ describe('Language switcher', () => {
         const spanish = option('[role="menuitemradio"][lang="es"]')!;
         expect(english.textContent?.trim()).toBe('English');
         expect(spanish.textContent).toContain('Español');
-        expect(spanish.textContent).toContain('Beta');
+        expect(spanish.textContent).not.toContain('Beta');
 
         spanish.click();
         await switchedToSpanish();

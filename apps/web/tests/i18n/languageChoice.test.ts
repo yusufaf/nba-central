@@ -34,14 +34,14 @@ describe('chooseLanguage', () => {
 });
 
 describe('initialLanguage', () => {
-    it('stays in English for a Spanish browser while es is beta', () => {
+    it('picks Spanish for a Spanish browser', () => {
         vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['es-MX']);
-        expect(initialLanguage()).toBe('en');
+        expect(initialLanguage()).toBe('es');
     });
 
-    it('uses the stored choice, even a beta one', () => {
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, 'es');
-        expect(initialLanguage(['en-US'])).toBe('es');
+    it('prefers the stored choice to the browser', () => {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+        expect(initialLanguage(['es-MX'])).toBe('en');
     });
 
     it("ignores a stored code the app doesn't ship", () => {
@@ -53,7 +53,7 @@ describe('initialLanguage', () => {
         vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
             throw new Error('blocked');
         });
-        expect(initialLanguage(['es-MX'])).toBe('en');
+        expect(initialLanguage(['es-MX'])).toBe('es');
     });
 
     it('survives a reload', async () => {

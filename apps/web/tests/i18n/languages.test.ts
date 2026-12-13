@@ -21,8 +21,8 @@ describe('resolveLanguage', () => {
         expect(resolveLanguage(preferred, REGISTRY)).toBe(expected);
     });
 
-    it('never auto-picks a beta language from the shipped registry', () => {
-        expect(LANGUAGES.find((language) => language.code === 'es')?.status).toBe('beta');
-        expect(resolveLanguage(['es-MX'])).toBe('en');
+    it('picks Spanish for a Spanish browser from the shipped registry', () => {
+        expect(LANGUAGES.find((language) => language.code === 'es')?.status).toBe('complete');
+        expect(resolveLanguage(['es-MX'])).toBe('es');
     });
 });
