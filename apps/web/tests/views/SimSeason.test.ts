@@ -668,9 +668,9 @@ describe('SimSeason in Spanish', () => {
         expect(text).toContain('Clasificación');
         expect(text).toContain('Un jugador traspasado durante la temporada');
         expect(['season-sim-day', 'season-sim-week', 'season-sim-all'].map((id) => w.get(`[data-testid="${id}"]`).text())).toEqual([
-            'Simular día',
-            'Simular semana',
-            'Simular hasta el final',
+            'Día',
+            'Semana',
+            'Hasta el final',
         ]);
         const game = w.get('[data-testid="season-game"]');
         expect(game.text()).toMatch(/^Día /);
