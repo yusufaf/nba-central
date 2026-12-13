@@ -292,6 +292,9 @@ describe('SimGame', () => {
         await flushPromises();
         expect(score(w)).toContain('Tu equipo');
         expect(w.text()).toContain('Cada uno de tus jugadores');
+        expect(w.text()).toContain('Suplente 1');
+        expect(w.text()).toContain('Jugador personalizado');
+        expect(w.text()).not.toContain('Replacement level');
     });
 });
 

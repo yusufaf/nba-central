@@ -1,7 +1,8 @@
 import { i18n } from '@/i18n';
+import { formatOrdinal } from '@/i18n/format';
 import { CUSTOM_PLAYER_NAME, DEFAULT_TEAM_NAME } from '@/sim/exhibition';
 import { FIRST_ROUND, PLAY_IN, type Finish, type RoundName } from '@/sim/playoffs';
-import type { LeaderStat } from '@/sim/summary';
+import type { LeaderStat, SeasonSummaryData } from '@/sim/summary';
 import { periodLabel, REGULATION_PERIODS } from '@/utils/winProbability';
 
 // The sim stores and plays English ids for its default names (links, saved
@@ -115,3 +116,12 @@ export const leaderLabel = (stat: LeaderStat): string => {
         }
     }
 };
+
+/** "4th of 6 · No. 4 seed", shared by the summary and the downloadable card. */
+export const standingText = ({ rank, teams, seed }: Pick<SeasonSummaryData, 'rank' | 'teams' | 'seed'>): string =>
+    [
+        i18n.global.t('sim.rankOf', { rank: formatOrdinal(rank), teams }),
+        seed === null ? null : i18n.global.t('sim.summary.seed', { seed }),
+    ]
+        .filter(Boolean)
+        .join(' · ');
