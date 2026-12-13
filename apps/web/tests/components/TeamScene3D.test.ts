@@ -711,7 +711,7 @@ describe('TeamScene3D', () => {
                 'Transmisión',
                 'Desde el techo',
             ]);
-            expect(w.findAll('[data-testid="name-chip"]').map((c) => c.text())).toEqual(['Hale · Entrenador']);
+            expect(w.findAll('[data-testid="name-chip"]').map((c) => c.text())).toEqual(['Hale · DT']);
 
             mocks.contextListener?.(true);
             await flushPromises();
