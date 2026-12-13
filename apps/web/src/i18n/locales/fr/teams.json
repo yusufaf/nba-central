@@ -1,0 +1,28 @@
+{
+    "teams": {
+        "loading": "Chargement de tes équipes...",
+        "build": "Créer une équipe",
+        "signedOut": {
+            "title": "Connecte-toi pour voir tes équipes",
+            "body": "Tu peux créer une équipe sans compte. Connecte-toi pour l’enregistrer et la partager.",
+            "signIn": "Se connecter"
+        },
+        "empty": {
+            "title": "Pas encore d’équipe",
+            "body": "Tu n’as créé aucune équipe. Rends-toi dans le créateur d’équipe pour en monter une."
+        },
+        "defaultDescription": "Équipe NBA personnalisée",
+        "playerCount": "{count} joueur | {count} de joueurs | {count} joueurs",
+        "public": "Publique",
+        "updated": "Mise à jour le {date}",
+        "open": "Ouvrir",
+        "copyPublicLink": "Copier le lien public",
+        "delete": {
+            "label": "Supprimer l’équipe",
+            "title": "Supprimer l’équipe ?",
+            "body": "Es-tu sûr de vouloir supprimer {name} ? Cette action est irréversible.",
+            "done": "{name} supprimée",
+            "failed": "Impossible de supprimer l’équipe"
+        }
+    }
+}

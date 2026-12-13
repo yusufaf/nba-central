@@ -1,0 +1,133 @@
+{
+    "daily": {
+        "number": "Défi #{n}",
+        "backToToday": "Retour au défi du jour",
+        "playToday": "Jouer le défi du jour",
+        "noLongerPlayable": "Ce défi n’est plus jouable.",
+        "nextPuzzleIn": "Prochain défi dans {time}",
+        "unavailable": {
+            "today": "Pas de défi aujourd’hui. Reviens demain.",
+            "day": "Pas de défi pour ce jour."
+        },
+        "loadFailed": {
+            "today": "Impossible de charger le défi du jour.",
+            "day": "Impossible de charger ce défi."
+        },
+        "archive": {
+            "title": "Archives",
+            "intro": "Les défis précédents, que tu peux encore jouer.",
+            "play": "Jouer"
+        },
+        "stats": {
+            "title": "Tes stats",
+            "played": "Joués",
+            "streak": "Série",
+            "best": "Record"
+        },
+        "share": {
+            "copyResult": "Copier le résultat",
+            "downloadImage": "Télécharger l’image",
+            "copied": "Résultat copié",
+            "copyFailed": "Impossible de copier le résultat"
+        },
+        "era": {
+            "tagline": "Devine la saison où ce maillot a été porté",
+            "loading": {
+                "today": "Chargement du maillot du jour…",
+                "day": "Chargement du maillot…"
+            },
+            "imageAlt": {
+                "today": "Le maillot mystère du jour",
+                "day": "Le maillot mystère"
+            },
+            "pickSeason": "Choisis une saison",
+            "guessSeason": "Deviner {season}",
+            "guessesLeft": "Essais restants : {left} sur {max}",
+            "guessFailed": "Impossible de vérifier cet essai. Réessaie.",
+            "decade": "Décennie",
+            "guesses": "Tes essais",
+            "band": {
+                "hit": "Correct",
+                "close": "À 3 ans ou moins",
+                "near": "À 10 ans ou moins",
+                "far": "À plus de 10 ans"
+            },
+            "direction": {
+                "later": "Plus tard",
+                "earlier": "Plus tôt"
+            },
+            "reveal": {
+                "solved": "Trouvé en {attempts}/{max}",
+                "lost": "Plus d’essais",
+                "jerseyAlt": "Maillot de {team}",
+                "puzzleJerseyAlt": "Le maillot du défi",
+                "builder": "Crée une équipe avec ce maillot"
+            },
+            "credit": "Visuels des maillots : {source}",
+            "archive": {
+                "solved": "Résolu {attempts}/{max}",
+                "missed": "Raté",
+                "inProgress": "En cours"
+            },
+            "archiveNote": "Les défis des archives ne comptent pas dans ta série.",
+            "stats": {
+                "winRate": "% de réussite",
+                "distribution": "Répartition des essais"
+            },
+            "card": {
+                "guesses": "Essais"
+            }
+        },
+        "capFive": {
+            "tagline": "Choisis-en cinq. Reste sous le plafond. Les notes restent cachées jusqu’à ta validation.",
+            "loading": {
+                "today": "Chargement des joueurs du jour…",
+                "day": "Chargement des joueurs…"
+            },
+            "pickMore": "Choisis-en {left} de plus",
+            "lockIn": "Valider le cinq",
+            "submitFailed": "Impossible d’envoyer ton cinq. Réessaie.",
+            "lineup": {
+                "label": "Ton cinq",
+                "title": "Tes cinq",
+                "total": "Total {total}",
+                "cap": "Plafond {cap}",
+                "picked": "Choisis {picked}/{size}",
+                "empty": "Choisis un joueur",
+                "unknownPlayer": "Joueur inconnu"
+            },
+            "candidates": {
+                "pick": "Choisis cinq joueurs",
+                "rated": "Les joueurs du jour, avec leur note",
+                "picked": "Choisi",
+                "optimal": "Dans le cinq parfait",
+                "current": "Actuel",
+                "classic": "Classique"
+            },
+            "grade": {
+                "perfect": "Parfait",
+                "close": "Tout près",
+                "near": "Proche",
+                "far": "Loin",
+                "bust": "Raté"
+            },
+            "result": {
+                "overCap": "{total} dépasse le plafond de {cap}",
+                "perfectIs": "Le maximum est {total}",
+                "average": "Ta moyenne : {average}",
+                "optimal": "Le seul cinq qui atteint {total} est celui-ci | {count} d’alignements atteignent {total}, comme celui-ci | {count} alignements atteignent {total}, comme celui-ci",
+                "builderPicks": "Joue ton cinq dans le créateur d’équipe",
+                "builderPerfect": "Joue le cinq parfait"
+            },
+            "credit": "Notes : NBA {version} via {site}, figées pour ce défi. Aucun lien avec 2K ni la NBA.",
+            "cardCredit": "Notes : NBA {version} via {site}",
+            "stats": {
+                "perfect": "Parfaits"
+            },
+            "archiveNote": "Un cinq validé après son jour ne compte pas dans ta série.",
+            "card": {
+                "tiers": "Choix par niveau de note"
+            }
+        }
+    }
+}

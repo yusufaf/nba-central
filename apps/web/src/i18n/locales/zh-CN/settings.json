@@ -1,0 +1,183 @@
+{
+    "settings": {
+        "tabs": {
+            "preferences": "偏好设置",
+            "account": "账号"
+        },
+        "saving": "保存中",
+        "preferences": {
+            "loading": "正在加载你的设置...",
+            "loadFailed": "无法加载你的设置。",
+            "loadFailedHint": "加载完成之前，你在其他地方所做的更改只会保存在此设备上。",
+            "intro": "更改后会自动保存到你的账号，并在你登录的所有设备上生效。"
+        },
+        "playerStats": {
+            "title": "球员数据",
+            "seasonFormat": {
+                "label": "赛季格式",
+                "description": "球员数据表中赛季的显示方式。"
+            },
+            "statValues": {
+                "label": "数据类型",
+                "description": "场均数据，或赛季总和。",
+                "perGame": "场均",
+                "totals": "总计"
+            },
+            "careerSummary": {
+                "label": "生涯汇总行",
+                "description": "固定在表格底部的总计行。"
+            },
+            "careerHighs": {
+                "label": "高亮生涯最高",
+                "description": "每一列的最佳赛季，以橙色显示。"
+            }
+        },
+        "scores": {
+            "title": "比分",
+            "conference": {
+                "label": "分区筛选",
+                "description": "比分板默认打开哪些比赛。",
+                "all": "全部",
+                "east": "东部",
+                "west": "西部",
+                "cross": "东 vs 西"
+            },
+            "layout": {
+                "label": "布局",
+                "description": "比赛卡片以网格显示，或紧凑列表。"
+            },
+            "shortNames": {
+                "label": "对阵简称",
+                "description": "显示“LAL {'@'} BOS”，而不是完整球队名称。"
+            },
+            "hideScores": {
+                "label": "隐藏比分",
+                "description": "防剧透比分板：所有比赛卡片都不显示比分。"
+            },
+            "hideFinished": {
+                "label": "隐藏已结束的比赛",
+                "description": "只显示尚未结束的比赛。"
+            }
+        },
+        "teamBuilder": {
+            "title": "球队构建器",
+            "confirmReset": {
+                "label": "重置前确认",
+                "description": "清空球队前先询问。关闭后会立即清空，你仍可撤销。删除已保存的球队或自定义教练、GM、球员时始终会询问。"
+            },
+            "undo": {
+                "label": "撤销提示",
+                "description": "移除球员或重置球队后，“撤销”按钮保留多久。",
+                "groupLabel": "撤销提示时长",
+                "seconds": "{seconds} 秒"
+            },
+            "flipNewCards": {
+                "label": "新卡片显示操作",
+                "description": "球员加入阵容时，卡片会翻到背面，显示查看数据、替换和对比。"
+            },
+            "drawerSide": {
+                "label": "抽屉位置",
+                "description": "教练、GM 和球馆选择器从哪一侧打开。"
+            }
+        },
+        "display": {
+            "title": "显示",
+            "theme": {
+                "followsDark": "“跟随系统”会跟随此设备，目前为深色。",
+                "followsLight": "“跟随系统”会跟随此设备，目前为浅色。"
+            },
+            "dateFormat": {
+                "label": "日期格式",
+                "description": "比分、比赛页面、新闻和你的球队中的日期。今天：{date}",
+                "auto": "自动",
+                "ymd": "YYYY-MM-DD",
+                "dmy": "DD/MM/YYYY",
+                "mdy": "MM/DD/YYYY"
+            },
+            "timeFormat": {
+                "label": "时间格式",
+                "description": "比赛开始时间。现在：{time}",
+                "auto": "自动",
+                "hours12": "12 小时制",
+                "hours24": "24 小时制"
+            },
+            "motion": {
+                "label": "减少动态效果",
+                "followsReduce": "关闭非必要的动画，比如首页视频和打字标题。“跟随系统”会跟随此设备，目前要求减少动态效果。",
+                "followsAllow": "关闭非必要的动画，比如首页视频和打字标题。“跟随系统”会跟随此设备，目前允许动态效果。",
+                "system": "跟随系统",
+                "reduce": "减少",
+                "allow": "允许"
+            },
+            "textSize": {
+                "label": "文字大小",
+                "description": "缩放整个应用的文字和间距。拖动时预览，松手后生效并保存。",
+                "sample": "老鹰对魔术，{time}"
+            }
+        },
+        "profile": {
+            "changeAvatar": "更换头像",
+            "yourAccount": "你的账号",
+            "memberSince": "注册于 {date}",
+            "countsFailed": "无法加载你的统计数量。",
+            "reloadCounts": "重新加载数量",
+            "stats": {
+                "teams": "已保存球队",
+                "publishedTeams": "已发布",
+                "customCoaches": "自定义教练",
+                "customGMs": "自定义 GM",
+                "customPlayers": "自定义球员"
+            }
+        },
+        "avatar": {
+            "title": "选择你的头像",
+            "description": "选一个为你的账号生成的头像，或上传一张图片。它会显示在设置页和菜单中。",
+            "label": "头像",
+            "none": "无头像",
+            "generated": "生成的头像 {n}",
+            "uploaded": "你上传的图片",
+            "uploading": "上传中...",
+            "upload": "上传图片",
+            "fileHint": "PNG、JPEG 或 WebP，最大 10 MB。会被裁剪为正方形。",
+            "uploadFailed": "无法上传你的图片。"
+        },
+        "account": {
+            "signIn": {
+                "title": "登录",
+                "signedInAs": "当前登录账号：{username}",
+                "signedIn": "已登录",
+                "description": "你的 yusufaf.dev 登录。这里的设置只适用于 NBA Central。"
+            },
+            "email": {
+                "label": "邮箱",
+                "description": "在 yusufaf.dev 上更改你登录用的邮箱。",
+                "change": "更改邮箱"
+            },
+            "password": {
+                "label": "密码",
+                "description": "改一次，所有 yusufaf.dev 应用都会生效。",
+                "change": "更改密码"
+            },
+            "dataTitle": "你的数据",
+            "export": {
+                "label": "导出",
+                "description": "你的球队（含完整阵容）、自定义教练、GM 和球员，以及你的设置，导出为一个 JSON 文件。图片以链接形式包含。",
+                "button": "下载我的数据",
+                "preparing": "准备中...",
+                "failed": "无法下载你的数据。{reason}",
+                "retry": "请重试。"
+            },
+            "delete": {
+                "label": "删除",
+                "description": "永久删除你的球队（包括已发布的，它们的链接会失效）、自定义教练、GM 和球员、设置以及头像。你的 yusufaf.dev 登录会保留，在这里和其他应用中都一样。",
+                "button": "删除我的数据",
+                "title": "删除你的 NBA Central 数据？",
+                "body": "此操作无法撤销。如果想留一份副本，请先下载你的数据。完成后你会被退出登录。",
+                "confirm": "永久删除",
+                "typeToConfirm": "输入 {phrase} 以确认",
+                "phrase": "删除我的数据",
+                "failed": "无法删除你的数据。部分数据可能已被删除，可以放心重试。"
+            }
+        }
+    }
+}

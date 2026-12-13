@@ -1,0 +1,133 @@
+{
+    "daily": {
+        "number": "Diário #{n}",
+        "backToToday": "Voltar ao desafio de hoje",
+        "playToday": "Jogar o desafio de hoje",
+        "noLongerPlayable": "Este desafio não pode mais ser jogado.",
+        "nextPuzzleIn": "Próximo desafio em {time}",
+        "unavailable": {
+            "today": "Sem desafio hoje. Volte amanhã.",
+            "day": "Não há desafio para este dia."
+        },
+        "loadFailed": {
+            "today": "Não foi possível carregar o desafio de hoje.",
+            "day": "Não foi possível carregar este desafio."
+        },
+        "archive": {
+            "title": "Arquivo",
+            "intro": "Desafios anteriores que você ainda pode jogar.",
+            "play": "Jogar"
+        },
+        "stats": {
+            "title": "Suas estatísticas",
+            "played": "Jogados",
+            "streak": "Sequência",
+            "best": "Melhor"
+        },
+        "share": {
+            "copyResult": "Copiar resultado",
+            "downloadImage": "Baixar imagem",
+            "copied": "Resultado copiado",
+            "copyFailed": "Não foi possível copiar o resultado"
+        },
+        "era": {
+            "tagline": "Adivinhe em qual temporada esta camisa foi usada",
+            "loading": {
+                "today": "Carregando a camisa de hoje…",
+                "day": "Carregando a camisa…"
+            },
+            "imageAlt": {
+                "today": "A camisa misteriosa de hoje",
+                "day": "A camisa misteriosa"
+            },
+            "pickSeason": "Escolha uma temporada",
+            "guessSeason": "Chutar {season}",
+            "guessesLeft": "Palpites restantes: {left} de {max}",
+            "guessFailed": "Não foi possível verificar esse palpite. Tente novamente.",
+            "decade": "Década",
+            "guesses": "Seus palpites",
+            "band": {
+                "hit": "Correto",
+                "close": "A 3 ou menos",
+                "near": "A 10 ou menos",
+                "far": "A mais de 10"
+            },
+            "direction": {
+                "later": "Depois",
+                "earlier": "Antes"
+            },
+            "reveal": {
+                "solved": "Acertou em {attempts}/{max}",
+                "lost": "Sem palpites",
+                "jerseyAlt": "Camisa do {team}",
+                "puzzleJerseyAlt": "A camisa do desafio",
+                "builder": "Monte um time com esta camisa"
+            },
+            "credit": "Arte das camisas: {source}",
+            "archive": {
+                "solved": "Resolvido {attempts}/{max}",
+                "missed": "Errou",
+                "inProgress": "Em andamento"
+            },
+            "archiveNote": "Os desafios do arquivo não contam para sua sequência.",
+            "stats": {
+                "winRate": "% vitórias",
+                "distribution": "Distribuição de palpites"
+            },
+            "card": {
+                "guesses": "Palpites"
+            }
+        },
+        "capFive": {
+            "tagline": "Escolha cinco. Fique abaixo do limite. As notas ficam ocultas até você confirmar.",
+            "loading": {
+                "today": "Carregando os jogadores de hoje…",
+                "day": "Carregando os jogadores…"
+            },
+            "pickMore": "Escolha mais {left}",
+            "lockIn": "Confirmar escalação",
+            "submitFailed": "Não foi possível enviar sua escalação. Tente novamente.",
+            "lineup": {
+                "label": "Sua escalação",
+                "title": "Seu quinteto",
+                "total": "Total {total}",
+                "cap": "Limite {cap}",
+                "picked": "Escolhidos {picked}/{size}",
+                "empty": "Escolha um jogador",
+                "unknownPlayer": "Jogador desconhecido"
+            },
+            "candidates": {
+                "pick": "Escolha cinco jogadores",
+                "rated": "Jogadores de hoje, com nota",
+                "picked": "Escolhido",
+                "optimal": "Na escalação perfeita",
+                "current": "Atual",
+                "classic": "Clássico"
+            },
+            "grade": {
+                "perfect": "Perfeito",
+                "close": "Quase",
+                "near": "Perto",
+                "far": "Longe",
+                "bust": "Estourou"
+            },
+            "result": {
+                "overCap": "{total} passa do limite de {cap}",
+                "perfectIs": "O máximo é {total}",
+                "average": "Sua média: {average}",
+                "optimal": "A única escalação que soma {total} é esta | {count} de escalações somam {total}, como esta | {count} escalações somam {total}, como esta",
+                "builderPicks": "Leve seu quinteto para o montador de times",
+                "builderPerfect": "Leve o quinteto perfeito"
+            },
+            "credit": "Notas: NBA {version} via {site}, congeladas para este desafio. Sem afiliação com a 2K nem com a NBA.",
+            "cardCredit": "Notas: NBA {version} via {site}",
+            "stats": {
+                "perfect": "Perfeitos"
+            },
+            "archiveNote": "Uma escalação confirmada depois do seu dia não conta para sua sequência.",
+            "card": {
+                "tiers": "Escolhas por faixa de nota"
+            }
+        }
+    }
+}

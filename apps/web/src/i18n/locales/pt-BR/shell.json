@@ -1,0 +1,30 @@
+{
+    "shell": {
+        "goHome": "Ir para a página inicial",
+        "tryAgain": "Tentar de novo",
+        "notFound": {
+            "title": "Esta página não existe",
+            "body": "O link pode estar digitado errado ou a página pode ter mudado de lugar."
+        },
+        "login": {
+            "failed": "Não foi possível entrar. {error}",
+            "redirecting": "Redirecionando para o login..."
+        },
+        "signUp": {
+            "failed": "Não foi possível criar a conta. {error}",
+            "redirecting": "Redirecionando para o cadastro..."
+        },
+        "callback": {
+            "signingIn": "Entrando..."
+        },
+        "signInOff": {
+            "title": "O login está desativado nas versões de teste de PR",
+            "body": "Tudo o que precisa de uma conta (salvar times, configurações, feedback) só funciona no site de verdade."
+        },
+        "dataDeleted": {
+            "title": "Seus dados do NBA Central foram excluídos",
+            "body": "Seus times e as páginas públicas deles, seus técnicos, GMs e jogadores personalizados, suas configurações, cards de compartilhamento e avatar sumiram, e você foi desconectado neste dispositivo.",
+            "signInNote": "Seu login do yusufaf.dev continua funcionando. Entre aqui de novo para começar do zero ou continue usando em outros apps do yusufaf.dev. As prévias de links que outros sites já salvaram, como um time compartilhado no X, no Slack ou no Discord, continuam com esses sites."
+        }
+    }
+}

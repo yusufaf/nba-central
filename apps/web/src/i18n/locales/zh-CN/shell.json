@@ -1,0 +1,30 @@
+{
+    "shell": {
+        "goHome": "前往首页",
+        "tryAgain": "重试",
+        "notFound": {
+            "title": "这个页面不存在",
+            "body": "链接可能输错了，或者页面已被移走。"
+        },
+        "login": {
+            "failed": "无法登录。{error}",
+            "redirecting": "正在跳转到登录页..."
+        },
+        "signUp": {
+            "failed": "无法注册。{error}",
+            "redirecting": "正在跳转到注册页..."
+        },
+        "callback": {
+            "signingIn": "正在登录..."
+        },
+        "signInOff": {
+            "title": "PR 预览中已关闭登录",
+            "body": "所有需要账号的功能（保存球队、设置、反馈）只能在正式网站上使用。"
+        },
+        "dataDeleted": {
+            "title": "你的 NBA Central 数据已删除",
+            "body": "你的球队及其公开页面、自定义教练、GM 和球员、设置、分享卡片和头像都已删除，你也已在此设备上退出登录。",
+            "signInNote": "你的 yusufaf.dev 登录仍然有效。可以在这里重新登录，从头开始，也可以继续在其他 yusufaf.dev 应用中使用。其他网站已保存的链接预览，比如在 X、Slack 或 Discord 上分享的球队，会由这些网站自行保留。"
+        }
+    }
+}

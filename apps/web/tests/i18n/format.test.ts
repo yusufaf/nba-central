@@ -128,6 +128,13 @@ describe('formatOrdinal', () => {
         expect(formatOrdinal(11)).toBe('11.º');
         expect(formatOrdinal(22, 'es')).toBe('22.º');
     });
+
+    it('writes the French ordinal', async () => {
+        await loadLocale('fr');
+        expect(formatOrdinal(1, 'fr')).toBe('1er');
+        expect(formatOrdinal(2, 'fr')).toBe('2e');
+        expect(formatOrdinal(21, 'fr')).toBe('21e');
+    });
 });
 
 describe('formatList', () => {

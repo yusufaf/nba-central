@@ -1,0 +1,83 @@
+{
+    "scores": {
+        "games": "{count} jogo | {count} de jogos | {count} jogos",
+        "conference": {
+            "all": "TODOS",
+            "east": "LESTE",
+            "west": "OESTE",
+            "cross": "L x O"
+        },
+        "manageNotifications": "Gerenciar notificações",
+        "replays": {
+            "button": "REPLAYS",
+            "buttonTitle": "Link secreto",
+            "title": "Site externo",
+            "body": "Isso vai levar você a um site externo com replays completos dos jogos de hoje. Acesse por sua conta e risco 🙂",
+            "continue": "Continuar"
+        },
+        "options": {
+            "more": "Mais",
+            "hideScores": "Ocultar placares",
+            "hideFinished": "Ocultar jogos encerrados",
+            "shortNames": "Usar nomes curtos"
+        },
+        "card": {
+            "follow": "Me avisar sobre este jogo",
+            "unfollow": "Parar de me avisar sobre este jogo",
+            "homeRecord": "{record} em casa",
+            "awayRecord": "{record} fora",
+            "overtime": "PR",
+            "overtimeNumbered": "{n}PR",
+            "total": "T",
+            "clockQuarter": "{clock} - {n}Q",
+            "clockOvertime": "{clock} - {n}PR",
+            "halftime": "Intervalo",
+            "playersToWatch": "Jogadores para ver",
+            "topPerformers": "Destaques"
+        },
+        "empty": {
+            "noGames": {
+                "title": "Nenhum jogo agendado",
+                "body": "Não há jogos da NBA em {date}."
+            },
+            "conference": {
+                "east": "Nenhum jogo da Conferência Leste",
+                "west": "Nenhum jogo da Conferência Oeste",
+                "cross": "Nenhum jogo Leste x Oeste",
+                "other": "Nenhum jogo correspondente",
+                "body": "Nenhum jogo deste dia corresponde ao filtro de conferência.",
+                "action": "Mostrar todos os jogos"
+            },
+            "finished": {
+                "title": "Todos os jogos terminaram",
+                "body": "“Ocultar jogos encerrados” está ativado, então todos os resultados ficam ocultos.",
+                "action": "Mostrar jogos encerrados"
+            }
+        },
+        "notifications": {
+            "description": "Receba uma notificação do navegador quando o placar mudar nos jogos que você segue. Clique no sino do card de um jogo para segui-lo.",
+            "browser": "Notificações do navegador:",
+            "enabled": "Ativadas",
+            "blocked": "Bloqueadas",
+            "notEnabled": "Desativadas",
+            "enable": "Ativar notificações",
+            "unsupported": "Este navegador não oferece suporte a notificações.",
+            "blockedHelp": "As notificações estão bloqueadas. Altere as permissões do site no navegador para permitir.",
+            "empty": "Você ainda não segue nenhum jogo.",
+            "permissionToast": "Altere as permissões do navegador para podermos enviar notificações",
+            "unsupportedToast": "Este navegador não oferece suporte a notificações"
+        },
+        "tooltip": {
+            "east": "{ordinal} na Conferência Leste",
+            "west": "{ordinal} na Conferência Oeste",
+            "streak": "Sequência: {streak}",
+            "seed": "Posição: {seed}",
+            "overall": "% de vitórias geral: {pct}",
+            "home": "% de vitórias em casa: {pct}",
+            "away": "% de vitórias fora: {pct}",
+            "gamesBehind": "Jogos atrás do 1º: {gamesBehind}",
+            "unavailable": "Classificação indisponível.",
+            "loading": "Carregando..."
+        }
+    }
+}

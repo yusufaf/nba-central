@@ -1,0 +1,136 @@
+{
+    "common": {
+        "nav": {
+            "home": "首页",
+            "teams": "我的球队",
+            "teamBuilder": "组建球队",
+            "scores": "比分",
+            "standings": "排名",
+            "news": "新闻",
+            "login": "登录",
+            "daily": "每日挑战",
+            "settings": "设置",
+            "logout": "退出登录"
+        },
+        "pageTitle": {
+            "teams": "我的球队",
+            "teamBuilder": "组建球队",
+            "scores": "NBA 比分板",
+            "standings": "NBA 排名",
+            "news": "NBA 新闻"
+        },
+        "dailyGames": {
+            "dailyEra": {
+                "name": "哪个年代？",
+                "blurb": "猜猜这件经典球衣是哪个赛季的"
+            },
+            "capFive": {
+                "name": "Cap Five",
+                "blurb": "在评分上限内选出五名球员"
+            }
+        },
+        "theme": {
+            "label": "主题",
+            "system": "跟随系统",
+            "light": "浅色",
+            "dark": "深色"
+        },
+        "header": {
+            "logoAlt": "NBA Team Builder 标志",
+            "menu": "菜单",
+            "signedInAs": "当前登录账号",
+            "account": "账号",
+            "preferences": "主题和语言"
+        },
+        "footer": {
+            "feedback": "报告错误或提出建议",
+            "disclaimer": "粉丝自制项目，与 NBA 无关联，也未获 NBA 认可。",
+            "githubAlt": "GitHub 标志",
+            "githubTitle": "GitHub 上的 nba-central"
+        },
+        "preview": {
+            "banner": "PR 预览版本：使用开发环境 API，登录已关闭。"
+        },
+        "language": {
+            "label": "语言",
+            "beta": "测试版",
+            "deviceOnly": "仅保存在此设备上，不会保存到你的账号。",
+            "loadFailed": "无法加载该语言，请重试。"
+        },
+        "ordinal": {
+            "one": "第{n}",
+            "two": "第{n}",
+            "few": "第{n}",
+            "other": "第{n}"
+        },
+        "period": {
+            "quarter": "第{n}节",
+            "overtime": "OT{n}"
+        },
+        "time": {
+            "justNow": "刚刚"
+        },
+        "close": "关闭",
+        "cancel": "取消",
+        "confirm": "确认",
+        "delete": "删除",
+        "pleaseWait": "请稍候...",
+        "tryAgain": "重试",
+        "notAvailable": "暂无",
+        "apiError": {
+            "server": "我们这边出了点问题，请稍后再试。",
+            "request": "这个请求出了点问题，请重试。",
+            "generic": "出了点问题，请重试。",
+            "loadTeams": "无法加载你的球队。"
+        },
+        "session": {
+            "expired": "登录已过期，请重新登录。"
+        },
+        "settingsSaveFailed": "无法保存你的设置，更改已撤销。",
+        "feedback": {
+            "title": "发送反馈",
+            "description": "错误、点子、缺少的球队，什么都可以说。内容会直接发到维护者的邮箱。",
+            "signedOut": "登录后才能发送反馈，这样我们才知道该回复谁。",
+            "logIn": "登录",
+            "subjectLabel": "主题（选填）",
+            "subjectPlaceholder": "想说什么？",
+            "messageLabel": "内容",
+            "messagePlaceholder": "告诉我们哪里好用、哪里出错，或者还缺什么...",
+            "characters": "{count}/{max} 个字符",
+            "cancel": "取消",
+            "sending": "发送中...",
+            "send": "发送",
+            "sent": "谢谢，反馈已发送",
+            "failed": "反馈发送失败"
+        },
+        "viewMode": {
+            "default": "默认",
+            "list": "列表"
+        },
+        "drawerSide": {
+            "left": "左侧",
+            "right": "右侧"
+        },
+        "share": {
+            "share": "分享…",
+            "copyLink": "复制链接",
+            "linkCopied": "链接已复制",
+            "copyFailed": "无法复制，请从浏览器地址栏复制",
+            "downloadCard": "下载卡片",
+            "downloadFailed": "卡片下载失败",
+            "shareSheetFailed": "无法打开分享面板",
+            "imageFailed": "无法生成图片"
+        },
+        "arena": {
+            "opened": "{year} 年启用"
+        },
+        "imageError": {
+            "wrongType": "请选择 PNG、JPEG 或 WebP 图片。",
+            "tooBig": "请选择小于 10 MB 的图片。",
+            "unreadable": "无法将该文件读取为图片。",
+            "resizeFailed": "你的浏览器无法调整图片大小。",
+            "photoTooBig": "这张照片无法压缩到足够小，请换一张小一点的图片。",
+            "logoTooDetailed": "这个标志过于精细，无法压缩到 1 MB 以内，请换一张更简单的图片。"
+        }
+    }
+}

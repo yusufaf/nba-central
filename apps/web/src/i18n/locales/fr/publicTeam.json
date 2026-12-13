@@ -1,0 +1,25 @@
+{
+    "publicTeam": {
+        "loading": "Chargement de l’équipe…",
+        "notFound": {
+            "title": "Cette équipe n’est pas publique",
+            "body": "Le lien est peut-être incorrect, ou son propriétaire l’a rendue privée."
+        },
+        "buildYourOwn": "Crée ta propre franchise de tous les temps →",
+        "logoAlt": "Logo de {team}",
+        "jerseyAlt": "Maillot de {team}",
+        "byline": "par {username}",
+        "bylinePublished": "par {username} · publiée le {date}",
+        "remix": "Remixer cette équipe",
+        "view3d": "Voir en 3D",
+        "hide3d": "Masquer la 3D",
+        "section3d": "Vue 3D",
+        "startingFive": "Cinq majeur",
+        "average": "Moy. {rating}",
+        "bench": "Banc",
+        "coach": "Coach",
+        "gm": "GM",
+        "arena": "Salle",
+        "courtLabel": "Parquet de {arena}"
+    }
+}

@@ -1,0 +1,979 @@
+{
+    "teamBuilder": {
+        "header": {
+            "teamName": "チーム名",
+            "teamNamePlaceholder": "チーム名を入力...",
+            "teamSettings": "チーム設定",
+            "teamScore": "チームスコア",
+            "settings": "設定",
+            "drawerSide": "パネルの位置",
+            "viewMode": "表示モード",
+            "publish": "公開",
+            "publishTitle": "公開リンクを発行（ユーザー名が表示されます）",
+            "unpublish": "非公開",
+            "unpublishTitle": "このチームを非公開にする",
+            "saveFirst": "先にチームを保存してください",
+            "working": "処理中…",
+            "share": "共有",
+            "changePreview": "リンクのプレビューを変更…",
+            "realTeam": "実在チーム",
+            "realTeamTitle": "実在のNBAチームから始める",
+            "playGame": "試合",
+            "playGameTitle": "実在チームと試合をする",
+            "playGameNeeds": "試合をするには選手を{count}人追加してください",
+            "playSeason": "シーズン",
+            "playSeasonTitle": "実在チームの代わりにシーズンを戦う",
+            "playSeasonNeeds": "シーズンを戦うには選手を{count}人追加してください",
+            "reset": "リセット",
+            "resetTitle": "チームをリセット",
+            "save": "保存",
+            "saveTitle": "チームを保存",
+            "resetDialog": {
+                "title": "チームをリセット",
+                "body": "すべての選手を外し、チームの情報を消去します。通知またはCtrl+Zで元に戻せます。",
+                "confirm": "チームをリセット"
+            }
+        },
+        "publishDialog": {
+            "publishTitle": "チームを公開",
+            "changeTitle": "リンクのプレビューを変更",
+            "publishBody": "リンクを知っている人なら誰でも見られます。ユーザー名が表示されます。リンクを共有したときに表示される画像を選んでください。",
+            "changeBody": "リンクを共有したときに表示される画像を選んでください。",
+            "optionsLabel": "リンクのプレビュー",
+            "flat": { "label": "2Dカード", "hint": "ロゴ、コート、スターティング5" },
+            "photo": { "label": "3Dチーム写真", "hint": "コート上のスターティング5、コーチ、GM" },
+            "publish": "公開",
+            "update": "プレビューを更新"
+        },
+        "card": {
+            "untitled": "名称未設定のチーム",
+            "homeCourt": "ホームコート：{arena}",
+            "startingFive": "スターティング5",
+            "byline": "作成者：{username}"
+        },
+        "staffTitle": "チームスタッフと施設",
+        "signInToSave": {
+            "title": "チームを保存するにはログインしてください",
+            "body": "保存にはアカウントが必要です。ログインしている間、チームはこのタブに保持され、戻ってくるとすぐに保存されます。",
+            "signIn": "ログイン",
+            "newHere": "初めての方",
+            "createAccount": "アカウントを作成",
+            "storageBlocked": "ブラウザがストレージをブロックしているため、ログイン中はチームを保持できません。"
+        },
+        "remix": { "title": "リミックス：{team}", "untitled": "リミックス" },
+        "roster": {
+            "startingLineup": "スターティングラインナップ",
+            "bench": "ベンチ",
+            "overall": "OVR",
+            "averageRating": "レーティングのある先発{count}人のNBA 2K平均レーティング"
+        },
+        "slot": {
+            "name": "スロット{n}",
+            "inline": "スロット{n}",
+            "filled": "{slot}：{player}",
+            "empty": "{slot}は空き",
+            "move": "{slot}の{player}を移動",
+            "putBack": "{player}を{slot}に戻す",
+            "swapInto": "{slot}と入れ替え",
+            "moveHeld": "選択中の選手を{slot}に移動",
+            "moveHere": "ここに移動",
+            "adding": "{slot}に追加中...",
+            "noPlayer": "選手が選択されていません",
+            "addPlayer": "選手を追加",
+            "points": "PTS",
+            "rebounds": "REB",
+            "assists": "AST",
+            "injuryStatus": "ケガの状況：",
+            "injuryUpdated": "{date}更新",
+            "loadingStats": "成績を読み込み中...",
+            "statsFailed": "成績を読み込めませんでした",
+            "statsFailedFlip": "成績を読み込めませんでした。カードを裏返して再試行してください。",
+            "statsUnavailable": "成績はまだありません",
+            "noGames": "NBAでの出場はまだありません",
+            "retry": "再試行",
+            "retryFor": "{player}の成績を再試行",
+            "viewStats": "成績を見る",
+            "replace": "入れ替え",
+            "compare": "比較"
+        },
+        "drag": {
+            "moved": "{target}を移動しました。",
+            "pickedUp": "{target}を選択しました。別のスロットに移動してEnterで入れ替え、Escapeでキャンセルします。",
+            "putBack": "{target}を元に戻しました。",
+            "stillLoading": "そのスロットはまだ読み込み中です。別のスロットを選んでください。",
+            "swapped": "{source}と{target}を入れ替えました。"
+        },
+        "rating": {
+            "current": "現在のNBA 2Kレーティング",
+            "allTime": "歴代チームでのレーティング",
+            "classicPeak": "クラシックチームでの最高レーティング",
+            "custom": "カスタム選手のレーティング"
+        },
+        "addPlayer": {
+            "title": "選手を追加",
+            "createCustom": "カスタム選手を作成",
+            "searchPlaceholder": "選手を検索...",
+            "sortBy": "並べ替え...",
+            "sort": { "alphabetic": "名前順", "teamName": "チーム名", "rating": "レーティング" },
+            "filterByPosition": "ポジションで絞り込み...",
+            "allPositions": "すべてのポジション",
+            "searching": "選手を検索中...",
+            "start": { "title": "検索を始めましょう", "body": "選手名を入力してください" },
+            "none": { "title": "選手が見つかりません", "body": "検索条件やフィルターを変えてみてください" },
+            "customBadge": "カスタム",
+            "customPlayer": "カスタム選手",
+            "noTeam": "フリーエージェント／引退",
+            "weight": "{pounds}lbs",
+            "edit": "{name}を編集",
+            "delete": "{name}を削除",
+            "deleteDialog": {
+                "title": "カスタム選手を削除しますか？",
+                "body": "{name}を削除してもよろしいですか？この操作は取り消せません。"
+            }
+        },
+        "stats": {
+            "perGame": "{stat} 1試合平均",
+            "total": "{stat} シーズン合計",
+            "labels": {
+                "season": "シーズン",
+                "games_played": "G",
+                "min": "MP",
+                "fgm": "FG",
+                "fga": "FGA",
+                "fg_pct": "FG%",
+                "fg3m": "3P",
+                "fg3a": "3PA",
+                "fg3_pct": "3P%",
+                "ftm": "FT",
+                "fta": "FTA",
+                "ft_pct": "FT%",
+                "oreb": "ORB",
+                "dreb": "DRB",
+                "reb": "TRB",
+                "ast": "AST",
+                "stl": "STL",
+                "blk": "BLK",
+                "turnover": "TOV",
+                "pf": "PF",
+                "pts": "PTS"
+            },
+            "titles": {
+                "season": "シーズン",
+                "games_played": "出場試合数",
+                "min": "出場時間",
+                "fgm": "フィールドゴール成功数",
+                "fga": "フィールドゴール試投数",
+                "fg_pct": "フィールドゴール成功率",
+                "fg3m": "3ポイント成功数",
+                "fg3a": "3ポイント試投数",
+                "fg3_pct": "3ポイント成功率",
+                "ftm": "フリースロー成功数",
+                "fta": "フリースロー試投数",
+                "ft_pct": "フリースロー成功率",
+                "oreb": "オフェンスリバウンド",
+                "dreb": "ディフェンスリバウンド",
+                "reb": "総リバウンド",
+                "ast": "アシスト",
+                "stl": "スティール",
+                "blk": "ブロック",
+                "turnover": "ターンオーバー",
+                "pf": "パーソナルファウル",
+                "pts": "得点"
+            }
+        },
+        "statsDialog": {
+            "title": "選手成績",
+            "titleFor": "{player} — 成績",
+            "preferences": "表示設定",
+            "preferencesTitle": "成績の表示設定",
+            "display": "成績の表示",
+            "displayHint": "すべての選手の成績表に適用されます。",
+            "seasonFormat": {
+                "label": "シーズンの表記",
+                "nba": "NBA形式",
+                "full": "年を省略しない",
+                "start": "開始年",
+                "end": "終了年"
+            },
+            "values": {
+                "label": "成績の値",
+                "perGame": "1試合平均",
+                "perGameHint": "平均値",
+                "totals": "合計",
+                "totalsHint": "シーズンごとの合計"
+            },
+            "summary": { "label": "通算サマリー行", "hint": "合計の行を表の最下部に固定します。" },
+            "highs": {
+                "label": "キャリアハイを強調",
+                "hint": "各列で最も良いシーズンをオレンジで表示します。出場{games}試合未満のシーズンは対象外です。"
+            },
+            "reset": "初期設定に戻す",
+            "ratingHistory": "NBA 2Kレーティングの推移",
+            "ratingRange": "{min}～{max} OVR",
+            "ratingChart": "{from}から{to}までの総合レーティング",
+            "sortHint": "クリックで並べ替え",
+            "careerHigh": "キャリアハイ",
+            "careerLow": "キャリアロー",
+            "career": "通算",
+            "careerTotal": "通算合計"
+        },
+        "comparison": {
+            "title": "選手比較",
+            "notLoaded": "両方の選手の通算成績がまだ読み込まれていません。これを閉じて、それぞれの選手の成績を一度開いてから、もう一度比較してください。",
+            "rating": "{rating} OVR",
+            "seasons": "{count}シーズン",
+            "games": "{count}試合",
+            "caption": "出場試合数で重み付けした通算の1試合平均です。シュート成功率は成功数と試投数から再計算しています。",
+            "categoriesLed": "上回った項目",
+            "onlyTwo": "比較できるのは同時に2人までです",
+            "added": "{player}を比較に追加しました",
+            "removed": "{player}を比較から外しました"
+        },
+        "toast": {
+            "adding": "{player}を{slot}に追加中...",
+            "added": "{player}を{slot}に追加しました",
+            "addFailed": "{player}を{slot}に追加できませんでした",
+            "removed": "{player}をチームから外しました",
+            "cleared": "チームをリセットしました",
+            "undo": "元に戻す",
+            "saving": "チームを保存中...",
+            "saved": "チームを保存しました！",
+            "saveFailed": "チームを保存できませんでした",
+            "creating": "チームを作成中...",
+            "created": "チームを作成しました！",
+            "createFailed": "チームを作成できませんでした",
+            "loadFailed": "チームを読み込めませんでした",
+            "loadThatFailed": "そのチームを読み込めませんでした",
+            "notPublic": "そのチームは公開されていません",
+            "badSeasonLink": "このリンクにはチームとシーズンが指定されていません",
+            "noSeason": "そのチームのシーズンはありません",
+            "teamPlayersFailed": "そのチームの選手を読み込めませんでした",
+            "teamPlayersPartial": "チームの選手のうち{count}人を読み込めました",
+            "playersFailed": "それらの選手を読み込めませんでした",
+            "playersLoadFailed": "それらの選手を読み込めませんでした",
+            "playersPartial": "{total}人中{count}人の選手を読み込めました",
+            "draftRestored": "保存していないチームを復元しました",
+            "startOver": "最初からやり直す",
+            "nothingToResume": "そのチームは保存待ちではなくなりました。もう一度作成して保存してください。",
+            "resumeFailed": "ログインしましたが、チームを復元できませんでした。もう一度作成して保存してください。"
+        },
+        "published": {
+            "done": { "copied": "公開しました。リンクをコピーしました", "notCopied": "公開しました。共有からリンクをコピーしてください" },
+            "noImage": {
+                "copied": "プレビュー画像なしで公開しました。リンクをコピーしました",
+                "notCopied": "プレビュー画像なしで公開しました。共有からリンクをコピーしてください"
+            },
+            "flat": {
+                "copied": "ここでは3D写真を作成できなかったため、2Dカードで公開しました。リンクをコピーしました",
+                "notCopied": "ここでは3D写真を作成できなかったため、2Dカードで公開しました。共有からリンクをコピーしてください"
+            },
+            "private": "チームを非公開に戻しました",
+            "refreshFailed": "保存しましたが、共有プレビューを更新できませんでした",
+            "publishFailed": "チームを公開できませんでした",
+            "unpublishFailed": "チームを非公開にできませんでした"
+        },
+        "history": {
+            "unnamed": "名称未設定",
+            "addedPlayer": "{player}を{slot}に追加しました",
+            "removedPlayer": "{player}を{slot}から外しました",
+            "restoredPlayer": "{player}を{slot}に戻しました",
+            "swapped": "{player}と{other}を入れ替えました",
+            "swappedBack": "{player}と{other}の入れ替えを元に戻しました",
+            "moved": "{player}を{slot}に移動しました",
+            "movedBack": "{player}を{slot}に戻しました",
+            "restoredTeam": "チームを復元しました",
+            "clearedTeam": "チームをリセットしました",
+            "restoredMany": "{fields}を復元しました",
+            "changedMany": "{fields}を変更しました",
+            "movedTeam": "チームの本拠地を{city}、{country}に移しました",
+            "name": {
+                "noun": "チーム名",
+                "restored": "チーム名を復元しました",
+                "cleared": "チーム名を消去しました",
+                "changed": "チーム名を{value}に変更しました"
+            },
+            "description": {
+                "noun": "チームの説明",
+                "restored": "チームの説明を復元しました",
+                "cleared": "チームの説明を消去しました",
+                "changed": "チームの説明を変更しました"
+            },
+            "city": {
+                "noun": "都市",
+                "restored": "都市を復元しました",
+                "cleared": "都市を消去しました",
+                "changed": "都市を{value}に変更しました"
+            },
+            "country": {
+                "noun": "国",
+                "restored": "国を復元しました",
+                "cleared": "国を消去しました",
+                "changed": "国を{value}に変更しました"
+            },
+            "logo": {
+                "noun": "チームロゴ",
+                "restored": "チームロゴを復元しました",
+                "cleared": "チームロゴを外しました",
+                "changed": "チームロゴを変更しました"
+            },
+            "jersey": {
+                "noun": "チームジャージ",
+                "restored": "チームジャージを復元しました",
+                "cleared": "チームジャージを外しました",
+                "changed": "チームジャージを変更しました"
+            },
+            "uniform": {
+                "noun": "ユニフォームの色",
+                "restored": "ユニフォームの色を復元しました",
+                "cleared": "ユニフォームの色をリセットしました",
+                "changed": "ユニフォームの色を変更しました"
+            },
+            "numbers": {
+                "noun": "背番号",
+                "restored": "背番号を復元しました",
+                "cleared": "背番号を消去しました",
+                "changed": "背番号を変更しました"
+            },
+            "coach": {
+                "noun": "コーチ",
+                "restored": "{name}をコーチに戻しました",
+                "cleared": "{name}をコーチから外しました",
+                "changed": "コーチを{name}に変更しました"
+            },
+            "arena": {
+                "noun": "アリーナ",
+                "restored": "{name}をアリーナに戻しました",
+                "cleared": "{name}をアリーナから外しました",
+                "changed": "アリーナを{name}に変更しました"
+            },
+            "gm": {
+                "noun": "GM",
+                "restored": "{name}をGMに戻しました",
+                "cleared": "{name}をGMから外しました",
+                "changed": "GMを{name}に変更しました"
+            }
+        },
+        "drawer": {
+            "sortBy": "並べ替え...",
+            "ascending": "昇順",
+            "descending": "降順",
+            "filters": "フィルター",
+            "emptyHint": "検索条件やフィルターを変えてみてください",
+            "custom": "カスタム",
+            "edit": "{name}を編集",
+            "delete": "{name}を削除",
+            "sort": {
+                "alphabetic": "名前順",
+                "winPct": "勝率",
+                "playoffWinPct": "プレーオフ勝率",
+                "championships": "優勝回数",
+                "yearsCoached": "指導年数",
+                "yearStarted": "指導開始年",
+                "capacity": "収容人数"
+            },
+            "filter": {
+                "west": "ウェスタン・カンファレンス",
+                "east": "イースタン・カンファレンス"
+            }
+        },
+        "coach": {
+            "title": "コーチ",
+            "add": "コーチを追加",
+            "drawerTitle": "コーチを追加",
+            "createCustom": "カスタムコーチを作成",
+            "search": "コーチを検索",
+            "random": "コーチをランダムに選ぶ",
+            "hallOfFame": "殿堂入り",
+            "legend": "殿堂入りコーチ",
+            "none": "コーチが見つかりません",
+            "filter": {
+                "currentSeason": "現在のシーズンのみ",
+                "hallOfFamer": "殿堂入り"
+            },
+            "overallRating": "総合レーティング：",
+            "specialtyLabel": "得意分野：",
+            "regularSeason": "レギュラーシーズン：",
+            "playoffs": "プレーオフ：",
+            "championships": "優勝{count}回",
+            "confTitles": "カンファレンス優勝{count}回",
+            "honours": "{championships}、{confTitles}",
+            "specialty": {
+                "offensive": "オフェンス",
+                "defensive": "ディフェンス",
+                "balanced": "バランス型"
+            },
+            "deleteDialog": {
+                "title": "カスタムコーチを削除しますか？",
+                "body": "{name}を削除してもよろしいですか？この操作は取り消せません。"
+            }
+        },
+        "gm": {
+            "title": "ゼネラルマネージャー",
+            "add": "GMを追加",
+            "drawerTitle": "GMを追加",
+            "createCustom": "カスタムGMを作成",
+            "search": "GMを検索",
+            "random": "GMをランダムに選ぶ",
+            "none": "GMが見つかりません",
+            "deleteDialog": {
+                "title": "カスタムGMを削除しますか？",
+                "body": "{name}を削除してもよろしいですか？この操作は取り消せません。"
+            }
+        },
+        "arena": {
+            "title": "アリーナ",
+            "add": "アリーナを追加",
+            "drawerTitle": "アリーナを追加",
+            "create": "アリーナを作成",
+            "search": "アリーナを検索",
+            "random": "アリーナをランダムに選ぶ",
+            "none": "アリーナが見つかりません",
+            "yours": "あなたのアリーナ",
+            "nba": "NBAのアリーナ",
+            "custom": "カスタム",
+            "capacity": "収容人数：{capacity}",
+            "opened": "{year}年開業",
+            "editButton": "アリーナを編集",
+            "editNamed": "{name}を編集",
+            "deleteNamed": "{name}を削除",
+            "removeFromTeam": "チームからアリーナを外す",
+            "courtLabel": "{arena}のコート",
+            "signInToCreate": "ログインすると自分のアリーナを作成できます",
+            "deleteDialog": {
+                "title": "アリーナを削除しますか？",
+                "body": "{name}とその画像が削除されます。このアリーナを使っているチームには、名前と詳細が残ります。この操作は取り消せません。"
+            }
+        },
+        "custom": {
+            "created": "{name}を作成しました",
+            "updated": "{name}を更新しました",
+            "deleted": "{name}を削除しました",
+            "player": {
+                "loadFailed": "カスタム選手を読み込めませんでした",
+                "createFailed": "選手を作成できませんでした",
+                "updateFailed": "選手を更新できませんでした",
+                "deleteFailed": "選手を削除できませんでした"
+            },
+            "coach": {
+                "loadFailed": "カスタムコーチを読み込めませんでした",
+                "createFailed": "コーチを作成できませんでした",
+                "updateFailed": "コーチを更新できませんでした",
+                "deleteFailed": "コーチを削除できませんでした"
+            },
+            "gm": {
+                "loadFailed": "カスタムGMを読み込めませんでした",
+                "createFailed": "GMを作成できませんでした",
+                "updateFailed": "GMを更新できませんでした",
+                "deleteFailed": "GMを削除できませんでした"
+            },
+            "arena": {
+                "loadFailed": "あなたのアリーナを読み込めませんでした",
+                "saveFailed": "アリーナを保存できませんでした",
+                "deleteFailed": "アリーナを削除できませんでした",
+                "tryAgain": "もう一度お試しください",
+                "imageFailed": {
+                    "photo": "アリーナは保存されましたが、写真は保存されませんでした：{reason}",
+                    "logo": "アリーナは保存されましたが、センターロゴは保存されませんでした：{reason}",
+                    "drawing": "アリーナは保存されましたが、描いた絵は保存されませんでした：{reason}"
+                }
+            }
+        },
+        "creator": {
+            "defaultDescription": "変更はプレビューにすぐ反映されます。",
+            "saving": "保存中…",
+            "tabs": {
+                "profile": "プロフィール",
+                "body": "体型",
+                "face": "顔",
+                "hair": "髪",
+                "gear": "小物",
+                "outfit": "服装",
+                "pose": "ポーズ"
+            },
+            "name": "名前",
+            "characters": "{count}/{max}文字",
+            "overallRating": "総合レーティング",
+            "ratingRange": "0（低い）～99（エリート）",
+            "player": {
+                "create": "選手を作成",
+                "edit": "選手を編集",
+                "save": "選手を保存",
+                "namePlaceholder": "Nova Reyes",
+                "position": "ポジション",
+                "selectPosition": "ポジションを選択...",
+                "unnamed": "あなたの選手"
+            },
+            "positions": {
+                "PG": "PG - ポイントガード",
+                "SG": "SG - シューティングガード",
+                "SF": "SF - スモールフォワード",
+                "PF": "PF - パワーフォワード",
+                "C": "C - センター"
+            },
+            "jersey": {
+                "label": "背番号",
+                "invalid": "0～99、または00",
+                "hint": "チームでこの選手に番号がない場合に付けます。"
+            },
+            "coach": {
+                "create": "コーチを作成",
+                "edit": "コーチを編集",
+                "save": "コーチを保存",
+                "namePlaceholder": "ベガ監督",
+                "unnamed": "あなたのコーチ"
+            },
+            "gm": {
+                "create": "GMを作成",
+                "edit": "GMを編集",
+                "save": "GMを保存",
+                "namePlaceholder": "オルティスGM",
+                "unnamed": "あなたのGM"
+            },
+            "specialty": {
+                "label": "コーチの得意分野",
+                "select": "得意分野を選択...",
+                "offensive": "オフェンス重視",
+                "defensive": "ディフェンス重視",
+                "balanced": "バランス型"
+            },
+            "teams": {
+                "label": "チーム（任意）",
+                "remove": "{team}を外す",
+                "none": "チームが選択されていません",
+                "add": "チームを追加",
+                "addPlaceholder": "チームを追加...",
+                "count": "このGMが運営したチーム（{count}/30選択中）"
+            },
+            "body": {
+                "archetype": "タイプ",
+                "custom": "カスタム",
+                "manual": "手動",
+                "frame": "体格",
+                "height": "身長",
+                "feet": "フィート",
+                "inches": "インチ",
+                "weight": "体重（lbs）",
+                "profileHint": "選手プロフィールの範囲：4′0″～8′11″、100～400 lbs。",
+                "girth": "肉付き",
+                "lean": "細め",
+                "heavy": "がっしり",
+                "shoulders": "肩幅",
+                "narrow": "狭い",
+                "broad": "広い",
+                "wingspan": "ウイングスパン",
+                "short": "短い",
+                "long": "長い",
+                "standard": "標準",
+                "skin": "肌",
+                "ageLook": "年齢の見た目",
+                "ageHint": "髪に白髪を加えます。ベテランは少しがっしりします。"
+            },
+            "presets": {
+                "guard": "ガード",
+                "wing": "ウイング",
+                "big": "ビッグマン"
+            },
+            "frames": {
+                "m": "アスリート男性",
+                "f": "アスリート女性"
+            },
+            "ages": {
+                "young": "若手",
+                "prime": "全盛期",
+                "veteran": "ベテラン"
+            },
+            "face": {
+                "facialHair": "ひげ",
+                "noneFits": "この体格に合うひげはまだありません。",
+                "colour": "ひげの色",
+                "eyebrows": "眉毛は髪の色に合わせます。"
+            },
+            "hair": {
+                "style": "スタイル",
+                "fitHint": "この体格の頭に合うスタイルです。",
+                "colour": "髪の色",
+                "ageGreys": "年齢の見た目に応じて、3Dではこの色に白髪が混ざります。"
+            },
+            "hairStyles": {
+                "none": "なし",
+                "buzzed": "短髪",
+                "parted": "分け目",
+                "long": "ロング",
+                "buns": "お団子"
+            },
+            "facialHairStyles": {
+                "none": "なし",
+                "beard": "あごひげ"
+            },
+            "poseLabel": "ポーズ",
+            "poses": {
+                "relaxed": "リラックス",
+                "handsOnHips": "腰に手",
+                "armsCrossed": "腕組み",
+                "celebrate": "喜ぶ"
+            },
+            "outfit": {
+                "label": "服装",
+                "primary": "メインカラー",
+                "secondary": "サブカラー",
+                "hint": "ネクタイ、襟、ストライプの色です。"
+            },
+            "outfits": {
+                "suit": "スーツ",
+                "polo": "ポロシャツ",
+                "tracksuit": "ジャージ"
+            },
+            "accessories": {
+                "label": "小物",
+                "eyewearHint": "ゴーグルとメガネは同時に着けられません。"
+            },
+            "accessoryNames": {
+                "headband": "ヘッドバンド",
+                "armSleeve": "アームスリーブ",
+                "goggles": "ゴーグル",
+                "glasses": "メガネ"
+            },
+            "accessoryColours": {
+                "headband": "ヘッドバンドの色",
+                "armSleeve": "アームスリーブの色",
+                "goggles": "ゴーグルの色",
+                "glasses": "メガネの色"
+            },
+            "describe": {
+                "player": "{name}の3Dプレビュー：{frame}、{hair}、{facial}、{pose}",
+                "playerWearing": "{name}の3Dプレビュー：{frame}、{hair}、{facial}、{pose}、{gear}を着用",
+                "staff": "{look}、{age}、{outfit}",
+                "frame": {
+                    "m": "アスリート体型の男性",
+                    "f": "アスリート体型の女性"
+                },
+                "hair": {
+                    "none": "髪なし",
+                    "buzzed": "短髪",
+                    "parted": "分け目のある髪",
+                    "long": "ロングヘア",
+                    "buns": "お団子ヘア"
+                },
+                "facial": {
+                    "none": "ひげなし",
+                    "beard": "あごひげ"
+                },
+                "pose": {
+                    "relaxed": "リラックス",
+                    "handsOnHips": "腰に手",
+                    "armsCrossed": "腕組み",
+                    "celebrate": "喜んでいる"
+                },
+                "gear": {
+                    "headband": "ヘッドバンド",
+                    "armSleeve": "アームスリーブ",
+                    "goggles": "ゴーグル",
+                    "glasses": "メガネ"
+                },
+                "age": {
+                    "young": "若手",
+                    "prime": "全盛期",
+                    "veteran": "ベテラン"
+                },
+                "outfit": {
+                    "suit": "スーツ",
+                    "polo": "ポロシャツ",
+                    "tracksuit": "ジャージ"
+                }
+            }
+        },
+        "preview3d": {
+            "dragToOrbit": "ドラッグで回転",
+            "rotateLeft": "左に回転",
+            "rotateRight": "右に回転",
+            "resetView": "表示をリセット",
+            "stale": "プレビューでこの見た目を表示できませんでした。変更は保存されます。",
+            "paused": "3D表示は一時停止中"
+        },
+        "colourField": {
+            "custom": "カスタム{label}",
+            "hex": "{label}の16進数",
+            "invalid": "#rrggbbの形式で入力してください",
+            "customColor": "カスタムカラー"
+        },
+        "colours": {
+            "white": "ホワイト",
+            "black": "ブラック",
+            "red": "レッド",
+            "royal": "ロイヤル",
+            "royalBlue": "ロイヤルブルー",
+            "navy": "ネイビー",
+            "blue": "ブルー",
+            "skyBlue": "スカイブルー",
+            "cyan": "シアン",
+            "teal": "ティール",
+            "green": "グリーン",
+            "purple": "パープル",
+            "gold": "ゴールド",
+            "amber": "アンバー",
+            "burntOrange": "バーントオレンジ",
+            "teamOrange": "チームオレンジ",
+            "crimson": "クリムゾン",
+            "slate": "スレート",
+            "charcoal": "チャコール",
+            "grey": "グレー",
+            "warm": "暖色系",
+            "cool": "寒色系",
+            "darkBrown": "ダークブラウン",
+            "brown": "ブラウン",
+            "auburn": "オーバーン",
+            "blonde": "ブロンド",
+            "platinum": "プラチナ",
+            "skinTone": "肌の色{n}"
+        },
+        "arenaEditor": {
+            "create": "アリーナを作成",
+            "edit": "アリーナを編集",
+            "save": "アリーナを保存",
+            "description": "作成したアリーナは、NBAのアリーナと並んでアリーナのパネルに表示されます。",
+            "tabs": {
+                "details": "詳細",
+                "court": "コート",
+                "drawing": "お絵かき",
+                "seats": "座席",
+                "scoreboard": "スコアボード",
+                "banners": "バナー",
+                "lighting": "照明"
+            },
+            "preview": {
+                "seats": "アリーナの観客席のプレビュー",
+                "scoreboard": "アリーナのスコアボードとリボンのプレビュー",
+                "banners": "アリーナの天井バナーのプレビュー",
+                "lighting": "アリーナの照明のプレビュー"
+            },
+            "name": "名前",
+            "namePlaceholder": "ハーバー・パビリオン",
+            "city": "都市",
+            "cityPlaceholder": "シアトル、ワシントン州",
+            "capacity": "収容人数",
+            "capacityHint": "任意。1～{max}",
+            "capacityInvalid": "1から{max}までの整数を入力してください。",
+            "opened": "開業年",
+            "openedHint": "任意。1850～2100、未来の年も指定できます",
+            "openedInvalid": "1850から2100までの年を入力してください。",
+            "photo": {
+                "label": "写真",
+                "hint": "任意。PNG、JPEG、WebP。ブラウザ上でサイズを調整します。最大1 MB。",
+                "alt": "アリーナの写真",
+                "replace": "写真を差し替え",
+                "remove": "写真を削除",
+                "preparing": "写真を準備中…",
+                "drop": "画像をドロップするか、ファイルを選択してください",
+                "where": "パネルとアリーナのタイルに表示されます。",
+                "unusable": "その写真は使用できませんでした。"
+            },
+            "court": {
+                "remove": "コートを削除",
+                "empty": "このアリーナにはまだコートがありません。コートは、スターティング5の背景、公開チームページ、共有カードに表示されます。",
+                "design": "コートをデザイン"
+            },
+            "drawing": {
+                "label": "コートの絵",
+                "tooLarge": "この絵は1 MBを超えており、細かすぎて保存できません。何画か元に戻すか、消去してもっとシンプルなデザインにしてください。",
+                "templateError": "保存した絵を読み込めなかったため、今は変更を保存できません。このダイアログを開き直してください。",
+                "narrow": "コートに絵を描くには、もっと広い画面が必要です。",
+                "narrowSaved": "絵はここに表示されたままで、消去もできます。",
+                "clear": "絵を消去",
+                "needsCourt": "先にコートをデザインしてから、ここで絵を描いてください。絵はコートの上に重なるので、あとでコートを変えても絵は残ります。",
+                "goToCourt": "コートへ移動"
+            },
+            "seats": {
+                "remove": "座席のデザインを削除",
+                "empty": "このアリーナは標準の座席を使っています。色とパターンを選んで、観客席を自分好みにしましょう。",
+                "design": "座席をデザイン"
+            },
+            "colourNote": "アリーナの色は、ライトモードでもダークモードでも同じに見えます。"
+        },
+        "courtDesign": {
+            "preview": "コートのプレビュー",
+            "floor": "フロア",
+            "paint": "ペイント（キーとセンターサークル）",
+            "noPaint": "ペイントなし",
+            "apron": "エプロン",
+            "matchPaint": "ペイントに合わせる",
+            "stained": "着色ウッド",
+            "custom": "カスタム",
+            "lines": "ライン",
+            "centreLogo": "センターロゴ",
+            "logoNone": "なし",
+            "logoTeam": "チームロゴ",
+            "logoUpload": "アップロード",
+            "teamLogoHint": "チームロゴは、ここでプレーするチームのロゴを使います。",
+            "logoAlt": "センターロゴ",
+            "preparingLogo": "ロゴを準備中…",
+            "replaceLogo": "ロゴを差し替え",
+            "chooseImage": "画像を選択",
+            "removeLogo": "ロゴを削除",
+            "logoFormat": "PNG、JPEG、WebP。512ピクセルにリサイズし、PNGで保存します。",
+            "logoMissing": "画像を選ぶか、「なし」または「チームロゴ」を選んでください。",
+            "logoUnusable": "そのロゴは使用できませんでした。",
+            "baseline": "ベースラインの文字",
+            "baselineHint": "{count}/{max}。色はエプロンとのコントラストで自動的に選ばれます。",
+            "sideline": "サイドラインの文字",
+            "sidelinePlaceholder": "シアトル",
+            "woods": {
+                "maple": "メープル",
+                "honey": "ハニー",
+                "walnut": "ウォルナット",
+                "ash": "アッシュ",
+                "ebony": "エボニー"
+            }
+        },
+        "seatDesign": {
+            "pattern": "パターン",
+            "patterns": {
+                "solid": "単色",
+                "sections": "セクション",
+                "rows": "列",
+                "gradient": "グラデーション"
+            },
+            "secondaryHints": {
+                "solid": "単色では使いません。",
+                "sections": "1セクションおきに使います。",
+                "rows": "2列おきに使います。",
+                "gradient": "上の列に使います。メインカラーは下に使います。"
+            },
+            "primary": "メインカラー",
+            "secondary": "サブカラー",
+            "upperDeck": "上層階",
+            "upperDeckHint": "下層の観客席の上に、もう1層追加します。{depth}",
+            "depthDefault": "観客席の奥行きは詳細タブの収容人数に連動します（未設定のため、{seats}席の規模になります）。",
+            "depth": "観客席の奥行きは詳細タブの収容人数に連動します：{seats}席。"
+        },
+        "scoreboardDesign": {
+            "scoreboard": "スコアボード",
+            "text": "スコアボードの文字",
+            "textHint": "最大{max}文字。4面すべてに表示されます。",
+            "accent": "アクセントカラー",
+            "ribbon": "LEDリボン",
+            "ribbonText": "リボンの文字",
+            "ribbonHint": "最大{max}文字。観客席の周りをスクロールします。タッチ画面や「動きを減らす」がオンのときは動きません。",
+            "ribbonColour": "リボンの色",
+            "welcome": "ようこそ",
+            "welcomeTo": "{name}へようこそ"
+        },
+        "bannerDesign": {
+            "empty": "バナーはまだありません。優勝や永久欠番のバナーを天井に飾りましょう。",
+            "name": "バナー{n}",
+            "kind": "種類",
+            "kinds": {
+                "title": "優勝",
+                "number": "永久欠番"
+            },
+            "title": "タイトル",
+            "titleHint": "最大{max}文字。年や数字は遠くからでも読みやすくなります。",
+            "subtitle": "サブタイトル",
+            "subtitleHint": "最大{max}文字。",
+            "colour": "バナーの色",
+            "moveUp": "バナー{n}を上へ移動",
+            "moveDown": "バナー{n}を下へ移動",
+            "remove": "バナー{n}を削除",
+            "up": "上へ",
+            "down": "下へ",
+            "removeShort": "削除",
+            "add": "バナーを追加",
+            "count": "{max}件中{count}件",
+            "defaultTitle": "チャンピオン"
+        },
+        "lightingDesign": {
+            "preset": "プリセット",
+            "presets": {
+                "broadcast": "中継",
+                "theater": "シアター"
+            },
+            "hints": {
+                "broadcast": "テレビ中継のように明るく均一です。",
+                "theater": "客席は暗く、フロアにスポットライトが当たります。"
+            },
+            "tint": "色味",
+            "tintHint": "アリーナの照明に色を付けます。コートは白い光のままで、スコアボード、リボン、バナーは自分の色を保ちます。"
+        },
+        "drawing": {
+            "label": "お絵かきキャンバス",
+            "tooLarge": "この絵は細かすぎて保存できません。消去して、もっとシンプルなデザインにしてください。",
+            "templateError": "保存した絵を読み込めなかったため、今は変更を保存できません。このダイアログを開き直してください。",
+            "strokeColour": "線の色",
+            "widths": {
+                "thin": "細い",
+                "medium": "普通",
+                "thick": "太い"
+            },
+            "undo": "元に戻す",
+            "clear": "消去",
+            "editingSaved": "保存した絵を編集中です。「元に戻す」は、このセッションで描いた線だけが対象です。",
+            "startOver": "最初からやり直す"
+        },
+        "customize": {
+            "title": "チームのカスタマイズ",
+            "description": "チームの説明",
+            "descriptionPlaceholder": "チームの説明を入力...",
+            "historical": "歴代のチームをベースにする",
+            "historicalHint": "チームを選ぶと、下の都市と国が入力されます。あとから自由に編集できます。",
+            "historicalSelect": "歴代のチームを選択...",
+            "historicalSearch": "チーム名を検索...",
+            "historicalNone": "チームが見つかりません。",
+            "city": "都市",
+            "cityPlaceholder": "都市を入力...",
+            "country": "国",
+            "countryPlaceholder": "国を入力...",
+            "logo": "チームロゴ",
+            "existingLogo": "または既存チームのロゴを選択：",
+            "current": "現在",
+            "allTime": "歴代",
+            "jersey": "チームジャージ",
+            "jerseyAlt": "選択したチームジャージ",
+            "pickJersey": "ジャージを選ぶ",
+            "drawJersey": "自分で描く",
+            "jerseyDrawing": "ジャージの絵",
+            "jerseyTemplateError": "ジャージの背景を読み込めなかったため、今は絵を保存できません。このダイアログを開き直してください。",
+            "uniform": "ユニフォームの色",
+            "shownIn3d": "3D表示と3D共有カードに反映されます。",
+            "numbers": "背番号",
+            "noPlayers": "選手を追加すると背番号を付けられます。",
+            "numberHint": "0～99、または00。空欄なら番号なしです。",
+            "uniformFields": {
+                "primary": "メイン",
+                "secondary": "サブ",
+                "trim": "縁取り",
+                "primaryColour": "メインカラー",
+                "secondaryColour": "サブカラー",
+                "trimColour": "縁取りの色",
+                "useJersey": "ジャージの色を使う"
+            }
+        },
+        "pickers": {
+            "searchPlaceholder": "チームまたは球団を検索...",
+            "league": "リーグ",
+            "decade": "年代",
+            "allLeagues": "全リーグ",
+            "allDecades": "全年代",
+            "decadeName": "{decade}年代",
+            "expand": "広げる",
+            "logo": {
+                "title": "歴代のチームロゴ",
+                "collapse": "ロゴブラウザを閉じる",
+                "expand": "ロゴブラウザを広げる",
+                "count": "{count}件のロゴ",
+                "countOf": "{total}件中{count}件のロゴ",
+                "none": "検索に一致するロゴはありません。",
+                "alt": "{team}のロゴ"
+            },
+            "jersey": {
+                "title": "歴代のチームジャージ",
+                "collapse": "ジャージブラウザを閉じる",
+                "expand": "ジャージブラウザを広げる",
+                "count": "{count}件のジャージ",
+                "countOf": "{total}件中{count}件のジャージ",
+                "none": "検索に一致するジャージはありません。",
+                "alternate": "オルタネート",
+                "attribution": "ジャージのイラスト提供：{source}。",
+                "source": "Basketball Jersey Database"
+            }
+        }
+    }
+}

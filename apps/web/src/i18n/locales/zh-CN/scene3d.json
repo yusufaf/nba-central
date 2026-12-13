@@ -1,0 +1,34 @@
+{
+    "scene3d": {
+        "loading": "正在加载 3D 视图…",
+        "paused": "3D 视图已暂停",
+        "camera": "镜头",
+        "presets": {
+            "team": "全家福",
+            "courtside": "场边",
+            "broadcast": "转播",
+            "rafters": "顶棚",
+            "banners": "冠军旗"
+        },
+        "role": {
+            "coach": "教练",
+            "gm": "GM"
+        },
+        "unavailable": {
+            "noWebgl": "此浏览器无法显示 3D 视图，其他功能不受影响。",
+            "load": "3D 视图无法加载，其他功能不受影响。",
+            "contextLost": "3D 视图已停止工作，其他功能不受影响。"
+        },
+        "label": {
+            "team": "{team}球场的 3D 视图",
+            "unnamed": "球队球场的 3D 视图",
+            "withPeople": "{view}：{names}"
+        },
+        "dialog": {
+            "open": "3D 查看",
+            "title": "3D 查看{team}",
+            "untitled": "3D 查看你的球队",
+            "unsaved": "包含你尚未保存的更改。"
+        }
+    }
+}

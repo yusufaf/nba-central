@@ -1,0 +1,12 @@
+{
+    "boxScore": {
+        "team": "Équipe",
+        "total": "Total",
+        "player": "Joueur",
+        "starters": "Titulaires",
+        "bench": "Banc",
+        "didNotPlay": "N’ont pas joué ({count})",
+        "dnp": "N.J.",
+        "teamTotals": "Totaux de l’équipe"
+    }
+}

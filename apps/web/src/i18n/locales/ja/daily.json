@@ -1,0 +1,133 @@
+{
+    "daily": {
+        "number": "デイリー #{n}",
+        "backToToday": "今日の問題に戻る",
+        "playToday": "今日の問題に挑戦",
+        "noLongerPlayable": "この問題はもうプレイできません。",
+        "nextPuzzleIn": "次の問題まで{time}",
+        "unavailable": {
+            "today": "今日の問題はありません。明日またお越しください。",
+            "day": "この日の問題はありません。"
+        },
+        "loadFailed": {
+            "today": "今日の問題を読み込めませんでした。",
+            "day": "この問題を読み込めませんでした。"
+        },
+        "archive": {
+            "title": "アーカイブ",
+            "intro": "過去の問題で、今でもプレイできます。",
+            "play": "プレイ"
+        },
+        "stats": {
+            "title": "あなたの成績",
+            "played": "プレイ回数",
+            "streak": "連続",
+            "best": "最高"
+        },
+        "share": {
+            "copyResult": "結果をコピー",
+            "downloadImage": "画像をダウンロード",
+            "copied": "結果をコピーしました",
+            "copyFailed": "結果をコピーできませんでした"
+        },
+        "era": {
+            "tagline": "このジャージが着用されたシーズンを当てよう",
+            "loading": {
+                "today": "今日のジャージを読み込み中…",
+                "day": "ジャージを読み込み中…"
+            },
+            "imageAlt": {
+                "today": "今日のミステリージャージ",
+                "day": "ミステリージャージ"
+            },
+            "pickSeason": "シーズンを選択",
+            "guessSeason": "{season}と予想",
+            "guessesLeft": "残り{left}/{max}回",
+            "guessFailed": "予想を確認できませんでした。もう一度お試しください。",
+            "decade": "年代",
+            "guesses": "あなたの予想",
+            "band": {
+                "hit": "正解",
+                "close": "3シーズン以内",
+                "near": "10シーズン以内",
+                "far": "10シーズン超"
+            },
+            "direction": {
+                "later": "もっと後",
+                "earlier": "もっと前"
+            },
+            "reveal": {
+                "solved": "{attempts}/{max}回で正解",
+                "lost": "予想回数オーバー",
+                "jerseyAlt": "{team}のジャージ",
+                "puzzleJerseyAlt": "問題のジャージ",
+                "builder": "このジャージでチームを作る"
+            },
+            "credit": "ジャージ画像：{source}",
+            "archive": {
+                "solved": "{attempts}/{max}回で正解",
+                "missed": "不正解",
+                "inProgress": "プレイ中"
+            },
+            "archiveNote": "アーカイブのゲームは連続記録に含まれません。",
+            "stats": {
+                "winRate": "勝率",
+                "distribution": "予想回数の分布"
+            },
+            "card": {
+                "guesses": "予想"
+            }
+        },
+        "capFive": {
+            "tagline": "5人を選び、上限内に収めよう。確定するまでレーティングは非表示です。",
+            "loading": {
+                "today": "今日のプールを読み込み中…",
+                "day": "プールを読み込み中…"
+            },
+            "pickMore": "あと{left}人選択",
+            "lockIn": "ラインナップを確定",
+            "submitFailed": "ラインナップを送信できませんでした。もう一度お試しください。",
+            "lineup": {
+                "label": "あなたのラインナップ",
+                "title": "あなたの5人",
+                "total": "合計 {total}",
+                "cap": "上限 {cap}",
+                "picked": "選択 {picked}/{size}",
+                "empty": "選手を選択",
+                "unknownPlayer": "不明な選手"
+            },
+            "candidates": {
+                "pick": "5人の選手を選ぶ",
+                "rated": "今日のプール（レーティング付き）",
+                "picked": "選択済み",
+                "optimal": "完璧なラインナップに含まれる",
+                "current": "現役",
+                "classic": "クラシック"
+            },
+            "grade": {
+                "perfect": "完璧",
+                "close": "惜しい",
+                "near": "近い",
+                "far": "遠い",
+                "bust": "大外れ"
+            },
+            "result": {
+                "overCap": "{total}は上限{cap}を超えています",
+                "perfectIs": "完璧なラインナップは{total}",
+                "average": "あなたの平均 {average}",
+                "optimal": "{total}に届くラインナップは{count}通りで、これもその1つです",
+                "builderPicks": "選んだ5人でチームビルダーをプレイ",
+                "builderPerfect": "完璧な5人でプレイ"
+            },
+            "credit": "レーティング：NBA {version}（{site}提供）、この問題用に固定。2KおよびNBAとは無関係です。",
+            "cardCredit": "レーティング：NBA {version}（{site}）",
+            "stats": {
+                "perfect": "完璧"
+            },
+            "archiveNote": "当日を過ぎて確定したラインナップは連続記録に含まれません。",
+            "card": {
+                "tiers": "レーティング帯別の選択"
+            }
+        }
+    }
+}

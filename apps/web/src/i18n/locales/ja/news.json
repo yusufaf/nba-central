@@ -1,0 +1,16 @@
+{
+    "news": {
+        "searchPlaceholder": "見出し、要約、著者を検索...",
+        "clearSearch": "検索をクリア",
+        "refreshLabel": "ニュースを更新",
+        "refresh": "更新",
+        "all": "すべて",
+        "showing": "{count}件の記事を表示",
+        "showingFor": "「{query}」の記事を{count}件表示",
+        "loadFailed": "ニュースを読み込めません。しばらくしてからもう一度お試しください。",
+        "retry": "再試行",
+        "noResults": "「{query}」の結果はありません",
+        "emptyAll": "すべてのニュースが見つかりません",
+        "emptySource": "{source}のニュースはありません"
+    }
+}

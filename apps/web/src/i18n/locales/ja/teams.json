@@ -1,0 +1,28 @@
+{
+    "teams": {
+        "loading": "チームを読み込み中...",
+        "build": "チームを作る",
+        "signedOut": {
+            "title": "サインインしてチームを見る",
+            "body": "アカウントなしでもチームは作れます。保存や共有にはサインインしてください。",
+            "signIn": "サインイン"
+        },
+        "empty": {
+            "title": "まだチームがありません",
+            "body": "まだチームを作成していません。チームビルダーで作ってみましょう。"
+        },
+        "defaultDescription": "カスタムNBAチーム",
+        "playerCount": "{count}人",
+        "public": "公開",
+        "updated": "{date}に更新",
+        "open": "開く",
+        "copyPublicLink": "公開リンクをコピー",
+        "delete": {
+            "label": "チームを削除",
+            "title": "チームを削除しますか？",
+            "body": "{name}を削除してもよろしいですか？この操作は元に戻せません。",
+            "done": "{name}を削除しました",
+            "failed": "チームを削除できませんでした"
+        }
+    }
+}

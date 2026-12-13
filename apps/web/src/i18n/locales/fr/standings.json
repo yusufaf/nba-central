@@ -1,0 +1,25 @@
+{
+    "standings": {
+        "loading": "Chargement du classement...",
+        "unavailable": "Le classement n’est pas disponible pour le moment.",
+        "summary": "Saison {season}. Mis à jour {updated}. Non officiel ; peut être en retard sur les résultats en direct.",
+        "conference": {
+            "east": "Conférence Est",
+            "west": "Conférence Ouest"
+        },
+        "columns": {
+            "team": "Équipe",
+            "wins": "V",
+            "losses": "D",
+            "winPercent": "PCT",
+            "gamesBehind": "ÉC",
+            "lastTen": "D10",
+            "streak": "SÉRIE",
+            "next": "Prochain"
+        },
+        "next": {
+            "home": "vs {opponent} {day}",
+            "away": "{'@'} {opponent} {day}"
+        }
+    }
+}

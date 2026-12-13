@@ -12,6 +12,11 @@ export interface Language {
 export const LANGUAGES = [
     { code: 'en', nativeName: 'English', dir: 'ltr', dateLocale: 'en-US', status: 'complete' },
     { code: 'es', nativeName: 'Español', dir: 'ltr', dateLocale: 'es-419', status: 'complete' },
+    // Machine-drafted (#373): opt-in only until a native speaker reviews them.
+    { code: 'pt-BR', nativeName: 'Português (Brasil)', dir: 'ltr', dateLocale: 'pt-BR', status: 'beta' },
+    { code: 'fr', nativeName: 'Français', dir: 'ltr', dateLocale: 'fr', status: 'beta' },
+    { code: 'zh-CN', nativeName: '简体中文', dir: 'ltr', dateLocale: 'zh-CN', status: 'beta' },
+    { code: 'ja', nativeName: '日本語', dir: 'ltr', dateLocale: 'ja', status: 'beta' },
 ] as const satisfies readonly Language[];
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];

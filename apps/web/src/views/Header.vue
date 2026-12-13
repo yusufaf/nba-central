@@ -36,6 +36,10 @@ const { t, locale } = useI18n();
 const NAV_BREAKPOINTS: Record<LanguageCode, { nav: string; menuButton: string }> = {
     en: { nav: '@min-[79rem]:flex', menuButton: '@min-[79rem]:hidden' },
     es: { nav: '@min-[87rem]:flex', menuButton: '@min-[87rem]:hidden' },
+    'pt-BR': { nav: '@min-[84rem]:flex', menuButton: '@min-[84rem]:hidden' },
+    fr: { nav: '@min-[88rem]:flex', menuButton: '@min-[88rem]:hidden' },
+    'zh-CN': { nav: '@min-[79rem]:flex', menuButton: '@min-[79rem]:hidden' },
+    ja: { nav: '@min-[80rem]:flex', menuButton: '@min-[80rem]:hidden' },
 };
 const navBreakpoint = computed(() => NAV_BREAKPOINTS[locale.value as LanguageCode] ?? NAV_BREAKPOINTS.en);
 const { isAuthenticated, signOut } = useLogto();

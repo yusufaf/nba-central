@@ -1,0 +1,159 @@
+{
+    "sim": {
+        "defaultTeamName": "Ton équipe",
+        "you": "TOI",
+        "customPlayer": "Joueur personnalisé",
+        "reserve": "Remplaçant {n}",
+        "replacementLevel": "Niveau remplaçant",
+        "outOfRotation": "Hors rotation",
+        "backToBuilder": "Retour au créateur",
+        "buildYourOwn": "Crée ta propre équipe",
+        "share": "Partager",
+        "copyFailed": "Impossible de copier le lien",
+        "unknownSeason": "Nous n’avons pas cette saison de cette équipe, ou le lien est cassé.",
+        "final": "Terminé",
+        "finalOvertime": "Terminé/{period}",
+        "rankOf": "{rank} sur {teams}",
+        "day": "Jour {n}",
+        "round": {
+            "playIn": "Play-in",
+            "firstRound": "Premier tour",
+            "quarterfinals": "Quarts de finale",
+            "semifinals": "Demi-finales",
+            "finals": "Finales"
+        },
+        "roundShort": {
+            "playIn": "PI",
+            "firstRound": "R1",
+            "quarterfinals": "QF",
+            "semifinals": "SF",
+            "finals": "F"
+        },
+        "finish": {
+            "champion": "A remporté le titre",
+            "playIn": "Éliminée au play-in",
+            "missed": "N’a pas atteint les playoffs",
+            "none": "Classement final",
+            "lost": {
+                "firstRound": "Éliminée au premier tour",
+                "quarterfinals": "Éliminée en quarts de finale",
+                "semifinals": "Éliminée en demi-finales",
+                "finals": "A perdu en finale"
+            }
+        },
+        "leaders": {
+            "points": "Points",
+            "rebounds": "Rebonds",
+            "assists": "Passes décisives"
+        },
+        "notes": {
+            "bestSeasons": "Chacun de tes joueurs joue sa meilleure saison, ajustée à la ligue de {season}.",
+            "customPlayers": "Les joueurs personnalisés n’ont pas de statistiques, donc ils jouent comme un joueur de banc moyen.",
+            "unknownPlayers": "{count} de tes joueurs n’est pas encore dans nos statistiques, donc il joue comme un joueur de banc moyen. | {count} de tes joueurs ne sont pas encore dans nos statistiques, donc ils jouent comme des joueurs de banc moyens. | {count} de tes joueurs ne sont pas encore dans nos statistiques, donc ils jouent comme des joueurs de banc moyens.",
+            "noThreePointLine": "Joué avec les règles de {season} : pas de ligne à 3 points.",
+            "currentSeason": "Les joueurs de la saison en cours jouent avec leurs statistiques à ce jour, donc les résultats évoluent d’une semaine à l’autre."
+        },
+        "game": {
+            "loading": "Chargement des équipes…",
+            "loadFailed": "Impossible de charger les équipes.",
+            "badLink": "Ce lien ne désigne aucun match. Crée une équipe et appuie sur Match pour en lancer un.",
+            "court": {
+                "label": "Où joue ton équipe",
+                "labelTeam": "Où jouent les {team}",
+                "home": "Domicile",
+                "away": "Extérieur",
+                "neutral": "Neutre"
+            },
+            "changeTeam": "Changer d’équipe",
+            "playAsRealTeam": "Jouer avec une vraie équipe",
+            "playAgain": "Rejouer",
+            "odds": {
+                "yours": "Ton équipe gagne {percent} de {games} matchs contre eux.",
+                "team": "Les {team} de {season} gagnent {percent} de {games} matchs contre eux.",
+                "playing": "{games} matchs de plus en cours…"
+            },
+            "notes": {
+                "ownSeasons": "Chaque équipe joue sa propre saison, ajustée à la ligue de {season}.",
+                "missing": "{count} joueurs des {team} ne sont pas encore dans nos statistiques, donc les remplaçants jouent leurs minutes.",
+                "olderLink": "Ce lien a été créé avec une ancienne version du simulateur, donc le match peut se dérouler autrement."
+            }
+        },
+        "season": {
+            "loading": "Chargement de la saison…",
+            "loadFailed": "Impossible de charger la saison.",
+            "badLink": "Ce lien ne désigne aucune saison. Crée une équipe et appuie sur Saison pour en lancer une.",
+            "subtitle": "Dans la saison {season}, à la place des {team}",
+            "status": {
+                "day": "Jour {day} sur {days}",
+                "playoffs": "Playoffs : {round}"
+            },
+            "stale": {
+                "engine": "Cette saison a été jouée avec une ancienne version du simulateur. Son classement est conservé tel quel, mais ses feuilles de match ne peuvent pas être rejouées.",
+                "schedule": "Cette saison a été jouée avec un ancien calendrier. Son classement est conservé tel quel, mais ses matchs ne peuvent pas être rejoués."
+            },
+            "replay": "Rejouer avec le simulateur actuel",
+            "gamesPerTeam": "Matchs par équipe",
+            "simDay": "Jour",
+            "simWeek": "Semaine",
+            "simToEnd": "Jusqu’au bout",
+            "simRound": "Simuler le tour",
+            "simPlayoffs": "Simuler les playoffs",
+            "playing": "En cours…",
+            "playFailed": "Impossible de jouer ces matchs",
+            "playoffGame": "{round} M{n}",
+            "playoffGameTitle": "{round}, match {n}",
+            "boxScore": {
+                "title": "{title} : {away} à {home}",
+                "mismatch": "Ce replay ne correspond pas au score avec lequel le match a été joué : les statistiques des joueurs ont changé depuis."
+            },
+            "shareText": {
+                "record": "{team} {record} dans la saison {season}",
+                "finish": "{team} {record}, {finish} dans la saison {season}"
+            },
+            "downloadImage": "Télécharger l’image",
+            "notes": {
+                "shortTeams": "Il manque des joueurs dans nos statistiques pour {count} équipe, donc les remplaçants jouent leurs minutes. | Il manque des joueurs dans nos statistiques pour {count} d’équipes, donc les remplaçants jouent leurs minutes. | Il manque des joueurs dans nos statistiques pour {count} équipes, donc les remplaçants jouent leurs minutes.",
+                "traded": "Un joueur échangé en cours de saison joue pour chaque équipe où il a joué, et tes joueurs peuvent aussi jouer pour leurs vraies équipes.",
+                "playoffSeeds": "Les têtes de série des playoffs sont établies pour toute la ligue : les fichiers de saison n’ont ni conférences ni divisions, donc la première tête de série affronte la dernière.",
+                "bye1950": "En 1950, l’exemption pour la finale revenait au meilleur bilan encore en lice ; ici, elle revient au camp de la première tête de série.",
+                "roundRobin1954": "Les playoffs de 1954 ont commencé par un tournoi toutes rondes ; ici, c’est un tableau avec les mêmes équipes et les mêmes longueurs de séries.",
+                "olderLink": "Ce lien a été créé avec une ancienne version du simulateur, donc la saison peut se dérouler autrement.",
+                "replayedOlder": "Ce lien a été créé avec une ancienne version du simulateur, donc ces matchs peuvent différer de ceux qui ont été partagés.",
+                "notSaving": "Ce navigateur n’enregistre pas les saisons, donc recharger la page repart de zéro."
+            }
+        },
+        "summary": {
+            "title": "Bilan de la saison",
+            "seed": "Tête de série n° {seed}"
+        },
+        "card": {
+            "subtitle": "Saison {season} · à la place des {team}",
+            "tagline": "Une saison simulée"
+        },
+        "playoffs": {
+            "title": "Playoffs",
+            "tbd": "À déterminer",
+            "oneGame": "Match unique",
+            "bestOf": "Au meilleur de {n}"
+        },
+        "schedule": {
+            "title": "Ton calendrier",
+            "vs": "vs {team}",
+            "at": "à {team}",
+            "win": "V",
+            "loss": "D"
+        },
+        "standings": {
+            "title": "Classement",
+            "team": "Équipe",
+            "wins": "V",
+            "losses": "D",
+            "pct": "PCT",
+            "gb": "ÉC",
+            "pf": "PF",
+            "pa": "PC",
+            "pyth": "Pyth",
+            "pythTitle": "Le bilan que prédisent les points marqués et encaissés"
+        }
+    }
+}

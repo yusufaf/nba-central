@@ -193,7 +193,9 @@ feeds both configs, so a message that breaks the build fails a test).
   `dir`, `dateLocale`, `status`. `resolveLanguage(navigator.languages)` maps
   regional codes (`es-MX` to `es`, `pt` to `pt-BR`) and only ever auto-picks a
   `complete` language; `beta` ones are opt-in. Spanish is `complete` (#372),
-  so a Spanish browser gets it without touching the switcher.
+  so a Spanish browser gets it without touching the switcher. pt-BR, fr,
+  zh-CN and ja are machine-drafted `beta` locales (#373): opt-in only, and a
+  missing key falls back to English.
 - `playwright.config.ts` pins `locale: 'en-US'`, so the visual baselines
   don't follow the OS language. The Spanish checks in `routes.spec.ts` set
   their own `locale` with `test.use`.
@@ -306,6 +308,11 @@ Formatting (#364):
 Conventions:
 
 - New user-facing copy goes through `t()`, with keys in `en` and `es`.
+  Beta locales may lag. After removing or renaming a key in `en`, run
+  `bun run prune-locales` so no locale keeps the old key.
+- A language's `teamBuilder.remix.title` is `<prefix>{team}`, and the prefix
+  goes in `REMIX_PREFIXES` (`useTeamPersistence.ts`); the remix test fails
+  otherwise.
 - Constants hold keys or ids, never translated text: `ROUTES`, `DAILY_GAMES`,
   `TYPE_WRITER_WORDS`, `THEME_OPTIONS`, `PRESET_LABELS`. Never call `t()` at
   module scope.

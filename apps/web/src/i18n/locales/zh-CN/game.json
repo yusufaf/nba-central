@@ -1,0 +1,104 @@
+{
+    "game": {
+        "loading": "正在加载比赛数据...",
+        "backToScores": "返回比分",
+        "error": {
+            "notFound": "找不到这场比赛，或数据尚未提供",
+            "failed": "无法获取比赛概要"
+        },
+        "tabs": {
+            "boxScore": "技术统计",
+            "playByPlay": "文字直播",
+            "teamStats": "球队数据",
+            "advanced": "高阶数据"
+        },
+        "unavailable": {
+            "teamPlayers": "暂无{team}的统计数据",
+            "players": "球员统计数据尚未提供",
+            "plays": "这场比赛没有文字直播",
+            "teams": "球队统计数据尚未提供",
+            "advanced": "高阶统计数据尚未提供"
+        },
+        "status": {
+            "scheduled": "未开始",
+            "final": "已结束",
+            "live": "{clock} - {period}"
+        },
+        "stats": {
+            "points": "得分",
+            "rebounds": "篮板",
+            "assists": "助攻",
+            "turnovers": "失误",
+            "steals": "抢断",
+            "blocks": "盖帽"
+        },
+        "leaders": {
+            "title": "全场最佳"
+        },
+        "winProbability": {
+            "title": "胜率",
+            "source": "胜率：ESPN Analytics",
+            "chart": "胜率图表",
+            "chartSummary": "胜率图表，{home} {homeWp} 对 {away} {awayWp}",
+            "biggestPlays": "关键回合"
+        },
+        "playByPlay": {
+            "filters": {
+                "all": "全部",
+                "allLabel": "所有回合",
+                "shot": "投篮",
+                "shotLabel": "仅投篮",
+                "foul": "犯规",
+                "foulLabel": "仅犯规",
+                "turnover": "失误",
+                "turnoverLabel": "仅失误",
+                "swing": "大逆转",
+                "swingLabel": "仅大逆转"
+            },
+            "plays": "{count} 个回合",
+            "scoringPlay": "得分回合",
+            "swing": "{delta} 胜率",
+            "swingFor": "对做出该回合的球队而言",
+            "empty": {
+                "all": "这一节没有回合",
+                "shot": "这一节没有投篮回合",
+                "foul": "这一节没有犯规回合",
+                "turnover": "这一节没有失误回合",
+                "swing": "这一节没有大逆转回合"
+            }
+        },
+        "teamStats": {
+            "title": "球队统计",
+            "vs": "vs",
+            "fieldGoalPct": "投篮命中率",
+            "threePointPct": "三分命中率",
+            "freeThrowPct": "罚球命中率",
+            "fastBreakPoints": "快攻得分",
+            "pointsInPaint": "内线得分"
+        },
+        "advanced": {
+            "plusMinus": "正负值榜",
+            "top": "正负值最高",
+            "bottom": "正负值最低",
+            "shooting": "投篮效率",
+            "fieldGoals": "{shots} 投篮 ({pct})",
+            "bench": "替补贡献",
+            "benchPoints": "{points}分",
+            "fgPct": "命中率"
+        },
+        "wpa": {
+            "title": "胜率贡献",
+            "mvp": "全场 MVP",
+            "lvp": "全场 LVP",
+            "excitement": "精彩程度",
+            "movement": "胜率变动总量。",
+            "typical": "一场典型比赛约为 7.6。",
+            "comeback": "逆转",
+            "wonFrom": "{team}在胜率跌到 {wp} 后赢下比赛",
+            "neverBelow": "{team}的胜率从未低于 {wp}",
+            "credit": "功劳归于投篮、失误或抢到篮板的球员；犯规带来的胜率变化归于被判罚球的球员。助攻、抢断、盖帽、没有罚球的犯规、球队篮板、球队失误、暂停、换人和回放判罚不计入任何人，所以球员数据加起来不等于球队总数。",
+            "unknownPlayer": "未知球员",
+            "source": "胜率：ESPN Analytics。"
+        }
+    }
+}

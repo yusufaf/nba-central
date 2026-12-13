@@ -584,7 +584,7 @@ test('real-team picker with a season chosen', async ({ page }) => {
 });
 
 // #382: the card clips what overflows it, so a row too wide to fit hides Save.
-for (const language of ['en', 'es']) {
+for (const language of ['en', 'es', 'pt-BR', 'fr', 'zh-CN', 'ja']) {
     for (const isPublic of [true, false]) {
         test(`teambuilder header shows every button, ${language}, ${isPublic ? 'public' : 'private'}`, async ({ page }, testInfo) => {
             test.skip(testInfo.project.name !== 'desktop', 'desktop widths only');
@@ -735,7 +735,14 @@ const wrappedItems = (page: Page): Promise<string[]> =>
     );
 
 // Each language's NAV_BREAKPOINTS entry in Header.vue, in rem.
-for (const [language, rem] of [['en', 79], ['es', 87]] as const) {
+for (const [language, rem] of [
+    ['en', 79],
+    ['es', 87],
+    ['pt-BR', 84],
+    ['fr', 88],
+    ['zh-CN', 79],
+    ['ja', 80],
+] as const) {
     test(`header nav fits on one line, ${language}`, async ({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'desktop', 'desktop widths only');
         await page.addInitScript((code) => localStorage.setItem('nba-language', code), language);

@@ -12,6 +12,15 @@ describe('pluralRuleFor', () => {
         expect([1, 5, 1_000_000].map((n) => rule(n, 3))).toEqual([0, 2, 1]);
     });
 
+    it('treats 0 and 1 as singular in Brazilian Portuguese', () => {
+        const rule = pluralRuleFor('pt-BR');
+        expect([0, 1, 2, 1_000_000].map((n) => rule(n, 3))).toEqual([0, 0, 2, 1]);
+    });
+
+    it('uses one branch for Simplified Chinese', () => {
+        expect(pluralRuleFor('zh-CN')(5, 1)).toBe(0);
+    });
+
     it('uses one branch for a language with no plural', () => {
         expect(pluralRuleFor('ja')(5, 1)).toBe(0);
     });

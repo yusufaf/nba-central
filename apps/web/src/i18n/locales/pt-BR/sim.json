@@ -1,0 +1,159 @@
+{
+    "sim": {
+        "defaultTeamName": "Seu time",
+        "you": "VOCÊ",
+        "customPlayer": "Jogador personalizado",
+        "reserve": "Reserva {n}",
+        "replacementLevel": "Nível de reposição",
+        "outOfRotation": "Fora da rotação",
+        "backToBuilder": "Voltar ao montador",
+        "buildYourOwn": "Monte seu próprio time",
+        "share": "Compartilhar",
+        "copyFailed": "Não foi possível copiar o link",
+        "unknownSeason": "Não temos essa temporada desse time, ou o link está quebrado.",
+        "final": "Final",
+        "finalOvertime": "Final/{period}",
+        "rankOf": "{rank} de {teams}",
+        "day": "Dia {n}",
+        "round": {
+            "playIn": "Play-in",
+            "firstRound": "Primeira rodada",
+            "quarterfinals": "Quartas de final",
+            "semifinals": "Semifinais",
+            "finals": "Finais"
+        },
+        "roundShort": {
+            "playIn": "PI",
+            "firstRound": "R1",
+            "quarterfinals": "QF",
+            "semifinals": "SF",
+            "finals": "F"
+        },
+        "finish": {
+            "champion": "Ganhou o título",
+            "playIn": "Eliminado no play-in",
+            "missed": "Ficou fora dos playoffs",
+            "none": "Classificação final",
+            "lost": {
+                "firstRound": "Eliminado na primeira rodada",
+                "quarterfinals": "Eliminado nas quartas de final",
+                "semifinals": "Eliminado nas semifinais",
+                "finals": "Perdeu as Finais"
+            }
+        },
+        "leaders": {
+            "points": "Pontos",
+            "rebounds": "Rebotes",
+            "assists": "Assistências"
+        },
+        "notes": {
+            "bestSeasons": "Cada um dos seus jogadores joga a própria melhor temporada, ajustada à liga de {season}.",
+            "customPlayers": "Jogadores personalizados não têm estatísticas, então jogam como um jogador de banco mediano.",
+            "unknownPlayers": "{count} dos seus jogadores ainda não está nas nossas estatísticas, então joga como um jogador de banco mediano. | {count} dos seus jogadores ainda não estão nas nossas estatísticas, então jogam como jogadores de banco medianos. | {count} dos seus jogadores ainda não estão nas nossas estatísticas, então jogam como jogadores de banco medianos.",
+            "noThreePointLine": "Jogado com as regras de {season}: sem linha de 3 pontos.",
+            "currentSeason": "Jogadores da temporada atual jogam com as estatísticas até agora, então os resultados mudam de semana em semana."
+        },
+        "game": {
+            "loading": "Carregando os times…",
+            "loadFailed": "Não foi possível carregar os times.",
+            "badLink": "Este link não indica nenhum jogo. Monte um time e toque em Jogar uma partida para começar um.",
+            "court": {
+                "label": "Onde seu time joga",
+                "labelTeam": "Onde jogam os {team}",
+                "home": "Em casa",
+                "away": "Fora",
+                "neutral": "Neutra"
+            },
+            "changeTeam": "Trocar time",
+            "playAsRealTeam": "Jogar com um time real",
+            "playAgain": "Jogar de novo",
+            "odds": {
+                "yours": "Seu time vence {percent} dos {games} jogos contra eles.",
+                "team": "Os {team} de {season} vencem {percent} dos {games} jogos contra eles.",
+                "playing": "Jogando mais {games} jogos…"
+            },
+            "notes": {
+                "ownSeasons": "Cada time joga a própria temporada, ajustada à liga de {season}.",
+                "missing": "Jogadores dos {team} que ainda não estão nas nossas estatísticas: {count}. Os reservas jogam os minutos deles.",
+                "olderLink": "Este link foi feito com uma versão anterior do simulador, então o jogo pode se desenrolar de outro jeito."
+            }
+        },
+        "season": {
+            "loading": "Carregando a temporada…",
+            "loadFailed": "Não foi possível carregar a temporada.",
+            "badLink": "Este link não indica nenhuma temporada. Monte um time e toque em Jogar uma temporada para começar uma.",
+            "subtitle": "Na temporada {season}, no lugar dos {team}",
+            "status": {
+                "day": "Dia {day} de {days}",
+                "playoffs": "Playoffs: {round}"
+            },
+            "stale": {
+                "engine": "Esta temporada foi jogada com uma versão anterior do simulador. A classificação foi mantida como estava, mas os box scores não podem ser repetidos.",
+                "schedule": "Esta temporada foi jogada com um calendário anterior. A classificação foi mantida como estava, mas os jogos não podem ser repetidos."
+            },
+            "replay": "Jogar de novo com o simulador atual",
+            "gamesPerTeam": "Jogos por time",
+            "simDay": "Dia",
+            "simWeek": "Semana",
+            "simToEnd": "Até o final",
+            "simRound": "Simular rodada",
+            "simPlayoffs": "Simular playoffs",
+            "playing": "Jogando…",
+            "playFailed": "Não foi possível jogar esses jogos",
+            "playoffGame": "{round} J{n}",
+            "playoffGameTitle": "{round}, jogo {n}",
+            "boxScore": {
+                "title": "{title}: {away} em {home}",
+                "mismatch": "Este replay não bate com o placar com que o jogo foi disputado: as estatísticas dos jogadores mudaram desde então."
+            },
+            "shareText": {
+                "record": "{team} {record} na temporada {season}",
+                "finish": "{team} {record} na temporada {season}. {finish}."
+            },
+            "downloadImage": "Baixar imagem",
+            "notes": {
+                "shortTeams": "{count} time está sem jogadores nas nossas estatísticas, então os reservas jogam os minutos deles. | {count} de times estão sem jogadores nas nossas estatísticas, então os reservas jogam os minutos deles. | {count} times estão sem jogadores nas nossas estatísticas, então os reservas jogam os minutos deles.",
+                "traded": "Um jogador trocado durante a temporada joga por cada time em que atuou, e seus jogadores também podem jogar pelos times reais deles.",
+                "playoffSeeds": "As cabeças de chave dos playoffs valem para a liga toda: os arquivos de temporada não têm conferências nem divisões, então a primeira cabeça de chave enfrenta a última.",
+                "bye1950": "Em 1950, a vaga direta na final ficou com o melhor retrospecto entre os que seguiam vivos; aqui ela vai para o lado da primeira cabeça de chave.",
+                "roundRobin1954": "Os playoffs de 1954 começaram com um todos contra todos; aqui são uma chave com os mesmos times e a mesma duração das séries.",
+                "olderLink": "Este link foi feito com uma versão anterior do simulador, então a temporada pode se desenrolar de outro jeito.",
+                "replayedOlder": "Este link foi feito com uma versão anterior do simulador, então estes jogos podem não bater com os que foram compartilhados.",
+                "notSaving": "Este navegador não está salvando temporadas, então ao recarregar a página você começa do zero."
+            }
+        },
+        "summary": {
+            "title": "Resumo da temporada",
+            "seed": "{seed}ª cabeça de chave"
+        },
+        "card": {
+            "subtitle": "Temporada {season} · no lugar dos {team}",
+            "tagline": "Uma temporada simulada"
+        },
+        "playoffs": {
+            "title": "Playoffs",
+            "tbd": "A definir",
+            "oneGame": "Jogo único",
+            "bestOf": "Melhor de {n}"
+        },
+        "schedule": {
+            "title": "Seu calendário",
+            "vs": "vs {team}",
+            "at": "em {team}",
+            "win": "V",
+            "loss": "D"
+        },
+        "standings": {
+            "title": "Classificação",
+            "team": "Time",
+            "wins": "V",
+            "losses": "D",
+            "pct": "PCT",
+            "gb": "JA",
+            "pf": "PF",
+            "pa": "PS",
+            "pyth": "Pyth",
+            "pythTitle": "O retrospecto que os pontos marcados e sofridos preveem"
+        }
+    }
+}

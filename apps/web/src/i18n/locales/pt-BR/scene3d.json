@@ -1,0 +1,34 @@
+{
+    "scene3d": {
+        "loading": "Carregando visão 3D…",
+        "paused": "Visão 3D pausada",
+        "camera": "Câmera",
+        "presets": {
+            "team": "Foto do time",
+            "courtside": "Beira da quadra",
+            "broadcast": "Transmissão",
+            "rafters": "Do teto",
+            "banners": "Estandartes"
+        },
+        "role": {
+            "coach": "Téc.",
+            "gm": "GM"
+        },
+        "unavailable": {
+            "noWebgl": "Este navegador não consegue mostrar a visão 3D. O resto continua funcionando.",
+            "load": "Não foi possível carregar a visão 3D. O resto continua funcionando.",
+            "contextLost": "A visão 3D parou de funcionar. O resto continua funcionando."
+        },
+        "label": {
+            "team": "Visão 3D da quadra do {team}",
+            "unnamed": "Visão 3D da quadra do time",
+            "withPeople": "{view}: {names}"
+        },
+        "dialog": {
+            "open": "Ver em 3D",
+            "title": "{team} em 3D",
+            "untitled": "Seu time em 3D",
+            "unsaved": "Inclui suas alterações não salvas."
+        }
+    }
+}

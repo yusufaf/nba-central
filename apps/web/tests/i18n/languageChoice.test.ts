@@ -44,6 +44,12 @@ describe('initialLanguage', () => {
         expect(initialLanguage(['es-MX'])).toBe('en');
     });
 
+    it('uses a stored beta choice, which the browser never picks', () => {
+        expect(initialLanguage(['ja-JP'])).toBe('en');
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, 'ja');
+        expect(initialLanguage(['ja-JP'])).toBe('ja');
+    });
+
     it("ignores a stored code the app doesn't ship", () => {
         localStorage.setItem(LANGUAGE_STORAGE_KEY, 'xx');
         expect(initialLanguage(['en-US'])).toBe('en');

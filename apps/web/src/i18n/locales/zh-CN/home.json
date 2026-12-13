@@ -1,0 +1,35 @@
+{
+    "home": {
+        "getStarted": "立即开始",
+        "hero": {
+            "goat": {
+                "sentence": "打造{word}球队",
+                "word": "GOAT"
+            },
+            "best": {
+                "sentence": "打造{word}球队",
+                "word": "最强"
+            },
+            "greatest": {
+                "sentence": "打造{word}球队",
+                "word": "最伟大"
+            },
+            "coldest": {
+                "sentence": "打造{word}球队",
+                "word": "最冷血"
+            },
+            "dopest": {
+                "sentence": "打造{word}球队",
+                "word": "最炸裂"
+            },
+            "coolest": {
+                "sentence": "打造{word}球队",
+                "word": "最酷"
+            },
+            "hottest": {
+                "sentence": "打造{word}球队",
+                "word": "最火"
+            }
+        }
+    }
+}
