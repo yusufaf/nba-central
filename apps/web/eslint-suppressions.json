@@ -84,11 +84,6 @@
       "count": 41
     }
   },
-  "src/views/SimGame.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 18
-    }
-  },
   "src/views/SimSeason.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 21

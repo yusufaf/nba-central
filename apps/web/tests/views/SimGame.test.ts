@@ -6,6 +6,8 @@ vi.mock('vue-sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 
 import { createRouter, createMemoryHistory, type Router } from 'vue-router';
+import { toast } from 'vue-sonner';
+import { loadLocale } from '@/i18n';
 import { dataApi } from '@/network/api';
 import { track } from '@/lib/analytics';
 import SimGame from '@/views/SimGame.vue';
@@ -101,6 +103,15 @@ const mountPage = async (path = LINK, before: string | null = null) => {
 
 const score = (w: VueWrapper) => w.get('[data-testid="sim-score"]').text();
 
+// The visitor's players with these ids have no season in our stats.
+const withoutSeason = (...ids: string[]): SimProfilesResponse => {
+    const base = response();
+    return {
+        ...base,
+        players: base.players.map((p) => (ids.includes(p.id) ? { ...p, profile: { ...p.profile, season: null } } : p)),
+    };
+};
+
 beforeEach(() => {
     vi.clearAllMocks();
     getSimProfiles.mockResolvedValue(response());
@@ -164,11 +175,7 @@ describe('SimGame', () => {
     });
 
     it('says how custom players and players without stats play', async () => {
-        const base = response();
-        getSimProfiles.mockResolvedValue({
-            ...base,
-            players: base.players.map((p) => (p.id === 'd01' ? { ...p, profile: { ...p.profile, season: null } } : p)),
-        });
+        getSimProfiles.mockResolvedValue(withoutSeason('d01'));
         const w = await mountPage();
         expect(w.text()).toContain('Custom players have no stats');
         expect(w.text()).toContain("1 of your players isn't in our stats yet");
@@ -276,5 +283,93 @@ describe('SimGame', () => {
         router.back();
         await flushPromises();
         expect(router.currentRoute.value.path).toBe('/teambuilder');
+    });
+
+    it('switches the default name and notes when the language changes', async () => {
+        const w = await mountPage(LINK.replace('&name=Dream', ''));
+        expect(score(w)).toContain('Your team');
+        await loadLocale('es');
+        await flushPromises();
+        expect(score(w)).toContain('Tu equipo');
+        expect(w.text()).toContain('Cada uno de tus jugadores');
+    });
+});
+
+describe('SimGame in Spanish', () => {
+    beforeEach(async () => {
+        // An earlier test leaves the builder behind the page in history.
+        window.history.replaceState(null, '');
+        await loadLocale('es');
+    });
+
+    it('plays a game in Spanish, the default names translated', async () => {
+        getSimProfiles.mockResolvedValue(withoutSeason('d01'));
+        const w = await mountPage(LINK.replace('&name=Dream', ''));
+        expect(score(w)).toContain('Tu equipo');
+        expect(score(w)).not.toContain('Your team');
+        const text = w.text();
+        expect(text).toContain('Jugador personalizado');
+        expect(text).toContain('Suplente 1');
+        expect(text).toContain('Nivel de reemplazo');
+        expect(text).toContain('Cada uno de tus jugadores juega su mejor temporada, ajustada a la liga de 2015-16.');
+        expect(text).toContain('Los jugadores personalizados no tienen estadísticas');
+        expect(text).toContain(
+            '1 de tus jugadores aún no está en nuestras estadísticas, así que juega como un jugador de banca promedio.',
+        );
+        expect(text).toContain('TÚ');
+        expect(text).not.toContain('YOU');
+        expect(w.get('[data-testid="sim-odds"]').text()).toMatch(/^Tu equipo gana el \d+\s%\sde 1\.?000 partidos contra ellos\.$/);
+        expect(w.get('[data-testid="sim-back"]').text()).toBe('Crea tu propio equipo');
+        expect(w.get('[data-testid="sim-pick-team"]').text()).toBe('Jugar con un equipo real');
+        expect(w.get('[data-testid="sim-play-again"]').text()).toBe('Jugar de nuevo');
+        expect(w.get('[data-testid="sim-copy-link"]').text()).toBe('Copiar enlace');
+        for (const label of ['Local', 'Visitante', 'Neutral']) expect(text).toContain(label);
+        const final = w.get('[data-testid="sim-score"]').element.previousElementSibling!.textContent!.trim();
+        expect(final === 'Final' || final.startsWith('Final/TE')).toBe(true);
+    });
+
+    it('uses the plural branch for two players without stats', async () => {
+        getSimProfiles.mockResolvedValue(withoutSeason('d01', 'c01'));
+        const w = await mountPage(LINK.replace('&name=Dream', ''));
+        expect(w.text()).toContain('2 de tus jugadores aún no están en nuestras estadísticas');
+    });
+
+    it('plays a real team in Spanish', async () => {
+        getSimProfiles.mockResolvedValue(teamResponse());
+        const w = await mountPage(TEAM_LINK);
+        expect(w.get('[data-testid="sim-odds"]').text()).toMatch(/^Los Chicago Bulls de 1995-96 ganan el \d+\s%/);
+        expect(w.text()).toContain('Cada equipo juega su propia temporada, ajustada a la liga de 1995-96.');
+        expect(w.find('[aria-label="Dónde juegan los Chicago Bulls"]').exists()).toBe(true);
+        expect(w.get('[data-testid="sim-pick-team"]').text()).toBe('Cambiar equipo');
+    });
+
+    it('notes the 3-point line and missing players in Spanish', async () => {
+        getSimProfiles.mockResolvedValue(response({ missing: 2, year: 1965, label: '1964-65' }, noLineEnv));
+        const w = await mountPage('/sim/game?sim=a01,b01,c01,d01,custom&opp=CHI-1965&seed=5');
+        expect(w.text()).toContain('Se juega con las reglas de 1964-65: sin línea de 3 puntos.');
+        expect(w.text()).toContain('Jugadores de los Chicago Bulls que aún no están en nuestras estadísticas: 2.');
+    });
+
+    it('says when a link is broken in Spanish', async () => {
+        const bad = await mountPage('/sim/game?sim=a01&opp=CHI-2016');
+        expect(bad.get('[data-testid="sim-bad-link"]').text()).toContain('Este enlace no indica ningún partido');
+        wrapper!.unmount();
+        getSimProfiles.mockRejectedValueOnce(Object.assign(new Error('Bad'), { isAxiosError: true, response: { status: 400 } }));
+        const w = await mountPage();
+        const error = w.get('[data-testid="sim-error"]');
+        expect(error.text()).toContain('No tenemos esa temporada de ese equipo');
+        expect(error.get('button').text()).toBe('Intentar de nuevo');
+    });
+
+    it('copies the link in Spanish', async () => {
+        const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        const w = await mountPage();
+        await w.get('[data-testid="sim-copy-link"]').trigger('click');
+        await flushPromises();
+        expect(toast.success).toHaveBeenCalledWith('Enlace copiado');
+        await w.get('[data-testid="sim-copy-link"]').trigger('click');
+        await flushPromises();
+        expect(toast.error).toHaveBeenCalledWith('No se pudo copiar el enlace');
     });
 });

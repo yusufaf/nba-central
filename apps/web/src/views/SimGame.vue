@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { formatNumber, formatPercent } from '@/i18n/format';
+import simEn from '@/i18n/locales/en/sim.json';
+import { useAreaMessages } from '@/i18n';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
@@ -29,7 +31,9 @@ import type { SimProfilesResponse, SimSeasonSide } from '@/sim/types';
 import { findLogo } from '@/utils/historicalLogoUrl';
 import { currentSeasonEndYear } from '@/utils/season';
 import type { SimTeamDisplay } from '@/utils/simBoxScore';
+import { finalScoreLabel, simTeamName } from '@/utils/simText';
 
+const { t } = useAreaMessages(simEn);
 const route = useRoute();
 const router = useRouter();
 const { cameFromBuilder, goBack } = useBuilderBack();
@@ -52,7 +56,7 @@ watch(
 // Profiles depend only on the two sides: a new seed or court replays without
 // a request (a real team side's own season env comes with them).
 const profiles = shallowRef<SimProfilesResponse | null>(null);
-const loadError = ref<string | null>(null);
+const loadError = ref<'unknown' | 'failed' | null>(null);
 const loading = ref(false);
 const profilesKey = computed(() => {
     const g = game.value;
@@ -73,10 +77,7 @@ const loadProfiles = async () => {
         if (profilesKey.value !== key) return;
         console.error('Loading the sim profiles failed:', err);
         profiles.value = null;
-        loadError.value =
-            axios.isAxiosError(err) && err.response?.status === 400
-                ? "We don't have that team-season, or the link is broken."
-                : "Couldn't load the teams.";
+        loadError.value = axios.isAxiosError(err) && err.response?.status === 400 ? 'unknown' : 'failed';
     } finally {
         if (profilesKey.value === key) loading.value = false;
     }
@@ -112,7 +113,9 @@ const display = computed((): { home: SimTeamDisplay; away: SimTeamDisplay } | nu
         abbreviation: code,
         logo: findLogo(code, year),
     });
-    const visitor = userSide.value ? seasonDisplay(userSide.value) : { name: game.value.name, abbreviation: 'YOU', logo: '' };
+    const visitor = userSide.value
+        ? seasonDisplay(userSide.value)
+        : { name: simTeamName(game.value.name), abbreviation: t('sim.you'), logo: '' };
     const opponent = seasonDisplay(response.opponent);
     return teams.value.visitorSide === 'home' ? { home: visitor, away: opponent } : { home: opponent, away: visitor };
 });
@@ -123,10 +126,7 @@ const opponentResult = computed(
 );
 const visitorWon = computed(() => !!visitorResult.value && visitorResult.value.score > opponentResult.value!.score);
 
-const finalLabel = computed(() => {
-    const overtimes = result.value?.overtimes ?? 0;
-    return overtimes === 0 ? 'Final' : overtimes === 1 ? 'Final/OT' : `Final/${overtimes}OT`;
-});
+const finalLabel = computed(() => finalScoreLabel(result.value?.overtimes ?? 0));
 
 // "You win X% of 1,000 games", on seeds after the game's own, so a reload
 // shows the same number.
@@ -196,7 +196,7 @@ const shareText = computed(() => {
     const o = opponentResult.value;
     if (!v || !o || !profiles.value) return '';
     const { name, label } = profiles.value.opponent;
-    return `${userSideTitle.value ?? v.name} ${v.score}, ${label} ${name} ${o.score}`;
+    return `${userSideTitle.value ?? simTeamName(v.name)} ${v.score}, ${label} ${name} ${o.score}`;
 });
 
 const canShareNatively = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -205,10 +205,10 @@ const copyLink = async () => {
     try {
         await navigator.clipboard.writeText(window.location.href);
         track('sim_game_shared', { method: 'copy' });
-        toast.success('Link copied');
+        toast.success(t('common.share.linkCopied'));
     } catch (err) {
         console.error('Copying the game link failed:', err);
-        toast.error("Couldn't copy the link");
+        toast.error(t('sim.copyFailed'));
     }
 };
 
@@ -219,7 +219,7 @@ const shareNatively = async () => {
     } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         console.error('Sharing the game failed:', err);
-        toast.error("Couldn't open the share sheet");
+        toast.error(t('common.share.shareSheetFailed'));
     }
 };
 
@@ -231,27 +231,22 @@ const notes = computed(() => {
     const user = userSide.value;
     const hostLabel = user && g.court === 'home' ? user.label : opponent.label;
     const hostEnv = user && g.court === 'home' ? user.env : env;
-    const missingNote = (side: SimSeasonSide) =>
-        `${side.missing} of the ${side.name}' players aren't in our stats yet, so reserves play their minutes.`;
+    const missingNote = (side: SimSeasonSide) => t('sim.game.notes.missing', { count: side.missing, team: side.name });
     const lines: string[] = [];
     if (user) {
-        lines.push(`Each team plays its own season, adjusted to the ${hostLabel} league.`);
+        lines.push(t('sim.game.notes.ownSeasons', { season: hostLabel }));
     } else {
-        lines.push(`Each of your players plays his best season, adjusted to the ${opponent.label} league.`);
+        lines.push(t('sim.notes.bestSeasons', { season: opponent.label }));
         const custom = response.players.filter((p) => p.id === 'custom').length;
         const unknown = response.players.filter((p) => p.id !== 'custom' && p.profile.season === null).length;
-        if (custom > 0) lines.push('Custom players have no stats, so they play as an average bench player.');
-        if (unknown > 0) {
-            lines.push(
-                `${unknown} of your players ${unknown === 1 ? "isn't" : "aren't"} in our stats yet, so ${unknown === 1 ? 'he plays' : 'they play'} as an average bench player.`,
-            );
-        }
+        if (custom > 0) lines.push(t('sim.notes.customPlayers'));
+        if (unknown > 0) lines.push(t('sim.notes.unknownPlayers', { count: unknown }, unknown));
     }
-    if (hostEnv.fg3Pct === null) lines.push(`Played under ${hostLabel} rules: no 3-point line.`);
+    if (hostEnv.fg3Pct === null) lines.push(t('sim.notes.noThreePointLine', { season: hostLabel }));
     // By the date, not by the env: a current season gets its own env a few weeks in.
     const current = currentSeasonEndYear();
     if (opponent.year >= current || (user && user.year >= current)) {
-        lines.push('Current-season players play their stats so far, so results shift from week to week.');
+        lines.push(t('sim.notes.currentSeason'));
     }
     if (opponent.missing > 0) lines.push(missingNote(opponent));
     // A mirror match's two sides are one team-season, with one note.
@@ -259,9 +254,18 @@ const notes = computed(() => {
         lines.push(missingNote(user));
     }
     if (g.version !== null && g.version !== ENGINE_VERSION) {
-        lines.push('This link was made with an older version of the sim, so the game may play out differently.');
+        lines.push(t('sim.game.notes.olderLink'));
     }
     return lines;
+});
+
+const oddsText = computed(() => {
+    if (odds.value === null) return null;
+    const percent = formatPercent(odds.value, 0);
+    const games = formatNumber(ODDS_GAMES);
+    return userSide.value
+        ? t('sim.game.odds.team', { season: userSide.value.label, team: userSide.value.name, percent, games })
+        : t('sim.game.odds.yours', { percent, games });
 });
 </script>
 
@@ -270,47 +274,49 @@ const notes = computed(() => {
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <Button variant="ghost" size="sm" data-testid="sim-back" @click="goBack">
                 <ArrowLeft class="h-4 w-4 mr-2" />
-                {{ cameFromBuilder() ? 'Back to builder' : 'Build your own team' }}
+                {{ cameFromBuilder() ? t('sim.backToBuilder') : t('sim.buildYourOwn') }}
             </Button>
             <div v-if="result" class="flex flex-wrap items-center gap-2">
                 <ToggleGroup
                     type="single"
                     variant="outline"
                     size="sm"
-                    :aria-label="userSide ? `Where the ${userSide.name} play` : 'Where your team plays'"
+                    :aria-label="userSide ? t('sim.game.court.labelTeam', { team: userSide.name }) : t('sim.game.court.label')"
                     :model-value="game?.court"
                     @update:model-value="setCourt"
                 >
-                    <ToggleGroupItem value="home">Home</ToggleGroupItem>
-                    <ToggleGroupItem value="away">Away</ToggleGroupItem>
-                    <ToggleGroupItem value="neutral">Neutral</ToggleGroupItem>
+                    <ToggleGroupItem value="home">{{ t('sim.game.court.home') }}</ToggleGroupItem>
+                    <ToggleGroupItem value="away">{{ t('sim.game.court.away') }}</ToggleGroupItem>
+                    <ToggleGroupItem value="neutral">{{ t('sim.game.court.neutral') }}</ToggleGroupItem>
                 </ToggleGroup>
                 <Button size="sm" variant="outline" data-testid="sim-pick-team" @click="showTeamPicker = true">
                     <Shuffle class="h-4 w-4 mr-2" />
-                    {{ userSide ? 'Change team' : 'Play as a real team' }}
+                    {{ userSide ? t('sim.game.changeTeam') : t('sim.game.playAsRealTeam') }}
                 </Button>
                 <Button size="sm" variant="outline" data-testid="sim-play-again" @click="playAgain">
                     <RefreshCw class="h-4 w-4 mr-2" />
-                    Play again
+                    {{ t('sim.game.playAgain') }}
                 </Button>
                 <Button v-if="canShareNatively" size="sm" variant="outline" @click="shareNatively">
                     <Share2 class="h-4 w-4 mr-2" />
-                    Share
+                    {{ t('sim.share') }}
                 </Button>
                 <Button size="sm" variant="outline" data-testid="sim-copy-link" @click="copyLink">
                     <Copy class="h-4 w-4 mr-2" />
-                    Copy link
+                    {{ t('common.share.copyLink') }}
                 </Button>
             </div>
         </div>
 
         <p v-if="!game" class="text-center text-foreground/80 py-12" data-testid="sim-bad-link">
-            This link doesn't name a game. Build a team and press Play a game to start one.
+            {{ t('sim.game.badLink') }}
         </p>
-        <p v-else-if="loading && !result" class="text-center text-muted-foreground py-12">Loading the teams…</p>
+        <p v-else-if="loading && !result" class="text-center text-muted-foreground py-12">{{ t('sim.game.loading') }}</p>
         <div v-else-if="loadError" class="text-center py-12" data-testid="sim-error">
-            <p class="text-destructive-strong font-semibold mb-4">{{ loadError }}</p>
-            <Button variant="outline" @click="loadProfiles">Try again</Button>
+            <p class="text-destructive-strong font-semibold mb-4">
+                {{ loadError === 'unknown' ? t('sim.unknownSeason') : t('sim.game.loadFailed') }}
+            </p>
+            <Button variant="outline" @click="loadProfiles">{{ t('common.tryAgain') }}</Button>
         </div>
 
         <template v-else-if="result && visitorResult && opponentResult">
@@ -331,12 +337,8 @@ const notes = computed(() => {
                         <span class="text-lg font-semibold">{{ display?.[teams!.visitorSide === 'home' ? 'away' : 'home'].name }}</span>
                     </div>
                     <p class="text-sm text-foreground/80" aria-live="polite" data-testid="sim-odds">
-                        <template v-if="odds !== null">
-                            {{ userSideTitle ? `The ${userSideTitle} win` : 'Your team wins' }}
-                            {{ formatPercent(odds, 0) }} of {{ formatNumber(ODDS_GAMES) }} games
-                            against them.
-                        </template>
-                        <template v-else>Playing {{ formatNumber(ODDS_GAMES) }} more games…</template>
+                        <template v-if="oddsText">{{ oddsText }}</template>
+                        <template v-else>{{ t('sim.game.odds.playing', { games: formatNumber(ODDS_GAMES) }) }}</template>
                     </p>
                 </CardContent>
             </Card>

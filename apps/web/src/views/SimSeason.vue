@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import simEn from '@/i18n/locales/en/sim.json';
+import { useAreaMessages } from '@/i18n';
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
@@ -61,6 +63,8 @@ import { currentSeasonEndYear } from '@/utils/season';
 import { loadSeason, resumeState, saveSeason } from '@/utils/seasonStore';
 import type { SimTeamDisplay } from '@/utils/simBoxScore';
 
+// Its box score dialog reads the sim area.
+useAreaMessages(simEn);
 const route = useRoute();
 const router = useRouter();
 const { cameFromBuilder, goBack } = useBuilderBack();
