@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { formatFixed } from '@/i18n/format';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -12,6 +13,8 @@ defineProps<{
     // By team index; USER_TEAM is the user's.
     teams: { name: string; code: string; logo: string }[];
 }>();
+
+const { t } = useI18n();
 
 const games = (row: StandingRow) => row.wins + row.losses;
 
@@ -29,20 +32,20 @@ const pyth = (row: StandingRow) => {
 <template>
     <Card class="@container">
         <CardContent class="p-3">
-            <SectionHeading class="mb-2">Standings</SectionHeading>
+            <SectionHeading class="mb-2">{{ t('sim.standings.title') }}</SectionHeading>
             <Table class="whitespace-nowrap tabular-nums">
                 <TableHeader>
                     <TableRow class="text-xs uppercase text-foreground/60">
                         <TableHead class="h-9 px-2 w-8 text-right">#</TableHead>
-                        <TableHead class="h-9 px-2">Team</TableHead>
-                        <TableHead class="h-9 px-2 text-right">W</TableHead>
-                        <TableHead class="h-9 px-2 text-right">L</TableHead>
-                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">PCT</TableHead>
-                        <TableHead class="h-9 px-2 text-right">GB</TableHead>
-                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">PF</TableHead>
-                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">PA</TableHead>
-                        <TableHead class="h-9 px-2 text-right" title="The record the points scored and allowed predict">
-                            Pyth
+                        <TableHead class="h-9 px-2">{{ t('sim.standings.team') }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right">{{ t('sim.standings.wins') }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right">{{ t('sim.standings.losses') }}</TableHead>
+                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">{{ t('sim.standings.pct') }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right">{{ t('sim.standings.gb') }}</TableHead>
+                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">{{ t('sim.standings.pf') }}</TableHead>
+                        <TableHead class="h-9 px-2 hidden @min-[34rem]:table-cell text-right">{{ t('sim.standings.pa') }}</TableHead>
+                        <TableHead class="h-9 px-2 text-right" :title="t('sim.standings.pythTitle')">
+                            {{ t('sim.standings.pyth') }}
                         </TableHead>
                     </TableRow>
                 </TableHeader>

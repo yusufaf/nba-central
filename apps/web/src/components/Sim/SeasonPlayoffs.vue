@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
 
@@ -23,12 +24,13 @@ export interface PlayoffSeriesView {
 }
 
 defineProps<{ rounds: { name: string; series: PlayoffSeriesView[] }[] }>();
+const { t } = useI18n();
 </script>
 
 <template>
     <Card data-testid="season-playoffs">
         <CardContent class="p-3">
-            <SectionHeading class="mb-2">Playoffs</SectionHeading>
+            <SectionHeading class="mb-2">{{ t('sim.playoffs.title') }}</SectionHeading>
             <div class="flex flex-wrap gap-4">
                 <section v-for="round in rounds" :key="round.name" class="min-w-[12rem] flex-1">
                     <h3 class="text-xs font-semibold uppercase text-foreground/60 mb-1">{{ round.name }}</h3>
@@ -52,10 +54,10 @@ defineProps<{ rounds: { name: string; series: PlayoffSeriesView[] }[] }>();
                                     <span class="flex-1 truncate" :title="side.name">{{ side.code }}</span>
                                     <span class="shrink-0">{{ series.wins[k] }}</span>
                                 </template>
-                                <span v-else class="flex-1 text-foreground/40">TBD</span>
+                                <span v-else class="flex-1 text-foreground/40">{{ t('sim.playoffs.tbd') }}</span>
                             </div>
                             <p class="text-xs text-foreground/60">
-                                {{ series.bestOf === 1 ? 'One game' : `Best of ${series.bestOf}` }}
+                                {{ series.bestOf === 1 ? t('sim.playoffs.oneGame') : t('sim.playoffs.bestOf', { n: series.bestOf }) }}
                             </p>
                         </li>
                     </ol>

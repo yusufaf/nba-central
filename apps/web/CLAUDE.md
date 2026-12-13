@@ -231,6 +231,13 @@ feeds both configs, so a message that breaks the build fails a test).
   The downloaded result card follows the player's language, so the views key
   the share block by language too; the link-preview cards (`*PreviewCard.vue`,
   `render:og`) stay English and keep their suppressions.
+- The sim (`/sim/game`, `/sim/season`) uses one area, `sim`. `src/sim` keeps
+  English ids, since it is bundled into workers: the default names
+  (`DEFAULT_TEAM_NAME`, `CUSTOM_PLAYER_NAME`, rotation's `Reserve n`), round
+  names (`RoundName`), `playoffNote` ids and leader stats. `utils/simText.ts`
+  translates them where they're shown, so a season saved in English shows
+  Spanish names when reopened in Spanish. Unlike the daily games, its share
+  text follows the sharer's language.
 - Period labels (`Q1`, `OT`, `OT2`) are `common.period.*`, built by
   `periodLabel` (`utils/winProbability.ts`) for the game page and the box
   score tables. The score card keeps its own column labels (`OT` alone,

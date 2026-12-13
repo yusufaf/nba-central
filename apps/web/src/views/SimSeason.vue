@@ -33,10 +33,10 @@ import {
     playoffNote,
     playoffSeed,
     playoffState,
-    shortRound,
     type Finish,
     type PlayoffFormat,
     type PlayoffGame,
+    type PlayoffNote,
 } from '@/sim/playoffs';
 import { SCHEDULE_VERSION, SEASON_LENGTHS, scheduleSeason } from '@/sim/schedule';
 import {
@@ -55,16 +55,16 @@ import {
 import { parseSeasonQuery, seasonKey, seasonQuery, type SeasonLink } from '@/sim/seasonLink';
 import { playSeasonRun, type SeasonRunRequest } from '@/sim/seasonRun';
 import type { GameScore } from '@/sim/standings';
-import { finishText, type SeasonLeaders, type SeasonSummaryData } from '@/sim/summary';
+import type { SeasonLeaders, SeasonSummaryData } from '@/sim/summary';
 import type { GameInput, GameResult, SimSeasonProfilesResponse } from '@/sim/types';
 import type { WorkerRun } from '@/sim/worker';
 import { findLogo } from '@/utils/historicalLogoUrl';
 import { currentSeasonEndYear } from '@/utils/season';
 import { loadSeason, resumeState, saveSeason } from '@/utils/seasonStore';
 import type { SimTeamDisplay } from '@/utils/simBoxScore';
+import { finalScoreLabel, finishText, roundName, shortRoundName, simTeamName } from '@/utils/simText';
 
-// Its box score dialog reads the sim area.
-useAreaMessages(simEn);
+const { t, locale } = useAreaMessages(simEn);
 const route = useRoute();
 const router = useRouter();
 const { cameFromBuilder, goBack } = useBuilderBack();
@@ -91,7 +91,7 @@ watch(
 // Profiles depend only on the season and the roster: a new seed or length
 // replays without a request.
 const profiles = shallowRef<SimSeasonProfilesResponse | null>(null);
-const loadError = ref<string | null>(null);
+const loadError = ref<'unknown' | 'failed' | null>(null);
 const loading = ref(false);
 const profilesKey = computed(() => (link.value ? `${link.value.season}|${link.value.players.join(',')}` : null));
 
@@ -109,10 +109,7 @@ const loadProfiles = async () => {
         if (profilesKey.value !== requested) return;
         console.error('Loading the season profiles failed:', err);
         profiles.value = null;
-        loadError.value =
-            axios.isAxiosError(err) && err.response?.status === 400
-                ? "We don't have that team-season, or the link is broken."
-                : "Couldn't load the season.";
+        loadError.value = axios.isAxiosError(err) && err.response?.status === 400 ? 'unknown' : 'failed';
     } finally {
         if (profilesKey.value === requested) loading.value = false;
     }
@@ -201,7 +198,7 @@ const playRounds = (
 
 const playFailed = (error: unknown) => {
     console.error('Playing the season failed:', error);
-    toast.error("Couldn't play those games");
+    toast.error(t('sim.season.playFailed'));
 };
 
 const save = async () => {
@@ -441,7 +438,7 @@ const setLength = (value: unknown) => {
 
 const teamDisplay = (index: number): SimTeamDisplay => {
     if (index === USER_TEAM || !profiles.value) {
-        return { name: link.value?.name ?? '', abbreviation: 'YOU', logo: '' };
+        return { name: simTeamName(link.value?.name ?? ''), abbreviation: t('sim.you'), logo: '' };
     }
     const side = profiles.value.teams[index - 1];
     return { name: `${side.name} (${side.label})`, abbreviation: side.code, logo: findLogo(side.code, side.year) };
@@ -451,7 +448,7 @@ const standingsTeams = computed(() => {
     const response = profiles.value;
     if (!response) return [];
     return [
-        { name: link.value?.name ?? '', code: 'YOU', logo: '' },
+        { name: simTeamName(link.value?.name ?? ''), code: t('sim.you'), logo: '' },
         ...response.teams.map((side) => ({ name: side.name, code: side.code, logo: findLogo(side.code, side.year) })),
     ];
 });
@@ -479,8 +476,8 @@ const userGames = computed((): SeasonScheduleGame[] => {
         return [
             {
                 ...toGame(played.value.length + k, totalDays.value, home, away, [hs, as]),
-                label: `${shortRound(round)} G${n}`,
-                title: `${round}, game ${n}`,
+                label: t('sim.season.playoffGame', { round: shortRoundName(round), n }),
+                title: t('sim.season.playoffGameTitle', { round: roundName(round), n }),
             },
         ];
     });
@@ -522,14 +519,14 @@ const boxScore = computed(() => {
             result,
             title,
             display: { home: teamDisplay(home), away: teamDisplay(away) },
-            final: overtimes === 0 ? 'Final' : overtimes === 1 ? 'Final/OT' : `Final/${overtimes}OT`,
+            final: finalScoreLabel(overtimes),
             // Current-season players' stats move weekly, so a replay can drift.
             matches: result.home.score === score[0] && result.away.score === score[1],
         };
     };
     if (i < played.value.length) {
         const [day, , , homeScore, awayScore] = played.value[i];
-        return replayed(`Day ${day + 1}`, seasonGameInput(lg, sched, s, i), sched[i].home, sched[i].away, [
+        return replayed(t('sim.day', { n: day + 1 }), seasonGameInput(lg, sched, s, i), sched[i].home, sched[i].away, [
             homeScore,
             awayScore,
         ]);
@@ -540,7 +537,8 @@ const boxScore = computed(() => {
     if (!game || !f) return null;
     const n = gameInSeries(playoffGames.value, k);
     const round = f.rounds[f.series[game[0]].round];
-    return replayed(`${round}, game ${n + 1}`, playoffGameInput(lg, s, game, n), game[1], game[2], [game[3], game[4]]);
+    const title = t('sim.season.playoffGameTitle', { round: roundName(round), n: n + 1 });
+    return replayed(title, playoffGameInput(lg, s, game, n), game[1], game[2], [game[3], game[4]]);
 });
 
 const shareUrl = () => {
@@ -561,8 +559,12 @@ const shareText = computed(() => {
     const row = userRow.value;
     const response = profiles.value;
     if (!row || !response || !link.value) return '';
-    const result = summary.value && summary.value.finish.kind !== 'none' ? `, ${finishText(summary.value.finish)}` : '';
-    return `${link.value.name} ${row.wins}-${row.losses}${result} in the ${response.replaced.label} season`;
+    const team = simTeamName(link.value.name);
+    const record = `${row.wins}-${row.losses}`;
+    const season = response.replaced.label;
+    return summary.value && summary.value.finish.kind !== 'none'
+        ? t('sim.season.shareText.finish', { team, record, finish: finishText(summary.value.finish), season })
+        : t('sim.season.shareText.record', { team, record, season });
 });
 
 const canShareNatively = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -571,10 +573,10 @@ const copyLink = async () => {
     try {
         await navigator.clipboard.writeText(shareUrl());
         track('sim_season_shared', { method: 'copy' });
-        toast.success('Link copied');
+        toast.success(t('common.share.linkCopied'));
     } catch (err) {
         console.error('Copying the season link failed:', err);
-        toast.error("Couldn't copy the link");
+        toast.error(t('sim.copyFailed'));
     }
 };
 
@@ -585,19 +587,23 @@ const shareNatively = async () => {
     } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         console.error('Sharing the season failed:', err);
-        toast.error("Couldn't open the share sheet");
+        toast.error(t('common.share.shareSheetFailed'));
     }
 };
 
 const status = computed(() => {
     const row = userRow.value;
     if (!row) return '';
-    const record = `${row.wins}-${row.losses} · ${userIndex.value + 1} of ${rows.value.length}`;
+    const record = [
+        `${row.wins}-${row.losses}`,
+        t('sim.rankOf', { rank: userIndex.value + 1, teams: rows.value.length }),
+    ].join(' · ');
     if (playoffsDone.value && !stale.value) return `${finishText(finish.value)} · ${record}`;
     if (regularDone.value && !stale.value && format.value && bracket.value) {
-        return `Playoffs: ${format.value.rounds[bracket.value.roundsPlayed]} · ${record}`;
+        const round = roundName(format.value.rounds[bracket.value.roundsPlayed]);
+        return `${t('sim.season.status.playoffs', { round })} · ${record}`;
     }
-    return `Day ${daysPlayed.value} of ${totalDays.value} · ${record}`;
+    return `${t('sim.season.status.day', { day: daysPlayed.value, days: totalDays.value })} · ${record}`;
 });
 
 const simDisabled = computed(() => running.value || !!stale.value || regularDone.value || !restored.value);
@@ -610,7 +616,7 @@ const playoffRounds = computed(() => {
     const ranked = ranking.value;
     if (!f || !b || !ranked) return [];
     return f.rounds.map((name, round) => ({
-        name,
+        name: roundName(name),
         series: f.series.flatMap((spec, id): PlayoffSeriesView[] => {
             if (spec.round !== round) return [];
             const state = b.series[id];
@@ -701,45 +707,42 @@ const notes = computed(() => {
     const l = link.value;
     if (!response || !l) return [];
     const { replaced, env } = response;
-    const lines = [`Each of your players plays his best season, adjusted to the ${replaced.label} league.`];
+    const lines = [t('sim.notes.bestSeasons', { season: replaced.label })];
     const custom = response.players.filter((p) => p.id === 'custom').length;
     const unknown = response.players.filter((p) => p.id !== 'custom' && p.profile.season === null).length;
-    if (custom > 0) lines.push('Custom players have no stats, so they play as an average bench player.');
-    if (unknown > 0) {
-        lines.push(
-            `${unknown} of your players ${unknown === 1 ? "isn't" : "aren't"} in our stats yet, so ${unknown === 1 ? 'he plays' : 'they play'} as an average bench player.`,
-        );
-    }
-    if (env.fg3Pct === null) lines.push(`Played under ${replaced.label} rules: no 3-point line.`);
+    if (custom > 0) lines.push(t('sim.notes.customPlayers'));
+    if (unknown > 0) lines.push(t('sim.notes.unknownPlayers', { count: unknown }, unknown));
+    if (env.fg3Pct === null) lines.push(t('sim.notes.noThreePointLine', { season: replaced.label }));
     // By the date, not by the env: a current season gets its own env a few weeks in.
-    if (replaced.year >= currentSeasonEndYear()) {
-        lines.push('Current-season players play their stats so far, so results shift from week to week.');
-    }
-    const short = response.teams.filter((t) => t.missing > 0).length;
-    if (short > 0) {
-        lines.push(
-            `${short} ${short === 1 ? 'team is' : 'teams are'} missing players from our stats, so reserves play their minutes.`,
-        );
-    }
-    lines.push(
-        'A player traded during the season plays for each team he played for, and your players can also play for their real teams.',
-    );
+    if (replaced.year >= currentSeasonEndYear()) lines.push(t('sim.notes.currentSeason'));
+    const short = response.teams.filter((side) => side.missing > 0).length;
+    if (short > 0) lines.push(t('sim.season.notes.shortTeams', { count: short }, short));
+    lines.push(t('sim.season.notes.traded'));
     if (format.value) {
-        lines.push(
-            'Playoff seeds are league-wide: the season files have no conferences or divisions, so the top seed meets the lowest.',
-        );
+        lines.push(t('sim.season.notes.playoffSeeds'));
         const note = playoffNote(replaced.league, replaced.year);
-        if (note) lines.push(note);
+        if (note) lines.push(playoffNoteText(note));
     }
     if (l.version !== null && l.version !== ENGINE_VERSION && played.value.length === 0) {
-        lines.push('This link was made with an older version of the sim, so the season may play out differently.');
+        lines.push(t('sim.season.notes.olderLink'));
     }
-    if (replayedOlder.value) {
-        lines.push('This link was made with an older version of the sim, so these games may not match the ones that were shared.');
-    }
-    if (!canSave.value) lines.push("This browser isn't saving seasons, so reloading the page starts over.");
+    if (replayedOlder.value) lines.push(t('sim.season.notes.replayedOlder'));
+    if (!canSave.value) lines.push(t('sim.season.notes.notSaving'));
     return lines;
 });
+
+const playoffNoteText = (note: PlayoffNote): string => {
+    switch (note) {
+        case 'bye1950':
+            return t('sim.season.notes.bye1950');
+        case 'roundRobin1954':
+            return t('sim.season.notes.roundRobin1954');
+        default: {
+            const unknown: never = note;
+            return unknown;
+        }
+    }
+};
 </script>
 
 <template>
@@ -747,34 +750,36 @@ const notes = computed(() => {
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <Button variant="ghost" size="sm" data-testid="sim-back" @click="goBack">
                 <ArrowLeft class="h-4 w-4 mr-2" />
-                {{ cameFromBuilder() ? 'Back to builder' : 'Build your own team' }}
+                {{ cameFromBuilder() ? t('sim.backToBuilder') : t('sim.buildYourOwn') }}
             </Button>
             <div v-if="profiles && link" class="flex flex-wrap items-center gap-2">
                 <Button v-if="canShareNatively" size="sm" variant="outline" @click="shareNatively">
                     <Share2 class="h-4 w-4 mr-2" />
-                    Share
+                    {{ t('sim.share') }}
                 </Button>
                 <Button size="sm" variant="outline" data-testid="season-copy-link" @click="copyLink">
                     <Copy class="h-4 w-4 mr-2" />
-                    Copy link
+                    {{ t('common.share.copyLink') }}
                 </Button>
             </div>
         </div>
 
         <p v-if="!link" class="text-center text-foreground/80 py-12" data-testid="season-bad-link">
-            This link doesn't name a season. Build a team and press Play a season to start one.
+            {{ t('sim.season.badLink') }}
         </p>
-        <p v-else-if="loading && !profiles" class="text-center text-muted-foreground py-12">Loading the season…</p>
+        <p v-else-if="loading && !profiles" class="text-center text-muted-foreground py-12">{{ t('sim.season.loading') }}</p>
         <div v-else-if="loadError" class="text-center py-12" data-testid="season-error">
-            <p class="text-destructive-strong font-semibold mb-4">{{ loadError }}</p>
-            <Button variant="outline" @click="loadProfiles">Try again</Button>
+            <p class="text-destructive-strong font-semibold mb-4">
+                {{ loadError === 'unknown' ? t('sim.unknownSeason') : t('sim.season.loadFailed') }}
+            </p>
+            <Button variant="outline" @click="loadProfiles">{{ t('common.tryAgain') }}</Button>
         </div>
 
         <template v-else-if="profiles && schedule">
             <div class="mb-4">
-                <h1 class="text-2xl font-bold">{{ link.name }}</h1>
+                <h1 class="text-2xl font-bold">{{ simTeamName(link.name) }}</h1>
                 <p class="text-sm text-foreground/80">
-                    In the {{ profiles.replaced.label }} season, in place of the {{ profiles.replaced.name }}
+                    {{ t('sim.season.subtitle', { season: profiles.replaced.label, team: profiles.replaced.name }) }}
                 </p>
                 <p class="text-sm font-semibold mt-1 tabular-nums" data-testid="season-status">{{ status }}</p>
             </div>
@@ -782,15 +787,11 @@ const notes = computed(() => {
             <Card v-if="stale" class="mb-4" data-testid="season-stale">
                 <CardContent class="p-4 flex flex-wrap items-center justify-between gap-3">
                     <p class="text-sm">
-                        {{
-                            stale === 'engine'
-                                ? "This season was played with an older version of the sim. Its standings are kept as they were, but its box scores can't be replayed."
-                                : "This season was played on an older schedule. Its standings are kept as they were, but its games can't be replayed."
-                        }}
+                        {{ stale === 'engine' ? t('sim.season.stale.engine') : t('sim.season.stale.schedule') }}
                     </p>
                     <Button size="sm" data-testid="season-replay" :disabled="running" @click="replay">
                         <RefreshCw class="h-4 w-4 mr-2" />
-                        Replay with the current sim
+                        {{ t('sim.season.replay') }}
                     </Button>
                 </CardContent>
             </Card>
@@ -801,7 +802,7 @@ const notes = computed(() => {
                     type="single"
                     variant="outline"
                     size="sm"
-                    aria-label="Games per team"
+                    :aria-label="t('sim.season.gamesPerTeam')"
                     data-testid="season-length"
                     :model-value="String(link.games)"
                     @update:model-value="setLength"
@@ -811,7 +812,7 @@ const notes = computed(() => {
                 <template v-if="!regularDone || stale">
                     <Button size="sm" data-testid="season-sim-day" :disabled="simDisabled" @click="sim('day')">
                         <StepForward class="h-4 w-4 mr-2" />
-                        Sim day
+                        {{ t('sim.season.simDay') }}
                     </Button>
                     <Button
                         size="sm"
@@ -821,7 +822,7 @@ const notes = computed(() => {
                         @click="sim('week')"
                     >
                         <SkipForward class="h-4 w-4 mr-2" />
-                        Sim week
+                        {{ t('sim.season.simWeek') }}
                     </Button>
                     <Button
                         size="sm"
@@ -831,7 +832,7 @@ const notes = computed(() => {
                         @click="sim('season')"
                     >
                         <FastForward class="h-4 w-4 mr-2" />
-                        Sim to end
+                        {{ t('sim.season.simToEnd') }}
                     </Button>
                 </template>
                 <template v-else-if="format && !playoffsDone">
@@ -842,7 +843,7 @@ const notes = computed(() => {
                         @click="simPlayoffs('round')"
                     >
                         <StepForward class="h-4 w-4 mr-2" />
-                        Sim round
+                        {{ t('sim.season.simRound') }}
                     </Button>
                     <Button
                         size="sm"
@@ -852,14 +853,15 @@ const notes = computed(() => {
                         @click="simPlayoffs('playoffs')"
                     >
                         <FastForward class="h-4 w-4 mr-2" />
-                        Sim playoffs
+                        {{ t('sim.season.simPlayoffs') }}
                     </Button>
                 </template>
-                <span class="text-sm text-muted-foreground" aria-live="polite">{{ running ? 'Playing…' : '' }}</span>
+                <span class="text-sm text-muted-foreground" aria-live="polite">{{ running ? t('sim.season.playing') : '' }}</span>
             </div>
 
             <SeasonSummary v-if="summary" :summary class="mb-4">
-                <SeasonShare :key="JSON.stringify(summary)" :summary />
+                <!-- The card is rendered once, so the summary and the language are in the key. -->
+                <SeasonShare :key="`${JSON.stringify(summary)}:${locale}`" :summary />
             </SeasonSummary>
             <SeasonPlayoffs v-if="playoffRounds.length" class="mb-4" :rounds="playoffRounds" />
 
@@ -878,7 +880,13 @@ const notes = computed(() => {
                 <DialogContent size="wide">
                     <div v-if="boxScore" class="grid gap-4 min-w-0" data-testid="season-box-score">
                         <DialogTitle>
-                            {{ boxScore.title }}: {{ boxScore.display.away.name }} at {{ boxScore.display.home.name }}
+                            {{
+                                t('sim.season.boxScore.title', {
+                                    title: boxScore.title,
+                                    away: boxScore.display.away.name,
+                                    home: boxScore.display.home.name,
+                                })
+                            }}
                         </DialogTitle>
                         <DialogDescription class="tabular-nums">
                             {{ boxScore.final }} · {{ boxScore.result.away.score }}-{{ boxScore.result.home.score }}
@@ -887,8 +895,7 @@ const notes = computed(() => {
                             <SimBoxScore :input="boxScore.input" :result="boxScore.result" :display="boxScore.display" />
                         </ScrollArea>
                         <p v-if="!boxScore.matches" class="text-sm text-foreground/80" data-testid="season-box-mismatch">
-                            This replay doesn't match the score the game was played to: the players' stats have changed
-                            since.
+                            {{ t('sim.season.boxScore.mismatch') }}
                         </p>
                     </div>
                 </DialogContent>

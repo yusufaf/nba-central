@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
@@ -23,12 +24,13 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ open: [index: number] }>();
+const { t } = useI18n();
 </script>
 
 <template>
     <Card>
         <CardContent class="p-3">
-            <SectionHeading class="mb-2">Your schedule</SectionHeading>
+            <SectionHeading class="mb-2">{{ t('sim.schedule.title') }}</SectionHeading>
             <ScrollArea class="h-96">
                 <ol class="text-sm tabular-nums pr-3">
                     <li v-for="game in games" :key="game.index" class="border-b border-border last:border-b-0">
@@ -42,12 +44,14 @@ const emit = defineEmits<{ open: [index: number] }>();
                             @click="game.score && canOpen && emit('open', game.index)"
                         >
                             <span class="w-14 shrink-0 text-foreground/60" :title="game.title">
-                                {{ game.label ?? `Day ${game.day + 1}` }}
+                                {{ game.label ?? t('sim.day', { n: game.day + 1 }) }}
                             </span>
-                            <span class="flex-1 truncate">{{ game.home ? 'vs' : 'at' }} {{ game.opponent }}</span>
+                            <span class="flex-1 truncate">
+                                {{ game.home ? t('sim.schedule.vs', { team: game.opponent }) : t('sim.schedule.at', { team: game.opponent }) }}
+                            </span>
                             <span v-if="game.score" class="shrink-0 font-semibold">
                                 <span :class="game.score[0] > game.score[1] && 'text-primary-strong'">
-                                    {{ game.score[0] > game.score[1] ? 'W' : 'L' }}
+                                    {{ game.score[0] > game.score[1] ? t('sim.schedule.win') : t('sim.schedule.loss') }}
                                 </span>
                                 {{ game.score[0] }}-{{ game.score[1] }}
                             </span>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { playGame } from '../../src/sim/engine';
 import { scheduleSeason } from '../../src/sim/schedule';
 import { playSeasonGames, seasonGameInput, USER_TEAM, withMatchups, type PlayedGame, type SeasonLeague } from '../../src/sim/season';
-import { finishText, seasonLeaders, type SeasonLeaders } from '../../src/sim/summary';
+import { leaderRows, seasonLeaders, type SeasonLeaders } from '../../src/sim/summary';
 import { modernEnv, team } from './fixtures';
 
 const league: SeasonLeague = {
@@ -71,14 +71,9 @@ describe('seasonLeaders', () => {
     });
 });
 
-describe('finishText', () => {
-    it('says how far the team got', () => {
-        expect(finishText({ kind: 'champion' })).toBe('Won the title');
-        expect(finishText({ kind: 'lost', round: 'Finals' })).toBe('Lost in the Finals');
-        expect(finishText({ kind: 'lost', round: 'First round' })).toBe('Lost in the first round');
-        expect(finishText({ kind: 'lost', round: 'Semifinals' })).toBe('Lost in the semifinals');
-        expect(finishText({ kind: 'playIn' })).toBe('Lost in the play-in');
-        expect(finishText({ kind: 'missed' })).toBe('Missed the playoffs');
-        expect(finishText({ kind: 'none' })).toBe('Final standings');
+describe('leaderRows', () => {
+    it('names leader stats by id', () => {
+        const rows = leaderRows({ points: { name: 'A', perGame: 20 }, rebounds: null, assists: { name: 'B', perGame: 5 } });
+        expect(rows.map((r) => r.stat)).toEqual(['points', 'assists']);
     });
 });

@@ -1,14 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { finishText, leaderRows, type SeasonSummaryData } from '@/sim/summary';
+import { useI18n } from 'vue-i18n';
+import { leaderRows, type SeasonSummaryData } from '@/sim/summary';
 import { formatFixed, formatOrdinal } from '@/i18n/format';
+import { finishText, leaderLabel, simPlayerName, simTeamName } from '@/utils/simText';
 
 const props = defineProps<{ summary: SeasonSummaryData }>();
+const { t } = useI18n();
 
-const standing = computed(() => {
-    const { rank, teams, seed } = props.summary;
-    return `${formatOrdinal(rank)} of ${teams}${seed === null ? '' : ` · No. ${seed} seed`}`;
-});
+const SITE = 'nba.yusufaf.dev';
+
+const standing = computed(() =>
+    [
+        t('sim.rankOf', { rank: formatOrdinal(props.summary.rank), teams: props.summary.teams }),
+        props.summary.seed === null ? null : t('sim.summary.seed', { seed: props.summary.seed }),
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
 
 const leaders = computed(() => leaderRows(props.summary.leaders));
 </script>
@@ -22,9 +31,9 @@ const leaders = computed(() => leaderRows(props.summary.leaders));
              theme. Only the sim's own results: no ratings, logos or real
              records. -->
         <div class="flex flex-col gap-2">
-            <h1 class="truncate text-6xl font-bold leading-tight">{{ summary.name }}</h1>
+            <h1 class="truncate text-6xl font-bold leading-tight">{{ simTeamName(summary.name) }}</h1>
             <p class="truncate text-3xl text-muted-foreground">
-                {{ summary.label }} season · in place of the {{ summary.replacedName }}
+                {{ t('sim.card.subtitle', { season: summary.label, team: summary.replacedName }) }}
             </p>
         </div>
 
@@ -46,15 +55,15 @@ const leaders = computed(() => leaderRows(props.summary.leaders));
 
         <ul v-if="leaders.length" class="flex gap-12">
             <li v-for="leader in leaders" :key="leader.stat" class="flex min-w-0 flex-col" data-testid="share-leader">
-                <span class="text-xl text-muted-foreground">{{ leader.stat }}</span>
+                <span class="text-xl text-muted-foreground">{{ leaderLabel(leader.stat) }}</span>
                 <span class="text-5xl font-bold tabular-nums">{{ formatFixed(leader.perGame, 1) }}</span>
-                <span class="truncate text-xl">{{ leader.name }}</span>
+                <span class="truncate text-xl">{{ simPlayerName(leader.name) }}</span>
             </li>
         </ul>
 
         <div class="flex items-end justify-between">
-            <p class="text-xl text-muted-foreground">nba.yusufaf.dev</p>
-            <p class="text-sm text-muted-foreground">A simulated season</p>
+            <p class="text-xl text-muted-foreground">{{ SITE }}</p>
+            <p class="text-sm text-muted-foreground">{{ t('sim.card.tagline') }}</p>
         </div>
     </div>
 </template>
