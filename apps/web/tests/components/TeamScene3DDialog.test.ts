@@ -41,6 +41,7 @@ vi.mock('@/components/scene3d', async () => {
 
 import TeamScene3DDialog from '@/components/TeamBuilder/TeamScene3DDialog.vue';
 import { sceneLabel } from '@/components/scene3d/people';
+import { loadLocale } from '@/i18n';
 
 const COURT = {
     version: 1 as const,
@@ -148,6 +149,29 @@ describe('TeamScene3DDialog', () => {
         expect(mocks.liveProps?.people).toEqual(fewer);
         expect(mocks.liveProps?.label).toBe(sceneLabel('New', fewer));
         expect(mocks.mounts).toBe(1);
+    });
+
+    it('titles the sheet with the team name, or Your team', async () => {
+        const w = mountDialog();
+        await open();
+        expect(dialog()!.textContent).toContain('Owls in 3D');
+        expect(dialog()!.textContent).toContain('Includes your unsaved changes.');
+        await w.setProps({ teamName: '  ' });
+        await flushPromises();
+        expect(dialog()!.textContent).toContain('Your team in 3D');
+    });
+
+    it('reads in Spanish', async () => {
+        await loadLocale('es');
+        const w = mountDialog();
+        expect(trigger().textContent?.trim()).toBe('Ver en 3D');
+        await open();
+        expect(dialog()!.textContent).toContain('Owls en 3D');
+        expect(dialog()!.textContent).toContain('Incluye tus cambios sin guardar.');
+        expect(mocks.liveProps?.label).toMatch(/^Vista 3D de la cancha de Owls: /);
+        await w.setProps({ teamName: '' });
+        await flushPromises();
+        expect(dialog()!.textContent).toContain('Tu equipo en 3D');
     });
 
     it('without WebGL: the unavailable card, scene3d_failed once over two opens, no scene3d_opened', async () => {

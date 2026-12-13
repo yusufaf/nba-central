@@ -5,6 +5,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import CourtFloor from '@/components/court/CourtFloor.vue';
 import { Button } from '@/components/ui/button';
+import scene3dEn from '@/i18n/locales/en/scene3d.json';
+import { useAreaMessages } from '@/i18n';
 import Scene3DUnavailable from './Scene3DUnavailable.vue';
 import { stackChips, type ChipSize } from './chipStack';
 import { useSceneMotion } from './sceneMotion';
@@ -52,6 +54,7 @@ const props = withDefaults(
         page: undefined,
     },
 );
+const { t } = useAreaMessages(scene3dEn);
 const tagged = <T extends object>(data: T) => ({ ...data, ...(props.page && { page: props.page }) });
 const emit = defineEmits<{ failed: [reason: 'context-lost'] }>();
 
@@ -67,7 +70,6 @@ const anchors = ref<LabelAnchor[]>([]);
 const COMPACT_BELOW_PX = 640;
 const compact = ref(false);
 
-const ROLE_LABELS = { coach: 'Coach', gm: 'GM' } as const;
 const SUFFIX = /^(jr|sr|ii|iii|iv)\.?$/i;
 // "Jaren Jackson Jr." reads as Jackson, not Jr.
 const surname = (name: string) => {
@@ -81,7 +83,12 @@ const labelled = computed(() => {
         const person = byId.get(anchor.id);
         if (!anchor.visible || !person) return [];
         if (compact.value) return [{ ...anchor, text: surname(person.name) }];
-        const role = person.role === 'player' ? person.position || '' : ROLE_LABELS[person.role];
+        const role =
+            person.role === 'player'
+                ? person.position || ''
+                : person.role === 'coach'
+                  ? t('scene3d.role.coach')
+                  : t('scene3d.role.gm');
         return [{ ...anchor, text: role ? `${person.name} · ${role}` : person.name }];
     });
 });
@@ -263,10 +270,10 @@ onBeforeUnmount(() => {
                 :class="paused && 'rounded-md bg-background/90 px-3 py-2'"
                 role="status"
             >
-                {{ paused ? '3D view paused' : '' }}
+                {{ paused ? t('scene3d.paused') : '' }}
             </p>
         </div>
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Camera">
+        <div class="flex flex-wrap gap-2" role="group" :aria-label="t('scene3d.camera')">
             <Button
                 v-for="option in offered"
                 :key="option"
@@ -276,7 +283,7 @@ onBeforeUnmount(() => {
                 :aria-pressed="preset === option ? 'true' : 'false'"
                 @click="choose(option)"
             >
-                {{ PRESET_LABELS[option] }}
+                {{ t(PRESET_LABELS[option]) }}
             </Button>
         </div>
 

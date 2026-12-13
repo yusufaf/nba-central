@@ -68,6 +68,7 @@ import TeamScene3D from '@/components/scene3d/TeamScene3D.vue';
 import Scene3DUnavailable from '@/components/scene3d/Scene3DUnavailable.vue';
 import { RESTORE_TIMEOUT_MS } from '@/components/scene3d/contextWatch';
 import CourtFloor from '@/components/court/CourtFloor.vue';
+import { loadLocale } from '@/i18n';
 
 const COURT: CourtDesign = {
     version: 1,
@@ -385,6 +386,24 @@ describe('TeamScene3D', () => {
         mocks.anchors = [];
     });
 
+    it('labels a staff chip with its role', async () => {
+        mocks.rasterise.mockResolvedValue(canvas('a'));
+        mocks.anchors = [
+            { id: 'player-1', x: 100, y: 50, depth: 0.51, visible: true },
+            { id: 'coach', x: 300, y: 50, depth: 0.52, visible: true },
+        ];
+        const people = [
+            { id: 'player-1', name: 'Jordan Vance', role: 'player', position: 'PG', heightInches: 75, weightPounds: 190 },
+            { id: 'coach', name: 'Hale', role: 'coach', heightInches: null, weightPounds: null },
+        ];
+        const w = mountScene({ people, teamName: 'Owls' });
+        await flushPromises();
+        scene().onRender?.();
+        await flushPromises();
+        expect(w.findAll('[data-testid="name-chip"]').map((c) => c.text())).toEqual(['Jordan Vance · PG', 'Hale · Coach']);
+        mocks.anchors = [];
+    });
+
     it('hides the name chips while paused (#304)', async () => {
         mocks.rasterise.mockResolvedValue(canvas('a'));
         mocks.anchors = [{ id: 'player-1', x: 100, y: 50, depth: 0.53, visible: true }];
@@ -670,6 +689,42 @@ describe('TeamScene3D', () => {
             for (const button of wrapper.findAll('button')) (button.element as HTMLButtonElement).click();
             await flushPromises();
             expect(onSubmit).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('in Spanish', () => {
+        beforeEach(() => loadLocale('es'));
+
+        it('names the camera shots, the pause and the coach in Spanish', async () => {
+            mocks.rasterise.mockResolvedValue(canvas('a'));
+            mocks.anchors = [{ id: 'coach', x: 300, y: 50, depth: 0.52, visible: true }];
+            const people = [{ id: 'coach', name: 'Hale', role: 'coach', heightInches: null, weightPounds: null }];
+            const w = mountScene({ people, teamName: 'Owls' });
+            await flushPromises();
+            scene().onRender?.();
+            await flushPromises();
+
+            const group = w.find('[role="group"][aria-label="Cámara"]');
+            expect(group.findAll('button').map((b) => b.text())).toEqual([
+                'Foto de equipo',
+                'Pie de cancha',
+                'Transmisión',
+                'Desde el techo',
+            ]);
+            expect(w.findAll('[data-testid="name-chip"]').map((c) => c.text())).toEqual(['Hale · Entrenador']);
+
+            mocks.contextListener?.(true);
+            await flushPromises();
+            expect(w.find('[role="status"]').text()).toBe('Vista 3D en pausa');
+            mocks.anchors = [];
+        });
+
+        it("says in Spanish when the browser can't show it", async () => {
+            mocks.failToStart = true;
+            mocks.rasterise.mockResolvedValue(canvas('a'));
+            const w = mountScene();
+            await flushPromises();
+            expect(w.text()).toContain('Este navegador no puede mostrar la vista 3D.');
         });
     });
 });

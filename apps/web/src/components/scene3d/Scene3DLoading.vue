@@ -3,10 +3,14 @@
 // doesn't jump when it lands. Three-free: it is in the page's own chunk.
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
+import scene3dEn from '@/i18n/locales/en/scene3d.json';
+import { useAreaMessages } from '@/i18n';
 import { CAMERA_PRESETS, PRESET_LABELS, type CameraPreset } from '@/constants/cameraPresets';
 import type { VenueDesign } from '@/constants/venue';
 import { bannersDesign } from '@/utils/venue';
 import { DEFAULT_VIEWPORT_CLASS } from './viewport';
+
+const { t } = useAreaMessages(scene3dEn);
 
 // It is handed every prop the scene gets; only these shape it.
 defineOptions({ inheritAttrs: false });
@@ -29,7 +33,7 @@ const shown = computed(() => {
             :class="viewportClass"
             role="status"
         >
-            Loading 3D view…
+            {{ t('scene3d.loading') }}
         </div>
         <div class="invisible flex flex-wrap gap-2" aria-hidden="true" data-testid="scene3d-loading-row">
             <Button
@@ -40,7 +44,7 @@ const shown = computed(() => {
                 :variant="index === 0 ? 'default' : 'outline'"
                 tabindex="-1"
             >
-                {{ PRESET_LABELS[option] }}
+                {{ t(PRESET_LABELS[option]) }}
             </Button>
         </div>
     </div>

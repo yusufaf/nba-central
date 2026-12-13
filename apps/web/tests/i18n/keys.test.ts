@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
+import { PRESET_LABELS } from '@/constants/cameraPresets';
 import { DAILY_GAMES, DRAWER_OPTIONS, ROUTES, VIEW_OPTIONS } from '@/constants/constants';
 import { STAT_COLUMNS } from '@/constants/playerStats';
 import { THEME_OPTIONS } from '@/constants/preferences';
 import { ratingSourceKey } from '@/constants/ratings';
 import { i18n } from '@/i18n';
+import scene3dEn from '@/i18n/locales/en/scene3d.json';
 import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
 import {
     ACCESSORY_COLOUR_LABELS,
@@ -34,7 +36,7 @@ import {
 } from '@/utils/venue';
 import { mergeEnglish } from '../helpers/i18n';
 
-mergeEnglish(teamBuilderEn);
+mergeEnglish(teamBuilderEn, scene3dEn);
 
 // Keys held in constants are invisible to no-missing-keys, which only sees
 // literal t() arguments.
@@ -58,6 +60,7 @@ const keys = [
     ),
     ...Object.values(COURT_WOODS).map((wood) => wood.labelKey),
     ...[...PAINT_SWATCHES, ...LINE_PRESETS].map((swatch) => swatch.labelKey),
+    ...Object.values(PRESET_LABELS),
 ].filter((key): key is string => key !== undefined);
 
 describe('keys held in constants', () => {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import Scene3DLoading from '@/components/scene3d/Scene3DLoading.vue';
 import { DEFAULT_VIEWPORT_CLASS } from '@/components/scene3d/viewport';
-import { CAMERA_PRESETS, PRESET_LABELS } from '@/constants/cameraPresets';
+import { loadLocale } from '@/i18n';
 
 const BANNER = { kind: 'title', title: 'CHAMPIONS', subtitle: '1998', color: '#1d2a44' } as const;
 const labels = (w: ReturnType<typeof mount>) => w.findAll('[data-testid="scene3d-loading-row"] button').map((b) => b.text());
@@ -17,7 +18,7 @@ describe('Scene3DLoading', () => {
 
     it('holds a row of the offered camera pills', () => {
         const w = mount(Scene3DLoading);
-        expect(labels(w)).toEqual(CAMERA_PRESETS.filter((preset) => preset !== 'banners').map((preset) => PRESET_LABELS[preset]));
+        expect(labels(w)).toEqual(['Team photo', 'Courtside', 'Broadcast', 'Rafters']);
         const row = w.find('[data-testid="scene3d-loading-row"]');
         expect(row.classes()).toContain('invisible');
         expect(row.attributes('aria-hidden')).toBe('true');
@@ -30,9 +31,17 @@ describe('Scene3DLoading', () => {
 
     it('includes Banners only when the venue has banners', () => {
         const withBanners = mount(Scene3DLoading, { props: { venue: { version: 1, banners: [BANNER] } } });
-        expect(labels(withBanners)).toEqual(CAMERA_PRESETS.map((preset) => PRESET_LABELS[preset]));
+        expect(labels(withBanners)).toEqual(['Team photo', 'Courtside', 'Broadcast', 'Rafters', 'Banners']);
         const malformed = mount(Scene3DLoading, { props: { venue: { version: 1, banners: [{ ...BANNER, color: 'gold' }] } } });
         expect(labels(malformed)).not.toContain('Banners');
+    });
+
+    it('reads in Spanish', async () => {
+        await loadLocale('es');
+        const w = mount(Scene3DLoading);
+        await nextTick();
+        expect(w.find('[role="status"]').text()).toBe('Cargando vista 3D…');
+        expect(labels(w)).toEqual(['Foto de equipo', 'Pie de cancha', 'Transmisión', 'Desde el techo']);
     });
 
     it("ignores the scene's other props", () => {
