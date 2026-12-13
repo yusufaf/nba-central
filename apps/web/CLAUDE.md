@@ -238,6 +238,15 @@ feeds both configs, so a message that breaks the build fails a test).
   translates them where they're shown, so a season saved in English shows
   Spanish names when reopened in Spanish. Unlike the daily games, its share
   text follows the sharer's language.
+- Settings (`/settings` and `components/Settings/`) uses the `settings` area.
+  Its save-failed toast is `common.settingsSaveFailed`, since a synced setting
+  can be saved from any page (the header's theme menu). The delete
+  confirmation phrase is a message too, so it's typed in the app language.
+- The 3D view's shared UI (`TeamScene3D`, `Scene3DLoading`,
+  `Scene3DUnavailable`, the builder's `TeamScene3DDialog`, `PRESET_LABELS`,
+  `sceneLabel`) uses the `scene3d` area. Each component merges it;
+  `PublicTeam` merges it too, because its own computed calls `sceneLabel`.
+  Text drawn into the 3D textures is the user's and isn't translated.
 - Period labels (`Q1`, `OT`, `OT2`) are `common.period.*`, built by
   `periodLabel` (`utils/winProbability.ts`) for the game page and the box
   score tables. The score card keeps its own column labels (`OT` alone,

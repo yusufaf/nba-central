@@ -19,5 +19,6 @@ declare module 'vue-i18n' {
         daily?: (typeof import('./locales/en/daily.json'))['daily'];
         sim?: (typeof import('./locales/en/sim.json'))['sim'];
         settings?: (typeof import('./locales/en/settings.json'))['settings'];
+        scene3d?: (typeof import('./locales/en/scene3d.json'))['scene3d'];
     }
 }

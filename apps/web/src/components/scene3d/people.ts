@@ -6,6 +6,7 @@ import type { PersonInput } from '@/three/character/person';
 import { parseAppearance, parseStaffAppearance } from '@/utils/appearance';
 import { snapshotSize, staffSize, type SizeFields } from '@/utils/playerSize';
 import { isJerseyNumber } from '@/utils/rosterNumbers';
+import { i18n } from '@/i18n';
 
 export type ScenePerson = PersonInput;
 export type ScenePlayer = { fullName?: string; position?: string; isCustom?: boolean; appearance?: unknown } & SizeFields;
@@ -79,7 +80,12 @@ export const previewStaff = (role: 'coach' | 'gm', look: StaffAppearance): Scene
     appearance: look,
 });
 
+/** The scene's aria-label. The caller must have the scene3d area merged. */
 export const sceneLabel = (title: string | null | undefined, people: ScenePerson[]): string => {
+    const team = title?.trim();
+    const view = team
+        ? i18n.global.t('scene3d.label.team', { team })
+        : i18n.global.t('scene3d.label.unnamed');
     const names = people.map((person) => person.name).join(', ');
-    return `3D view of ${title?.trim() || 'the team'}'s court${names ? `: ${names}` : ''}`;
+    return names ? i18n.global.t('scene3d.label.withPeople', { view, names }) : view;
 };

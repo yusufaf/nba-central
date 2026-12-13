@@ -1,15 +1,27 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Box } from 'lucide-vue-next';
+import scene3dEn from '@/i18n/locales/en/scene3d.json';
+import { useAreaMessages } from '@/i18n';
 
 const props = defineProps<{ reason: 'load' | 'no-webgl' | 'context-lost' }>();
 
-const MESSAGES = {
-    'no-webgl': "This browser can't show the 3D view. Everything else still works.",
-    load: "The 3D view couldn't load. Everything else still works.",
-    'context-lost': 'The 3D view stopped working. Everything else still works.',
-};
-const message = computed(() => MESSAGES[props.reason]);
+const { t } = useAreaMessages(scene3dEn);
+
+const message = computed(() => {
+    switch (props.reason) {
+        case 'no-webgl':
+            return t('scene3d.unavailable.noWebgl');
+        case 'load':
+            return t('scene3d.unavailable.load');
+        case 'context-lost':
+            return t('scene3d.unavailable.contextLost');
+        default: {
+            const unknown: never = props.reason;
+            return unknown;
+        }
+    }
+});
 </script>
 
 <template>

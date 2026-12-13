@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { previewPerson, previewStaff, sceneLabel, scenePeople } from '@/components/scene3d/people';
 import { DEFAULT_APPEARANCE, DEFAULT_STAFF_APPEARANCE } from '@/utils/appearance';
+import { loadLocale } from '@/i18n';
+import scene3dEn from '@/i18n/locales/en/scene3d.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(scene3dEn);
 
 describe('scenePeople', () => {
     it('maps starters in the given order, then coach and GM', () => {
@@ -82,6 +87,12 @@ describe('sceneLabel', () => {
 
     it('has no list when nobody is there', () => {
         expect(sceneLabel('Bulls', [])).toBe("3D view of Bulls's court");
+    });
+
+    it('reads in Spanish', async () => {
+        await loadLocale('es');
+        expect(sceneLabel('Bulls', people)).toBe('Vista 3D de la cancha de Bulls: One, Hale');
+        expect(sceneLabel(undefined, [])).toBe('Vista 3D de la cancha del equipo');
     });
 });
 

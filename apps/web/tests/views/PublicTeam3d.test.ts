@@ -46,6 +46,7 @@ vi.mock('@/components/scene3d', async () => {
 
 import PublicTeam from '@/views/PublicTeam.vue';
 import { teamApi } from '@/network/api';
+import { loadLocale } from '@/i18n';
 
 const court = (wood: 'maple' | 'walnut') => ({
     version: 1 as const,
@@ -125,6 +126,22 @@ describe('PublicTeam ?view=3d', () => {
         expect(wrapper.find('[data-testid="scene-stub"]').exists()).toBe(true);
         expect(mocks.sceneProps.at(-1)).toMatchObject({ court: court('maple'), capacity: 21000, venue: { version: 1, seats: { primary: '#111111', secondary: '#eeeeee', pattern: 'rows' }, upperDeck: true } });
         expect(button(wrapper, 'Hide 3D')).toBeTruthy();
+    });
+
+    // The guard for PublicTeam merging scene3d: in en, a missing key throws.
+    it('labels the scene in English', async () => {
+        mocks.route.query = { view: '3d' };
+        mountView();
+        await flushPromises();
+        expect(mocks.sceneProps.at(-1)?.label).toMatch(/^3D view of /);
+    });
+
+    it('labels the scene in Spanish', async () => {
+        await loadLocale('es');
+        mocks.route.query = { view: '3d' };
+        mountView();
+        await flushPromises();
+        expect(mocks.sceneProps.at(-1)?.label).toMatch(/^Vista 3D de la cancha de /);
     });
 
     it('the button toggles the query and keeps other params', async () => {

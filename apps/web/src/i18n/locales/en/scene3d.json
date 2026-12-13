@@ -1,0 +1,34 @@
+{
+    "scene3d": {
+        "loading": "Loading 3D view…",
+        "paused": "3D view paused",
+        "camera": "Camera",
+        "presets": {
+            "team": "Team photo",
+            "courtside": "Courtside",
+            "broadcast": "Broadcast",
+            "rafters": "Rafters",
+            "banners": "Banners"
+        },
+        "role": {
+            "coach": "Coach",
+            "gm": "GM"
+        },
+        "unavailable": {
+            "noWebgl": "This browser can't show the 3D view. Everything else still works.",
+            "load": "The 3D view couldn't load. Everything else still works.",
+            "contextLost": "The 3D view stopped working. Everything else still works."
+        },
+        "label": {
+            "team": "3D view of {team}'s court",
+            "unnamed": "3D view of the team's court",
+            "withPeople": "{view}: {names}"
+        },
+        "dialog": {
+            "open": "View in 3D",
+            "title": "{team} in 3D",
+            "untitled": "Your team in 3D",
+            "unsaved": "Includes your unsaved changes."
+        }
+    }
+}

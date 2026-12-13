@@ -23,6 +23,7 @@ import { track } from '@/lib/analytics';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useAreaMessages } from '@/i18n';
 import publicTeamEn from '@/i18n/locales/en/publicTeam.json';
+import scene3dEn from '@/i18n/locales/en/scene3d.json';
 import { arenaDetails, backfillArena } from '@/utils/arenaDetails';
 import { centreLogoUrl } from '@/utils/court';
 import { resolveSavedLogoUrl } from '@/utils/savedLogoUrl';
@@ -35,6 +36,8 @@ import { parseUniform } from '@/utils/jerseyColours';
 
 const props = defineProps<{ teamUUID: string }>();
 const { t } = useAreaMessages(publicTeamEn);
+// label3d calls sceneLabel here, before any 3D component has merged its area.
+useAreaMessages(scene3dEn);
 const router = useRouter();
 const route = useRoute();
 

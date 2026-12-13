@@ -14,6 +14,8 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import scene3dEn from '@/i18n/locales/en/scene3d.json';
+import { useAreaMessages } from '@/i18n';
 import type { CourtDesign, TeamUniform, VenueDesign } from '@/models/api';
 import { Scene3DUnavailable, TeamScene3DAsync } from '@/components/scene3d';
 import { sceneLabel, type ScenePerson } from '@/components/scene3d/people';
@@ -31,6 +33,9 @@ const props = defineProps<{
     teamName: string;
     uniform?: TeamUniform | null;
 }>();
+
+// Merged here too because `label` below calls sceneLabel.
+const { t } = useAreaMessages(scene3dEn);
 
 const open = ref(false);
 // Probed on the first open only: the probe costs a GPU context.
@@ -53,12 +58,18 @@ watch(open, (now) => {
 <template>
     <Dialog v-model:open="open">
         <DialogTrigger as-child>
-            <Button data-testid="view-3d-button" variant="outline" size="sm"><Box class="mr-2 h-4 w-4" aria-hidden="true" />View in 3D</Button>
+            <Button data-testid="view-3d-button" variant="outline" size="sm"><Box class="mr-2 h-4 w-4" aria-hidden="true" />{{ t('scene3d.dialog.open') }}</Button>
         </DialogTrigger>
         <DialogContent size="sheet">
             <DialogHeader class="px-6 pt-6 pr-16 text-left">
-                <DialogTitle>{{ teamName.trim() || 'Your team' }} in 3D</DialogTitle>
-                <DialogDescription>Includes your unsaved changes.</DialogDescription>
+                <DialogTitle>
+                    {{
+                        teamName.trim()
+                            ? t('scene3d.dialog.title', { team: teamName.trim() })
+                            : t('scene3d.dialog.untitled')
+                    }}
+                </DialogTitle>
+                <DialogDescription>{{ t('scene3d.dialog.unsaved') }}</DialogDescription>
             </DialogHeader>
             <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-4 @min-[32rem]:px-6 @min-[32rem]:pb-6">
                 <TeamScene3DAsync
