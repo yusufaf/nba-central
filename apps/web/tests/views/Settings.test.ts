@@ -609,7 +609,7 @@ describe('Settings profile card', () => {
             expect(card.findAll('dt').map((dt) => dt.text())).toEqual([
                 'Equipos guardados',
                 'Publicados',
-                'Entrenadores propios',
+                'DT propios',
                 'GM propios',
                 'Jugadores propios',
             ]);
