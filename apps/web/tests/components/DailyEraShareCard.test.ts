@@ -20,7 +20,7 @@ describe('DailyEraShareCard', () => {
         await loadLocale('es');
         const w = mountCard();
         expect(w.text()).toContain('¿Qué época?');
-        expect(w.text()).toContain('Diario #12');
+        expect(w.text()).toContain('Reto #12');
         expect(w.text()).toContain('Diseño de camisetas: Basketball Jersey Database');
         expect(w.text()).toContain('nba.yusufaf.dev/daily');
         expect(w.get('ol').attributes('aria-label')).toBe('Intentos');

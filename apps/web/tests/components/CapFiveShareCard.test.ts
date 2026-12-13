@@ -29,7 +29,7 @@ describe('CapFiveShareCard', () => {
         await loadLocale('es');
         const w = mount(CapFiveShareCard, { props: { result: result({ total: 431, busted: true }), streak: null } });
         expect(w.text()).toContain('Cap Five');
-        expect(w.text()).toContain('Diario #12');
+        expect(w.text()).toContain('Reto #12');
         expect(w.text()).toContain('Te pasaste');
         expect(w.text()).toContain('Valoraciones: NBA 2K27 vía 2kratings.com');
         expect(w.text()).toContain('nba.yusufaf.dev/cap-five');

@@ -150,7 +150,7 @@ describe("teamDetailsLines", () => {
             { text: "Racha: L2", tone: "negative" },
             { text: "Puesto: 13", tone: "negative" },
             { text: "% de victorias total: 0,0\u00a0%" },
-            { text: "Juegos detrás del líder: 2,5" },
+            { text: "Juegos de diferencia con el líder: 2,5" },
         ]);
     });
 });

@@ -151,7 +151,7 @@ describe('appearanceLabel', () => {
             ageLook: 'veteran',
             outfit: { style: 'tracksuit', primary: '#000000', secondary: '#ffffff' },
         });
-        expect(staff).toMatch(/, conjunto deportivo veterano$/);
+        expect(staff).toMatch(/, veterano, de conjunto deportivo$/);
     });
 });
 

@@ -17,7 +17,7 @@
         },
         "options": {
             "more": "Más",
-            "hideScores": "Ocultar marcadores",
+            "hideScores": "Ocultar resultados",
             "hideFinished": "Ocultar partidos terminados",
             "shortNames": "Usar nombres cortos"
         },
@@ -50,7 +50,7 @@
             },
             "finished": {
                 "title": "Todos los partidos terminaron",
-                "body": "«Ocultar partidos terminados» está activado, así que se ocultan todos los resultados.",
+                "body": "“Ocultar partidos terminados” está activado, así que se ocultan todos los resultados.",
                 "action": "Mostrar partidos terminados"
             }
         },
@@ -75,7 +75,7 @@
             "overall": "% de victorias total: {pct}",
             "home": "% de victorias de local: {pct}",
             "away": "% de victorias de visita: {pct}",
-            "gamesBehind": "Juegos detrás del líder: {gamesBehind}",
+            "gamesBehind": "Juegos de diferencia con el líder: {gamesBehind}",
             "unavailable": "Posiciones no disponibles.",
             "loading": "Cargando..."
         }

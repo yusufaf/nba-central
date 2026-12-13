@@ -33,7 +33,7 @@
             "champion": "Ganó el título",
             "playIn": "Eliminado en el play-in",
             "missed": "No llegó a los playoffs",
-            "none": "Clasificación final",
+            "none": "Posiciones finales",
             "lost": {
                 "firstRound": "Eliminado en primera ronda",
                 "quarterfinals": "Eliminado en cuartos de final",
@@ -56,7 +56,7 @@
         "game": {
             "loading": "Cargando los equipos…",
             "loadFailed": "No se pudieron cargar los equipos.",
-            "badLink": "Este enlace no indica ningún partido. Crea un equipo y pulsa Partido para empezar uno.",
+            "badLink": "Este enlace no indica ningún partido. Crea un equipo y presiona Partido para empezar uno.",
             "court": {
                 "label": "Dónde juega tu equipo",
                 "labelTeam": "Dónde juegan los {team}",
@@ -81,15 +81,15 @@
         "season": {
             "loading": "Cargando la temporada…",
             "loadFailed": "No se pudo cargar la temporada.",
-            "badLink": "Este enlace no indica ninguna temporada. Crea un equipo y pulsa Temporada para empezar una.",
+            "badLink": "Este enlace no indica ninguna temporada. Crea un equipo y presiona Temporada para empezar una.",
             "subtitle": "En la temporada {season}, en lugar de los {team}",
             "status": {
                 "day": "Día {day} de {days}",
                 "playoffs": "Playoffs: {round}"
             },
             "stale": {
-                "engine": "Esta temporada se jugó con una versión anterior del simulador. Su clasificación se conserva tal como estaba, pero sus estadísticas de partido no se pueden volver a jugar.",
-                "schedule": "Esta temporada se jugó con un calendario anterior. Su clasificación se conserva tal como estaba, pero sus partidos no se pueden volver a jugar."
+                "engine": "Esta temporada se jugó con una versión anterior del simulador. Sus posiciones se conservan tal como estaban, pero sus box scores no se pueden volver a ver.",
+                "schedule": "Esta temporada se jugó con un calendario anterior. Sus posiciones se conservan tal como estaban, pero sus partidos no se pueden volver a jugar."
             },
             "replay": "Volver a jugar con el simulador actual",
             "gamesPerTeam": "Partidos por equipo",
@@ -144,7 +144,7 @@
             "loss": "P"
         },
         "standings": {
-            "title": "Clasificación",
+            "title": "Posiciones",
             "team": "Equipo",
             "wins": "G",
             "losses": "P",

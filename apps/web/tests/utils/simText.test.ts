@@ -88,7 +88,7 @@ describe('finishText', () => {
             'Eliminado en semifinales',
             'Eliminado en el play-in',
             'No llegó a los playoffs',
-            'Clasificación final',
+            'Posiciones finales',
         ]);
     });
 });

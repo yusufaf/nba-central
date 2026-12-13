@@ -202,7 +202,7 @@ describe('CapFive in Spanish', () => {
         });
         const w = await mountPage();
         expect(w.get('h1').text()).toBe('Cap Five');
-        expect(w.text()).toContain('Diario #12 · Elige cinco. No te pases del tope.');
+        expect(w.text()).toContain('Reto #12 · Elige cinco. No te pases del tope.');
         expect(w.get('[data-testid="lock-in-button"]').text()).toBe('Elige 5 más');
         expect(w.findAll('[data-testid="cap-five-slot"]')[0]!.text()).toBe('Elige un jugador');
         expect(candidateButton(w, 'Stephen Curry').text()).toContain('Actual');

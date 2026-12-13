@@ -11,7 +11,7 @@
             "title": "Aún no tienes equipos",
             "body": "No has creado ningún equipo. Ve al creador de equipos para armar uno."
         },
-        "defaultDescription": "Equipo de la NBA personalizado",
+        "defaultDescription": "Equipo personalizado de la NBA",
         "playerCount": "{count} jugador | {count} de jugadores | {count} jugadores",
         "public": "Público",
         "updated": "Actualizado: {date}",
