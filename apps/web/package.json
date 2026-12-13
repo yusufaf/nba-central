@@ -18,7 +18,8 @@
     "test:visual:ci": "podman run --rm -it -v ../..:/w -w /w --network host mcr.microsoft.com/playwright:v1.62.1-noble sh -c \"npm install -g bun@1.4.5 && bun install --frozen-lockfile && bun run --filter @team-builder/web test:visual\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "prune-locales": "node scripts/prune-locales.mjs"
   },
   "dependencies": {
     "@dicebear/core": "^10.7.0",

@@ -31,6 +31,7 @@ bun run test         # vitest
 bun run check:styles # design-system guard
 bun run test:visual  # Playwright screenshots of every route
 bun run render:og    # re-render the link previews, public/og-image-home.jpg + og-image-daily.png + og-image-cap-five.png
+bun run prune-locales # drop keys en no longer has from every locale (--check: list only)
 ```
 
 `bun run lint` works and is gated in CI. The config is flat
