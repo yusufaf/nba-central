@@ -1,0 +1,159 @@
+{
+    "sim": {
+        "defaultTeamName": "Your team",
+        "you": "YOU",
+        "customPlayer": "Custom player",
+        "reserve": "Reserve {n}",
+        "replacementLevel": "Replacement level",
+        "outOfRotation": "Out of the rotation",
+        "backToBuilder": "Back to builder",
+        "buildYourOwn": "Build your own team",
+        "share": "Share",
+        "copyFailed": "Couldn't copy the link",
+        "unknownSeason": "We don't have that team-season, or the link is broken.",
+        "final": "Final",
+        "finalOvertime": "Final/{period}",
+        "rankOf": "{rank} of {teams}",
+        "day": "Day {n}",
+        "round": {
+            "playIn": "Play-in",
+            "firstRound": "First round",
+            "quarterfinals": "Quarterfinals",
+            "semifinals": "Semifinals",
+            "finals": "Finals"
+        },
+        "roundShort": {
+            "playIn": "PI",
+            "firstRound": "R1",
+            "quarterfinals": "QF",
+            "semifinals": "SF",
+            "finals": "F"
+        },
+        "finish": {
+            "champion": "Won the title",
+            "playIn": "Lost in the play-in",
+            "missed": "Missed the playoffs",
+            "none": "Final standings",
+            "lost": {
+                "firstRound": "Lost in the first round",
+                "quarterfinals": "Lost in the quarterfinals",
+                "semifinals": "Lost in the semifinals",
+                "finals": "Lost in the Finals"
+            }
+        },
+        "leaders": {
+            "points": "Points",
+            "rebounds": "Rebounds",
+            "assists": "Assists"
+        },
+        "notes": {
+            "bestSeasons": "Each of your players plays his best season, adjusted to the {season} league.",
+            "customPlayers": "Custom players have no stats, so they play as an average bench player.",
+            "unknownPlayers": "{count} of your players isn't in our stats yet, so he plays as an average bench player. | {count} of your players aren't in our stats yet, so they play as an average bench player.",
+            "noThreePointLine": "Played under {season} rules: no 3-point line.",
+            "currentSeason": "Current-season players play their stats so far, so results shift from week to week."
+        },
+        "game": {
+            "loading": "Loading the teams…",
+            "loadFailed": "Couldn't load the teams.",
+            "badLink": "This link doesn't name a game. Build a team and press Play a game to start one.",
+            "court": {
+                "label": "Where your team plays",
+                "labelTeam": "Where the {team} play",
+                "home": "Home",
+                "away": "Away",
+                "neutral": "Neutral"
+            },
+            "changeTeam": "Change team",
+            "playAsRealTeam": "Play as a real team",
+            "playAgain": "Play again",
+            "odds": {
+                "yours": "Your team wins {percent} of {games} games against them.",
+                "team": "The {season} {team} win {percent} of {games} games against them.",
+                "playing": "Playing {games} more games…"
+            },
+            "notes": {
+                "ownSeasons": "Each team plays its own season, adjusted to the {season} league.",
+                "missing": "{count} of the {team}' players aren't in our stats yet, so reserves play their minutes.",
+                "olderLink": "This link was made with an older version of the sim, so the game may play out differently."
+            }
+        },
+        "season": {
+            "loading": "Loading the season…",
+            "loadFailed": "Couldn't load the season.",
+            "badLink": "This link doesn't name a season. Build a team and press Play a season to start one.",
+            "subtitle": "In the {season} season, in place of the {team}",
+            "status": {
+                "day": "Day {day} of {days}",
+                "playoffs": "Playoffs: {round}"
+            },
+            "stale": {
+                "engine": "This season was played with an older version of the sim. Its standings are kept as they were, but its box scores can't be replayed.",
+                "schedule": "This season was played on an older schedule. Its standings are kept as they were, but its games can't be replayed."
+            },
+            "replay": "Replay with the current sim",
+            "gamesPerTeam": "Games per team",
+            "simDay": "Sim day",
+            "simWeek": "Sim week",
+            "simToEnd": "Sim to end",
+            "simRound": "Sim round",
+            "simPlayoffs": "Sim playoffs",
+            "playing": "Playing…",
+            "playFailed": "Couldn't play those games",
+            "playoffGame": "{round} G{n}",
+            "playoffGameTitle": "{round}, game {n}",
+            "boxScore": {
+                "title": "{title}: {away} at {home}",
+                "mismatch": "This replay doesn't match the score the game was played to: the players' stats have changed since."
+            },
+            "shareText": {
+                "record": "{team} {record} in the {season} season",
+                "finish": "{team} {record}, {finish} in the {season} season"
+            },
+            "downloadImage": "Download image",
+            "notes": {
+                "shortTeams": "{count} team is missing players from our stats, so reserves play their minutes. | {count} teams are missing players from our stats, so reserves play their minutes.",
+                "traded": "A player traded during the season plays for each team he played for, and your players can also play for their real teams.",
+                "playoffSeeds": "Playoff seeds are league-wide: the season files have no conferences or divisions, so the top seed meets the lowest.",
+                "bye1950": "In 1950 the bye into the final went to the best surviving record; here it goes to the top seed's side.",
+                "roundRobin1954": "The 1954 playoffs opened with a round robin; here they are a bracket with the same teams and series lengths.",
+                "olderLink": "This link was made with an older version of the sim, so the season may play out differently.",
+                "replayedOlder": "This link was made with an older version of the sim, so these games may not match the ones that were shared.",
+                "notSaving": "This browser isn't saving seasons, so reloading the page starts over."
+            }
+        },
+        "summary": {
+            "title": "Season summary",
+            "seed": "No. {seed} seed"
+        },
+        "card": {
+            "subtitle": "{season} season · in place of the {team}",
+            "tagline": "A simulated season"
+        },
+        "playoffs": {
+            "title": "Playoffs",
+            "tbd": "TBD",
+            "oneGame": "One game",
+            "bestOf": "Best of {n}"
+        },
+        "schedule": {
+            "title": "Your schedule",
+            "vs": "vs {team}",
+            "at": "at {team}",
+            "win": "W",
+            "loss": "L"
+        },
+        "standings": {
+            "title": "Standings",
+            "team": "Team",
+            "wins": "W",
+            "losses": "L",
+            "pct": "PCT",
+            "gb": "GB",
+            "pf": "PF",
+            "pa": "PA",
+            "pyth": "Pyth",
+            "pythTitle": "The record the points scored and allowed predict"
+        }
+    }
+}

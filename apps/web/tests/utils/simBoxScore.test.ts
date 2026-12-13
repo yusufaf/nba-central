@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { loadLocale } from '@/i18n';
+import simEn from '@/i18n/locales/en/sim.json';
 import { playGame } from '@/sim/engine';
+import { CUSTOM_PLAYER_NAME } from '@/sim/exhibition';
 import { competitors, playerStatistics, SIM_STAT_NAMES } from '@/utils/simBoxScore';
+import { mergeEnglish } from '../helpers/i18n';
 import { modernEnv, team } from '../sim/fixtures';
+
+mergeEnglish(simEn);
 
 // Fifteen players, the last five planned no minutes by the rotation's 240.
 const home = team('H', {}, [34, 33, 32, 31, 30, 22, 18, 16, 14, 10, 8, 8, 8, 8, 8]);
@@ -40,6 +46,21 @@ describe('playerStatistics', () => {
             expect(sum(rows, 'REB')).toBe(Number(stats.totals![column('REB')]));
             expect(stats.totals![column('FG')]).toBe(`${side.totals.fgm}-${side.totals.fga}`);
         }
+    });
+
+    it('names reserves, custom players and benched players in Spanish', async () => {
+        await loadLocale('es');
+        const reserves = playerStatistics(away, result.away).athletes.slice(away.players.length);
+        expect(reserves.length).toBeGreaterThan(0);
+        expect(reserves.every((a) => /^Suplente \d+$/.test(a.athlete.displayName))).toBe(true);
+        expect(reserves[0].athlete.position.abbreviation).toBe('Nivel de reemplazo');
+        const dnp = playerStatistics(home, result.home).athletes.filter((a) => a.didNotPlay);
+        expect(dnp.length).toBeGreaterThan(0);
+        expect(dnp.every((a) => a.reason === 'Fuera de la rotación')).toBe(true);
+
+        const custom = { ...home, players: home.players.map((p, i) => (i === 0 ? { ...p, name: CUSTOM_PLAYER_NAME } : p)) };
+        const replayed = playGame({ home: custom, away, env: modernEnv, seed: 11 });
+        expect(playerStatistics(custom, replayed.home).athletes[0].athlete.displayName).toBe('Jugador personalizado');
     });
 });
 

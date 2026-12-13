@@ -5,7 +5,9 @@ import type {
     ESPNPlayerStatistics,
     ESPNTeamInfo,
 } from '@/models/types';
+import { i18n } from '@/i18n';
 import type { BoxLine, PlayerResult, SimTeam, TeamResult } from '@/sim/types';
+import { simPlayerName } from '@/utils/simText';
 
 // A simulated game in the ESPN shapes the /game/:id box score components
 // read, so the sim page reuses QuarterScores and PlayerStatsTable (sorting
@@ -75,12 +77,13 @@ const athlete = (id: string, name: string, season: string): ESPNAthlete => ({
  */
 export const playerStatistics = (team: SimTeam, result: TeamResult): ESPNPlayerStatistics => {
     const lines = new Map(result.players.map((p) => [p.id, p]));
+    const replacementLevel = () => i18n.global.t('sim.replacementLevel');
     const seasonOf = (id: string) => {
         const season = team.players.find((p) => p.profile.id === id)?.profile.season;
-        return season ? seasonLabel(season.year) : 'Replacement level';
+        return season ? seasonLabel(season.year) : replacementLevel();
     };
     const row = (line: PlayerResult): ESPNPlayerStat => ({
-        athlete: athlete(line.id, line.name, line.filler ? 'Replacement level' : seasonOf(line.id)),
+        athlete: athlete(line.id, simPlayerName(line.name), line.filler ? replacementLevel() : seasonOf(line.id)),
         starter: line.starter,
         stats: statRow(line),
     });
@@ -89,11 +92,11 @@ export const playerStatistics = (team: SimTeam, result: TeamResult): ESPNPlayerS
             const line = lines.get(profile.id);
             if (line) return row(line);
             return {
-                athlete: athlete(profile.id, name, seasonOf(profile.id)),
+                athlete: athlete(profile.id, simPlayerName(name), seasonOf(profile.id)),
                 starter: false,
                 stats: [],
                 didNotPlay: true,
-                reason: 'Out of the rotation',
+                reason: i18n.global.t('sim.outOfRotation'),
             };
         }),
         ...result.players.filter((p) => p.filler).map(row),

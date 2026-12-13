@@ -11,6 +11,7 @@ export const MIN_PLAYERS = 5;
 export const MAX_PLAYERS = 15;
 export const MAX_NAME_LENGTH = 40;
 export const DEFAULT_TEAM_NAME = 'Your team';
+export const CUSTOM_PLAYER_NAME = 'Custom player';
 
 export type Court = 'home' | 'away' | 'neutral';
 const COURTS: readonly Court[] = ['home', 'away', 'neutral'];
@@ -126,7 +127,7 @@ export const visitorTeam = (players: SimPlayerProfile[], replacement: SimProfile
     name,
     replacement,
     players: players.map((p, i) => ({
-        name: p.id === CUSTOM_TOKEN ? 'Custom player' : (p.name ?? p.id),
+        name: p.id === CUSTOM_TOKEN ? CUSTOM_PLAYER_NAME : (p.name ?? p.id),
         profile: { ...p.profile, id: spotId(i, p.id) },
     })),
 });
