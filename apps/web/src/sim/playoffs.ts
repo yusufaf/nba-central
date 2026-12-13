@@ -23,12 +23,13 @@ export interface PlayoffFormat {
     // Regular-season seeds 1..qualifiers get a playoff or play-in place.
     qualifiers: number;
     // Names by round index; 'Play-in' first when there is one.
-    rounds: string[];
+    rounds: RoundName[];
     // In play order: a slot only refers to a lower index.
     series: SeriesSpec[];
 }
 
 export const PLAY_IN = 'Play-in';
+export const FIRST_ROUND = 'First round';
 
 /** Bracket positions top to bottom, so that seeds 1 and 2 can only meet in the last round. */
 export const bracketOrder = (size: number): number[] => {
@@ -40,7 +41,11 @@ export const bracketOrder = (size: number): number[] => {
     return order;
 };
 
-const ROUND_NAMES = ['Finals', 'Semifinals', 'Quarterfinals'];
+const ROUND_NAMES = ['Finals', 'Semifinals', 'Quarterfinals'] as const;
+
+// English ids, stored in brackets and sent to analytics; utils/simText.ts
+// shows them in the app language.
+export type RoundName = typeof PLAY_IN | typeof FIRST_ROUND | (typeof ROUND_NAMES)[number];
 
 /**
  * A fixed bracket of `teams` seeds, the top `byes` of them straight into the
@@ -68,7 +73,7 @@ export const bracket = (spec: { teams: number; byes?: number; bestOf: BestOf[]; 
         throw new RangeError(`No bracket for ${t} teams with ${byes} byes and ${spec.bestOf.length} rounds`);
     }
     const roundCount = spec.bestOf.length;
-    const names = Array.from({ length: roundCount }, (_, r) => ROUND_NAMES[roundCount - 1 - r] ?? 'First round');
+    const names = Array.from({ length: roundCount }, (_, r): RoundName => ROUND_NAMES[roundCount - 1 - r] ?? FIRST_ROUND);
     const series: SeriesSpec[] = [];
     let slotFor = (s: number): Slot => ({ seed: s });
     if (spec.playIn) {
@@ -120,7 +125,7 @@ const BAA_1947: PlayoffFormat = {
 // straight to the final.
 const NBA_1950: PlayoffFormat = {
     qualifiers: 12,
-    rounds: ['First round', 'Quarterfinals', 'Semifinals', 'Finals'],
+    rounds: [FIRST_ROUND, 'Quarterfinals', 'Semifinals', 'Finals'],
     series: [
         { round: 0, bestOf: 3, top: { seed: 1 }, bottom: { seed: 12 } },
         { round: 0, bestOf: 3, top: { seed: 6 }, bottom: { seed: 7 } },
@@ -142,8 +147,11 @@ interface FormatRow {
     from: number;
     to: number | null;
     format: PlayoffFormat;
-    note?: string;
+    note?: PlayoffNote;
 }
+
+// Where a format stands in for something the sim doesn't play.
+export type PlayoffNote = 'bye1950' | 'roundRobin1954';
 
 export const PLAYOFF_FORMATS: readonly FormatRow[] = [
     { league: 'BAA', from: 1947, to: 1948, format: BAA_1947 },
@@ -153,7 +161,7 @@ export const PLAYOFF_FORMATS: readonly FormatRow[] = [
         from: 1950,
         to: 1950,
         format: NBA_1950,
-        note: "In 1950 the bye into the final went to the best surviving record; here it goes to the top seed's side.",
+        note: 'bye1950',
     },
     { league: 'NBA', from: 1951, to: 1953, format: bracket({ teams: 8, bestOf: [3, 5, 7] }) },
     {
@@ -161,7 +169,7 @@ export const PLAYOFF_FORMATS: readonly FormatRow[] = [
         from: 1954,
         to: 1954,
         format: bracket({ teams: 6, byes: 2, bestOf: [3, 3, 7] }),
-        note: 'The 1954 playoffs opened with a round robin; here they are a bracket with the same teams and series lengths.',
+        note: 'roundRobin1954',
     },
     { league: 'NBA', from: 1955, to: 1957, format: bracket({ teams: 6, byes: 2, bestOf: [3, 5, 7] }) },
     { league: 'NBA', from: 1958, to: 1960, format: bracket({ teams: 6, byes: 2, bestOf: [3, 7, 7] }) },
@@ -186,17 +194,7 @@ export const playoffFormat = (league: League, year: number): PlayoffFormat | nul
     formatRow(league, year)?.format ?? null;
 
 /** Where the format stands in for something the sim doesn't play. */
-export const playoffNote = (league: League, year: number): string | null => formatRow(league, year)?.note ?? null;
-
-const SHORT_ROUNDS: Record<string, string> = {
-    [PLAY_IN]: 'PI',
-    'First round': 'R1',
-    Quarterfinals: 'QF',
-    Semifinals: 'SF',
-    Finals: 'F',
-};
-
-export const shortRound = (name: string): string => SHORT_ROUNDS[name] ?? name;
+export const playoffNote = (league: League, year: number): PlayoffNote | null => formatRow(league, year)?.note ?? null;
 
 // A played playoff game: the series' index in its format, then as PlayedGame.
 export type PlayoffGame = [series: number, home: number, away: number, homeScore: number, awayScore: number];
@@ -357,7 +355,7 @@ export const playPlayoffRounds = (
 
 export type Finish =
     | { kind: 'champion' }
-    | { kind: 'lost'; round: string }
+    | { kind: 'lost'; round: RoundName }
     | { kind: 'playIn' }
     | { kind: 'missed' }
     | { kind: 'none' };

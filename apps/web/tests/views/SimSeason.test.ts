@@ -24,10 +24,12 @@ vi.mock('@/utils/downloadFile', async (importActual) => ({
 
 import { createRouter, createMemoryHistory, type Router } from 'vue-router';
 import { toast } from 'vue-sonner';
+import { loadLocale } from '@/i18n';
 import { dataApi } from '@/network/api';
 import { track } from '@/lib/analytics';
 import { loadSeason, saveSeason, type StoredSeason } from '@/utils/seasonStore';
 import SimSeason from '@/views/SimSeason.vue';
+import SeasonShare from '@/components/Sim/SeasonShare.vue';
 import { ENGINE_VERSION } from '@/sim/engine';
 import { scheduleSeason } from '@/sim/schedule';
 import { DAYS_PER_WEEK, endOfDays, playedStandings, playSeasonGames, seasonLeague, USER_TEAM, withMatchups } from '@/sim/season';
@@ -420,6 +422,15 @@ describe('SimSeason', () => {
         for (const [key] of load.mock.calls) expect(key).toMatch(/\|\d+\|\d+$/);
     });
 
+    it('counts the teams missing players in one message', async () => {
+        const short = (n: number) => ({ ...response(), teams: response().teams.map((t, i) => ({ ...t, missing: i < n ? 1 : 0 })) });
+        getSimSeason.mockResolvedValue(short(1));
+        expect((await mountPage()).text()).toContain('1 team is missing players from our stats');
+        wrapper!.unmount();
+        getSimSeason.mockResolvedValue(short(2));
+        expect((await mountPage()).text()).toContain('2 teams are missing players from our stats');
+    });
+
     describe('playoffs', () => {
         beforeEach(() => {
             getSimSeason.mockResolvedValue(response1956());
@@ -567,5 +578,124 @@ describe('SimSeason', () => {
             expect(name).toBe('dream-1955-56.png');
             expect(track).toHaveBeenCalledWith('sim_season_shared', { method: 'download' });
         });
+
+        it('plays the playoffs in Spanish', async () => {
+            await loadLocale('es');
+            const w = await mountPage();
+            await click(w, 'season-sim-all');
+            expect(w.get('[data-testid="season-status"]').text()).toMatch(/^Playoffs: Cuartos de final · /);
+            const playoffs = w.get('[data-testid="season-playoffs"]');
+            expect(playoffs.findAll('section h3').map((h) => h.text())).toEqual(['Cuartos de final', 'Semifinales', 'Finales']);
+            expect(playoffs.text()).toContain('Al mejor de 3');
+            expect(playoffs.text()).toContain('Por definir');
+
+            await click(w, 'season-sim-playoffs');
+            expect(w.get('[data-testid="season-summary-finish"]').text()).toMatch(
+                /^(Ganó el título|Eliminado en (cuartos de final|semifinales)|Perdió las Finales)$/,
+            );
+            expect(summaryText(w)).toContain('Resumen de la temporada');
+            const leaders = w.findAll('[data-testid="season-summary-leader"]').map((l) => l.get('span').text());
+            expect(leaders).toEqual(['Puntos', 'Rebotes', 'Asistencias']);
+            expect(w.text()).toContain('Los sembrados de los playoffs son de toda la liga');
+
+            const label = w
+                .findAll('[data-testid="season-game"] span[title]')
+                .find((span) => span.attributes('title')?.includes(', partido '))!;
+            expect(label.text()).toMatch(/^(CF|SF|F) P\d$/);
+            await label.element.closest('button')!.click();
+            await flushPromises();
+            const dialog = document.body.querySelector('[data-testid="season-box-score"]')!;
+            expect(dialog.textContent).toContain(`${label.attributes('title')}:`);
+            expect(dialog.textContent).toContain(' en ');
+        });
+
+        it('says when its games fail to play, in Spanish', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            await loadLocale('es');
+            store.set(KEY, stored({ engineVersion: ENGINE_VERSION + 1, played: fullSeason, playoffs: fullPlayoffs }));
+            vi.mocked(playPlayoffRun).mockImplementationOnce(() => ({ promise: Promise.reject(new Error('boom')), cancel: () => {} }));
+            const w = await mountPage();
+            await click(w, 'season-replay');
+            expect(toast.error).toHaveBeenCalledWith('No se pudieron jugar esos partidos');
+        });
+
+        it('shares the finished season in Spanish', async () => {
+            const share = vi.fn().mockResolvedValue(undefined);
+            Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+            try {
+                await loadLocale('es');
+                store.set(KEY, stored({ played: fullSeason, playoffs: fullPlayoffs }));
+                const w = await mountPage();
+                await w.findAll('button').find((b) => b.text() === 'Compartir')!.trigger('click');
+                await flushPromises();
+                expect(share.mock.calls[0][0].text).toMatch(
+                    /^Dream \d+-\d+ en la temporada \S+\. (Ganó el título|Eliminado en (cuartos de final|semifinales)|Perdió las Finales)\.$/,
+                );
+            } finally {
+                Reflect.deleteProperty(navigator, 'share');
+            }
+        });
+
+        it('remakes the summary card after a language switch', async () => {
+            store.set(KEY, stored({ played: fullSeason, playoffs: fullPlayoffs }));
+            const w = await mountPage();
+            const first = w.findComponent(SeasonShare).vm.$.uid;
+            await loadLocale('es');
+            await flushPromises();
+            expect(w.findComponent(SeasonShare).vm.$.uid).not.toBe(first);
+            expect(w.get('[data-testid="share-download"]').text()).toBe('Descargar imagen');
+        });
+    });
+});
+
+describe('SimSeason in Spanish', () => {
+    beforeEach(async () => {
+        await loadLocale('es');
+    });
+
+    it('reopens a season saved in English with Spanish default names', async () => {
+        store.set(KEY, stored({ name: 'Your team' }));
+        const w = await mountPage(LINK.replace('&name=Dream', ''));
+        expect(w.get('h1').text()).toBe('Tu equipo');
+        const user = w.get('[data-testid="season-standings-user"]').text();
+        expect(user).toContain('Tu equipo');
+        expect(user).toContain('TÚ');
+        expect(user).not.toContain('YOU');
+        expect(w.get('[data-testid="season-status"]').text()).toMatch(/^Día \d+ de \d+ · \d+-\d+ · \d de 6$/);
+        const text = w.text();
+        expect(text).toContain('En la temporada 2015-16, en lugar de los Chicago Bulls');
+        expect(text).toContain('Tu calendario');
+        expect(text).toContain('Clasificación');
+        expect(text).toContain('Un jugador traspasado durante la temporada');
+        expect(['season-sim-day', 'season-sim-week', 'season-sim-all'].map((id) => w.get(`[data-testid="${id}"]`).text())).toEqual([
+            'Simular día',
+            'Simular semana',
+            'Simular hasta el final',
+        ]);
+        const game = w.get('[data-testid="season-game"]');
+        expect(game.text()).toMatch(/^Día /);
+        expect(game.text()).toMatch(/(vs|en) /);
+        expect(game.get('.font-semibold span').text()).toMatch(/^(G|P)$/);
+    });
+
+    it('says when the season is unknown or stale in Spanish', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        getSimSeason.mockRejectedValueOnce(Object.assign(new Error('Bad'), { isAxiosError: true, response: { status: 400 } }));
+        const missing = await mountPage();
+        expect(missing.get('[data-testid="season-error"]').text()).toContain('No tenemos esa temporada de ese equipo');
+        wrapper!.unmount();
+        store.set(KEY, stored({ engineVersion: ENGINE_VERSION + 1 }));
+        const w = await mountPage();
+        expect(w.get('[data-testid="season-stale"]').text()).toContain('Esta temporada se jugó con una versión anterior del simulador.');
+        expect(w.get('[data-testid="season-replay"]').text()).toBe('Volver a jugar con el simulador actual');
+    });
+
+    it('counts the teams missing players in Spanish', async () => {
+        const short = (n: number) => ({ ...response(), teams: response().teams.map((t, i) => ({ ...t, missing: i < n ? 1 : 0 })) });
+        getSimSeason.mockResolvedValue(short(1));
+        expect((await mountPage()).text()).toContain('A 1 equipo le faltan jugadores');
+        wrapper!.unmount();
+        getSimSeason.mockResolvedValue(short(2));
+        expect((await mountPage()).text()).toContain('A 2 equipos les faltan jugadores');
     });
 });

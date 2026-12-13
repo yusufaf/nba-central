@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { loadLocale } from '@/i18n';
 import simEn from '@/i18n/locales/en/sim.json';
 import { playGame } from '@/sim/engine';
-import { finalScoreLabel, simPlayerName, simTeamName } from '@/utils/simText';
+import { FIRST_ROUND, PLAY_IN, type Finish, type RoundName } from '@/sim/playoffs';
+import {
+    finalScoreLabel,
+    finishText,
+    leaderLabel,
+    roundName,
+    shortRoundName,
+    simPlayerName,
+    simTeamName,
+} from '@/utils/simText';
 import { mergeEnglish } from '../helpers/i18n';
 import { modernEnv, team } from '../sim/fixtures';
 
@@ -44,5 +53,63 @@ describe('finalScoreLabel', () => {
         expect([0, 1, 2].map(finalScoreLabel)).toEqual(['Final', 'Final/OT', 'Final/OT2']);
         await loadLocale('es');
         expect([0, 1, 2].map(finalScoreLabel)).toEqual(['Final', 'Final/TE', 'Final/TE2']);
+    });
+});
+
+describe('finishText', () => {
+    const finishes: Finish[] = [
+        { kind: 'champion' },
+        { kind: 'lost', round: 'Finals' },
+        { kind: 'lost', round: 'First round' },
+        { kind: 'lost', round: 'Quarterfinals' },
+        { kind: 'lost', round: 'Semifinals' },
+        { kind: 'playIn' },
+        { kind: 'missed' },
+        { kind: 'none' },
+    ];
+
+    it('says how far the team got', async () => {
+        expect(finishes.map(finishText)).toEqual([
+            'Won the title',
+            'Lost in the Finals',
+            'Lost in the first round',
+            'Lost in the quarterfinals',
+            'Lost in the semifinals',
+            'Lost in the play-in',
+            'Missed the playoffs',
+            'Final standings',
+        ]);
+        await loadLocale('es');
+        expect(finishes.map(finishText)).toEqual([
+            'Ganó el título',
+            'Perdió las Finales',
+            'Eliminado en primera ronda',
+            'Eliminado en cuartos de final',
+            'Eliminado en semifinales',
+            'Eliminado en el play-in',
+            'No llegó a los playoffs',
+            'Clasificación final',
+        ]);
+    });
+});
+
+describe('roundName and shortRoundName', () => {
+    const rounds: RoundName[] = [PLAY_IN, FIRST_ROUND, 'Quarterfinals', 'Semifinals', 'Finals'];
+
+    it('name the rounds in the app language', async () => {
+        expect(rounds.map(roundName)).toEqual(['Play-in', 'First round', 'Quarterfinals', 'Semifinals', 'Finals']);
+        expect(rounds.map(shortRoundName)).toEqual(['PI', 'R1', 'QF', 'SF', 'F']);
+        await loadLocale('es');
+        expect(rounds.map(roundName)).toEqual(['Play-in', 'Primera ronda', 'Cuartos de final', 'Semifinales', 'Finales']);
+        expect(rounds.map(shortRoundName)).toEqual(['PI', 'R1', 'CF', 'SF', 'F']);
+    });
+});
+
+describe('leaderLabel', () => {
+    it('labels the leader stats', async () => {
+        const stats = ['points', 'rebounds', 'assists'] as const;
+        expect(stats.map(leaderLabel)).toEqual(['Points', 'Rebounds', 'Assists']);
+        await loadLocale('es');
+        expect(stats.map(leaderLabel)).toEqual(['Puntos', 'Rebotes', 'Asistencias']);
     });
 });

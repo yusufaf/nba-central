@@ -83,27 +83,11 @@ export const seasonLeaders = (
     return { points: leader('pts'), rebounds: leader('reb'), assists: leader('ast') };
 };
 
-/** The leaders shown on the page and the card; each component formats the per-game value. */
-export const leaderRows = (leaders: SeasonLeaders): { stat: string; perGame: number; name: string }[] =>
-    (
-        [
-            ['Points', leaders.points],
-            ['Rebounds', leaders.rebounds],
-            ['Assists', leaders.assists],
-        ] as const
-    ).flatMap(([stat, leader]) => (leader ? [{ stat, perGame: leader.perGame, name: leader.name }] : []));
+export type LeaderStat = 'points' | 'rebounds' | 'assists';
 
-export const finishText = (finish: Finish): string => {
-    switch (finish.kind) {
-        case 'champion':
-            return 'Won the title';
-        case 'lost':
-            return finish.round === 'Finals' ? 'Lost in the Finals' : `Lost in the ${finish.round.toLowerCase()}`;
-        case 'playIn':
-            return 'Lost in the play-in';
-        case 'missed':
-            return 'Missed the playoffs';
-        case 'none':
-            return 'Final standings';
-    }
-};
+/** The leaders shown on the page and the card; each component labels the stat and formats the per-game value. */
+export const leaderRows = (leaders: SeasonLeaders): { stat: LeaderStat; perGame: number; name: string }[] =>
+    (['points', 'rebounds', 'assists'] as const).flatMap((stat) => {
+        const leader = leaders[stat];
+        return leader ? [{ stat, perGame: leader.perGame, name: leader.name }] : [];
+    });

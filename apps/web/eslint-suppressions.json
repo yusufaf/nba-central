@@ -34,36 +34,6 @@
       "count": 1
     }
   },
-  "src/components/Sim/SeasonPlayoffs.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/Sim/SeasonSchedule.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 5
-    }
-  },
-  "src/components/Sim/SeasonShare.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 1
-    }
-  },
-  "src/components/Sim/SeasonShareCard.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 3
-    }
-  },
-  "src/components/Sim/SeasonStandings.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 10
-    }
-  },
-  "src/components/Sim/SeasonSummary.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 4
-    }
-  },
   "src/components/TeamBuilder/TeamScene3DDialog.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 3
@@ -82,11 +52,6 @@
   "src/views/Settings.vue": {
     "@intlify/vue-i18n/no-raw-text": {
       "count": 41
-    }
-  },
-  "src/views/SimSeason.vue": {
-    "@intlify/vue-i18n/no-raw-text": {
-      "count": 21
     }
   }
 }

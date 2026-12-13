@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { loadLocale } from '@/i18n';
+import simEn from '@/i18n/locales/en/sim.json';
 import SeasonShareCard from '@/components/Sim/SeasonShareCard.vue';
 import type { SeasonSummaryData } from '@/sim/summary';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(simEn);
 
 const summary = (overrides: Partial<SeasonSummaryData> = {}): SeasonSummaryData => ({
     name: 'Bench Mob',
@@ -60,5 +65,28 @@ describe('SeasonShareCard', () => {
         expect(w.text()).toContain('22nd of 29');
         expect(w.get('[data-testid="share-finish"]').text()).toBe('Missed the playoffs');
         expect(w.find('[data-testid="share-leader"]').exists()).toBe(false);
+    });
+
+    it('reads in Spanish, default names included', async () => {
+        await loadLocale('es');
+        const w = mount(SeasonShareCard, {
+            props: {
+                summary: summary({
+                    name: 'Your team',
+                    leaders: { ...summary().leaders, points: { name: 'Custom player', perGame: 20 } },
+                }),
+            },
+        });
+        expect(w.get('h1').text()).toBe('Tu equipo');
+        expect(w.get('[data-testid="share-finish"]').text()).toBe('Ganó el título');
+        expect(w.findAll('[data-testid="share-leader"]').map((l) => l.text())).toEqual([
+            'Puntos20,0Jugador personalizado',
+            'Rebotes11,2Dennis Rodman',
+            'Asistencias8,0Scottie Pippen',
+        ]);
+        expect(w.text()).toContain('1.º de 29 · Sembrado n.º 1');
+        expect(w.text()).toContain('Temporada 1995-96 · en lugar de los Chicago Bulls');
+        expect(w.text()).toContain('Una temporada simulada');
+        expect(w.text()).toContain('nba.yusufaf.dev');
     });
 });

@@ -12,7 +12,6 @@ import {
     playoffSeed,
     playoffState,
     playPlayoffRounds,
-    shortRound,
     winsNeeded,
     type PlayoffFormat,
     type PlayoffGame,
@@ -148,9 +147,9 @@ describe('playoff formats', () => {
             [2, 3, { winner: 7 }, { winner: 8 }],
             [3, 7, { winner: 6 }, { winner: 9 }],
         ]);
-        expect(playoffNote('NBA', 1950)).toMatch(/bye/);
+        expect(playoffNote('NBA', 1950)).toBe('bye1950');
         expect(format('NBA', 1954)).toEqual(bracket({ teams: 6, byes: 2, bestOf: [3, 3, 7] }));
-        expect(playoffNote('NBA', 1954)).toMatch(/round robin/);
+        expect(playoffNote('NBA', 1954)).toBe('roundRobin1954');
         expect(playoffNote('NBA', 1996)).toBeNull();
     });
 
@@ -194,16 +193,6 @@ describe('playoff formats', () => {
         expect(playoffFormat('NBA', 1949)).toBeNull();
         expect(playoffFormat('ABA', 1977)).toBeNull();
         expect(playoffFormat('BAA', 1950)).toBeNull();
-    });
-
-    it('shortens round names', () => {
-        expect([PLAY_IN, 'First round', 'Quarterfinals', 'Semifinals', 'Finals'].map(shortRound)).toEqual([
-            'PI',
-            'R1',
-            'QF',
-            'SF',
-            'F',
-        ]);
     });
 });
 
