@@ -642,7 +642,7 @@
             "describe": {
                 "player": "Vista previa 3D de {name}: {frame}, {hair}, {facial}, {pose}",
                 "playerWearing": "Vista previa 3D de {name}: {frame}, {hair}, {facial}, {pose}, con {gear}",
-                "staff": "{look}, {outfit} {age}",
+                "staff": "{look}, {age}, de {outfit}",
                 "frame": {
                     "m": "complexión atlética masculina",
                     "f": "complexión atlética femenina"
@@ -755,7 +755,7 @@
             "capacityInvalid": "Escribe un número entero del 1 al {max}.",
             "opened": "Inauguración",
             "openedHint": "Opcional. 1850 – 2100, se permiten años futuros",
-            "openedInvalid": "Escribe un año del 1850 al 2100.",
+            "openedInvalid": "Escribe un año entre 1850 y 2100.",
             "photo": {
                 "label": "Foto",
                 "hint": "Opcional. PNG, JPEG o WebP, se ajusta el tamaño en el navegador, 1 MB como máximo.",
@@ -803,7 +803,7 @@
             "logoNone": "Ninguno",
             "logoTeam": "Logo del equipo",
             "logoUpload": "Subir",
-            "teamLogoHint": "Logo del equipo usa el del equipo que juegue aquí.",
+            "teamLogoHint": "La opción Logo del equipo usa el logo del equipo que juegue aquí.",
             "logoAlt": "Logo central",
             "preparingLogo": "Preparando el logo…",
             "replaceLogo": "Cambiar el logo",
@@ -814,7 +814,7 @@
             "logoUnusable": "No se pudo usar ese logo.",
             "baseline": "Texto de la línea de fondo",
             "baselineHint": "{count}/{max}. El color se elige para contrastar con el perímetro.",
-            "sideline": "Texto de la banda",
+            "sideline": "Texto lateral",
             "sidelinePlaceholder": "Monterrey",
             "woods": {
                 "maple": "Arce",

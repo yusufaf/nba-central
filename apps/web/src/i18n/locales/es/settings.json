@@ -9,7 +9,7 @@
             "loading": "Cargando tu configuración...",
             "loadFailed": "No se pudo cargar tu configuración.",
             "loadFailedHint": "Hasta que cargue, los cambios que hagas en otras páginas se quedan en este dispositivo.",
-            "intro": "Se guarda en tu cuenta a medida que la cambias, y se usa en todos los dispositivos donde inicies sesión."
+            "intro": "Se guardan en tu cuenta a medida que las cambias y se usan en todos los dispositivos donde inicies sesión."
         },
         "playerStats": {
             "title": "Estadísticas de jugadores",
@@ -36,7 +36,7 @@
             "title": "Marcadores",
             "conference": {
                 "label": "Filtro de conferencia",
-                "description": "Con qué partidos se abre el marcador.",
+                "description": "Con qué partidos se abre la página de marcadores.",
                 "all": "Todos",
                 "east": "Este",
                 "west": "Oeste",
@@ -52,7 +52,7 @@
             },
             "hideScores": {
                 "label": "Ocultar resultados",
-                "description": "Marcador sin spoilers: ningún resultado en las tarjetas de partidos."
+                "description": "Marcadores sin spoilers: ningún resultado en las tarjetas de partidos."
             },
             "hideFinished": {
                 "label": "Ocultar partidos terminados",
@@ -73,7 +73,7 @@
             },
             "flipNewCards": {
                 "label": "Mostrar acciones en tarjetas nuevas",
-                "description": "Los jugadores llegan a la plantilla con la tarjeta volteada hacia Ver estadísticas, Reemplazar y Comparar."
+                "description": "Los jugadores llegan a la plantilla con la tarjeta volteada para mostrar Ver estadísticas, Reemplazar y Comparar."
             },
             "drawerSide": {
                 "label": "Lado del panel",

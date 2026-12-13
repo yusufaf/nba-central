@@ -346,7 +346,7 @@ describe('Settings in Spanish', () => {
             'Cuenta',
         ]);
         for (const text of [
-            'Se guarda en tu cuenta a medida que la cambias',
+            'Se guardan en tu cuenta a medida que las cambias',
             'Estadísticas de jugadores',
             'Formato de temporada',
             'Ocultar partidos terminados',

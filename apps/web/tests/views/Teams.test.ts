@@ -149,7 +149,7 @@ describe("Teams", () => {
         const badges = wrapper.findAll(".player-count-badge").map((badge) => badge.text());
         expect(badges).toEqual(["1 jugador", "3 jugadores"]);
         const descriptions = wrapper.findAll(".team-description").map((description) => description.text());
-        expect(descriptions).toEqual(["Equipo de la NBA personalizado", "My own words"]);
+        expect(descriptions).toEqual(["Equipo personalizado de la NBA", "My own words"]);
         expect(wrapper.text()).toContain("Público");
         expect(wrapper.find(".updated-at").text()).toMatch(/^Actualizado: /);
         expect(wrapper.find('[aria-label="Copiar enlace público"]').exists()).toBe(true);

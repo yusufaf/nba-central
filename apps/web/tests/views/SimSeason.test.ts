@@ -665,7 +665,7 @@ describe('SimSeason in Spanish', () => {
         const text = w.text();
         expect(text).toContain('En la temporada 2015-16, en lugar de los Chicago Bulls');
         expect(text).toContain('Tu calendario');
-        expect(text).toContain('Clasificación');
+        expect(text).toContain('Posiciones');
         expect(text).toContain('Un jugador traspasado durante la temporada');
         expect(['season-sim-day', 'season-sim-week', 'season-sim-all'].map((id) => w.get(`[data-testid="${id}"]`).text())).toEqual([
             'Día',

@@ -1,6 +1,6 @@
 {
     "daily": {
-        "number": "Diario #{n}",
+        "number": "Reto #{n}",
         "backToToday": "Volver al reto de hoy",
         "playToday": "Jugar el reto de hoy",
         "noLongerPlayable": "Este reto ya no se puede jugar.",
@@ -66,7 +66,7 @@
             "credit": "Diseño de camisetas: {source}",
             "archive": {
                 "solved": "Resuelto {attempts}/{max}",
-                "missed": "Fallado",
+                "missed": "Fallido",
                 "inProgress": "En curso"
             },
             "archiveNote": "Los retos del archivo no cuentan para tu racha.",
@@ -126,7 +126,7 @@
             },
             "archiveNote": "Una alineación confirmada después de su día no cuenta para tu racha.",
             "card": {
-                "tiers": "Elecciones por nivel de valoración"
+                "tiers": "Elegidos por nivel de valoración"
             }
         }
     }

@@ -228,7 +228,7 @@ describe("FeedbackDialog", () => {
         button("Enviar").click();
         await vi.waitFor(() => expect(toast.success).toHaveBeenCalled());
 
-        expect(toast.success).toHaveBeenCalledWith("Gracias, comentario enviado");
+        expect(toast.success).toHaveBeenCalledWith("Gracias, comentarios enviados");
 
         wrapper.unmount();
     });

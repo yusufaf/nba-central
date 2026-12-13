@@ -383,7 +383,7 @@ describe('DailyEra in Spanish', () => {
     it('plays a miss then a hit in Spanish', async () => {
         const w = await mountPage();
         expect(w.find('h1').text()).toBe('¿Qué época?');
-        expect(w.text()).toContain('Diario #33 · Adivina en qué temporada se usó esta camiseta');
+        expect(w.text()).toContain('Reto #33 · Adivina en qué temporada se usó esta camiseta');
         expect(w.text()).toContain('Intentos restantes: 4 de 4');
         expect(w.find('img[alt="La camiseta misteriosa de hoy"]').exists()).toBe(true);
         expect(w.find('[data-testid="guess-button"]').text()).toBe('Elige una temporada');
@@ -430,7 +430,7 @@ describe('DailyEra in Spanish', () => {
         const w = await mountPage();
         const links = archiveLinks(w);
         expect(links[0]!.text()).toContain('Resuelto 2/4');
-        expect(links[1]!.text()).toContain('Fallado');
+        expect(links[1]!.text()).toContain('Fallido');
         expect(links[2]!.text()).toContain('En curso');
         expect(links[3]!.text()).toContain('Jugar');
         expect(w.text()).toContain('Archivo');
