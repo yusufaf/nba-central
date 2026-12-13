@@ -1,0 +1,25 @@
+{
+    "standings": {
+        "loading": "Carregando classificação...",
+        "unavailable": "A classificação não está disponível no momento.",
+        "summary": "Temporada {season} (atualizado: {updated}). Não oficial; pode atrasar em relação aos resultados ao vivo.",
+        "conference": {
+            "east": "Conferência Leste",
+            "west": "Conferência Oeste"
+        },
+        "columns": {
+            "team": "Time",
+            "wins": "V",
+            "losses": "D",
+            "winPercent": "PCT",
+            "gamesBehind": "JA",
+            "lastTen": "U10",
+            "streak": "SEQ",
+            "next": "Próximo"
+        },
+        "next": {
+            "home": "vs {opponent} {day}",
+            "away": "{'@'} {opponent} {day}"
+        }
+    }
+}

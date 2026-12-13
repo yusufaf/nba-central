@@ -1,0 +1,183 @@
+{
+    "settings": {
+        "tabs": {
+            "preferences": "Preferências",
+            "account": "Conta"
+        },
+        "saving": "Salvando",
+        "preferences": {
+            "loading": "Carregando suas configurações...",
+            "loadFailed": "Não foi possível carregar suas configurações.",
+            "loadFailedHint": "Até carregarem, as mudanças que você fizer em outras páginas ficam só neste dispositivo.",
+            "intro": "Salvas na sua conta conforme você as altera e usadas em todos os dispositivos em que você entrar."
+        },
+        "playerStats": {
+            "title": "Estatísticas dos jogadores",
+            "seasonFormat": {
+                "label": "Formato da temporada",
+                "description": "Como as temporadas aparecem na tabela de estatísticas de um jogador."
+            },
+            "statValues": {
+                "label": "Valores",
+                "description": "Médias por jogo ou totais da temporada.",
+                "perGame": "Por jogo",
+                "totals": "Totais"
+            },
+            "careerSummary": {
+                "label": "Linha de resumo da carreira",
+                "description": "Linha de totais fixa no fim da tabela."
+            },
+            "careerHighs": {
+                "label": "Destacar recordes da carreira",
+                "description": "A melhor temporada de cada coluna, em laranja."
+            }
+        },
+        "scores": {
+            "title": "Placares",
+            "conference": {
+                "label": "Filtro de conferência",
+                "description": "Com quais jogos o placar abre.",
+                "all": "Todos",
+                "east": "Leste",
+                "west": "Oeste",
+                "cross": "L x O"
+            },
+            "layout": {
+                "label": "Layout",
+                "description": "Cards de jogos em grade ou em lista compacta."
+            },
+            "shortNames": {
+                "label": "Nomes curtos",
+                "description": "\"LAL {'@'} BOS\" em vez dos nomes completos dos times."
+            },
+            "hideScores": {
+                "label": "Ocultar placares",
+                "description": "Placar sem spoilers: nenhum resultado nos cards dos jogos."
+            },
+            "hideFinished": {
+                "label": "Ocultar jogos encerrados",
+                "description": "Mostra só os jogos que ainda não terminaram."
+            }
+        },
+        "teamBuilder": {
+            "title": "Montar time",
+            "confirmReset": {
+                "label": "Confirmar antes de redefinir",
+                "description": "Pergunta antes de o botão Redefinir apagar o time. Desativado, apaga na hora e você pode desfazer. Excluir um time salvo ou um técnico, GM ou jogador personalizado sempre pergunta."
+            },
+            "undo": {
+                "label": "Aviso para desfazer",
+                "description": "Por quanto tempo o botão Desfazer fica na tela depois de remover um jogador ou limpar o time.",
+                "groupLabel": "Duração do aviso para desfazer",
+                "seconds": "{seconds} s"
+            },
+            "flipNewCards": {
+                "label": "Mostrar ações em cards novos",
+                "description": "Os jogadores entram no elenco com o card virado, mostrando Ver estatísticas, Substituir e Comparar."
+            },
+            "drawerSide": {
+                "label": "Lado do painel",
+                "description": "Onde se abrem os seletores de técnico, GM e arena."
+            }
+        },
+        "display": {
+            "title": "Tela",
+            "theme": {
+                "followsDark": "A opção Sistema segue este dispositivo, que está no modo escuro.",
+                "followsLight": "A opção Sistema segue este dispositivo, que está no modo claro."
+            },
+            "dateFormat": {
+                "label": "Formato de data",
+                "description": "Datas em Placares, nas páginas de jogos, em Notícias e nos seus times. Hoje: {date}",
+                "auto": "Automático",
+                "ymd": "AAAA-MM-DD",
+                "dmy": "DD/MM/AAAA",
+                "mdy": "MM/DD/AAAA"
+            },
+            "timeFormat": {
+                "label": "Formato de hora",
+                "description": "Horários de início dos jogos. Agora: {time}",
+                "auto": "Automático",
+                "hours12": "12 horas",
+                "hours24": "24 horas"
+            },
+            "motion": {
+                "label": "Reduzir movimento",
+                "followsReduce": "Desativa animações não essenciais, como o vídeo da página inicial e o título que se digita sozinho. A opção Sistema segue este dispositivo, que pede menos movimento.",
+                "followsAllow": "Desativa animações não essenciais, como o vídeo da página inicial e o título que se digita sozinho. A opção Sistema segue este dispositivo, que permite movimento.",
+                "system": "Sistema",
+                "reduce": "Reduzir",
+                "allow": "Permitir"
+            },
+            "textSize": {
+                "label": "Tamanho do texto",
+                "description": "Dimensiona o texto e os espaços em todo o app. Arraste para visualizar; aplica e salva quando você soltar.",
+                "sample": "Hawks x Magic, {time}"
+            }
+        },
+        "profile": {
+            "changeAvatar": "Alterar avatar",
+            "yourAccount": "Sua conta",
+            "memberSince": "Membro desde {date}",
+            "countsFailed": "Não foi possível carregar seus totais.",
+            "reloadCounts": "Recarregar totais",
+            "stats": {
+                "teams": "Times salvos",
+                "publishedTeams": "Publicados",
+                "customCoaches": "Seus técnicos",
+                "customGMs": "Seus GMs",
+                "customPlayers": "Seus jogadores"
+            }
+        },
+        "avatar": {
+            "title": "Escolha seu avatar",
+            "description": "Escolha um feito para sua conta ou envie uma imagem. Ele aparece em Configurações e no menu.",
+            "label": "Avatar",
+            "none": "Sem avatar",
+            "generated": "Avatar gerado {n}",
+            "uploaded": "Sua imagem enviada",
+            "uploading": "Enviando...",
+            "upload": "Enviar uma imagem",
+            "fileHint": "PNG, JPEG ou WebP, de até 10 MB. Ela é cortada em formato quadrado.",
+            "uploadFailed": "Não foi possível enviar sua imagem."
+        },
+        "account": {
+            "signIn": {
+                "title": "Login",
+                "signedInAs": "Conectado como {username}",
+                "signedIn": "Conectado",
+                "description": "Seu login do yusufaf.dev. As configurações daqui valem só para o NBA Central."
+            },
+            "email": {
+                "label": "E-mail",
+                "description": "Altere o e-mail com o qual você entra, no yusufaf.dev.",
+                "change": "Alterar e-mail"
+            },
+            "password": {
+                "label": "Senha",
+                "description": "Altere uma vez só para todos os apps do yusufaf.dev.",
+                "change": "Alterar senha"
+            },
+            "dataTitle": "Seus dados",
+            "export": {
+                "label": "Exportar",
+                "description": "Seus times com os elencos completos, seus técnicos, GMs e jogadores personalizados e suas configurações, em um único arquivo JSON. As imagens vão como links.",
+                "button": "Baixar meus dados",
+                "preparing": "Preparando...",
+                "failed": "Não foi possível baixar seus dados. {reason}",
+                "retry": "Tente novamente."
+            },
+            "delete": {
+                "label": "Excluir",
+                "description": "Exclui permanentemente seus times, inclusive os publicados (os links deles param de funcionar), seus técnicos, GMs e jogadores personalizados, suas configurações e seu avatar. Seu login do yusufaf.dev continua, aqui e em outros apps.",
+                "button": "Excluir meus dados",
+                "title": "Excluir seus dados do NBA Central?",
+                "body": "Isso não pode ser desfeito. Baixe seus dados antes se quiser uma cópia. Você será desconectado quando terminar.",
+                "confirm": "Excluir permanentemente",
+                "typeToConfirm": "Digite {phrase} para confirmar",
+                "phrase": "excluir meus dados",
+                "failed": "Não foi possível excluir seus dados. Parte deles pode já ter sumido, mas é seguro tentar de novo."
+            }
+        }
+    }
+}

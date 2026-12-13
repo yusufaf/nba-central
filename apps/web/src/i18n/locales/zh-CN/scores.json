@@ -1,0 +1,83 @@
+{
+    "scores": {
+        "games": "{count} 场比赛",
+        "conference": {
+            "all": "全部",
+            "east": "东部",
+            "west": "西部",
+            "cross": "东 vs 西"
+        },
+        "manageNotifications": "管理通知",
+        "replays": {
+            "button": "比赛回放",
+            "buttonTitle": "秘密链接",
+            "title": "外部网站",
+            "body": "这会带你前往外部网站，观看今天各场比赛的完整回放。风险自负 🙂",
+            "continue": "继续"
+        },
+        "options": {
+            "more": "更多",
+            "hideScores": "隐藏比分",
+            "hideFinished": "隐藏已结束的比赛",
+            "shortNames": "使用简称"
+        },
+        "card": {
+            "follow": "通知我这场比赛的动态",
+            "unfollow": "不再通知我这场比赛的动态",
+            "homeRecord": "主场 {record}",
+            "awayRecord": "客场 {record}",
+            "overtime": "加时",
+            "overtimeNumbered": "加时{n}",
+            "total": "总",
+            "clockQuarter": "{clock} - 第{n}节",
+            "clockOvertime": "{clock} - 加时{n}",
+            "halftime": "中场休息",
+            "playersToWatch": "值得关注的球员",
+            "topPerformers": "最佳表现"
+        },
+        "empty": {
+            "noGames": {
+                "title": "没有赛程",
+                "body": "{date}没有 NBA 比赛。"
+            },
+            "conference": {
+                "east": "没有东部联盟的比赛",
+                "west": "没有西部联盟的比赛",
+                "cross": "没有东西部对决",
+                "other": "没有符合条件的比赛",
+                "body": "这一天的比赛都不符合分区筛选。",
+                "action": "显示所有比赛"
+            },
+            "finished": {
+                "title": "所有比赛都已结束",
+                "body": "已开启“隐藏已结束的比赛”，所以所有结果都被隐藏了。",
+                "action": "显示已结束的比赛"
+            }
+        },
+        "notifications": {
+            "description": "关注的比赛比分变化时，你会收到浏览器通知。点击比赛记分卡上的铃铛即可关注。",
+            "browser": "浏览器通知：",
+            "enabled": "已开启",
+            "blocked": "已屏蔽",
+            "notEnabled": "未开启",
+            "enable": "开启通知",
+            "unsupported": "此浏览器不支持通知。",
+            "blockedHelp": "通知已被屏蔽。请在浏览器的网站权限中允许通知。",
+            "empty": "你还没有关注任何比赛。",
+            "permissionToast": "请更新浏览器权限，允许我们向你发送通知",
+            "unsupportedToast": "此浏览器不支持通知"
+        },
+        "tooltip": {
+            "east": "东部{ordinal}",
+            "west": "西部{ordinal}",
+            "streak": "连续：{streak}",
+            "seed": "种子排位：{seed}",
+            "overall": "总胜率：{pct}",
+            "home": "主场胜率：{pct}",
+            "away": "客场胜率：{pct}",
+            "gamesBehind": "落后第一：{gamesBehind}",
+            "unavailable": "暂无排名数据。",
+            "loading": "加载中..."
+        }
+    }
+}

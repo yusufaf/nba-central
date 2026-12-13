@@ -1,0 +1,107 @@
+{
+    "common": {
+        "nav": {
+            "home": "Início",
+            "teams": "Meus times",
+            "teamBuilder": "Montar time",
+            "scores": "Placares",
+            "standings": "Classificação",
+            "news": "Notícias",
+            "login": "Entrar",
+            "daily": "Diário",
+            "settings": "Configurações",
+            "logout": "Sair"
+        },
+        "pageTitle": {
+            "teams": "Meus times",
+            "teamBuilder": "Montador de times",
+            "scores": "Placares da NBA",
+            "standings": "Classificação da NBA",
+            "news": "Notícias da NBA"
+        },
+        "dailyGames": {
+            "dailyEra": { "name": "Qual época?", "blurb": "Adivinhe a temporada de uma camisa clássica" },
+            "capFive": { "name": "Cap Five", "blurb": "Escolha cinco jogadores sem passar do limite de nota" }
+        },
+        "theme": { "label": "Tema", "system": "Sistema", "light": "Claro", "dark": "Escuro" },
+        "header": {
+            "logoAlt": "Logo do NBA Team Builder",
+            "menu": "Menu",
+            "signedInAs": "Conectado como",
+            "account": "Conta",
+            "preferences": "Tema e idioma"
+        },
+        "footer": {
+            "feedback": "Relate um bug ou sugira uma ideia",
+            "disclaimer": "Projeto feito por fãs. Sem afiliação nem aprovação da NBA.",
+            "githubAlt": "Logo do GitHub",
+            "githubTitle": "nba-central no GitHub"
+        },
+        "preview": {
+            "banner": "Versão de teste de um PR: usa a API de desenvolvimento e o login está desativado."
+        },
+        "language": {
+            "label": "Idioma",
+            "beta": "Beta",
+            "deviceOnly": "Salvo apenas neste dispositivo, não na sua conta.",
+            "loadFailed": "Não foi possível carregar esse idioma. Tente novamente."
+        },
+        "ordinal": { "one": "{n}º", "two": "{n}º", "few": "{n}º", "other": "{n}º" },
+        "period": { "quarter": "Q{n}", "overtime": "PR | PR{n} | PR{n}" },
+        "time": { "justNow": "agora mesmo" },
+        "close": "Fechar",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar",
+        "delete": "Excluir",
+        "pleaseWait": "Aguarde um momento...",
+        "tryAgain": "Tentar de novo",
+        "notAvailable": "N/D",
+        "apiError": {
+            "server": "Algo deu errado do nosso lado. Tente novamente mais tarde.",
+            "request": "Algo deu errado com essa solicitação. Tente novamente.",
+            "generic": "Algo deu errado. Tente novamente.",
+            "loadTeams": "Não foi possível carregar seus times."
+        },
+        "session": { "expired": "Sua sessão expirou. Entre novamente." },
+        "settingsSaveFailed": "Não foi possível salvar suas configurações. A alteração foi desfeita.",
+        "feedback": {
+            "title": "Enviar feedback",
+            "description": "Bugs, ideias, times que faltam: qualquer coisa. Chega direto na caixa de entrada do responsável pelo projeto.",
+            "signedOut": "Entre para enviar feedback: assim sabemos para quem responder.",
+            "logIn": "Entrar",
+            "subjectLabel": "Assunto (opcional)",
+            "subjectPlaceholder": "Sobre o que é?",
+            "messageLabel": "Mensagem",
+            "messagePlaceholder": "Conte o que está funcionando, o que está quebrado ou o que falta...",
+            "characters": "{count}/{max} caracteres",
+            "cancel": "Cancelar",
+            "sending": "Enviando...",
+            "send": "Enviar",
+            "sent": "Obrigado, feedback enviado",
+            "failed": "Não foi possível enviar o feedback"
+        },
+        "viewMode": { "default": "Padrão", "list": "Lista" },
+        "drawerSide": { "left": "Esquerda", "right": "Direita" },
+        "share": {
+            "share": "Compartilhar…",
+            "copyLink": "Copiar link",
+            "linkCopied": "Link copiado",
+            "copyFailed": "Não foi possível copiar. Copie da barra de endereços do navegador",
+            "downloadCard": "Baixar card",
+            "downloadFailed": "Não foi possível baixar o card",
+            "shareSheetFailed": "Não foi possível abrir o menu de compartilhamento",
+            "imageFailed": "Não foi possível criar a imagem"
+        },
+        "arena": {
+            "opened": "inaugurada em {year}"
+        },
+        "imageError": {
+            "wrongType": "Escolha uma imagem PNG, JPEG ou WebP.",
+            "tooBig": "Escolha uma imagem com menos de 10 MB.",
+            "unreadable": "Não foi possível ler esse arquivo como imagem.",
+            "resizeFailed": "Seu navegador não conseguiu redimensionar a imagem.",
+            "photoTooBig": "Não foi possível reduzir essa foto o bastante. Tente uma imagem menor.",
+            "logoTooDetailed": "Esse logo tem detalhes demais para caber em 1 MB. Tente uma imagem mais simples."
+        }
+    }
+}

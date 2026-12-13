@@ -1,0 +1,133 @@
+{
+    "daily": {
+        "number": "每日挑战 #{n}",
+        "backToToday": "回到今天的谜题",
+        "playToday": "玩今天的谜题",
+        "noLongerPlayable": "这道谜题已无法再玩。",
+        "nextPuzzleIn": "下一道谜题：{time}后",
+        "unavailable": {
+            "today": "今天没有谜题，明天再来看看吧。",
+            "day": "这一天没有谜题。"
+        },
+        "loadFailed": {
+            "today": "无法加载今天的谜题。",
+            "day": "无法加载这道谜题。"
+        },
+        "archive": {
+            "title": "往期",
+            "intro": "以前的谜题，现在仍可以玩。",
+            "play": "开玩"
+        },
+        "stats": {
+            "title": "你的统计",
+            "played": "已玩",
+            "streak": "连续",
+            "best": "最佳"
+        },
+        "share": {
+            "copyResult": "复制结果",
+            "downloadImage": "下载图片",
+            "copied": "结果已复制",
+            "copyFailed": "无法复制结果"
+        },
+        "era": {
+            "tagline": "猜猜这件球衣是哪个赛季穿的",
+            "loading": {
+                "today": "正在加载今天的球衣…",
+                "day": "正在加载球衣…"
+            },
+            "imageAlt": {
+                "today": "今天的神秘球衣",
+                "day": "神秘球衣"
+            },
+            "pickSeason": "选择赛季",
+            "guessSeason": "猜 {season}",
+            "guessesLeft": "还剩 {left}/{max} 次机会",
+            "guessFailed": "无法检查这次猜测，请重试。",
+            "decade": "年代",
+            "guesses": "你的猜测",
+            "band": {
+                "hit": "正确",
+                "close": "相差 3 季内",
+                "near": "相差 10 季内",
+                "far": "相差超过 10 季"
+            },
+            "direction": {
+                "later": "更晚",
+                "earlier": "更早"
+            },
+            "reveal": {
+                "solved": "{attempts}/{max} 次猜中",
+                "lost": "机会用完了",
+                "jerseyAlt": "{team}球衣",
+                "puzzleJerseyAlt": "谜题中的球衣",
+                "builder": "用这件球衣组建球队"
+            },
+            "credit": "球衣图片：{source}",
+            "archive": {
+                "solved": "{attempts}/{max} 次猜中",
+                "missed": "未猜中",
+                "inProgress": "进行中"
+            },
+            "archiveNote": "往期谜题不计入连续记录。",
+            "stats": {
+                "winRate": "胜率",
+                "distribution": "猜测次数分布"
+            },
+            "card": {
+                "guesses": "猜测"
+            }
+        },
+        "capFive": {
+            "tagline": "选五人，别超过上限。确认阵容前评分不会显示。",
+            "loading": {
+                "today": "正在加载今天的球员池…",
+                "day": "正在加载球员池…"
+            },
+            "pickMore": "还需再选 {left} 人",
+            "lockIn": "确认阵容",
+            "submitFailed": "无法提交你的阵容，请重试。",
+            "lineup": {
+                "label": "你的阵容",
+                "title": "你的五人",
+                "total": "总分 {total}",
+                "cap": "上限 {cap}",
+                "picked": "已选 {picked}/{size}",
+                "empty": "选一名球员",
+                "unknownPlayer": "未知球员"
+            },
+            "candidates": {
+                "pick": "选五名球员",
+                "rated": "今天的球员池（含评分）",
+                "picked": "已选",
+                "optimal": "在完美阵容中",
+                "current": "现役",
+                "classic": "经典"
+            },
+            "grade": {
+                "perfect": "完美",
+                "close": "接近",
+                "near": "较近",
+                "far": "较远",
+                "bust": "失败"
+            },
+            "result": {
+                "overCap": "{total} 超过了 {cap} 的上限",
+                "perfectIs": "完美阵容为 {total}",
+                "average": "你的平均分 {average}",
+                "optimal": "有 {count} 套阵容达到 {total}，和这套一样",
+                "builderPicks": "在组建球队中使用你的五人",
+                "builderPerfect": "使用完美五人"
+            },
+            "credit": "评分：NBA {version}，来自 {site}，已为本谜题固定。与 2K 和 NBA 无关联。",
+            "cardCredit": "评分：NBA {version}，来自 {site}",
+            "stats": {
+                "perfect": "完美"
+            },
+            "archiveNote": "当天之后确认的阵容不计入连续记录。",
+            "card": {
+                "tiers": "按评分档次统计的选择"
+            }
+        }
+    }
+}

@@ -40,7 +40,7 @@ import Settings from '@/views/Settings.vue';
 import { settingsApi, profileApi } from '@/network/api';
 import { settingsSync } from '@/composables/useSettingsSync';
 import { applyDisplayPreferences, useDisplayPreferences } from '@/composables/useDisplayPreferences';
-import { i18n, LANGUAGE_STORAGE_KEY } from '@/i18n';
+import { i18n, LANGUAGE_STORAGE_KEY, loadLocale } from '@/i18n';
 
 const STORAGE_KEY = 'nba-display-preferences';
 const storedTheme = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')?.theme;
@@ -407,7 +407,23 @@ describe('Language switcher', () => {
         expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('es');
     });
 
-    it('widens the desktop nav breakpoint for Spanish', async () => {
+    it('offers French as a beta and switches to it', async () => {
+        const header = await mountHeader();
+        await openMenu(header.find('[data-testid="theme-trigger"]').element);
+
+        const french = option('[role="menuitemradio"][lang="fr"]')!;
+        expect(french.textContent).toContain('Français');
+        expect(french.textContent).toContain('Beta');
+
+        french.click();
+        await vi.waitFor(() => expect(i18n.global.locale.value).toBe('fr'));
+        await flushPromises();
+
+        expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('fr');
+        expect(header.find('.desktop-nav').text()).toContain('Accueil');
+    });
+
+    it('widens the desktop nav breakpoint per language', async () => {
         const header = await mountHeader();
         expect(header.find('.desktop-nav').classes()).toContain('@min-[79rem]:flex');
 
@@ -416,5 +432,10 @@ describe('Language switcher', () => {
 
         expect(header.find('.desktop-nav').classes()).toContain('@min-[87rem]:flex');
         expect(header.find('.desktop-nav').classes()).not.toContain('@min-[79rem]:flex');
+
+        await loadLocale('fr');
+        await flushPromises();
+
+        expect(header.find('.desktop-nav').classes()).toContain('@min-[88rem]:flex');
     });
 });

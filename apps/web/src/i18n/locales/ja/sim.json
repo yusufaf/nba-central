@@ -1,0 +1,159 @@
+{
+    "sim": {
+        "defaultTeamName": "あなたのチーム",
+        "you": "あなた",
+        "customPlayer": "カスタム選手",
+        "reserve": "控え{n}",
+        "replacementLevel": "代替選手レベル",
+        "outOfRotation": "ローテーション外",
+        "backToBuilder": "ビルダーに戻る",
+        "buildYourOwn": "自分のチームを作る",
+        "share": "共有",
+        "copyFailed": "リンクをコピーできませんでした",
+        "unknownSeason": "そのチームシーズンはデータにないか、リンクが壊れています。",
+        "final": "終了",
+        "finalOvertime": "終了/{period}",
+        "rankOf": "{teams}チーム中{rank}",
+        "day": "{n}日目",
+        "round": {
+            "playIn": "プレーイン",
+            "firstRound": "1回戦",
+            "quarterfinals": "準々決勝",
+            "semifinals": "準決勝",
+            "finals": "ファイナル"
+        },
+        "roundShort": {
+            "playIn": "PI",
+            "firstRound": "R1",
+            "quarterfinals": "QF",
+            "semifinals": "SF",
+            "finals": "F"
+        },
+        "finish": {
+            "champion": "優勝",
+            "playIn": "プレーインで敗退",
+            "missed": "プレーオフ進出ならず",
+            "none": "最終順位",
+            "lost": {
+                "firstRound": "1回戦で敗退",
+                "quarterfinals": "準々決勝で敗退",
+                "semifinals": "準決勝で敗退",
+                "finals": "ファイナルで敗退"
+            }
+        },
+        "leaders": {
+            "points": "得点",
+            "rebounds": "リバウンド",
+            "assists": "アシスト"
+        },
+        "notes": {
+            "bestSeasons": "各選手は自己最高のシーズンでプレーし、{season}リーグ向けに調整されます。",
+            "customPlayers": "カスタム選手にはスタッツがないため、平均的なベンチ選手としてプレーします。",
+            "unknownPlayers": "選手のうち{count}人はまだスタッツがないため、平均的なベンチ選手としてプレーします。",
+            "noThreePointLine": "{season}のルールでプレー：3ポイントラインなし。",
+            "currentSeason": "今季の選手はここまでのスタッツでプレーするため、結果は週ごとに変わります。"
+        },
+        "game": {
+            "loading": "チームを読み込み中…",
+            "loadFailed": "チームを読み込めませんでした。",
+            "badLink": "このリンクには試合の指定がありません。チームを作って「試合」を押すと始められます。",
+            "court": {
+                "label": "チームの試合会場",
+                "labelTeam": "{team}の試合会場",
+                "home": "ホーム",
+                "away": "アウェイ",
+                "neutral": "中立"
+            },
+            "changeTeam": "チームを変更",
+            "playAsRealTeam": "実在のチームでプレイ",
+            "playAgain": "もう一度プレイ",
+            "odds": {
+                "yours": "あなたのチームは、相手との{games}試合のうち{percent}で勝ちます。",
+                "team": "{season}の{team}は、相手との{games}試合のうち{percent}で勝ちます。",
+                "playing": "さらに{games}試合をプレイ中…"
+            },
+            "notes": {
+                "ownSeasons": "各チームは自身のシーズンでプレーし、{season}リーグ向けに調整されます。",
+                "missing": "{team}の選手のうち{count}人はまだスタッツがないため、控え選手が出場時間を埋めます。",
+                "olderLink": "このリンクは古いバージョンのシミュレーターで作られたため、試合展開が異なる場合があります。"
+            }
+        },
+        "season": {
+            "loading": "シーズンを読み込み中…",
+            "loadFailed": "シーズンを読み込めませんでした。",
+            "badLink": "このリンクにはシーズンの指定がありません。チームを作って「シーズン」を押すと始められます。",
+            "subtitle": "{season}シーズン、{team}に代わって",
+            "status": {
+                "day": "{days}日中{day}日目",
+                "playoffs": "プレーオフ：{round}"
+            },
+            "stale": {
+                "engine": "このシーズンは古いバージョンのシミュレーターでプレイされました。順位表は当時のまま保存されていますが、ボックススコアは再現できません。",
+                "schedule": "このシーズンは古い日程でプレイされました。順位表は当時のまま保存されていますが、試合は再現できません。"
+            },
+            "replay": "現在のシミュレーターで再プレイ",
+            "gamesPerTeam": "チームあたりの試合数",
+            "simDay": "1日進行",
+            "simWeek": "1週進行",
+            "simToEnd": "最後まで進行",
+            "simRound": "ラウンド進行",
+            "simPlayoffs": "プレーオフ進行",
+            "playing": "プレイ中…",
+            "playFailed": "試合をプレイできませんでした",
+            "playoffGame": "{round} 第{n}戦",
+            "playoffGameTitle": "{round}、第{n}戦",
+            "boxScore": {
+                "title": "{title}：{away} {'@'} {home}",
+                "mismatch": "このリプレイは試合の最終スコアと一致しません。選手のスタッツがその後変更されています。"
+            },
+            "shareText": {
+                "record": "{season}シーズンの{team} {record}",
+                "finish": "{season}シーズンの{team} {record}、{finish}"
+            },
+            "downloadImage": "画像をダウンロード",
+            "notes": {
+                "shortTeams": "{count}チームでスタッツのない選手がいるため、控え選手が出場時間を埋めます。",
+                "traded": "シーズン中にトレードされた選手は、所属した各チームでプレーします。あなたの選手も実際の所属チームでプレーできます。",
+                "playoffSeeds": "プレーオフのシードはリーグ全体で決まります。シーズンデータにカンファレンスやディビジョンがないため、1位シードが最下位シードと対戦します。",
+                "bye1950": "1950年は、決勝へのバイは生き残ったチームのうち最も戦績の良いチームに与えられましたが、ここでは1位シード側に与えられます。",
+                "roundRobin1954": "1954年のプレーオフはラウンドロビンで始まりましたが、ここでは同じチームとシリーズ戦数でのトーナメント表になります。",
+                "olderLink": "このリンクは古いバージョンのシミュレーターで作られたため、シーズン展開が異なる場合があります。",
+                "replayedOlder": "このリンクは古いバージョンのシミュレーターで作られたため、これらの試合は共有されたものと一致しない場合があります。",
+                "notSaving": "このブラウザはシーズンを保存しないため、ページを再読み込みすると最初からやり直しになります。"
+            }
+        },
+        "summary": {
+            "title": "シーズンサマリー",
+            "seed": "第{seed}シード"
+        },
+        "card": {
+            "subtitle": "{season}シーズン・{team}に代わって",
+            "tagline": "シミュレーションされたシーズン"
+        },
+        "playoffs": {
+            "title": "プレーオフ",
+            "tbd": "未定",
+            "oneGame": "1試合",
+            "bestOf": "{n}戦制"
+        },
+        "schedule": {
+            "title": "あなたの日程",
+            "vs": "vs {team}",
+            "at": "{'@'} {team}",
+            "win": "勝",
+            "loss": "敗"
+        },
+        "standings": {
+            "title": "順位表",
+            "team": "チーム",
+            "wins": "勝",
+            "losses": "敗",
+            "pct": "PCT",
+            "gb": "差",
+            "pf": "PF",
+            "pa": "PA",
+            "pyth": "Pyth",
+            "pythTitle": "得点と失点から予測される成績"
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "news": {
+        "searchPlaceholder": "Rechercher titres, résumés, auteurs...",
+        "clearSearch": "Effacer la recherche",
+        "refreshLabel": "Actualiser les actualités",
+        "refresh": "Actualiser",
+        "all": "Toutes",
+        "showing": "{count} article affiché | {count} d’articles affichés | {count} articles affichés",
+        "showingFor": "{count} article affiché pour « {query} » | {count} d’articles affichés pour « {query} » | {count} articles affichés pour « {query} »",
+        "loadFailed": "Impossible de charger les actualités pour le moment. Réessaie.",
+        "retry": "Réessayer",
+        "noResults": "Aucun résultat pour « {query} »",
+        "emptyAll": "Aucune actualité trouvée",
+        "emptySource": "Aucune actualité trouvée pour {source}"
+    }
+}

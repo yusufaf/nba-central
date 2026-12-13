@@ -1,0 +1,25 @@
+{
+    "publicTeam": {
+        "loading": "正在加载球队…",
+        "notFound": {
+            "title": "这支球队未公开",
+            "body": "链接可能有误，或者所有者已将其设为私密。"
+        },
+        "buildYourOwn": "组建你自己的历史最强球队 →",
+        "logoAlt": "{team}标志",
+        "jerseyAlt": "{team}球衣",
+        "byline": "作者：{username}",
+        "bylinePublished": "作者：{username} · 发布于 {date}",
+        "remix": "改编这支球队",
+        "view3d": "3D 查看",
+        "hide3d": "隐藏 3D",
+        "section3d": "3D 视图",
+        "startingFive": "首发五人",
+        "average": "平均 {rating}",
+        "bench": "替补",
+        "coach": "教练",
+        "gm": "GM",
+        "arena": "球馆",
+        "courtLabel": "{arena}球场"
+    }
+}

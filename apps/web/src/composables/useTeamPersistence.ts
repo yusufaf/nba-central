@@ -221,7 +221,7 @@ export const hydrateTeam = (saved: HydrateSource): HydratedTeam => {
 
 // A title keeps the language it was made in, so a remix of a remix has to
 // recognise every language's prefix, not only the one on screen.
-const REMIX_PREFIXES = ["Remix of ", "Remix de "];
+const REMIX_PREFIXES = ["Remix of ", "Remix de ", "リミックス：", "改编："];
 
 // A remix starts life as a new team owned by whoever is remixing; the
 // title says where it came from, once.

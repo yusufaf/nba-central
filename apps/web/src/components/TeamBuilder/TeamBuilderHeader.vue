@@ -392,6 +392,9 @@ const toggleCustomizationDialog = () => {
     color: hsl(var(--muted-foreground));
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    /* The column is as narrow as its content allows, and Chinese and Japanese
+       can break between any two characters; keep their words whole. */
+    word-break: keep-all;
 }
 
 .score-value {
@@ -399,6 +402,7 @@ const toggleCustomizationDialog = () => {
     font-weight: 700;
     color: hsl(var(--foreground));
     line-height: 1;
+    white-space: nowrap;
 }
 
 .header-right {

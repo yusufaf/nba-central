@@ -290,6 +290,7 @@ describe('Settings', () => {
         const { wrapper } = await mountAt('/settings');
         const spanish = wrapper.find<HTMLElement>('[aria-label="Language"] button[lang="es"]');
         expect(spanish.text()).not.toContain('Beta');
+        expect(wrapper.find('[aria-label="Language"] button[lang="ja"]').text()).toContain('Beta');
         expect(wrapper.text()).toContain('Saved on this device only, not to your account.');
 
         spanish.element.click();

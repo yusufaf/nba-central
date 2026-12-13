@@ -1,0 +1,104 @@
+{
+    "game": {
+        "loading": "Chargement des données du match...",
+        "backToScores": "Retour aux scores",
+        "error": {
+            "notFound": "Match introuvable ou pas encore disponible",
+            "failed": "Impossible de charger le résumé du match"
+        },
+        "tabs": {
+            "boxScore": "Feuille de match",
+            "playByPlay": "Action par action",
+            "teamStats": "Équipes",
+            "advanced": "Avancées"
+        },
+        "unavailable": {
+            "teamPlayers": "Statistiques indisponibles pour {team}",
+            "players": "Les statistiques des joueurs ne sont pas encore disponibles",
+            "plays": "Le détail action par action n’est pas disponible pour ce match",
+            "teams": "Les statistiques d’équipe ne sont pas encore disponibles",
+            "advanced": "Les statistiques avancées ne sont pas encore disponibles"
+        },
+        "status": {
+            "scheduled": "Programmé",
+            "final": "Terminé",
+            "live": "{clock} - {period}"
+        },
+        "stats": {
+            "points": "Points",
+            "rebounds": "Rebonds",
+            "assists": "Passes décisives",
+            "turnovers": "Balles perdues",
+            "steals": "Interceptions",
+            "blocks": "Contres"
+        },
+        "leaders": {
+            "title": "Meilleurs du match"
+        },
+        "winProbability": {
+            "title": "Probabilité de victoire",
+            "source": "Probabilité de victoire : ESPN Analytics",
+            "chart": "Graphique de la probabilité de victoire",
+            "chartSummary": "Graphique de la probabilité de victoire, {home} {homeWp} contre {away} {awayWp}",
+            "biggestPlays": "Actions décisives"
+        },
+        "playByPlay": {
+            "filters": {
+                "all": "Toutes",
+                "allLabel": "Toutes les actions",
+                "shot": "Tirs",
+                "shotLabel": "Tirs uniquement",
+                "foul": "Fautes",
+                "foulLabel": "Fautes uniquement",
+                "turnover": "Balles perdues",
+                "turnoverLabel": "Balles perdues uniquement",
+                "swing": "Gros écarts",
+                "swingLabel": "Gros écarts uniquement"
+            },
+            "plays": "{count} action | {count} d’actions | {count} actions",
+            "scoringPlay": "Action qui marque",
+            "swing": "{delta} PV",
+            "swingFor": "pour l’équipe qui a fait l’action",
+            "empty": {
+                "all": "Aucune action dans cette période",
+                "shot": "Aucun tir dans cette période",
+                "foul": "Aucune faute dans cette période",
+                "turnover": "Aucune balle perdue dans cette période",
+                "swing": "Aucun gros écart dans cette période"
+            }
+        },
+        "teamStats": {
+            "title": "Statistiques d’équipe",
+            "vs": "contre",
+            "fieldGoalPct": "% de tirs",
+            "threePointPct": "% à 3 points",
+            "freeThrowPct": "% aux lancers francs",
+            "fastBreakPoints": "Points en contre-attaque",
+            "pointsInPaint": "Points dans la raquette"
+        },
+        "advanced": {
+            "plusMinus": "Meilleurs +/-",
+            "top": "Meilleur +/-",
+            "bottom": "Pire +/-",
+            "shooting": "Efficacité au tir",
+            "fieldGoals": "{shots} TR ({pct})",
+            "bench": "Production du banc",
+            "benchPoints": "{points} pts",
+            "fgPct": "TR%"
+        },
+        "wpa": {
+            "title": "Probabilité de victoire ajoutée",
+            "mvp": "MVP du match",
+            "lvp": "LVP du match",
+            "excitement": "Intensité",
+            "movement": "Variation totale de la probabilité de victoire.",
+            "typical": "Un match typique tourne autour de 7,6.",
+            "comeback": "Remontée",
+            "wonFrom": "{team} a gagné après avoir été menée jusqu’à {wp}",
+            "neverBelow": "{team} n’est jamais passée sous {wp}",
+            "credit": "Le crédit revient au joueur qui a tiré, perdu la balle ou pris le rebond, et le basculement d’une faute revient au joueur qu’elle envoie sur la ligne des lancers francs. Les passes décisives, les interceptions, les contres, les fautes sans lancers francs, les rebonds et balles perdues d’équipe, les temps morts, les remplacements et les vérifications vidéo ne sont attribués à personne, donc les joueurs d’une équipe ne s’additionnent pas jusqu’à son total.",
+            "unknownPlayer": "Joueur inconnu",
+            "source": "Probabilité de victoire : ESPN Analytics."
+        }
+    }
+}

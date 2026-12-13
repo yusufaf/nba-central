@@ -1,0 +1,136 @@
+{
+    "common": {
+        "nav": {
+            "home": "ホーム",
+            "teams": "マイチーム",
+            "teamBuilder": "チームビルダー",
+            "scores": "スコア",
+            "standings": "順位表",
+            "news": "ニュース",
+            "login": "ログイン",
+            "daily": "デイリー",
+            "settings": "設定",
+            "logout": "ログアウト"
+        },
+        "pageTitle": {
+            "teams": "マイチーム",
+            "teamBuilder": "チームビルダー",
+            "scores": "NBAスコアボード",
+            "standings": "NBA順位表",
+            "news": "NBAニュース"
+        },
+        "dailyGames": {
+            "dailyEra": {
+                "name": "どの時代？",
+                "blurb": "クラシックなジャージのシーズンを当てよう"
+            },
+            "capFive": {
+                "name": "Cap Five",
+                "blurb": "レーティング上限内で5人を選ぼう"
+            }
+        },
+        "theme": {
+            "label": "テーマ",
+            "system": "システム",
+            "light": "ライト",
+            "dark": "ダーク"
+        },
+        "header": {
+            "logoAlt": "NBA Team Builderのロゴ",
+            "menu": "メニュー",
+            "signedInAs": "ログイン中のユーザー",
+            "account": "アカウント",
+            "preferences": "テーマと言語"
+        },
+        "footer": {
+            "feedback": "バグ報告・アイデアの提案",
+            "disclaimer": "ファンメイドのプロジェクトです。NBAとは提携しておらず、公認も受けていません。",
+            "githubAlt": "GitHubのロゴ",
+            "githubTitle": "GitHub上のnba-central"
+        },
+        "preview": {
+            "banner": "PRプレビュー版：開発用APIを使用しており、サインインは無効です。"
+        },
+        "language": {
+            "label": "言語",
+            "beta": "ベータ",
+            "deviceOnly": "この端末にのみ保存され、アカウントには保存されません。",
+            "loadFailed": "その言語を読み込めませんでした。もう一度お試しください。"
+        },
+        "ordinal": {
+            "one": "{n}位",
+            "two": "{n}位",
+            "few": "{n}位",
+            "other": "{n}位"
+        },
+        "period": {
+            "quarter": "{n}Q",
+            "overtime": "OT{n}"
+        },
+        "time": {
+            "justNow": "たった今"
+        },
+        "close": "閉じる",
+        "cancel": "キャンセル",
+        "confirm": "確認",
+        "delete": "削除",
+        "pleaseWait": "お待ちください...",
+        "tryAgain": "もう一度試す",
+        "notAvailable": "N/A",
+        "apiError": {
+            "server": "サーバー側で問題が発生しました。しばらくしてからもう一度お試しください。",
+            "request": "リクエストで問題が発生しました。もう一度お試しください。",
+            "generic": "問題が発生しました。もう一度お試しください。",
+            "loadTeams": "チームを読み込めませんでした。"
+        },
+        "session": {
+            "expired": "セッションの有効期限が切れました。もう一度サインインしてください。"
+        },
+        "settingsSaveFailed": "設定を保存できませんでした。変更は元に戻しました。",
+        "feedback": {
+            "title": "フィードバックを送る",
+            "description": "バグ、アイデア、足りないチームなど、何でもどうぞ。管理者の受信トレイにそのまま届きます。",
+            "signedOut": "フィードバックを送るにはログインしてください。返信先を確認するためです。",
+            "logIn": "ログイン",
+            "subjectLabel": "件名（任意）",
+            "subjectPlaceholder": "どんな内容ですか？",
+            "messageLabel": "メッセージ",
+            "messagePlaceholder": "うまくいっていること、困っていること、足りないものを教えてください...",
+            "characters": "{count}/{max}文字",
+            "cancel": "キャンセル",
+            "sending": "送信中...",
+            "send": "送信",
+            "sent": "フィードバックを送信しました。ありがとうございます",
+            "failed": "フィードバックを送信できませんでした"
+        },
+        "viewMode": {
+            "default": "標準",
+            "list": "リスト"
+        },
+        "drawerSide": {
+            "left": "左",
+            "right": "右"
+        },
+        "share": {
+            "share": "共有…",
+            "copyLink": "リンクをコピー",
+            "linkCopied": "リンクをコピーしました",
+            "copyFailed": "コピーできませんでした。ブラウザのアドレスバーからコピーしてください",
+            "downloadCard": "カードをダウンロード",
+            "downloadFailed": "カードをダウンロードできませんでした",
+            "shareSheetFailed": "共有シートを開けませんでした",
+            "imageFailed": "画像を作成できませんでした"
+        },
+        "arena": {
+            "opened": "{year}年開設"
+        },
+        "imageError": {
+            "wrongType": "PNG、JPEG、WebPのいずれかの画像を選んでください。",
+            "tooBig": "10 MB未満の画像を選んでください。",
+            "unreadable": "そのファイルは画像として読み込めませんでした。",
+            "resizeFailed": "ブラウザで画像のサイズを変更できませんでした。",
+            "photoTooBig": "その写真を十分小さくできませんでした。もっと小さい画像でお試しください。",
+            "logoTooDetailed": "そのロゴは細かすぎて1 MBに収まりません。もっとシンプルな画像でお試しください。"
+        }
+    }
+}

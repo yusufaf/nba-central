@@ -1,0 +1,33 @@
+{
+    "teamPicker": {
+        "real": {
+            "title": "从真实球队开始",
+            "description": "选择任意 NBA、BAA 或 ABA 赛季，它的阵容、教练、球馆、标志和球衣会填入构建器。",
+            "confirm": "开始组建",
+            "replace": "替换球队",
+            "replaceWarning": "这会替换你正在组建的球队，且无法撤销。"
+        },
+        "play": {
+            "title": "选择对手",
+            "description": "让你的球队对阵任意 NBA、BAA 或 ABA 球队赛季，在那个赛季里比赛。",
+            "confirm": "开打"
+        },
+        "team": {
+            "title": "选择你的球队",
+            "description": "在各自的赛季里，打任意 NBA、BAA 或 ABA 球队赛季。",
+            "confirm": "开打"
+        },
+        "season": {
+            "title": "选择要取代的球队",
+            "description": "你的球队会在那个赛季取代它的位置，并与联盟其他球队比赛。",
+            "confirm": "打赛季"
+        },
+        "loading": "正在加载球队…",
+        "loadFailed": "无法加载球队。",
+        "franchiseLabel": "球队",
+        "chooseFranchise": "选择球队…",
+        "searchFranchises": "搜索球队…",
+        "noFranchise": "没有找到球队。",
+        "seasonLabel": "赛季"
+    }
+}

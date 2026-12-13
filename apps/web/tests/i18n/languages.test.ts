@@ -25,4 +25,15 @@ describe('resolveLanguage', () => {
         expect(LANGUAGES.find((language) => language.code === 'es')?.status).toBe('complete');
         expect(resolveLanguage(['es-MX'])).toBe('es');
     });
+
+    it('ships pt-BR, French, Simplified Chinese and Japanese as opt-in betas', () => {
+        expect(LANGUAGES.filter((language) => language.status === 'beta').map(({ code }) => code)).toEqual([
+            'pt-BR',
+            'fr',
+            'zh-CN',
+            'ja',
+        ]);
+        expect(resolveLanguage(['pt-BR', 'fr-FR', 'zh-CN', 'ja-JP'])).toBe('en');
+        expect(resolveLanguage(['ja', 'es'])).toBe('es');
+    });
 });

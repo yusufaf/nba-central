@@ -1,0 +1,104 @@
+{
+    "game": {
+        "loading": "Carregando dados do jogo...",
+        "backToScores": "Voltar aos placares",
+        "error": {
+            "notFound": "Jogo não encontrado ou ainda não disponível",
+            "failed": "Não foi possível carregar o resumo do jogo"
+        },
+        "tabs": {
+            "boxScore": "Box score",
+            "playByPlay": "Lance a lance",
+            "teamStats": "Times",
+            "advanced": "Avançadas"
+        },
+        "unavailable": {
+            "teamPlayers": "Estatísticas não disponíveis para {team}",
+            "players": "As estatísticas dos jogadores ainda não estão disponíveis",
+            "plays": "O lance a lance não está disponível para este jogo",
+            "teams": "As estatísticas dos times ainda não estão disponíveis",
+            "advanced": "As estatísticas avançadas ainda não estão disponíveis"
+        },
+        "status": {
+            "scheduled": "Agendado",
+            "final": "Final",
+            "live": "{clock} - {period}"
+        },
+        "stats": {
+            "points": "Pontos",
+            "rebounds": "Rebotes",
+            "assists": "Assistências",
+            "turnovers": "Perdas de bola",
+            "steals": "Roubos de bola",
+            "blocks": "Tocos"
+        },
+        "leaders": {
+            "title": "Líderes do jogo"
+        },
+        "winProbability": {
+            "title": "Probabilidade de vitória",
+            "source": "Probabilidade de vitória: ESPN Analytics",
+            "chart": "Gráfico de probabilidade de vitória",
+            "chartSummary": "Gráfico de probabilidade de vitória, {home} {homeWp} contra {away} {awayWp}",
+            "biggestPlays": "Lances decisivos"
+        },
+        "playByPlay": {
+            "filters": {
+                "all": "Todos",
+                "allLabel": "Todos os lances",
+                "shot": "Arremessos",
+                "shotLabel": "Só arremessos",
+                "foul": "Faltas",
+                "foulLabel": "Só faltas",
+                "turnover": "Perdas",
+                "turnoverLabel": "Só perdas de bola",
+                "swing": "Viradas",
+                "swingLabel": "Só grandes viradas"
+            },
+            "plays": "{count} lance | {count} de lances | {count} lances",
+            "scoringPlay": "Lance de pontuação",
+            "swing": "{delta} PV",
+            "swingFor": "para o time que fez o lance",
+            "empty": {
+                "all": "Nenhum lance neste período",
+                "shot": "Nenhum arremesso neste período",
+                "foul": "Nenhuma falta neste período",
+                "turnover": "Nenhuma perda de bola neste período",
+                "swing": "Nenhuma grande virada neste período"
+            }
+        },
+        "teamStats": {
+            "title": "Estatísticas dos times",
+            "vs": "vs",
+            "fieldGoalPct": "% de arremessos de quadra",
+            "threePointPct": "% de bolas de três",
+            "freeThrowPct": "% de lances livres",
+            "fastBreakPoints": "Pontos de contra-ataque",
+            "pointsInPaint": "Pontos no garrafão"
+        },
+        "advanced": {
+            "plusMinus": "Líderes em +/-",
+            "top": "Melhor +/-",
+            "bottom": "Pior +/-",
+            "shooting": "Eficiência de arremesso",
+            "fieldGoals": "{shots} AQ ({pct})",
+            "bench": "Produção do banco",
+            "benchPoints": "{points} pts",
+            "fgPct": "AQ%"
+        },
+        "wpa": {
+            "title": "Probabilidade de vitória adicionada",
+            "mvp": "MVP do jogo",
+            "lvp": "LVP do jogo",
+            "excitement": "Emoção",
+            "movement": "Variação total da probabilidade de vitória.",
+            "typical": "Um jogo típico fica em torno de 7,6.",
+            "comeback": "Virada",
+            "wonFrom": "{team} venceu depois de cair para {wp}",
+            "neverBelow": "{team} nunca ficou abaixo de {wp}",
+            "credit": "O crédito vai para o jogador que arremessou, perdeu a bola ou pegou o rebote, e a variação de uma falta vai para o jogador que ela manda à linha de lance livre. Assistências, roubos de bola, tocos, faltas sem lances livres, rebotes de equipe, perdas de bola de equipe, pedidos de tempo, substituições e revisões não vão para ninguém, então os jogadores de um time não somam o total dele.",
+            "unknownPlayer": "Jogador desconhecido",
+            "source": "Probabilidade de vitória: ESPN Analytics."
+        }
+    }
+}

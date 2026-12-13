@@ -1,0 +1,16 @@
+{
+    "news": {
+        "searchPlaceholder": "搜索标题、摘要、作者...",
+        "clearSearch": "清除搜索",
+        "refreshLabel": "刷新新闻",
+        "refresh": "刷新",
+        "all": "全部",
+        "showing": "显示 {count} 篇文章",
+        "showingFor": "显示“{query}”的 {count} 篇文章",
+        "loadFailed": "暂时无法加载新闻，请重试。",
+        "retry": "重试",
+        "noResults": "没有“{query}”的结果",
+        "emptyAll": "没有找到全部来源的新闻",
+        "emptySource": "没有找到 {source} 的新闻"
+    }
+}
