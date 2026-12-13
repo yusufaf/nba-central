@@ -4,20 +4,13 @@ import { useI18n } from 'vue-i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
 import { leaderRows, type SeasonSummaryData } from '@/sim/summary';
-import { formatFixed, formatOrdinal } from '@/i18n/format';
-import { finishText, leaderLabel, simPlayerName } from '@/utils/simText';
+import { formatFixed } from '@/i18n/format';
+import { finishText, leaderLabel, simPlayerName, standingText } from '@/utils/simText';
 
 const props = defineProps<{ summary: SeasonSummaryData }>();
 const { t } = useI18n();
 
-const standing = computed(() =>
-    [
-        t('sim.rankOf', { rank: formatOrdinal(props.summary.rank), teams: props.summary.teams }),
-        props.summary.seed === null ? null : t('sim.summary.seed', { seed: props.summary.seed }),
-    ]
-        .filter(Boolean)
-        .join(' · '),
-);
+const standing = computed(() => standingText(props.summary));
 
 const leaders = computed(() => leaderRows(props.summary.leaders));
 </script>
