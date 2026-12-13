@@ -63,6 +63,7 @@
             "loadTeams": "No se pudieron cargar tus equipos."
         },
         "session": { "expired": "Tu sesión expiró. Vuelve a iniciar sesión." },
+        "settingsSaveFailed": "No se pudo guardar tu configuración. Se deshizo el cambio.",
         "feedback": {
             "title": "Enviar comentarios",
             "description": "Errores, ideas, equipos que faltan: lo que sea. Llega directo a la bandeja de entrada del responsable del proyecto.",
