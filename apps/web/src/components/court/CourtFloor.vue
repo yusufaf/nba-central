@@ -45,7 +45,7 @@ const props = withDefaults(
         part: 'all',
         preserveAspectRatio: 'xMidYMid meet',
         decorative: false,
-        label: 'Court design',
+        label: undefined,
     },
 );
 
