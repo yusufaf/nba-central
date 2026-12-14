@@ -2,11 +2,11 @@
     <div>
         <h4 class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/60 mb-1">{{ t('game.winProbability.biggestPlays') }}</h4>
         <ol class="space-y-0.5">
-            <li v-for="swing in swings" :key="swing.point.playId">
+            <li v-for="swing in swings" :key="swing.point.playId" class="flex items-start gap-1">
                 <button
                     type="button"
                     data-testid="wp-play"
-                    class="flex w-full items-start gap-2 rounded-md px-1.5 py-1 text-left hover:bg-muted/60"
+                    class="flex min-w-0 flex-1 items-start gap-2 rounded-md px-1.5 py-1 text-left hover:bg-muted/60"
                     :class="{ 'bg-primary/10': swing.point.playId === activePlayId }"
                     :aria-pressed="swing.point.playId === activePlayId"
                     @click="toggle(swing.point.playId)"
@@ -29,6 +29,17 @@
                         {{ formatDelta(swing.actorDelta) }}
                     </span>
                 </button>
+                <Button
+                    v-if="flippable?.has(swing.point.playId)"
+                    variant="ghost"
+                    size="icon-sm"
+                    data-testid="wp-flip"
+                    :aria-label="swing.point.scoring ? t('game.whatIf.flipToMiss') : t('game.whatIf.flipToMake')"
+                    :title="swing.point.scoring ? t('game.whatIf.flipToMiss') : t('game.whatIf.flipToMake')"
+                    @click="emit('flip', swing.point.playId)"
+                >
+                    <ArrowLeftRight class="size-4" />
+                </Button>
             </li>
         </ol>
     </div>
@@ -36,6 +47,8 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { ArrowLeftRight } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
 import { formatDelta, periodLabel, type WpSwing, type WpTeamColor } from '@/utils/winProbability';
 
 const { t } = useI18n();
@@ -45,9 +58,11 @@ const props = defineProps<{
     colors: { home: WpTeamColor; away: WpTeamColor };
     teams: { home: string; away: string };
     activePlayId: string | null;
+    // shots the what-if can flip
+    flippable?: Set<string>;
 }>();
 
-const emit = defineEmits<{ select: [playId: string | null] }>();
+const emit = defineEmits<{ select: [playId: string | null]; flip: [playId: string] }>();
 
 const sideOf = (swing: WpSwing) => swing.point.side ?? 'home';
 

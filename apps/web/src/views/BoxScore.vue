@@ -39,7 +39,7 @@
             />
 
             <!-- Tabs Navigation -->
-            <Tabs default-value="box-score" class="mt-2">
+            <Tabs v-model="tab" class="mt-2">
                 <TabsList class="grid w-full grid-cols-4 h-auto bg-muted/30 p-1 gap-0.5 border-b border-b-primary/10">
                     <TabsTrigger value="box-score" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">{{ t('game.tabs.boxScore') }}</TabsTrigger>
                     <TabsTrigger value="play-by-play" class="font-medium hover:text-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-primary-strong data-[state=active]:font-semibold text-[0.85rem] pt-2 pb-2 text-foreground/60">{{ t('game.tabs.playByPlay') }}</TabsTrigger>
@@ -49,7 +49,14 @@
 
                 <!-- Box Score Tab -->
                 <TabsContent value="box-score" class="mt-2">
-                    <WinProbabilityCard :game-summary="gameSummary" />
+                    <WinProbabilityCard
+                        ref="wpCard"
+                        :game-summary="gameSummary"
+                        :what-if="whatIf"
+                        @what-if-start="onWhatIfStart"
+                        @flip="onFlip"
+                        @what-if-reset="whatIf.reset()"
+                    />
 
                     <!-- Game Leaders -->
                     <GameLeaders
@@ -90,6 +97,9 @@
                         :plays="gameSummary.plays"
                         :competitors="gameSummary.header?.competitions?.[0]?.competitors || []"
                         :wp-by-play-id="wpByPlayId"
+                        :flippable="whatIf.flippable"
+                        :flipped-id="whatIf.playId"
+                        @flip="onPlayByPlayFlip"
                     />
                     <div v-else class="text-center py-12 text-muted-foreground">
                         <p>{{ t('game.unavailable.plays') }}</p>
@@ -126,11 +136,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useReducedMotion } from '@/composables/useDisplayPreferences';
 import { useGameSummary } from '@/composables/useGameSummary';
+import { useWhatIf, type FlipSource } from '@/composables/useWhatIf';
 import { useAreaMessages } from '@/i18n';
 import gameEn from '@/i18n/locales/en/game.json';
+import { track } from '@/lib/analytics';
 import { toIsoDate } from '@/utils/date';
 import { summaryWpSeries, swingByPlayId } from '@/utils/winProbability';
 import PageShell from '@/layouts/PageShell.vue';
@@ -155,6 +168,40 @@ const { gameSummary, loading, error, isLive, fetchGameSummary } = useGameSummary
 const wpSeries = computed(() => (gameSummary.value ? summaryWpSeries(gameSummary.value) : []));
 const wpByPlayId = computed(() => swingByPlayId(wpSeries.value));
 const final = computed(() => gameSummary.value?.header?.competitions?.[0]?.status?.type?.state === 'post');
+
+const tab = ref('box-score');
+const whatIf = reactive(useWhatIf(gameSummary, wpSeries));
+const wpCard = ref<InstanceType<typeof WinProbabilityCard> | null>(null);
+const reduceMotion = useReducedMotion();
+
+const onWhatIfStart = () => {
+    whatIf.start();
+    track('what_if_started');
+};
+
+const onFlip = async (playId: string, source: FlipSource) => {
+    // Tapping the flip already shown changes nothing, so it isn't counted.
+    if (playId === whatIf.playId) return;
+    track('what_if_flipped', { source });
+    await whatIf.flip(playId);
+};
+
+const scrollToCard = () =>
+    wpCard.value?.$el?.scrollIntoView?.({ behavior: reduceMotion.value ? 'instant' : 'smooth', block: 'start' });
+
+// The chart and result are on the Box Score tab, so a flip from play-by-play
+// goes there. The route updates first, so the card mounts with the flip. The
+// tab's content mounts a moment after the switch, so wait for the card.
+const onPlayByPlayFlip = async (playId: string) => {
+    await onFlip(playId, 'play_by_play');
+    tab.value = 'box-score';
+    if (wpCard.value) {
+        await nextTick();
+        scrollToCard();
+        return;
+    }
+    watch(wpCard, (card) => card && nextTick(scrollToCard), { once: true });
+};
 
 // Carries the game's date back to /scores so the scoreboard reopens on the
 // same day rather than resetting to today - falls back to a bare navigation

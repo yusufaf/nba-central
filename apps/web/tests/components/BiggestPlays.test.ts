@@ -56,4 +56,28 @@ describe('BiggestPlays', () => {
         await row.trigger('click');
         expect(selected.emitted('select')).toEqual([[null]]);
     });
+    it('offers a what-if flip only on shots it can flip, beside the row', async () => {
+        const swings = [{ ...SWINGS[0], point: { ...SWINGS[0].point, scoring: true } }, ...SWINGS.slice(1)];
+        const wrapper = mount(BiggestPlays, {
+            props: {
+                swings,
+                colors: COLORS,
+                teams: { home: 'NY', away: 'SA' },
+                activePlayId: null,
+                flippable: new Set(['p1', 'p3']),
+            },
+        });
+        const flips = wrapper.findAll('[data-testid="wp-flip"]');
+        expect(flips).toHaveLength(2);
+        expect(flips.map((f) => f.attributes('aria-label'))).toEqual(['What if it missed?', 'What if it went in?']);
+        expect(wrapper.find('[data-testid="wp-play"] [data-testid="wp-flip"]').exists()).toBe(false);
+
+        await flips[1].trigger('click');
+        expect(wrapper.emitted('flip')).toEqual([['p3']]);
+        expect(wrapper.emitted('select')).toBeUndefined();
+    });
+
+    it('has no flip buttons without flippable shots', () => {
+        expect(mountList().find('[data-testid="wp-flip"]').exists()).toBe(false);
+    });
 });

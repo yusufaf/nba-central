@@ -40,6 +40,8 @@ export const ACTION_EVENTS: ReadonlySet<string> = new Set([
     "sim_season_started",
     "sim_season_simmed",
     "sim_season_shared",
+    "what_if_started",
+    "what_if_flipped",
 ]);
 
 const FIRST_ACTION_KEY = "nba-central:first-action";
