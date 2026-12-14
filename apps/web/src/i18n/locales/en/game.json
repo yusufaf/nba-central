@@ -99,6 +99,36 @@
             "credit": "Credit goes to the player who shot, turned the ball over or rebounded, and a foul's swing goes to the player it sends to the free-throw line. Assists, steals, blocks, fouls with no free throws, team rebounds, team turnovers, timeouts, substitutions and reviews go to no one, so a team's players don't add up to its total.",
             "unknownPlayer": "Unknown player",
             "source": "Win probability: ESPN Analytics."
+        },
+        "whatIf": {
+            "start": "What if?",
+            "reset": "Reset",
+            "flips": "Biggest flips",
+            "pick": "Pick a shot to flip. Ranked by how much the flip moves win probability at that moment.",
+            "openFlips": "Pick a shot",
+            "flipToMiss": "What if it missed?",
+            "flipToMake": "What if it went in?",
+            "flipFor": "for the shooting team",
+            "sentence": {
+                "threeIn": "If that 3 goes in, {result}.",
+                "threeOut": "If that 3 misses, {result}.",
+                "threeOutAndOne": "If that 3 misses (no and-one), {result}.",
+                "twoIn": "If that 2 goes in, {result}.",
+                "twoOut": "If that 2 misses, {result}.",
+                "twoOutAndOne": "If that 2 misses (no and-one), {result}.",
+                "freeThrowIn": "If that free throw goes in, {result}.",
+                "freeThrowOut": "If that free throw misses, {result}."
+            },
+            "result": {
+                "win": "{team} win by {margin}",
+                "overtime": "the game goes to overtime"
+            },
+            "realScore": "Real final: {score}",
+            "editedScore": "What-if final: {score}",
+            "caveat": "Every later play is kept as it happened, so this is a score shift, not a replayed game.",
+            "source": "Both lines: our win probability model, not ESPN's. Dashed: the real game.",
+            "sourceAlone": "Win probability: our model, not ESPN's.",
+            "tooltipReal": "Real game: {team} {wp}"
         }
     }
 }

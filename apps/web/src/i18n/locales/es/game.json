@@ -99,6 +99,36 @@
             "credit": "El crédito es para el jugador que tiró, perdió el balón o tomó el rebote, y el cambio de una falta es para el jugador al que manda a la línea de tiros libres. Las asistencias, los robos, los bloqueos, las faltas sin tiros libres, los rebotes y pérdidas de equipo, los tiempos muertos, los cambios de jugador y las revisiones no se le asignan a nadie, así que los jugadores de un equipo no suman su total.",
             "unknownPlayer": "Jugador desconocido",
             "source": "Probabilidad de victoria: ESPN Analytics."
+        },
+        "whatIf": {
+            "start": "¿Y si...?",
+            "reset": "Restablecer",
+            "flips": "Tiros más decisivos",
+            "pick": "Elige un tiro para cambiarlo. Ordenados por cuánto mueve la probabilidad de victoria en ese momento.",
+            "openFlips": "Elegir un tiro",
+            "flipToMiss": "¿Y si hubiera fallado?",
+            "flipToMake": "¿Y si hubiera entrado?",
+            "flipFor": "para el equipo que tiró",
+            "sentence": {
+                "threeIn": "Si ese triple entra, {result}.",
+                "threeOut": "Si ese triple falla, {result}.",
+                "threeOutAndOne": "Si ese triple falla (sin tiro adicional), {result}.",
+                "twoIn": "Si ese tiro de dos entra, {result}.",
+                "twoOut": "Si ese tiro de dos falla, {result}.",
+                "twoOutAndOne": "Si ese tiro de dos falla (sin tiro adicional), {result}.",
+                "freeThrowIn": "Si ese tiro libre entra, {result}.",
+                "freeThrowOut": "Si ese tiro libre falla, {result}."
+            },
+            "result": {
+                "win": "{team} gana por {margin}",
+                "overtime": "el partido se va a la prórroga"
+            },
+            "realScore": "Final real: {score}",
+            "editedScore": "Final alternativo: {score}",
+            "caveat": "Todas las jugadas posteriores se mantienen tal como ocurrieron, así que es un cambio de marcador, no un partido rejugado.",
+            "source": "Ambas líneas: nuestro modelo de probabilidad de victoria, no el de ESPN. Discontinua: el partido real.",
+            "sourceAlone": "Probabilidad de victoria: nuestro modelo, no el de ESPN.",
+            "tooltipReal": "Partido real: {team} {wp}"
         }
     }
 }
