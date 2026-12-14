@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/nba-central/pr-preview/pr-396/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nba-central — build all-time NBA rosters</title>
+    <!-- Default share/search tags. getPublicTeamPage (apps/cdk) swaps these
+         for a published team's own on /t/:teamUUID; a tag added here needs
+         handling in apps/cdk/utilities/og-html.ts too. Once the app loads,
+         src/router/indexing.ts points the canonical and og:url at public
+         routes and marks the rest noindex. -->
+    <meta property="og:site_name" content="nba-central">
+    <!-- Sets the theme and text size before the first paint: the app
+         (useDisplayPreferences) loads too late to avoid a flash of the wrong
+         theme or a jump in size. Reads this device's copy of the Display
+         settings, and the OS for System or when it can't. -->
+    <script>
+      (function () {
+        var prefs;
+        try {
+          prefs = JSON.parse(localStorage.getItem('nba-display-preferences'));
+        } catch (e) {}
+        var theme = prefs && prefs.theme;
+        var scale = prefs && prefs.fontScale;
+        var root = document.documentElement;
+        var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.classList.toggle('dark', dark);
+        if (['87.5', '112.5', '125', '137.5'].indexOf(scale) !== -1) root.style.fontSize = scale + '%';
+      })();
+    </script>
+    <!-- Umami analytics — self-hosted, cookieless. See C:\Projects\umami-flyio. -->
+    
+    <script type="module" crossorigin src="/nba-central/pr-preview/pr-396/assets/index-DUR41dou.js"></script>
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/i18n-DlegJuA-.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/runtime-dom.esm-bundler-4GxORIOb.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/lib-0KzjYPrX.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/useApi-SF8tY_yo-BSfUg6rt.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/rolldown-runtime-DK3Fl9T5.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/axios-D1_2CIfm.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/api-DqTGzryc.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/constants-ahWqON0L.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/utils-BiyX7irU.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/dist-BNpN6btP.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/button-B7j6fVfZ.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/createLucideIcon-CcrTGvYy.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/x-OlLMXKSn.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/useId-CUkiEkEC.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/Presence-DU2yhWrf.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/dialog-CpuzvYgZ.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/toggle-group-Br9QOebL.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/Label-ByolXT-q.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/PopperContent-CD71js_p.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/useArrowNavigation-LczgkNfS.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/avatar-CgqnDa7k.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/dist-BSFGbHZ7.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/useDisplayPreferences-DhvkdHVT.js">
+    <link rel="modulepreload" crossorigin href="/nba-central/pr-preview/pr-396/assets/avatarImage-D9Yc5H9W.js">
+    <link rel="stylesheet" crossorigin href="/nba-central/pr-preview/pr-396/assets/index-OBMHFowO.css">
+      <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://nba.yusufaf.dev/daily">
+    <meta name="description" content="A new NBA jersey every day. Guess the season it was worn in 4 tries.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Which Era?">
+    <meta property="og:description" content="A new NBA jersey every day. Guess the season it was worn in 4 tries.">
+    <meta property="og:image" content="https://nba.yusufaf.dev/og-image-daily.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Which Era?: a jersey outline with a question mark, and a row of guess tiles">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Which Era?">
+    <meta name="twitter:description" content="A new NBA jersey every day. Guess the season it was worn in 4 tries.">
+    <meta name="twitter:image" content="https://nba.yusufaf.dev/og-image-daily.png">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
