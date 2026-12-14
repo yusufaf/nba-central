@@ -513,6 +513,9 @@ export type ESPNPlay = {
     };
     scoringPlay?: boolean;
     scoreValue?: number;
+    shootingPlay?: boolean;
+    // 1 for a free throw, 2 or 3 for a field goal attempt.
+    pointsAttempted?: number;
     team?: {
         id: string;
     };
@@ -538,6 +541,14 @@ export type ESPNGameInfo = {
     officials?: ESPNOfficial[];
 };
 
+// Betting lines. spread is relative to the home team: negative when home is favoured.
+export type ESPNPickCenter = {
+    provider?: { name: string };
+    details?: string;
+    spread?: number;
+    overUnder?: number;
+};
+
 export type ESPNGameSummary = {
     boxscore?: {
         teams: ESPNBoxScoreTeam[];
@@ -548,6 +559,7 @@ export type ESPNGameSummary = {
     broadcasts?: ESPNBroadcast[];
     plays?: ESPNPlay[];
     winprobability?: ESPNWinProbability[];
+    pickcenter?: ESPNPickCenter[];
     header?: {
         id: string;
         uid: string;

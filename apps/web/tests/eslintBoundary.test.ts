@@ -43,3 +43,26 @@ describe('the three.js lint boundary', { timeout: 60_000 }, () => {
         expect(await restricted(readFileSync(resolve(root, file), 'utf8'), file)).toBe(false);
     });
 });
+
+// src/whatIf runs in workers and bun scripts, so it stays free of @/ aliases, Vue and i18n (#204).
+describe('the whatIf lint boundary', { timeout: 60_000 }, () => {
+    it.for([
+        ["import { i18n } from '@/i18n';", 'src/whatIf/x.ts'],
+        ["import { i18n } from '../i18n';", 'src/whatIf/x.ts'],
+        ["import { ref } from 'vue';", 'src/whatIf/x.ts'],
+        ["import { useI18n } from 'vue-i18n';", 'src/whatIf/x.ts'],
+        ["import { parseClock } from '@/utils/gameClock';", 'src/whatIf/x.ts'],
+        // The three.js rule still holds there.
+        ["import { x } from '../three/renderer/shared';", 'src/whatIf/x.ts'],
+    ])('blocks %s in %s', async ([code, file]) => {
+        expect(await restricted(code, file)).toBe(true);
+    });
+
+    it.for([
+        ["import { parseClock } from '../utils/gameClock';", 'src/whatIf/x.ts'],
+        ["import type { ESPNPlay } from '../models/types';", 'src/whatIf/x.ts'],
+        ["import { ref } from 'vue';", 'src/views/x.ts'],
+    ])('allows %s in %s', async ([code, file]) => {
+        expect(await restricted(code, file)).toBe(false);
+    });
+});

@@ -12,6 +12,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "check:styles": "node scripts/check-styles.mjs",
+    "calibrate:what-if": "bun scripts/what-if/calibrate.ts",
+    "what-if:ripple": "bun scripts/what-if/ripple.ts",
     "render:og": "node scripts/render-og-image.mjs",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",

@@ -96,7 +96,7 @@ export default defineConfigWithVueTs(
   },
   {
     name: "app/node-globals",
-    files: ["scripts/**/*.mjs", "*.config.{js,mjs,ts}"],
+    files: ["scripts/**/*.mjs", "scripts/**/*.ts", "*.config.{js,mjs,ts}"],
     languageOptions: { globals: globals.node },
   },
 
@@ -147,6 +147,42 @@ export default defineConfigWithVueTs(
             {
               regex: "(^|/)(TeamScene3D|PersonPreview3D)(\\.vue)?$",
               message: "Load scene components with import() in index.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // src/whatIf runs in web workers and bun scripts (like src/sim): relative
+  // imports only, no Vue, no i18n. This block replaces app/three-boundary's
+  // no-restricted-imports for these files, so its patterns are repeated.
+  {
+    name: "app/whatif-boundary",
+    files: ["src/whatIf/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(three|@/three|(\\.{1,2}/)+three)(/|$)",
+              message: "3D code stays behind the lazy scene3d component.",
+            },
+            {
+              regex: "(^|/)(TeamScene3D|PersonPreview3D)(\\.vue)?$",
+              message: "Use TeamScene3DAsync / PersonPreview3DAsync from @/components/scene3d.",
+            },
+            {
+              regex: "^@/",
+              message: "src/whatIf runs in workers and bun scripts: relative imports only.",
+            },
+            {
+              regex: "^(vue|vue-i18n|vue-router|pinia)$|^@vueuse/",
+              message: "src/whatIf stays free of Vue.",
+            },
+            {
+              regex: "(^|/)i18n(/|$)",
+              message: "src/whatIf never imports i18n.",
             },
           ],
         },
