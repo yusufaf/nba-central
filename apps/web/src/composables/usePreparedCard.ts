@@ -61,5 +61,5 @@ export const usePreparedCard = (render: () => Promise<Blob>, what: string) => {
         }
     };
 
-    return { downloading, download };
+    return { card, downloading, download };
 };
