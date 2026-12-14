@@ -107,4 +107,26 @@ describe('PlayByPlay', () => {
         expect(wrapper.text()).toContain('No hay faltas en este periodo');
         wrapper.unmount();
     });
+    it('offers a what-if flip on the shots it can flip, labelled by the real result', async () => {
+        const plays = [{ ...PLAYS[0], scoringPlay: true }, ...PLAYS.slice(1)];
+        const wrapper = mount(PlayByPlay, {
+            props: { plays, competitors: [], flippable: new Set(['1', '2']), flippedId: '2' },
+            attachTo: document.body,
+        });
+        // Newest first.
+        const flips = wrapper.findAll('[data-testid="pbp-flip"]');
+        expect(flips.map((f) => [f.attributes('aria-label'), f.attributes('aria-pressed')])).toEqual([
+            ['What if it went in?', 'true'],
+            ['What if it missed?', 'false'],
+        ]);
+        await flips[1].trigger('click');
+        expect(wrapper.emitted('flip')).toEqual([['1']]);
+        wrapper.unmount();
+    });
+
+    it('has no flip buttons without flippable shots', () => {
+        const wrapper = mountPlays();
+        expect(wrapper.find('[data-testid="pbp-flip"]').exists()).toBe(false);
+        wrapper.unmount();
+    });
 });

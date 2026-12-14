@@ -95,6 +95,20 @@
                                         <div v-if="play.awayScore !== undefined && play.homeScore !== undefined" class="text-sm font-semibold min-w-[3.75rem] text-right">
                                             {{ play.awayScore }} - {{ play.homeScore }}
                                         </div>
+
+                                        <Button
+                                            v-if="flippable?.has(play.id)"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            class="-my-1.5"
+                                            data-testid="pbp-flip"
+                                            :aria-label="play.scoringPlay ? t('game.whatIf.flipToMiss') : t('game.whatIf.flipToMake')"
+                                            :title="play.scoringPlay ? t('game.whatIf.flipToMiss') : t('game.whatIf.flipToMake')"
+                                            :aria-pressed="play.id === flippedId"
+                                            @click="emit('flip', play.id)"
+                                        >
+                                            <ArrowLeftRight class="size-4" />
+                                        </Button>
                                     </div>
                                 </div>
 
@@ -113,6 +127,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { ArrowLeftRight } from 'lucide-vue-next';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -127,9 +142,13 @@ interface Props {
     competitors: ESPNCompetitor[];
     // Each actor play's WP swing for the team that made it.
     wpByPlayId?: Map<string, number>;
+    // shots the what-if can flip, and the one it has flipped
+    flippable?: Set<string>;
+    flippedId?: string | null;
 }
 
 const props = defineProps<Props>();
+const emit = defineEmits<{ flip: [playId: string] }>();
 const { t } = useI18n();
 
 const selectedFilter = ref<string>('all');

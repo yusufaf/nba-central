@@ -502,6 +502,66 @@ test('route boxscore play-by-play big swings', async ({ page }) => {
     await expect(page).toHaveScreenshot('boxscore-big-swings.png', { fullPage: true });
 });
 
+const stubBoxScore = async (page: Page) => {
+    await stubNetwork(page);
+    await page.route('**/api/scores/game/**', (route) =>
+        route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(gameSummaryFixture),
+        }),
+    );
+};
+
+test('route boxscore what-if', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'the mobile layout is the sheet test below');
+    await stubBoxScore(page);
+    await page.goto('/game/401859965');
+    await settle(page);
+
+    await page.getByTestId('wp-what-if').click();
+    await page.getByTestId('wp-flip-suggestion').first().click();
+    await expect(page.getByTestId('wp-what-if-result')).toBeVisible();
+    await expect(page).toHaveScreenshot('boxscore-what-if.png', { fullPage: true });
+});
+
+test('route boxscore what-if link on mobile', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'the sheet is the narrow layout');
+    await stubBoxScore(page);
+    // 401859965716 is the fixture's top-ranked flip, a missed three by SA.
+    await page.goto('/game/401859965?whatif=401859965716');
+    await settle(page);
+
+    await expect(page.getByRole('dialog').getByTestId('wp-what-if-result')).toBeVisible();
+    await expect(page).toHaveScreenshot('boxscore-what-if-sheet.png');
+});
+
+test('route boxscore what-if from play-by-play', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one viewport is enough for the tab switch');
+    await stubBoxScore(page);
+    await page.goto('/game/401859965');
+    await settle(page);
+
+    await page.getByRole('tab', { name: /play-by-play/i }).click();
+    // Record what gets scrolled to: at this viewport the card is on screen either way.
+    await page.evaluate(() => {
+        const scrolled: string[] = [];
+        (window as unknown as { scrolled: string[] }).scrolled = scrolled;
+        const original = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (this: Element, ...args) {
+            scrolled.push(this.textContent ?? '');
+            return original.apply(this, args);
+        };
+    });
+    await page.getByTestId('pbp-flip').first().click();
+    await expect(page.getByRole('tab', { name: /box score/i })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('wp-what-if-result')).toBeVisible();
+    await expect
+        .poll(() => page.evaluate(() => (window as unknown as { scrolled: string[] }).scrolled.at(-1)))
+        .toContain('Win Probability');
+    expect(page.url()).toContain('whatif=');
+});
+
 test('teambuilder card shows a cached injury with ESPN cut', async ({ page }) => {
     // An hour after the fixture's generatedAt, inside its 12-hour window.
     await page.clock.setFixedTime(new Date('2026-10-26T13:00:00Z'));
