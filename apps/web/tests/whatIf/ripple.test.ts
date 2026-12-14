@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { ESPNGameSummary } from '@/models/types';
 import { gameTimeline, type GameTimeline } from '@/whatIf/plays';
 import { homeWinProbability } from '@/whatIf/winModel';
-import { andOneOf, decidingEdits, isEditable, modelSeries, ripple } from '@/whatIf/ripple';
+import { andOneOf, decidingEdits, isEditable, modelSeries, rankFlips, ripple } from '@/whatIf/ripple';
 import { endPeriod, espnSummary, event, fg, ft, type PlaySpec } from './espnBuilder';
 
 const timelineOf = (specs: PlaySpec[], start = { home: 100, away: 100 }): GameTimeline =>
@@ -214,6 +214,63 @@ describe('decidingEdits', () => {
     });
 });
 
+describe('rankFlips', () => {
+    it('ranks a late flip above an early flip of the same shot', () => {
+        const timeline = timelineOf([
+            fg('home', '6:00', 3, false, 1),
+            endPeriod(1),
+            fg('home', '1:00', 3, false),
+            endPeriod(4),
+        ]);
+        expect(rankFlips(timeline).map((c) => c.playId)).toEqual(['p2', 'p0']);
+    });
+
+    it('signs the swing for the shooting team', () => {
+        const timeline = timelineOf([fg('away', '2:00', 2, true), fg('home', '1:00', 3, false), endPeriod(4)]);
+        const byId = Object.fromEntries(rankFlips(timeline).map((c) => [c.playId, c]));
+        expect(byId.p0.swing).toBeLessThan(0);
+        expect(byId.p0.side).toBe('away');
+        expect(byId.p1.swing).toBeGreaterThan(0);
+        expect(byId.p1.shot).toMatchObject({ points: 3, made: false });
+        expect(byId.p1.index).toBe(1);
+    });
+
+    it('caps the list at n and skips plays that are not editable shots', () => {
+        const timeline = timelineOf([
+            fg('home', '3:00', 2, true),
+            event('away', '2:50', 'Defensive Rebound'),
+            { ...fg('home', '2:40', 2, true), side: null },
+            fg('away', '2:00', 2, false),
+            fg('home', '1:00', 2, true),
+            endPeriod(4),
+        ]);
+        const ids = rankFlips(timeline, 10).map((c) => c.playId);
+        expect(ids.sort()).toEqual(['p0', 'p3', 'p4']);
+        expect(rankFlips(timeline, 2)).toHaveLength(2);
+    });
+
+    it("matches ripple's edited WP at the edited play", () => {
+        const timeline = timelineOf([
+            fg('home', '3:00', 2, true),
+            event('away', '2:58', 'Shooting Foul'),
+            ft('home', '2:58', '1 of 1', true),
+            fg('away', '2:00', 3, false),
+            ft('away', '1:00', '1 of 2', true),
+            ft('away', '1:00', '2 of 2', false),
+            fg('home', '0:20', 2, false),
+            endPeriod(4),
+        ]);
+        const real = modelSeries(timeline);
+        const candidates = rankFlips(timeline, 100);
+        expect(candidates.length).toBeGreaterThan(4);
+        for (const candidate of candidates) {
+            const edited = ripple(timeline, candidate.playId)!.editedWp[candidate.index].homeWp;
+            const homeDelta = edited - real[candidate.index].homeWp;
+            expect(candidate.swing).toBeCloseTo(candidate.side === 'home' ? homeDelta : -homeDelta, 12);
+        }
+    });
+});
+
 describe('ripple on a real game', () => {
     // 401909296: NY 104 @ IND 106, 2026-27 (trimmed ESPN summary, test-only).
     const summary = JSON.parse(
@@ -243,5 +300,14 @@ describe('ripple on a real game', () => {
         const result = ripple(timeline, '40190929654')!;
         expect(result.andOne?.id).toBe('40190929657');
         expect(result.edited).toMatchObject({ homeScore: 103, awayScore: 104 });
+    });
+
+    it("ranks Towns' last-second miss as the biggest flip", () => {
+        const flips = rankFlips(timeline);
+        expect(flips).toHaveLength(5);
+        expect(flips[0].playId).toBe('401909296748');
+        expect(flips[0].swing).toBeCloseTo(0.194, 2);
+        const sizes = flips.map((c) => Math.abs(c.swing));
+        expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
     });
 });

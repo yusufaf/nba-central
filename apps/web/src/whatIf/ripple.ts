@@ -1,6 +1,6 @@
 import { REGULATION_PERIODS } from '../utils/gameClock';
 import { possessionAfter, type GamePlay, type GameTimeline, type Shot } from './plays';
-import { homeWinProbability, WIN_MODEL, type Side, type WinModelParams } from './winModel';
+import { homeWinProbability, WIN_MODEL, type Side, type WinModelParams, type WinState } from './winModel';
 
 // Ripple: flip one shot, keep every later play as it happened, and shift the
 // score from that play on. It is a score shift, not a replayed game: later
@@ -18,6 +18,17 @@ export interface Outcome {
     periods: number;
     // level after the last kept play: the game would go to another overtime
     tiedAtEnd: boolean;
+}
+
+export interface FlipCandidate {
+    playId: string;
+    // into timeline.plays
+    index: number;
+    side: Side;
+    // the real shot
+    shot: Shot;
+    // the shooting team's WP right after the play, flipped minus real
+    swing: number;
 }
 
 export interface RippleResult {
@@ -73,6 +84,14 @@ export const andOneOf = (plays: GamePlay[], index: number): GamePlay | null => {
 
 export const isEditable = (play: GamePlay): boolean => play.shot !== null && play.side !== null;
 
+const winStateOf = (timeline: GameTimeline, play: GamePlay): WinState => ({
+    margin: play.homeScore - play.awayScore,
+    period: play.period,
+    secondsLeft: play.secondsLeft,
+    spread: timeline.spread,
+    possession: play.possession,
+});
+
 export const modelSeries = (
     timeline: GameTimeline,
     plays: GamePlay[] = timeline.plays,
@@ -81,17 +100,26 @@ export const modelSeries = (
     plays.map((play) => ({
         playId: play.id,
         elapsed: play.elapsed,
-        homeWp: homeWinProbability(
-            {
-                margin: play.homeScore - play.awayScore,
-                period: play.period,
-                secondsLeft: play.secondsLeft,
-                spread: timeline.spread,
-                possession: play.possession,
-            },
-            params,
-        ),
+        homeWp: homeWinProbability(winStateOf(timeline, play), params),
     }));
+
+// The editable play at `index` with its shot flipped, its team's score moved
+// by the shot's points and possession recomputed from the play before it.
+const flippedPlay = (timeline: GameTimeline, index: number): GamePlay => {
+    const target = timeline.plays[index];
+    const shot = target.shot!;
+    const shift = shot.points * (shot.made ? -1 : 1);
+    const previous = timeline.plays[index - 1];
+    const before = previous && previous.period === target.period ? previous.possession : null;
+    const moved: GamePlay = {
+        ...target,
+        shot: { ...shot, made: !shot.made },
+        homeScore: target.homeScore + (target.side === 'home' ? shift : 0),
+        awayScore: target.awayScore + (target.side === 'away' ? shift : 0),
+    };
+    moved.possession = possessionAfter(before, moved);
+    return moved;
+};
 
 const outcomeOf = (plays: GamePlay[]): Outcome => {
     const last = plays.at(-1);
@@ -121,28 +149,20 @@ export const ripple = (
     const shot = target.shot!;
     const side = target.side!;
 
-    const flipped: Shot = { ...shot, made: !shot.made };
     const shotShift = shot.points * (shot.made ? -1 : 1);
     const andOne = andOneOf(timeline.plays, index);
     const andOneIndex = andOne ? timeline.plays.indexOf(andOne) : -1;
     const andOneShift = andOne?.shot?.made ? -1 : 0;
 
-    const previous = timeline.plays[index - 1];
-    const before = previous && previous.period === target.period ? previous.possession : null;
-
     const edited = timeline.plays.map((play, i): GamePlay => {
         if (i < index) return play;
+        if (i === index) return flippedPlay(timeline, index);
         const shift = shotShift + (andOneIndex >= 0 && i >= andOneIndex ? andOneShift : 0);
-        const moved: GamePlay = {
+        return {
             ...play,
             homeScore: play.homeScore + (side === 'home' ? shift : 0),
             awayScore: play.awayScore + (side === 'away' ? shift : 0),
         };
-        if (i === index) {
-            moved.shot = flipped;
-            moved.possession = possessionAfter(before, moved);
-        }
-        return moved;
     });
     const plays = cutOvertime(edited);
 
@@ -173,3 +193,21 @@ export const decidingEdits = (timeline: GameTimeline, params: WinModelParams = W
         .map((play) => ripple(timeline, play.id, params)!)
         .filter((result) => result.winnerChanged || result.edited.tiedAtEnd)
         .reverse();
+
+/**
+ * The `n` flips that move the shooting team's WP most at the edited play,
+ * by our model: leverage, not whether the result changes.
+ */
+export const rankFlips = (timeline: GameTimeline, n = 5, params: WinModelParams = WIN_MODEL): FlipCandidate[] =>
+    timeline.plays
+        .flatMap((play, index): FlipCandidate[] => {
+            if (!isEditable(play)) return [];
+            const real = homeWinProbability(winStateOf(timeline, play), params);
+            const edited = homeWinProbability(winStateOf(timeline, flippedPlay(timeline, index)), params);
+            const homeDelta = edited - real;
+            return [
+                { playId: play.id, index, side: play.side!, shot: play.shot!, swing: play.side === 'home' ? homeDelta : -homeDelta },
+            ];
+        })
+        .sort((a, b) => Math.abs(b.swing) - Math.abs(a.swing) || b.index - a.index)
+        .slice(0, n);
