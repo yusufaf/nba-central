@@ -1,4 +1,5 @@
 import { i18n } from '@/i18n';
+import { appUrl, type AppUrlOptions } from '@/utils/appUrl';
 import type { WpPoint } from '@/utils/winProbability';
 import type { GamePlay } from '@/whatIf/plays';
 import type { ModelPoint, Outcome, RippleResult } from '@/whatIf/ripple';
@@ -52,3 +53,7 @@ export const whatIfSentence = (result: RippleResult, teams: WhatIfTeams): string
 /** "NY 104 – 106 IND": away first, like the chart tooltip. */
 export const finalScore = (outcome: Outcome, teams: WhatIfTeams): string =>
     `${teams.away} ${outcome.awayScore} – ${outcome.homeScore} ${teams.home}`;
+
+/** The game page opened on this edit. Only `whatif`, so a shared link carries no other page state. */
+export const whatIfLink = (gameId: string, playId: string, options?: AppUrlOptions): string =>
+    appUrl(`/game/${encodeURIComponent(gameId)}?whatif=${encodeURIComponent(playId)}`, options);

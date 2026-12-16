@@ -128,7 +128,12 @@
             "caveat": "Todas las jugadas posteriores se mantienen tal como ocurrieron, así que es un cambio de marcador, no un partido rejugado.",
             "source": "Ambas líneas: nuestro modelo de probabilidad de victoria, no el de ESPN. Discontinua: el partido real.",
             "sourceAlone": "Probabilidad de victoria: nuestro modelo, no el de ESPN.",
-            "tooltipReal": "Partido real: {team} {wp}"
+            "tooltipReal": "Partido real: {team} {wp}",
+            "card": {
+                "tagline": "Nuestro modelo de probabilidad de victoria. Las jugadas posteriores, tal como ocurrieron.",
+                "realLine": "Partido real",
+                "editedLine": "Partido alternativo"
+            }
         }
     }
 }

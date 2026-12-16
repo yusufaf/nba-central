@@ -54,6 +54,22 @@ const live = (): ESPNGameSummary => {
 };
 
 describe('useWhatIf', () => {
+    it('links to the edit it shows', async () => {
+        const { state } = await mountAt({ whatif: BRUNSON_MISSED_THREE });
+        expect(state.link.value).toBe(`${location.origin}/game/401909296?whatif=${BRUNSON_MISSED_THREE}`);
+        expect((await mountAt()).state.link.value).toBeNull();
+        expect((await mountAt({ whatif: TURNOVER })).state.link.value).toBeNull();
+    });
+
+    it('opens the same edit from its link', async () => {
+        const { state } = await mountAt({ whatif: BRUNSON_MISSED_THREE, tab: 'box-score' });
+        const url = new URL(state.link.value!);
+        expect([...url.searchParams.keys()]).toEqual(['whatif']);
+        const reopened = (await mountAt(Object.fromEntries(url.searchParams))).state;
+        expect(reopened.playId.value).toBe(state.playId.value);
+        expect(reopened.result.value?.edited).toEqual(state.result.value?.edited);
+    });
+
     it('opens the edit a link names', async () => {
         const { state } = await mountAt({ whatif: BRUNSON_MISSED_THREE });
         const timeline = gameTimeline(whatIfGame())!;

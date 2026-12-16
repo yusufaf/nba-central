@@ -1,4 +1,10 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
+
+// The share block pre-renders its card; html-to-image can't run in jsdom.
+vi.mock('@/components/BoxScore/whatIfCard', () => ({
+    renderWhatIfCard: vi.fn(async () => new Blob(['png'], { type: 'image/png' })),
+}));
+
 import { computed, defineComponent, h, reactive, ref } from 'vue';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -255,5 +261,29 @@ describe('WinProbabilityCard what-if', () => {
         expect(document.body.querySelector('[role="dialog"]')).toBeNull();
         expect(wrapper.find('[data-testid="wp-what-if-result"]').exists()).toBe(true);
         expect(resultsInBody()).toHaveLength(1);
+    });
+
+    it('offers the share actions under a result, outside its live region', async () => {
+        setWide(true);
+        ({ wrapper } = await mountWhatIf());
+        expect(wrapper.find('[data-testid="what-if-copy-link"]').exists()).toBe(false);
+        await wrapper.get('[data-testid="wp-what-if"]').trigger('click');
+        expect(wrapper.find('[data-testid="what-if-copy-link"]').exists()).toBe(false);
+        wrapper.unmount();
+
+        ({ wrapper } = await mountWhatIf({ whatif: BRUNSON_MISSED_THREE }));
+        const result = wrapper.get('[data-testid="wp-what-if-result"]');
+        expect(result.find('[data-testid="what-if-copy-link"]').exists()).toBe(true);
+        expect(result.find('[data-testid="what-if-download"]').exists()).toBe(true);
+        expect(result.get('[role="status"]').find('[data-testid="what-if-copy-link"]').exists()).toBe(false);
+        expect(result.get('[role="status"]').text()).toContain('If that 3 goes in, NY win by 1.');
+    });
+
+    it('offers the share actions in the sheet on a narrow screen', async () => {
+        setWide(false);
+        ({ wrapper } = await mountWhatIf({ whatif: BRUNSON_MISSED_THREE }));
+        await flushPromises();
+        expect(document.body.querySelector('[role="dialog"] [data-testid="what-if-copy-link"]')).not.toBeNull();
+        expect(document.body.querySelectorAll('[data-testid="what-if-copy-link"]')).toHaveLength(1);
     });
 });
