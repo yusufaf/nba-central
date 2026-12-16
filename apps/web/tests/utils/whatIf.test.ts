@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadLocale } from '@/i18n';
 import gameEn from '@/i18n/locales/en/game.json';
-import { finalScore, modelWpSeries, whatIfSentence } from '@/utils/whatIf';
+import { finalScore, modelWpSeries, whatIfLink, whatIfSentence } from '@/utils/whatIf';
 import { gameTimeline } from '@/whatIf/plays';
 import { modelSeries, ripple } from '@/whatIf/ripple';
 import { mergeEnglish } from '../helpers/i18n';
@@ -59,5 +59,23 @@ describe('modelWpSeries', () => {
         expect(series.map((p) => p.homeWp)).toEqual(model.map((p) => p.homeWp));
         expect(series.map((p) => p.clock)).toEqual(['', '11:42', '']);
         expect(series[1]).toMatchObject({ playId: plays[1].id, period: 1, text: plays[1].text, participants: [] });
+    });
+});
+
+describe('whatIfLink', () => {
+    it('links the game page with the flipped play', () => {
+        expect(whatIfLink('401909296', BRUNSON_MISSED_THREE, { origin: 'https://nba.yusufaf.dev', base: '/', hash: false })).toBe(
+            'https://nba.yusufaf.dev/game/401909296?whatif=401909296718',
+        );
+    });
+
+    it('uses a hash route in a PR preview', () => {
+        expect(
+            whatIfLink('401909296', BRUNSON_MISSED_THREE, {
+                origin: 'https://yusufaf.dev',
+                base: '/nba-central/pr-preview/pr-9/',
+                hash: true,
+            }),
+        ).toBe('https://yusufaf.dev/nba-central/pr-preview/pr-9/#/game/401909296?whatif=401909296718');
     });
 });

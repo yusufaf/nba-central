@@ -1,9 +1,14 @@
 <template>
-    <div data-testid="wp-what-if-result" role="status" class="rounded-md border bg-primary/5 p-2">
-        <p class="text-sm font-semibold">{{ sentence }}</p>
-        <p class="text-[0.75rem] tabular-nums">{{ t('game.whatIf.realScore', { score: finalScore(result.original, teams) }) }}</p>
-        <p class="text-[0.75rem] font-semibold tabular-nums">{{ t('game.whatIf.editedScore', { score: finalScore(result.edited, teams) }) }}</p>
-        <p class="mt-1 text-[0.6875rem] text-muted-foreground">{{ t('game.whatIf.caveat') }}</p>
+    <div data-testid="wp-what-if-result" class="rounded-md border bg-primary/5 p-2">
+        <!-- Only the result is announced: the share buttons in the slot stay
+             out of the live region, so they aren't read out with each flip. -->
+        <div role="status">
+            <p class="text-sm font-semibold">{{ sentence }}</p>
+            <p class="text-[0.75rem] tabular-nums">{{ t('game.whatIf.realScore', { score: finalScore(result.original, teams) }) }}</p>
+            <p class="text-[0.75rem] font-semibold tabular-nums">{{ t('game.whatIf.editedScore', { score: finalScore(result.edited, teams) }) }}</p>
+            <p class="mt-1 text-[0.6875rem] text-muted-foreground">{{ t('game.whatIf.caveat') }}</p>
+        </div>
+        <slot />
     </div>
 </template>
 

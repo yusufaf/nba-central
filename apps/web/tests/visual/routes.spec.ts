@@ -536,6 +536,40 @@ test('route boxscore what-if link on mobile', async ({ page }, testInfo) => {
     await expect(page).toHaveScreenshot('boxscore-what-if-sheet.png');
 });
 
+// Saves the result card and attaches it for review: the card is a PNG of
+// its own, so no page screenshot shows it.
+const downloadWhatIfCard = async (page: Page, testInfo: TestInfo, name: string) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('what-if-download').click()]);
+    expect(download.suggestedFilename()).toMatch(/^what-if-.+\.png$/);
+    const path = testInfo.outputPath(name);
+    await download.saveAs(path);
+    const bytes = readFileSync(path);
+    expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    await testInfo.attach(name, { path, contentType: 'image/png' });
+};
+
+test('route boxscore what-if card download', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one viewport is enough for the card');
+    await stubBoxScore(page);
+    await page.goto('/game/401859965?whatif=401859965716');
+    await settle(page);
+
+    await expect(page.getByTestId('wp-what-if-result')).toBeVisible();
+    await downloadWhatIfCard(page, testInfo, 'what-if-card.png');
+});
+
+test('route boxscore what-if card download in Spanish', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one viewport is enough for the card');
+    await page.addInitScript((code) => localStorage.setItem('nba-language', code), 'es');
+    await stubBoxScore(page);
+    // 40185996526 is Castle's and-one layup, so the sentence takes its longest form.
+    await page.goto('/game/401859965?whatif=40185996526');
+    await settle(page);
+
+    await expect(page.getByTestId('wp-what-if-result')).toContainText('sin tiro adicional');
+    await downloadWhatIfCard(page, testInfo, 'what-if-card-es.png');
+});
+
 test('route boxscore what-if from play-by-play', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'one viewport is enough for the tab switch');
     await stubBoxScore(page);

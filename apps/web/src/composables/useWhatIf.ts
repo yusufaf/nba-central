@@ -2,7 +2,7 @@ import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { ESPNGameSummary } from '@/models/types';
 import type { WpPoint } from '@/utils/winProbability';
-import { modelWpSeries, type WhatIfTeams } from '@/utils/whatIf';
+import { modelWpSeries, whatIfLink, type WhatIfTeams } from '@/utils/whatIf';
 import { gameTimeline } from '@/whatIf/plays';
 import { isEditable, modelSeries, rankFlips, ripple, type RippleResult } from '@/whatIf/ripple';
 import type { Side } from '@/whatIf/winModel';
@@ -25,6 +25,8 @@ export interface WhatIfState {
     active: boolean;
     // the flipped play from ?whatif=, when it names an editable play
     playId: string | null;
+    // the shareable link to this edit, null without one
+    link: string | null;
     teams: WhatIfTeams;
     result: RippleResult | null;
     // our model on the real game, and on the edited one
@@ -71,6 +73,10 @@ export function useWhatIf(summary: Ref<ESPNGameSummary | null>, espnSeries: Ref<
         return typeof id === 'string' && flippable.value.has(id) ? id : null;
     });
     const active = computed(() => available.value && (started.value || playId.value !== null));
+    const link = computed(() => {
+        const gameId = route.params.gameId;
+        return playId.value && typeof gameId === 'string' ? whatIfLink(gameId, playId.value) : null;
+    });
 
     const teams = computed(() => ({ home: timeline.value?.homeAbbr ?? '', away: timeline.value?.awayAbbr ?? '' }));
     const result = computed(() => (playId.value && timeline.value ? ripple(timeline.value, playId.value) : null));
@@ -107,6 +113,7 @@ export function useWhatIf(summary: Ref<ESPNGameSummary | null>, espnSeries: Ref<
         available,
         active,
         playId,
+        link,
         teams,
         result,
         realSeries,

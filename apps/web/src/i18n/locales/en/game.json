@@ -128,7 +128,12 @@
             "caveat": "Every later play is kept as it happened, so this is a score shift, not a replayed game.",
             "source": "Both lines: our win probability model, not ESPN's. Dashed: the real game.",
             "sourceAlone": "Win probability: our model, not ESPN's.",
-            "tooltipReal": "Real game: {team} {wp}"
+            "tooltipReal": "Real game: {team} {wp}",
+            "card": {
+                "tagline": "Our win probability model. Every later play kept as it happened.",
+                "realLine": "Real game",
+                "editedLine": "What if"
+            }
         }
     }
 }
