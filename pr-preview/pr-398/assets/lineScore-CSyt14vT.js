@@ -1,1 +1,0 @@
-var e=e=>e.displayValue==null?e.value==null?``:String(e.value):e.displayValue,t=(e,t)=>{if(typeof e.winner==`boolean`)return e.winner;if(!t)return!1;let n=Number(e.score),r=Number(t.score);return Number.isNaN(n)||Number.isNaN(r)?!1:n>r};export{e as n,t};
