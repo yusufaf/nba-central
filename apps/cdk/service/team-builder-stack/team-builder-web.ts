@@ -13,6 +13,7 @@ import {
 	FunctionEventType,
 	FunctionRuntime,
 	OriginRequestPolicy,
+	OriginRequestQueryStringBehavior,
 	PriceClass,
 	ViewerProtocolPolicy,
 } from "aws-cdk-lib/aws-cloudfront";
@@ -37,6 +38,28 @@ export const GAME_PAGES: Readonly<Record<string, string>> = {
 export const GAME_PAGES_FUNCTION_CODE =
 	`var PAGES = ${JSON.stringify(GAME_PAGES)}; ` +
 	"function handler(event) { var request = event.request; request.uri = PAGES[request.uri] || request.uri; return request; }";
+
+// Fixed, because a function can only name an origin by its id.
+export const API_ORIGIN_ID = "api";
+
+// /game/* defaults to S3. Only a ?whatif= link goes to getGamePage, so a plain
+// game page never depends on API Gateway or the Lambda. A switch that throws
+// falls back to S3 too: errorResponses don't cover a function error. The import
+// has to be the first line. Exported for the test.
+export const GAME_ORIGIN_FUNCTION_CODE = `import cf from 'cloudfront';
+function handler(event) {
+	var request = event.request;
+	if (request.querystring.whatif) {
+		try {
+			cf.selectRequestOriginById(${JSON.stringify(API_ORIGIN_ID)});
+			return request;
+		} catch (err) {
+			console.log(String(err));
+		}
+	}
+	request.uri = '/index.html';
+	return request;
+}`;
 
 export interface TeamBuilderWebProps extends ExtendedStackProps {
 	// Regional domain name of the production HttpApi (no scheme, no path),
@@ -96,7 +119,7 @@ export class TeamBuilderWeb extends Construct {
 		const s3Origin = S3BucketOrigin.withOriginAccessControl(webBucket);
 
 		// Origin path intentionally left empty — see apiDomainName doc above.
-		const apiOrigin = new HttpOrigin(apiDomainName);
+		const apiOrigin = new HttpOrigin(apiDomainName, { originId: API_ORIGIN_ID });
 
 		// Honours the daily games' Cache-Control (Daily Era and Cap Five share
 		// it; its name and comment stay Daily Era's so CloudFront keeps the
@@ -152,6 +175,22 @@ export class TeamBuilderWeb extends Construct {
 				{ function: gamePagesFunction, eventType: FunctionEventType.VIEWER_REQUEST },
 			],
 		};
+
+		const gameOriginNameAndId = `${appName}-${deploymentType}-game-origin`;
+		const gameOriginFunction = new CloudFrontFunction(this, gameOriginNameAndId, {
+			functionName: gameOriginNameAndId,
+			code: FunctionCode.fromInline(GAME_ORIGIN_FUNCTION_CODE),
+			runtime: FunctionRuntime.JS_2_0,
+			comment: "Sends /game/:id?whatif= to getGamePage for its OG tags, and any other game page to index.html",
+		});
+		// Covers both origins the function picks from: getGamePage reads only
+		// this, and S3 must not get the viewer's headers, cookies or query.
+		const gamePageRequestNameAndId = `${appName}-${deploymentType}-game-page`;
+		const gamePageRequestPolicy = new OriginRequestPolicy(this, gamePageRequestNameAndId, {
+			originRequestPolicyName: gamePageRequestNameAndId,
+			comment: "Forwards only ?whatif=",
+			queryStringBehavior: OriginRequestQueryStringBehavior.allowList("whatif"),
+		});
 
 		const certificateNameAndId = `${appName}-${deploymentType}-web-cert`;
 		const certificate = Certificate.fromCertificateArn(
@@ -227,6 +266,21 @@ export class TeamBuilderWeb extends Construct {
 					allowedMethods: AllowedMethods.ALLOW_GET_HEAD,
 					cachePolicy: CachePolicy.CACHING_DISABLED,
 					originRequestPolicy: OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+				},
+				// Game pages: index.html, or getGamePage's copy of it with the
+				// edit's OG tags for a ?whatif= link. S3 is the default, so a
+				// failed switch costs a preview, not the page. Uncached because
+				// CACHING_OPTIMIZED ignores the query, and two edits of one
+				// game would share a page.
+				"/game/*": {
+					origin: s3Origin,
+					viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+					allowedMethods: AllowedMethods.ALLOW_GET_HEAD,
+					cachePolicy: CachePolicy.CACHING_DISABLED,
+					originRequestPolicy: gamePageRequestPolicy,
+					functionAssociations: [
+						{ function: gameOriginFunction, eventType: FunctionEventType.VIEWER_REQUEST },
+					],
 				},
 			},
 			domainNames: [WEB_DOMAIN_NAME],

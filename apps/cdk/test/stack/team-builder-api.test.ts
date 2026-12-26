@@ -32,6 +32,7 @@ const PUBLIC_ROUTE_PATHS = [
 	"/api/news/get",
 	"/api/teams/public/{teamUUID}",
 	"/t/{teamUUID}",
+	"/game/{gameId}",
 	"/api/daily/era/{date}",
 	"/api/daily/era/guess",
 	"/api/daily/cap-five/{date}",
@@ -87,7 +88,8 @@ describe("team-builder-api-routes", () => {
 		// route (#165) leaves 40. Daily Era's puzzle and guess routes (#173)
 		// make 42, and Cap Five's puzzle and submit routes (#183) 44. The
 		// scores routes (#263) make 47, and the game sim's profiles route 48.
-		expect(publicPaths.size + privatePaths.size).toBe(48);
+		// The game page (#394) makes 49.
+		expect(publicPaths.size + privatePaths.size).toBe(49);
 	});
 
 	it("the user routes are private, with GET for reads, PUT for writes and DELETE for the delete", () => {
@@ -202,15 +204,22 @@ describe("team-builder-api-routes", () => {
 		});
 	});
 
-	it("exposes the public team reader and the OG page without an authorizer", () => {
+	it("exposes the public team reader and the OG pages without an authorizer", () => {
 		const publicPaths = PUBLIC_ROUTES.map((r) => r.route);
 		expect(publicPaths).toContain("/api/teams/public/{teamUUID}");
 		expect(publicPaths).toContain("/t/{teamUUID}");
-		expect(PAGE_ROUTES.map((r) => r.route)).toEqual(["/t/{teamUUID}"]);
+		expect(publicPaths).toContain("/game/{gameId}");
+		expect(PAGE_ROUTES.map((r) => r.route)).toEqual(["/t/{teamUUID}", "/game/{gameId}"]);
 	});
 
 	it("the /t/{teamUUID} page route accepts GET and HEAD", () => {
 		const pageRoute = PAGE_ROUTES.find((r) => r.route === "/t/{teamUUID}");
+		expect(pageRoute?.methods).toEqual(["GET", "HEAD"]);
+	});
+
+	it("the /game/{gameId} page route goes to getGamePage for GET and HEAD", () => {
+		const pageRoute = PAGE_ROUTES.find((r) => r.route === "/game/{gameId}");
+		expect(pageRoute?.lambdaName).toBe("getGamePage");
 		expect(pageRoute?.methods).toEqual(["GET", "HEAD"]);
 	});
 

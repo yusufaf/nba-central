@@ -1,4 +1,5 @@
 import { PublicTeam } from "models/api/teams-api";
+import type { WhatIfPreview } from "utilities/what-if";
 
 // Everything here ends up inside an attribute value on a page anyone can
 // load — team titles, cities, and player names are all user-controlled.
@@ -95,6 +96,24 @@ export const stripShellDefaults = (shell: string): string => shell.replace(SHELL
 // share tags: the home page's would misdescribe it.
 export const notFoundPage = (shell: string): string =>
 	stripShellDefaults(shell).replace("</head>", () => `<meta name="robots" content="noindex">\n</head>`);
+
+// A what-if link's preview. No canonical: the plain game page isn't indexed
+// either (the SPA marks it noindex). The <title> stays the shell's, because the
+// app never sets it and an edit's would stay in the tab after a reset.
+export const injectWhatIfTags = (
+	shell: string,
+	preview: WhatIfPreview,
+	{ url, siteUrl }: { url: string; siteUrl: string },
+): string => {
+	const tags = shareTags({
+		...preview,
+		image: homeImage(siteUrl),
+		imageAlt: HOME_IMAGE_ALT,
+		url,
+		canonical: false,
+	});
+	return stripShellDefaults(shell).replace("</head>", () => `${tags}\n</head>`);
+};
 
 // The SPA shell is index.html as deployed — hashed asset URLs and all. Only
 // the <title> and the <head> tags change; the body boots Vue as usual.

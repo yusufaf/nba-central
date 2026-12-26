@@ -11,12 +11,12 @@ export type EspnJson =
 
 // Never throws. `text` is ESPN's body as sent, so a proxy can pass it through
 // without re-serializing ~400 KB.
-export const fetchEspnJson = async (url: string): Promise<EspnJson> => {
+export const fetchEspnJson = async (url: string, timeoutMs = ESPN_PROXY_TIMEOUT_MS): Promise<EspnJson> => {
 	let res: Response;
 	try {
 		res = await fetch(url, {
 			headers: { "User-Agent": ESPN_USER_AGENT, Accept: "application/json" },
-			signal: AbortSignal.timeout(ESPN_PROXY_TIMEOUT_MS),
+			signal: AbortSignal.timeout(timeoutMs),
 		});
 	} catch (err) {
 		return { ok: false, status: null, reason: err instanceof Error ? err.message : String(err) };

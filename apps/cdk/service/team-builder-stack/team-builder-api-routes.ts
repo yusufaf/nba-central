@@ -113,14 +113,20 @@ export const PUBLIC_TEAM_ROUTES: ApiRoute[] = [
 	},
 ];
 
-// HTML, not JSON: CloudFront routes /t/* here so crawlers get OG tags for a
-// published team before the SPA boots. HEAD is included alongside GET
-// because some crawlers probe with HEAD first; CloudFront already allows
-// both on this behavior.
+// HTML, not JSON: CloudFront routes /t/*, and /game/* when it has ?whatif=,
+// here so crawlers get OG tags for a published team or a what-if link before
+// the SPA boots. A deeper path matches no route, and the 404 becomes
+// index.html at the edge. HEAD is included alongside GET because some crawlers
+// probe with HEAD first; CloudFront already allows both on these behaviors.
 export const PAGE_ROUTES: ApiRoute[] = [
 	{
 		route: `/t/{teamUUID}`,
 		lambdaName: "getPublicTeamPage",
+		methods: [HttpMethod.GET, HttpMethod.HEAD],
+	},
+	{
+		route: `/game/{gameId}`,
+		lambdaName: "getGamePage",
 		methods: [HttpMethod.GET, HttpMethod.HEAD],
 	},
 ];
@@ -314,10 +320,10 @@ export const FEEDBACK_ROUTES: ApiRoute[] = [
 
 // DATA_ROUTES, NEWS_ROUTES, PUBLIC_TEAM_ROUTES and PAGE_ROUTES are read-only
 // and reachable signed out — the first two are fetched on every page load,
-// the last two are how a published team is viewed and unfurled. DAILY_ERA_ROUTES
-// and CAP_FIVE_ROUTES are the daily games, which need no account. SCORES_ROUTES
-// back /scores and /game/:id. Everything that reads or writes user-owned data
-// stays authenticated.
+// the last two are how a published team is viewed and unfurled, and how
+// a what-if link is. DAILY_ERA_ROUTES and CAP_FIVE_ROUTES are the daily games,
+// which need no account. SCORES_ROUTES back /scores and /game/:id. Everything
+// that reads or writes user-owned data stays authenticated.
 export const PUBLIC_ROUTES: ApiRoute[] = [
 	...DATA_ROUTES,
 	...NEWS_ROUTES,
