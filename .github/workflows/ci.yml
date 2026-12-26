@@ -26,8 +26,16 @@ jobs:
               - '.github/workflows/ci.yml'
             cdk:
               - 'apps/cdk/**'
-              # apps/cdk's what-if and og-html tests read these, and fail when
-              # its copy of the what-if rules or the share tags drifts.
+              # The cdk tests read these, mostly to check that apps/cdk's copies
+              # of shared rules match. test/ci-filter.test.ts fails when one it
+              # can see is missing here: an import, or a path written as one
+              # plain string in a test file.
+              - 'apps/web/src/constants/appearance.ts'
+              - 'apps/web/src/constants/capFive.ts'
+              - 'apps/web/src/constants/dailyEra.ts'
+              - 'apps/web/src/constants/settings.ts'
+              - 'apps/web/src/constants/venue.ts'
+              - 'apps/web/src/utils/season.ts'
               - 'apps/web/src/whatIf/**'
               - 'apps/web/src/utils/gameClock.ts'
               - 'apps/web/src/i18n/locales/en/game.json'
