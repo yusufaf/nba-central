@@ -27,30 +27,54 @@ export const describeTeam = (team: PublicTeam): string => {
 	return parts.join(" · ");
 };
 
-export const buildOgTags = (team: PublicTeam, siteUrl: string): string => {
-	const title = escapeHtml(team.title || "Untitled team");
-	const description = escapeHtml(describeTeam(team));
-	// Both the rendered team card and the home link preview are 1200x630, so
-	// every og:image gets explicit dimensions — unfurlers don't have to probe.
-	const image = escapeHtml(team.cardUrl || `${siteUrl}/og-image-home.jpg`);
-	const imageAlt = team.cardUrl ? `${title} team card` : "nba-central home preview";
-	const url = escapeHtml(`${siteUrl}/t/${team.teamUUID}`);
+interface ShareTags {
+	title: string;
+	description: string;
+	image: string;
+	imageAlt: string;
+	url: string;
+	// false on a page that shouldn't claim to be the indexed copy of anything
+	canonical: boolean;
+}
+
+const HOME_IMAGE_ALT = "nba-central home preview";
+const homeImage = (siteUrl: string): string => `${siteUrl}/og-image-home.jpg`;
+
+// Takes raw values: everything is escaped here. Every image it is given is
+// 1200x630, so og:image gets explicit dimensions and unfurlers don't probe.
+const shareTags = (tags: ShareTags): string => {
+	const title = escapeHtml(tags.title);
+	const description = escapeHtml(tags.description);
+	const image = escapeHtml(tags.image);
+	const url = escapeHtml(tags.url);
 	return [
 		`<meta name="description" content="${description}">`,
-		`<link rel="canonical" href="${url}">`,
+		...(tags.canonical ? [`<link rel="canonical" href="${url}">`] : []),
 		`<meta property="og:type" content="website">`,
 		`<meta property="og:title" content="${title}">`,
 		`<meta property="og:description" content="${description}">`,
 		`<meta property="og:image" content="${image}">`,
 		`<meta property="og:image:width" content="1200">`,
 		`<meta property="og:image:height" content="630">`,
-		`<meta property="og:image:alt" content="${imageAlt}">`,
+		`<meta property="og:image:alt" content="${escapeHtml(tags.imageAlt)}">`,
 		`<meta property="og:url" content="${url}">`,
 		`<meta name="twitter:card" content="summary_large_image">`,
 		`<meta name="twitter:title" content="${title}">`,
 		`<meta name="twitter:description" content="${description}">`,
 		`<meta name="twitter:image" content="${image}">`,
 	].join("\n");
+};
+
+export const buildOgTags = (team: PublicTeam, siteUrl: string): string => {
+	const title = team.title || "Untitled team";
+	return shareTags({
+		title,
+		description: describeTeam(team),
+		image: team.cardUrl || homeImage(siteUrl),
+		imageAlt: team.cardUrl ? `${title} team card` : HOME_IMAGE_ALT,
+		url: `${siteUrl}/t/${team.teamUUID}`,
+		canonical: true,
+	});
 };
 
 // The site-wide description, canonical, and OG/Twitter tags index.html ships

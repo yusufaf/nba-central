@@ -111,9 +111,10 @@ const ownerEvent = (body: Record<string, unknown>) => ({
 
 process.env.webBucket = "team-builder-test-web";
 process.env.siteUrl = "https://nba.example";
-const { handler: pageHandler, __resetShellCache } = await import(
+const { handler: pageHandler } = await import(
 	"lambdas/getPublicTeamPage/src/getPublicTeamPage"
 );
+const { __resetShellCache } = await import("resources/s3/web-shell");
 
 // The deployed shell's site-wide tags, which a team page must not inherit.
 const SHELL =
