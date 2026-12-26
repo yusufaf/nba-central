@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import {
     Dialog,
     DialogContent,
@@ -22,8 +23,8 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    confirmText: 'Confirm',
-    cancelText: 'Cancel',
+    confirmText: undefined,
+    cancelText: undefined,
     variant: 'default',
     loading: false,
     confirmDisabled: false,
@@ -33,6 +34,8 @@ const emit = defineEmits<{
     confirm: [];
     cancel: [];
 }>();
+
+const { t } = useI18n();
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -65,14 +68,14 @@ const confirmVariant = computed(() => props.variant);
             <slot />
             <DialogFooter class="mt-2 gap-4">
                 <Button variant="outline" :disabled="loading" @click="handleCancel">
-                    {{ cancelText }}
+                    {{ cancelText ?? t('common.cancel') }}
                 </Button>
                 <Button
                     :variant="confirmVariant"
                     :disabled="loading || confirmDisabled"
                     @click="handleConfirm"
                 >
-                    {{ loading ? 'Please wait...' : confirmText }}
+                    {{ loading ? t('common.pleaseWait') : (confirmText ?? t('common.confirm')) }}
                 </Button>
             </DialogFooter>
         </DialogContent>

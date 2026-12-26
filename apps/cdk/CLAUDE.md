@@ -6,40 +6,55 @@ for the infrastructure/backend; the root CLAUDE.md covers the whole monorepo
 
 ## Commands
 
-Run from the repo root with `pnpm --filter cdk <script>`, or `cd apps/cdk` and
+Run from the repo root with `bun run --filter @team-builder/cdk <script>`, or `cd apps/cdk` and
 drop the filter — both work, the workspace has one lockfile.
 
 ```bash
-pnpm build                 # tsc
-pnpm watch                 # tsc -w
-pnpm test                  # vitest
-pnpm exec cdk synth        # generate CloudFormation
-pnpm exec cdk diff         # compare with deployed
-pnpm exec cdk deploy       # deploy to AWS
+bun run build              # tsc
+bun run watch              # tsc -w
+bun run test               # vitest
+bun run cdk synth         # generate CloudFormation
+bun run cdk diff          # compare with deployed
+bun run cdk deploy        # deploy to AWS
 
-pnpm refresh-arenas            # rewrite apps/web's arenas.json from Wikipedia
-pnpm refresh-coaches           # rewrite coaches.json from Basketball-Reference
-pnpm refresh-execs             # rewrite execs.json from Basketball-Reference
-pnpm refresh-historical-logos  # rewrite historicalLogos.json, upload images to S3/CloudFront
-pnpm refresh-historical-jerseys  # rewrite historicalJerseys.json, upload images to S3/CloudFront
-pnpm refresh-current-logos     # rewrite currentTeamLogos.json from ESPN's teams endpoint
-pnpm refresh-daily-era         # crop Daily Era puzzle images, append them to the puzzle list
-pnpm refresh-team-seasons      # publish finished seasons' rosters to S3 (only seasons not yet published)
-pnpm run refresh-team-seasons -- --only NBA-1996  # re-publish just these seasons
-pnpm run refresh-daily-era -- --check  # build the images and contact sheet, upload nothing
-pnpm run refresh-<name> -- --check  # validate against the live source, write nothing
-pnpm upload-hero-video          # upload apps/web's hero clip, rewrite heroMedia.json
-pnpm run upload-hero-video -- --check  # validate the local file, upload nothing
+bun run refresh-arenas         # rewrite apps/web's arenas.json from Wikipedia
+bun run refresh-coaches        # rewrite coaches.json from Basketball-Reference
+bun run refresh-execs          # rewrite execs.json from Basketball-Reference
+bun run refresh-historical-logos # rewrite historicalLogos.json, upload images to S3/CloudFront
+bun run refresh-historical-jerseys # rewrite historicalJerseys.json, upload images to S3/CloudFront
+bun run refresh-current-logos  # rewrite currentTeamLogos.json, upload images to S3/CloudFront
+bun run refresh-daily-era      # crop Daily Era puzzle images, append them to the puzzle list
+bun run refresh-team-seasons   # publish finished seasons' rosters to S3 (only seasons not yet published)
+bun run refresh-league-env     # publish finished seasons' league averages to static-data, for the game sim
+bun run refresh-team-ratings   # publish finished seasons' team records and ratings to static-data, for the game sim
+bun run calibrate-sim          # play real seasons with apps/web's sim engine, compare with real standings (read-only)
+bun run refresh-team-seasons --only NBA-1996      # re-publish just these seasons
+bun run refresh-daily-era --check      # build the images and contact sheet, upload nothing
+bun run refresh-<name> --check      # validate against the live source, write nothing
+bun run upload-hero-video       # upload apps/web's hero clip, rewrite heroMedia.json
+bun run upload-hero-video --check      # validate the local file, upload nothing
 ```
 
 `refresh-historical-logos --check`, `refresh-historical-jerseys --check`,
-`refresh-daily-era --check`, `refresh-team-seasons --check` and `upload-hero-video --check` need no AWS
-access - they only fetch/parse. A real (non-`--check`) run of any of them
-uploads to the `assets` S3 bucket and needs `TeamBuilderAssetsCdn` already
+`refresh-current-logos --check`, `refresh-daily-era --check`, `refresh-team-seasons --check`, `refresh-league-env --check` and `upload-hero-video --check` need no AWS
+access - they only fetch/parse. A real (non-`--check`) run of any of them but
+`refresh-league-env` uploads to the `assets` S3 bucket and needs `TeamBuilderAssetsCdn` already
 deployed (`cdk deploy`) plus AWS credentials able to write to that bucket.
-All four share that upload/CloudFront-lookup logic via
+Those uploaders share that upload/CloudFront-lookup logic via
 `scripts/lib/assetsCdn.ts`. `refresh-daily-era` also reads and writes
-`daily-era-puzzles.json` in the `static-data` bucket.
+`daily-era-puzzles.json` in the `static-data` bucket. `refresh-league-env`
+writes only `sim/league-env.json` there, so it needs no CDN, just
+credentials for that bucket. `refresh-team-ratings` writes only
+`sim/team-ratings.json` there, but reads each season's team-season file
+from the assets bucket for its rosters, so even its `--check` needs AWS
+credentials, and the seasons published first.
+
+`calibrate-sim` imports apps/web's engine (`apps/web/src/sim`, relative
+imports only), so it runs through an esbuild bundle in `cdk.out/`: apps/web
+is an ES module package and this package is CommonJS. It reads
+the sim files, rosters, `players.json` and the stats snapshot, writes
+nothing, and prints how far the sim's standings are from the real ones.
+Rerun it after any change to the engine or to `utilities/sim-profiles.ts`.
 
 Requires a `.env` file with: `account`, `region`, `appName`, `deploymentType`.
 `deploymentType` (`"development"` or `"production"`) is not optional for a
@@ -51,25 +66,25 @@ running `cdk synth` with only `account`/`region`/`appName` set, as the CI
 dummy-env pattern might tempt you to abbreviate) fails with `Role not in the
 lookup` deep in Lambda construction — set all four env vars, always.
 
-## esbuild / pnpm gotcha
+## esbuild hoisting gotcha
 
 `aws-cdk-lib` resolves `esbuild` from its own package location to decide
-whether it can bundle Lambdas locally. Under pnpm's default strict
-`node_modules`, it can't see this package's `esbuild`, silently falls back to
-Docker bundling, and every Lambda fails with `Could not resolve "<package>"`
-— because pnpm's symlinked deps don't resolve inside that Docker context
-either. The root `.npmrc`'s `public-hoist-pattern[]=esbuild` is what keeps
-bundling local and fast; if `cdk synth` starts failing that way, check that
-line survived whatever change you're reviewing. `pnpm-workspace.yaml`'s
-`onlyBuiltDependencies: [esbuild, vue-demi]` is the second half of this — pnpm
-ignores dependency postinstall scripts by default, so without it `esbuild`
-never fetches its platform binary in the first place.
+whether it can bundle Lambdas locally. Under an isolated `node_modules` (Bun's
+default for workspaces, as pnpm's was), it can't see this package's `esbuild`,
+silently falls back to Docker bundling, and every Lambda fails with
+`Could not resolve "<package>"` because the symlinked deps don't resolve inside
+that Docker context either. The root `bunfig.toml`'s
+`publicHoistPattern = ["esbuild"]` is what keeps bundling local and fast; if
+`cdk synth` starts failing that way, check that line survived whatever change
+you're reviewing. The root `trustedDependencies: [esbuild, vue-demi]` is the
+second half of this: Bun runs no dependency install scripts outside that list,
+so without it `esbuild` never runs its postinstall.
 
-The third half is the root `pnpm.overrides` entry for `esbuild`. Hoisting only
+The third half is the root `overrides` entry for `esbuild`. Hoisting only
 picks one version, so it is only well-defined while the tree holds one; the
 override is what enforces that. This tree previously carried both 0.20.2 (this
 package's pin) and 0.21.5 (via the old `vitest@2` → `vite@5` chain), and synth
-kept working only because pnpm happened to hoist the right one. Bump the
+kept working only because the install happened to hoist the right one. Bump the
 override and this package's `esbuild` together, never one alone.
 
 ## SES (sendFeedback)
@@ -154,18 +169,37 @@ and an event that fails every async retry lands in `<prefix>-failed-events`
 pending until its confirmation link is clicked, once per stage after the
 first deploy; until then alarms go nowhere. An alarm fires on one failing
 5-minute period in the last 24 (two hours), or three for `fetchNewsCron`,
-which fails a run when any source or write fails and whose single timeouts
-recover on the next run. There is no OK email, and CloudWatch emails only on
-a state change: while an alarm sits in ALARM, say `fetchNewsCron`'s because
-one Bluesky handle keeps failing, a later full outage sends nothing new until
-it clears, while each failed run still adds a message to the failed-events
-queue (96 a day, bounded by its 14-day retention). `setPlayerStatsData` and
-`setSeasonContextData` alarm only when a run throws or times out (DynamoDB or
-S3 errors, crashes): a BBRef block or a streak of failed careers pauses the
-stats scraper and the run returns normally, and an ESPN dataset that fails
-keeps the previous file, so those show only in the logs (`stoppedBy` in the
-stats run summary, `Kept the previous …` lines). Six alarms in production and
-four in development fill the free tier's 10; another monitored Lambda costs
+whose single timeouts recover on the next run. `fetchNewsCron` fails a run
+only when every source fails or a DynamoDB write fails. One source that fails
+with an error or a non-ok response (a renamed Bluesky handle, a retired feed)
+logs `<source> Fetch Error` and the run succeeds, so it can't hold the alarm
+in ALARM. A source that hangs past the 30 s Lambda timeout still fails the
+run (the fetches have no timeout of their own). `monitor.softFailurePattern`
+counts matching log events in the `TeamBuilder/SoftFailures` metric named
+after the function (one custom metric per filter). fetchNewsCron's has no
+alarm, so check that metric or search the logs for `Fetch Error` to find a
+source that stays dead.
+
+`monitor.softFailureAlarm` adds a `<prefix>-<name>-soft-failures` alarm on
+that metric (hourly Sum of at least 1 in `hoursToAlarm` of the last `hours`),
+separate from the errors alarm so a soft failure that lasts can't hide a
+crash. Its filter reports 0 for every minute with logs but no match, so each
+hour with a run counts. `setPlayerStatsData` emails when BBRef stops two runs
+(`stoppedBy` `blocked` or `failures` in the run summary) within 28 hours: a
+block that outlasts its day-long pause, or a failure streak that keeps coming
+back. `setSeasonContextData` emails when a `Kept the previous …` line appears
+in three of the last four hours; the spare hour stops a dataset that fails
+once an hour from flapping the alarm, since the hourly windows slide by the
+minute. A rosters failure logs once a day, so it never trips that alarm and
+shows only in the logs. A block that never clears re-emails about once a day
+(each day-long pause leaves one stop in the 28-hour window, so the alarm drops
+back to OK silently between stops), while a failure streak or a kept ESPN
+dataset holds the alarm in ALARM until it clears.
+
+There is no OK email, and CloudWatch emails only on a state change, so an
+alarm that stays in ALARM sends nothing new until it clears. Eight alarms in
+production and four in development, two past the free tier's 10 ($0.20 a
+month); four custom metrics of the free 10. Another monitored Lambda costs
 $0.10 a month.
 
 Every `TeamBuilderLambda` logs to its own CDK-managed log group with 30-day

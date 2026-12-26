@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { CalendarX2, Eye, Filter } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
 import type { ScoresEmptyReason } from "@/utils/scoresEmptyState";
@@ -15,10 +16,19 @@ const emit = defineEmits<{
     showAllConferences: [];
 }>();
 
-const CONFERENCE_LABELS: Record<string, string> = {
-    EAST: "Eastern Conference",
-    WEST: "Western Conference",
-    CROSS: "East vs. West",
+const { t } = useI18n();
+
+const conferenceTitle = () => {
+    switch (props.conferenceFilter) {
+        case "EAST":
+            return t("scores.empty.conference.east");
+        case "WEST":
+            return t("scores.empty.conference.west");
+        case "CROSS":
+            return t("scores.empty.conference.cross");
+        default:
+            return t("scores.empty.conference.other");
+    }
 };
 
 const content = computed(() => {
@@ -26,23 +36,23 @@ const content = computed(() => {
         case "no-games":
             return {
                 icon: CalendarX2,
-                title: "No games scheduled",
-                copy: `There are no NBA games on ${props.dateLabel}.`,
+                title: t("scores.empty.noGames.title"),
+                copy: t("scores.empty.noGames.body", { date: props.dateLabel }),
                 action: null,
             };
         case "conference":
             return {
                 icon: Filter,
-                title: `No ${CONFERENCE_LABELS[props.conferenceFilter] ?? "matching"} games`,
-                copy: "None of this day's games match the conference filter.",
-                action: { label: "Show all games", emit: () => emit("showAllConferences") },
+                title: conferenceTitle(),
+                copy: t("scores.empty.conference.body"),
+                action: { label: t("scores.empty.conference.action"), emit: () => emit("showAllConferences") },
             };
         default:
             return {
                 icon: Eye,
-                title: "All games are final",
-                copy: "Hide Finished Games is on, so every result is hidden.",
-                action: { label: "Show finished games", emit: () => emit("showFinished") },
+                title: t("scores.empty.finished.title"),
+                copy: t("scores.empty.finished.body"),
+                action: { label: t("scores.empty.finished.action"), emit: () => emit("showFinished") },
             };
     }
 });

@@ -1,8 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { serializeTeam, hydrateTeam, remixTitle } from "@/composables/useTeamPersistence";
-import type { SavedTeam } from "@/models/api";
+import {
+    serializeTeam,
+    hydrateTeam,
+    refreshCustomAppearances,
+    remixStaff,
+    remixTitle,
+    staffUUID,
+    withStaffLook,
+} from "@/composables/useTeamPersistence";
+import { DEFAULT_APPEARANCE, DEFAULT_STAFF_APPEARANCE } from "@/utils/appearance";
+import type { EntityRef, SavedTeam, TeamRosterEntry } from "@/models/api";
 import historicalLogosData from "@/assets/data/historicalLogos.json";
-import type { Arena, Coach, HistoricalLogo, Player } from "@/models/types";
+import currentTeamLogosData from "@/assets/data/currentTeamLogos.json";
+import type { Arena, Coach, CurrentTeamLogo, GM, HistoricalLogo, Player } from "@/models/types";
+import { loadLocale } from "@/i18n";
+import { LANGUAGES } from "@/i18n/languages";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 const apiPlayer = (overrides: Record<string, any> = {}) => ({
     id: "jamesle01",
@@ -385,6 +401,16 @@ describe("hydrateTeam", () => {
 
         expect(hydrated.teamLogo).toBe(era.logo);
     });
+
+    it("upgrades a saved ESPN logo URL to the team's CDN URL", () => {
+        const bos = (currentTeamLogosData as CurrentTeamLogo[]).find((row) => row.slug === "bos");
+        const hydrated = hydrateTeam({
+            ...baseSaved,
+            logoUrl: "https://a.espncdn.com/i/teamlogos/nba/500/bos.png",
+        });
+
+        expect(hydrated.teamLogo).toBe(bos?.logo);
+    });
 });
 
 describe("remixTitle", () => {
@@ -392,6 +418,21 @@ describe("remixTitle", () => {
         expect(remixTitle("Sharers")).toBe("Remix of Sharers");
         expect(remixTitle("Remix of Sharers")).toBe("Remix of Sharers");
         expect(remixTitle("   ")).toBe("Remix");
+    });
+
+    it("prefixes in the app's language, and never twice across languages", async () => {
+        expect(remixTitle("Remix de Sharers")).toBe("Remix de Sharers");
+        await loadLocale("es");
+        expect(remixTitle("Sharers")).toBe("Remix de Sharers");
+        expect(remixTitle("Remix of Sharers")).toBe("Remix of Sharers");
+    });
+
+    // A new language whose prefix isn't in REMIX_PREFIXES fails here.
+    it.each(LANGUAGES.map(({ code }) => code))("recognises a remix titled in %s", async (code) => {
+        await loadLocale(code);
+        const title = remixTitle("Sharers");
+        expect(title).not.toBe("Sharers");
+        expect(remixTitle(title)).toBe(title);
     });
 });
 
@@ -445,5 +486,233 @@ describe("hydrateTeam from a stashed save", () => {
         expect(hydrated.teamCoach).toEqual({ name: "Steve Kerr", isCustom: false });
         expect(hydrated.teamArena).toMatchObject({ name: "Chase Center", capacity: 18064, openedYear: 2019 });
         expect(hydrated.teamGM).toBeNull();
+    });
+});
+
+describe("jersey numbers and the uniform override", () => {
+    const state = (overrides: Record<string, unknown> = {}) => ({
+        teamName: "Numbers",
+        teamDescription: "",
+        teamCity: "",
+        teamCountry: "",
+        teamLogo: "",
+        teamJersey: "",
+        selectedPlayersData: new Map<number, Player>([
+            [2, apiPlayer({ id: "b" }) as unknown as Player],
+            [1, apiPlayer({ id: "a" }) as unknown as Player],
+        ]),
+        teamCoach: null,
+        teamArena: null,
+        teamGM: null,
+        ...overrides,
+    });
+    const uniform = { primary: "#112233", secondary: "#445566", trim: "#ffffff" };
+
+    it("serializes each slot's number and omits it for a slot without one", () => {
+        const { roster } = serializeTeam(state({ teamNumbers: { 1: "00" } }));
+        expect(roster[0]).toMatchObject({ slot: 1, number: "00" });
+        expect(roster[1]).not.toHaveProperty("number");
+    });
+
+    it("sends uniform null when not overridden and the colours when set", () => {
+        expect(serializeTeam(state()).uniform).toBeNull();
+        expect(serializeTeam(state({ teamUniform: uniform })).uniform).toEqual(uniform);
+    });
+
+    it("hydrates valid numbers and the uniform", () => {
+        const hydrated = hydrateTeam({
+            title: "x",
+            roster: [
+                { slot: 1, player: snapshotPlayer() as never, number: "23" },
+                { slot: 2, player: snapshotPlayer() as never },
+            ],
+            uniform,
+        });
+        expect(hydrated.teamNumbers).toEqual({ 1: "23" });
+        expect(hydrated.teamUniform).toEqual(uniform);
+    });
+
+    it("drops an invalid number and a malformed uniform", () => {
+        const hydrated = hydrateTeam({
+            title: "x",
+            roster: [{ slot: 1, player: snapshotPlayer() as never, number: "07" }],
+            uniform: { primary: "red" } as never,
+        });
+        expect(hydrated.teamNumbers).toEqual({});
+        expect(hydrated.teamUniform).toBeNull();
+    });
+
+    it("round-trips numbers and the uniform through serialize -> hydrate", () => {
+        const saved = serializeTeam(state({ teamNumbers: { 1: "0", 2: "99" }, teamUniform: uniform }));
+        const hydrated = hydrateTeam(JSON.parse(JSON.stringify(saved)));
+        expect(hydrated.teamNumbers).toEqual({ 1: "0", 2: "99" });
+        expect(hydrated.teamUniform).toEqual(uniform);
+    });
+});
+
+describe("custom player appearances", () => {
+    const LOOK_A = { ...DEFAULT_APPEARANCE, hair: { style: "parted" as const, color: "#3b2a1e" } };
+    const LOOK_B = { ...DEFAULT_APPEARANCE, hair: { style: "buzzed" as const, color: "#aa5500" } };
+    const builderState = (players: [number, Record<string, unknown>][]) => ({
+        teamName: "T",
+        teamDescription: "",
+        teamCity: "",
+        teamCountry: "",
+        teamLogo: "",
+        teamJersey: "",
+        selectedPlayersData: new Map(players as [number, Player][]),
+        teamCoach: null,
+        teamArena: null,
+        teamGM: null,
+    });
+
+    it("saves a custom player's malformed look normalised", () => {
+        const payload = serializeTeam(builderState([[0, customPlayer({ appearance: { skin: "pink", hair: { style: "parted", color: "#3b2a1e" } } })]]));
+        expect(payload.roster[0].player.appearance).toEqual({ ...DEFAULT_APPEARANCE, hair: { style: "parted", color: "#3b2a1e" } });
+    });
+
+    it("never saves a look on a real player", () => {
+        const payload = serializeTeam(builderState([[0, apiPlayer({ appearance: LOOK_A })]]));
+        expect(payload.roster[0].player).not.toHaveProperty("appearance");
+    });
+
+    describe("refreshCustomAppearances", () => {
+        const entry = (player: Record<string, unknown>, slot = 0) => ({ slot, player }) as unknown as TeamRosterEntry;
+        const nova = entry(customPlayer({ playerUUID: "p1", appearance: LOOK_A }));
+
+        it("puts the owner's current look on the player", () => {
+            const [refreshed] = refreshCustomAppearances([nova], [{ playerUUID: "p1", appearance: LOOK_B }]);
+            expect(refreshed.player.appearance).toEqual(LOOK_B);
+            expect(refreshed.player.fullName).toBe("My Custom Guy");
+            expect(refreshed).not.toHaveProperty("appearance");
+        });
+
+        it("puts a malformed current look on the player as parsed", () => {
+            const [refreshed] = refreshCustomAppearances([nova], [{ playerUUID: "p1", appearance: { skin: "pink", secret: 1 } }]);
+            expect(refreshed.player.appearance).toEqual(DEFAULT_APPEARANCE);
+        });
+
+        it("removes the look when the item has none", () => {
+            const [refreshed] = refreshCustomAppearances([nova], [{ playerUUID: "p1" }]);
+            expect(refreshed.player).not.toHaveProperty("appearance");
+        });
+
+        it("keeps the look of a player whose item is gone, as the same entry", () => {
+            const roster = [nova];
+            const refreshed = refreshCustomAppearances(roster, [{ playerUUID: "other", appearance: LOOK_B }]);
+            expect(refreshed[0]).toBe(nova);
+        });
+
+        it("leaves a real player alone, even if a UUID collides", () => {
+            const real = entry(apiPlayer({ playerUUID: "p1" }));
+            expect(refreshCustomAppearances([real], [{ playerUUID: "p1", appearance: LOOK_B }])[0]).toBe(real);
+        });
+
+        it("does not change the roster it was given", () => {
+            const before = JSON.stringify([nova]);
+            refreshCustomAppearances([nova], [{ playerUUID: "p1", appearance: LOOK_B }]);
+            expect(JSON.stringify([nova])).toBe(before);
+        });
+    });
+});
+
+describe("custom coach and GM links", () => {
+    const builder = (teamCoach: unknown, teamGM: unknown = null) => ({
+        teamName: "T",
+        teamDescription: "",
+        teamCity: "",
+        teamCountry: "",
+        teamLogo: "",
+        teamJersey: "",
+        selectedPlayersData: new Map(),
+        teamCoach: teamCoach as Coach | null,
+        teamArena: null,
+        teamGM: teamGM as GM | null,
+    });
+
+    it("keeps a loaded team's custom coach and GM uuid on the next save", () => {
+        const loaded = hydrateTeam({
+            title: "T",
+            roster: [],
+            coach: { name: "Coach Vega", isCustom: true, uuid: "c1" },
+            gm: { name: "Exec Ortiz", isCustom: true, uuid: "g1" },
+            arena: null,
+        });
+        const payload = serializeTeam(builder(loaded.teamCoach, loaded.teamGM));
+        expect(payload.coach).toEqual({ name: "Coach Vega", isCustom: true, uuid: "c1" });
+        expect(payload.gm).toEqual({ name: "Exec Ortiz", isCustom: true, uuid: "g1" });
+    });
+
+    it("sends a builder coach's link and nothing else, never its look", () => {
+        const coach = {
+            name: "Coach Vega",
+            isCustom: true,
+            coachUUID: "c1",
+            overallRating: 80,
+            specialty: "Balanced",
+            appearance: { version: 1 },
+        };
+        expect(serializeTeam(builder(coach)).coach).toEqual({ name: "Coach Vega", isCustom: true, uuid: "c1" });
+    });
+
+    it.for([
+        [{ coachUUID: "a" }, "a"],
+        [{ gmUUID: "b" }, "b"],
+        [{ uuid: "c" }, "c"],
+        [{ coachUUID: "", uuid: "d" }, "d"],
+        [{ uuid: "" }, undefined],
+        [null, undefined],
+        ["c1", undefined],
+    ] as const)("staffUUID(%o) is %s", ([entity, expected]) => {
+        expect(staffUUID(entity)).toBe(expected);
+    });
+});
+
+describe("remixStaff", () => {
+    it("drops a custom coach's look but keeps its link", () => {
+        const coach = { name: "Coach Vega", isCustom: true, uuid: "c1", appearance: { version: 1 } } as EntityRef;
+        const remixed = remixStaff(coach);
+        expect(remixed).toEqual({ name: "Coach Vega", isCustom: true, uuid: "c1" });
+        expect(remixed).not.toHaveProperty("appearance");
+    });
+
+    it("normalises a coachUUID to uuid", () => {
+        const coach = { name: "Coach Vega", isCustom: true, coachUUID: "c1" } as unknown as EntityRef;
+        const remixed = remixStaff(coach);
+        expect(remixed).toEqual({ name: "Coach Vega", isCustom: true, uuid: "c1" });
+        expect(remixed).not.toHaveProperty("coachUUID");
+    });
+
+    it("keeps a real coach as its name", () => {
+        const remixed = remixStaff({ name: "Phil Jackson", isCustom: false, uuid: "x" });
+        expect(remixed).toEqual({ name: "Phil Jackson", isCustom: false });
+        expect(remixed).not.toHaveProperty("uuid");
+    });
+
+    it("is null for no coach", () => {
+        expect(remixStaff(null)).toBeNull();
+        expect(remixStaff(undefined)).toBeNull();
+    });
+});
+
+describe("withStaffLook", () => {
+    const saved = { uuid: "c1", name: "Coach Vega Sr.", appearance: { ...DEFAULT_STAFF_APPEARANCE, ageLook: "veteran" } };
+
+    it("dresses the edited coach, matched by uuid, in the saved name and look", () => {
+        const next = withStaffLook({ name: "Coach Vega", isCustom: true, uuid: "c1" }, saved);
+        expect(next).toEqual({ name: "Coach Vega Sr.", isCustom: true, uuid: "c1", appearance: saved.appearance });
+    });
+
+    it("matches a builder coach by coachUUID too", () => {
+        const next = withStaffLook({ name: "Coach Vega", isCustom: true, coachUUID: "c1" }, saved);
+        expect(next).toMatchObject({ name: "Coach Vega Sr.", appearance: { ageLook: "veteran" } });
+    });
+
+    it("leaves any other coach untouched", () => {
+        const other = { name: "Coach Lin", isCustom: true, uuid: "c2" };
+        expect(withStaffLook(other, saved)).toBe(other);
+        const real = { name: "Phil Jackson", isCustom: false, uuid: "c1" };
+        expect(withStaffLook(real, saved)).toBe(real);
+        expect(withStaffLook(null, saved)).toBeNull();
     });
 });

@@ -1,0 +1,133 @@
+{
+    "daily": {
+        "number": "Reto #{n}",
+        "backToToday": "Volver al reto de hoy",
+        "playToday": "Jugar el reto de hoy",
+        "noLongerPlayable": "Este reto ya no se puede jugar.",
+        "nextPuzzleIn": "Próximo reto en {time}",
+        "unavailable": {
+            "today": "Hoy no hay reto. Vuelve mañana.",
+            "day": "No hay reto para este día."
+        },
+        "loadFailed": {
+            "today": "No se pudo cargar el reto de hoy.",
+            "day": "No se pudo cargar este reto."
+        },
+        "archive": {
+            "title": "Archivo",
+            "intro": "Retos anteriores que aún puedes jugar.",
+            "play": "Jugar"
+        },
+        "stats": {
+            "title": "Tus estadísticas",
+            "played": "Jugados",
+            "streak": "Racha",
+            "best": "Mejor"
+        },
+        "share": {
+            "copyResult": "Copiar resultado",
+            "downloadImage": "Descargar imagen",
+            "copied": "Resultado copiado",
+            "copyFailed": "No se pudo copiar el resultado"
+        },
+        "era": {
+            "tagline": "Adivina en qué temporada se usó esta camiseta",
+            "loading": {
+                "today": "Cargando la camiseta de hoy…",
+                "day": "Cargando la camiseta…"
+            },
+            "imageAlt": {
+                "today": "La camiseta misteriosa de hoy",
+                "day": "La camiseta misteriosa"
+            },
+            "pickSeason": "Elige una temporada",
+            "guessSeason": "Adivinar {season}",
+            "guessesLeft": "Intentos restantes: {left} de {max}",
+            "guessFailed": "No se pudo comprobar ese intento. Inténtalo de nuevo.",
+            "decade": "Década",
+            "guesses": "Tus intentos",
+            "band": {
+                "hit": "Correcto",
+                "close": "A 3 o menos",
+                "near": "A 10 o menos",
+                "far": "A más de 10"
+            },
+            "direction": {
+                "later": "Después",
+                "earlier": "Antes"
+            },
+            "reveal": {
+                "solved": "Acertaste en {attempts}/{max}",
+                "lost": "Sin intentos",
+                "jerseyAlt": "Camiseta de {team}",
+                "puzzleJerseyAlt": "La camiseta del reto",
+                "builder": "Crea un equipo con esta camiseta"
+            },
+            "credit": "Diseño de camisetas: {source}",
+            "archive": {
+                "solved": "Resuelto {attempts}/{max}",
+                "missed": "Fallido",
+                "inProgress": "En curso"
+            },
+            "archiveNote": "Los retos del archivo no cuentan para tu racha.",
+            "stats": {
+                "winRate": "% ganados",
+                "distribution": "Distribución de intentos"
+            },
+            "card": {
+                "guesses": "Intentos"
+            }
+        },
+        "capFive": {
+            "tagline": "Elige cinco. No te pases del tope. Las valoraciones se ocultan hasta que confirmes.",
+            "loading": {
+                "today": "Cargando los jugadores de hoy…",
+                "day": "Cargando los jugadores…"
+            },
+            "pickMore": "Elige {left} más",
+            "lockIn": "Confirmar alineación",
+            "submitFailed": "No se pudo enviar tu alineación. Inténtalo de nuevo.",
+            "lineup": {
+                "label": "Tu alineación",
+                "title": "Tu quinteto",
+                "total": "Total {total}",
+                "cap": "Tope {cap}",
+                "picked": "Elegidos {picked}/{size}",
+                "empty": "Elige un jugador",
+                "unknownPlayer": "Jugador desconocido"
+            },
+            "candidates": {
+                "pick": "Elige cinco jugadores",
+                "rated": "Jugadores del reto, con valoración",
+                "picked": "Elegido",
+                "optimal": "En la alineación perfecta",
+                "current": "Actual",
+                "classic": "Clásico"
+            },
+            "grade": {
+                "perfect": "Perfecto",
+                "close": "Muy cerca",
+                "near": "Cerca",
+                "far": "Lejos",
+                "bust": "Te pasaste"
+            },
+            "result": {
+                "overCap": "{total} supera el tope de {cap}",
+                "perfectIs": "El máximo es {total}",
+                "average": "Tu promedio: {average}",
+                "optimal": "La única alineación que suma {total} es esta | {count} alineaciones suman {total}, como esta | {count} alineaciones suman {total}, como esta",
+                "builderPicks": "Lleva tu quinteto al creador de equipos",
+                "builderPerfect": "Lleva el quinteto perfecto"
+            },
+            "credit": "Valoraciones: NBA {version} vía {site}, fijadas para este reto. Sin afiliación con 2K ni con la NBA.",
+            "cardCredit": "Valoraciones: NBA {version} vía {site}",
+            "stats": {
+                "perfect": "Perfectos"
+            },
+            "archiveNote": "Una alineación confirmada después de su día no cuenta para tu racha.",
+            "card": {
+                "tiers": "Elegidos por nivel de valoración"
+            }
+        }
+    }
+}

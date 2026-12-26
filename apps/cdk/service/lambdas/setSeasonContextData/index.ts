@@ -11,14 +11,16 @@ import {
 	ESPN_INJURIES_URL,
 	ESPN_STANDINGS_URL,
 } from "../../../constants";
+import { KEPT_PREVIOUS } from "./src/logText";
 
 export const SEASON_CONTEXT_CRON = { minute: "7" };
 export const SEASON_CONTEXT_TIMEOUT = Duration.minutes(5);
 // :02, :17, :32 and :47, so it never overlaps the hourly :07 run.
 export const INJURIES_CRON = { minute: "2/15" };
 
-// The handler's INJURIES_DATASET; this file can't import the Lambda source,
-// so the stack and Lambda tests pin both sides.
+// The handler's INJURIES_DATASET; this file can't import the handler module
+// (it builds an S3 client on load), so the stack and Lambda tests pin both
+// sides.
 const INJURIES_EVENT = { dataset: "injuries" };
 
 // TeamBuilderLambda takes one schedule, so the second rule is added here.
@@ -45,7 +47,17 @@ export default ({ props, construct }: LambdaProps) => {
 	const { lambdaFunction } = new TeamBuilderLambda(construct, functionName, {
 		functionName,
 		stackProps: props,
-		monitor: {},
+		// A dataset ESPN fails or shrinks keeps its previous file and the run
+		// succeeds. Standings and schedule refresh hourly and injuries every 15
+		// minutes, so a kept line in three of the last four hours means the
+		// site is serving stale ESPN data, not one bad response. The spare hour
+		// is there because the alarm's hourly windows slide by the minute: a
+		// dataset that fails once an hour can leave one window empty for a
+		// minute, which would drop a 3-of-3 alarm to OK and email again.
+		monitor: {
+			softFailurePattern: `"${KEPT_PREVIOUS}"`,
+			softFailureAlarm: { hours: 4, hoursToAlarm: 3 },
+		},
 		memorySize: 512,
 		timeout: SEASON_CONTEXT_TIMEOUT,
 		// The web reads only the production CDN, so a development copy would

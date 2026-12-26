@@ -82,6 +82,44 @@ describe("listTeams", () => {
 		expect(body).toEqual({ success: true, data: { teams: items } });
 	});
 
+	it("follows LastEvaluatedKey past the first 1 MB page", async () => {
+		const lastKey = { PK: "userUUID#user-1", SK: "team#t2" };
+		send
+			.mockResolvedValueOnce({
+				Items: [{ teamUUID: "t1" }, { teamUUID: "t2" }],
+				LastEvaluatedKey: lastKey,
+			})
+			.mockResolvedValueOnce({ Items: [{ teamUUID: "t3" }] });
+
+		const result: any = await listTeamsHandler(authorizerEvent(), {} as any, {} as any);
+
+		expect(send).toHaveBeenCalledTimes(2);
+		expect(send.mock.calls[0][0].input.ExclusiveStartKey).toBeUndefined();
+		const second = send.mock.calls[1][0].input;
+		expect(second.ExclusiveStartKey).toEqual(lastKey);
+		expect(second.ExpressionAttributeValues[":pk"]).toBe("userUUID#user-1");
+		expect(second.ProjectionExpression).toContain("#pub");
+		expect(parseBody(result).data.teams.map((t: { teamUUID: string }) => t.teamUUID)).toEqual([
+			"t1",
+			"t2",
+			"t3",
+		]);
+	});
+
+	it("returns a 500, not a partial list, when a later page fails", async () => {
+		send
+			.mockResolvedValueOnce({
+				Items: [{ teamUUID: "t1" }],
+				LastEvaluatedKey: { PK: "userUUID#user-1", SK: "team#t1" },
+			})
+			.mockRejectedValueOnce(new Error("ProvisionedThroughputExceededException"));
+
+		const result: any = await listTeamsHandler(authorizerEvent(), {} as any, {} as any);
+
+		expect(result.statusCode).toBe(500);
+		expect(parseBody(result).success).toBe(false);
+	});
+
 	it("returns an empty list rather than querying when unauthenticated", async () => {
 		const event = authorizerEvent();
 		delete (event as any).requestContext.authorizer.lambda;
@@ -364,5 +402,169 @@ describe("listTeams projection", () => {
 		expect(input.ProjectionExpression).toContain("#pub");
 		expect(input.ProjectionExpression).toContain("cardUrl");
 		expect(input.ExpressionAttributeNames["#pub"]).toBe("public");
+	});
+});
+
+describe("team card style and uniform", () => {
+	const uniform = { primary: "#112233", secondary: "#445566", trim: "#778899" };
+
+	it("updateTeam stores cardStyle and the uniform's three colours", async () => {
+		send.mockResolvedValueOnce({ Attributes: { teamUUID: "t1", title: "x" } });
+		const result: any = await updateTeamHandler(
+			authorizerEvent({
+				body: validTeamBody({ teamUUID: "t1", cardStyle: "3d", uniform: { ...uniform, extra: "x" } }),
+			}),
+			{} as any,
+			{} as any,
+		);
+		expect(result.statusCode).toBe(200);
+		const input = send.mock.calls[0][0].input;
+		expect(input.UpdateExpression).toContain("cardStyle = :cardStyle");
+		expect(input.UpdateExpression).toContain("uniform = :uniform");
+		expect(input.ExpressionAttributeValues[":cardStyle"]).toBe("3d");
+		expect(input.ExpressionAttributeValues[":uniform"]).toEqual(uniform);
+	});
+
+	it("updateTeam leaves both alone when the payload omits them", async () => {
+		send.mockResolvedValueOnce({ Attributes: { teamUUID: "t1", title: "x" } });
+		await updateTeamHandler(
+			authorizerEvent({ body: validTeamBody({ teamUUID: "t1" }) }),
+			{} as any,
+			{} as any,
+		);
+		const input = send.mock.calls[0][0].input;
+		expect(input.UpdateExpression).not.toContain("cardStyle");
+		expect(input.UpdateExpression).not.toContain("uniform");
+		expect(input.ExpressionAttributeValues).not.toHaveProperty(":cardStyle");
+		expect(input.ExpressionAttributeValues).not.toHaveProperty(":uniform");
+	});
+
+	it("updateTeam removes the uniform on null", async () => {
+		send.mockResolvedValueOnce({ Attributes: { teamUUID: "t1", title: "x" } });
+		await updateTeamHandler(
+			authorizerEvent({ body: validTeamBody({ teamUUID: "t1", uniform: null }) }),
+			{} as any,
+			{} as any,
+		);
+		const input = send.mock.calls[0][0].input;
+		expect(input.UpdateExpression).toMatch(/ REMOVE uniform$/);
+		expect(input.ExpressionAttributeValues).not.toHaveProperty(":uniform");
+	});
+
+	it("updateTeam 400s on a bad uniform without calling Dynamo", async () => {
+		const result: any = await updateTeamHandler(
+			authorizerEvent({ body: validTeamBody({ teamUUID: "t1", uniform: { ...uniform, trim: "red" } }) }),
+			{} as any,
+			{} as any,
+		);
+		expect(result.statusCode).toBe(400);
+		expect(send).not.toHaveBeenCalled();
+	});
+
+	it("createTeam stores cardStyle and the uniform when given", async () => {
+		send.mockResolvedValueOnce({});
+		await createTeamHandler(
+			authorizerEvent({ body: validTeamBody({ cardStyle: "3d", uniform: { ...uniform, extra: 1 } }) }),
+			{} as any,
+			{} as any,
+		);
+		const item = send.mock.calls[0][0].input.Item;
+		expect(item.cardStyle).toBe("3d");
+		expect(item.uniform).toEqual(uniform);
+	});
+
+	it("createTeam omits both when absent", async () => {
+		send.mockResolvedValueOnce({});
+		await createTeamHandler(authorizerEvent({ body: validTeamBody() }), {} as any, {} as any);
+		const item = send.mock.calls[0][0].input.Item;
+		expect(item).not.toHaveProperty("cardStyle");
+		expect(item).not.toHaveProperty("uniform");
+	});
+
+	it("getTeam returns a stored cardStyle and uniform", async () => {
+		send.mockResolvedValueOnce({
+			Attributes: { PK: "x", SK: "y", teamUUID: "t1", cardStyle: "3d", uniform },
+		});
+		const result: any = await getTeamHandler(
+			authorizerEvent({ pathParameters: { teamUUID: "t1" } }),
+			{} as any,
+			{} as any,
+		);
+		const { data } = parseBody(result);
+		expect(data.cardStyle).toBe("3d");
+		expect(data.uniform).toEqual(uniform);
+	});
+
+	it("updateTeam stores roster numbers as sent", async () => {
+		send.mockResolvedValueOnce({ Attributes: { teamUUID: "t1", title: "x" } });
+		const result: any = await updateTeamHandler(
+			authorizerEvent({
+				body: validTeamBody({
+					teamUUID: "t1",
+					roster: [{ slot: 1, player: { fullName: "LeBron James" }, number: "00" }],
+				}),
+			}),
+			{} as any,
+			{} as any,
+		);
+		expect(result.statusCode).toBe(200);
+		expect(send.mock.calls[0][0].input.ExpressionAttributeValues[":roster"][0].number).toBe("00");
+	});
+
+	it("createTeam 400s on a bad roster number without calling Dynamo", async () => {
+		const result: any = await createTeamHandler(
+			authorizerEvent({
+				body: validTeamBody({ roster: [{ slot: 1, player: { fullName: "LeBron James" }, number: "07" }] }),
+			}),
+			{} as any,
+			{} as any,
+		);
+		expect(result.statusCode).toBe(400);
+		expect(send).not.toHaveBeenCalled();
+	});
+});
+
+describe("team roster appearances", () => {
+	const look = {
+		version: 1,
+		frame: "m",
+		skin: "#8d5a3b",
+		hair: { style: "parted", color: "#3b2a1e" },
+		facialHair: { style: "none", color: "#3b2a1e" },
+		build: { girth: 0, shoulders: 0, wingspan: 0 },
+		accessories: [],
+		pose: "relaxed",
+	};
+	const nova = (appearance: unknown) => ({ fullName: "Nova", isCustom: true, playerUUID: "p1", appearance });
+
+	it("createTeam stores a custom player's look without unknown keys", async () => {
+		send.mockResolvedValueOnce({});
+		await createTeamHandler(
+			authorizerEvent({ body: validTeamBody({ roster: [{ slot: 1, player: nova({ ...look, extra: 1 }) }] }) }),
+			{} as never,
+			{} as never,
+		);
+		expect(send.mock.calls[0][0].input.Item.roster[0].player.appearance).toEqual(look);
+	});
+
+	it("updateTeam stores a custom player's look without unknown keys", async () => {
+		send.mockResolvedValueOnce({ Attributes: { teamUUID: "t1", title: "x" } });
+		await updateTeamHandler(
+			authorizerEvent({ body: validTeamBody({ teamUUID: "t1", roster: [{ slot: 1, player: nova({ ...look, extra: 1 }) }] }) }),
+			{} as never,
+			{} as never,
+		);
+		expect(send.mock.calls[0][0].input.ExpressionAttributeValues[":roster"][0].player.appearance).toEqual(look);
+	});
+
+	it("updateTeam 400s on an invalid look without calling Dynamo", async () => {
+		const result = (await updateTeamHandler(
+			authorizerEvent({ body: validTeamBody({ teamUUID: "t1", roster: [{ slot: 1, player: nova({ ...look, pose: "x" }) }] }) }),
+			{} as never,
+			{} as never,
+		)) as { statusCode: number; body: string };
+		expect(result.statusCode).toBe(400);
+		expect(parseBody(result).error).toBe("Nova's look is invalid: Appearance pose must be one of relaxed, handsOnHips, armsCrossed, celebrate");
+		expect(send).not.toHaveBeenCalled();
 	});
 });

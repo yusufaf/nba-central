@@ -1,0 +1,136 @@
+{
+    "common": {
+        "nav": {
+            "home": "Accueil",
+            "teams": "Mes équipes",
+            "teamBuilder": "Créer une équipe",
+            "scores": "Scores",
+            "standings": "Classement",
+            "news": "Actualités",
+            "login": "Connexion",
+            "daily": "Du jour",
+            "settings": "Paramètres",
+            "logout": "Déconnexion"
+        },
+        "pageTitle": {
+            "teams": "Mes équipes",
+            "teamBuilder": "Créateur d’équipe",
+            "scores": "Scores de la NBA",
+            "standings": "Classement de la NBA",
+            "news": "Actualités de la NBA"
+        },
+        "dailyGames": {
+            "dailyEra": {
+                "name": "Quelle époque ?",
+                "blurb": "Devine la saison d’un maillot classique"
+            },
+            "capFive": {
+                "name": "Cap Five",
+                "blurb": "Choisis cinq joueurs sans dépasser le plafond de notes"
+            }
+        },
+        "theme": {
+            "label": "Thème",
+            "system": "Système",
+            "light": "Clair",
+            "dark": "Sombre"
+        },
+        "header": {
+            "logoAlt": "Logo de NBA Team Builder",
+            "menu": "Menu",
+            "signedInAs": "Connecté en tant que",
+            "account": "Compte",
+            "preferences": "Thème et langue"
+        },
+        "footer": {
+            "feedback": "Signale un bug ou propose une idée",
+            "disclaimer": "Projet de fan. Non affilié à la NBA et non approuvé par elle.",
+            "githubAlt": "Logo GitHub",
+            "githubTitle": "nba-central sur GitHub"
+        },
+        "preview": {
+            "banner": "Version de prévisualisation d’une PR : elle utilise l’API de développement et la connexion est désactivée."
+        },
+        "language": {
+            "label": "Langue",
+            "beta": "Bêta",
+            "deviceOnly": "Enregistrée uniquement sur cet appareil, pas sur ton compte.",
+            "loadFailed": "Impossible de charger cette langue. Réessaie."
+        },
+        "ordinal": {
+            "one": "{n}er",
+            "two": "{n}e",
+            "few": "{n}e",
+            "other": "{n}e"
+        },
+        "period": {
+            "quarter": "Q{n}",
+            "overtime": "PROL | PROL{n} | PROL{n}"
+        },
+        "time": {
+            "justNow": "à l’instant"
+        },
+        "close": "Fermer",
+        "cancel": "Annuler",
+        "confirm": "Confirmer",
+        "delete": "Supprimer",
+        "pleaseWait": "Patiente un instant...",
+        "tryAgain": "Réessayer",
+        "notAvailable": "N/D",
+        "apiError": {
+            "server": "Un problème est survenu de notre côté. Réessaie plus tard.",
+            "request": "Un problème est survenu avec cette requête. Réessaie.",
+            "generic": "Un problème est survenu. Réessaie.",
+            "loadTeams": "Impossible de charger tes équipes."
+        },
+        "session": {
+            "expired": "Ta session a expiré. Reconnecte-toi."
+        },
+        "settingsSaveFailed": "Impossible d’enregistrer tes paramètres. La modification a été annulée.",
+        "feedback": {
+            "title": "Envoyer un commentaire",
+            "description": "Bugs, idées, équipes manquantes : tout est bon à prendre. Ça arrive directement dans la boîte mail du responsable du projet.",
+            "signedOut": "Connecte-toi pour envoyer un commentaire : c’est comme ça qu’on sait à qui répondre.",
+            "logIn": "Se connecter",
+            "subjectLabel": "Objet (facultatif)",
+            "subjectPlaceholder": "De quoi s’agit-il ?",
+            "messageLabel": "Message",
+            "messagePlaceholder": "Dis-nous ce qui marche, ce qui est cassé ou ce qui manque...",
+            "characters": "{count}/{max} caractères",
+            "cancel": "Annuler",
+            "sending": "Envoi...",
+            "send": "Envoyer",
+            "sent": "Merci, commentaire envoyé",
+            "failed": "Échec de l’envoi du commentaire"
+        },
+        "viewMode": {
+            "default": "Par défaut",
+            "list": "Liste"
+        },
+        "drawerSide": {
+            "left": "Gauche",
+            "right": "Droite"
+        },
+        "share": {
+            "share": "Partager…",
+            "copyLink": "Copier le lien",
+            "linkCopied": "Lien copié",
+            "copyFailed": "Impossible de copier : copie-le depuis la barre d’adresse de ton navigateur",
+            "downloadCard": "Télécharger la carte",
+            "downloadFailed": "Échec du téléchargement de la carte",
+            "shareSheetFailed": "Impossible d’ouvrir le menu de partage",
+            "imageFailed": "Impossible de créer l’image"
+        },
+        "arena": {
+            "opened": "inaugurée en {year}"
+        },
+        "imageError": {
+            "wrongType": "Choisis une image PNG, JPEG ou WebP.",
+            "tooBig": "Choisis une image de moins de 10 Mo.",
+            "unreadable": "Impossible de lire ce fichier comme une image.",
+            "resizeFailed": "Ton navigateur n’a pas pu redimensionner l’image.",
+            "photoTooBig": "Impossible de réduire assez cette photo. Essaie une image plus petite.",
+            "logoTooDetailed": "Ce logo est trop détaillé pour tenir dans 1 Mo. Essaie une image plus simple."
+        }
+    }
+}

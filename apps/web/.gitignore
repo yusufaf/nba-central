@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Use pnpm; do not track npm/yarn lockfiles
+# Use Bun; do not track npm/yarn lockfiles
 package-lock.json
 yarn.lock
 vite.config.ts.timestamp-*.mjs

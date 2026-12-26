@@ -4,8 +4,8 @@
  * each jersey image to the assets S3 bucket that TeamBuilderAssetsCdn fronts
  * with CloudFront.
  *
- *   pnpm run refresh-historical-jerseys
- *   pnpm run refresh-historical-jerseys -- --check    # verify only, upload/write nothing
+ *   bun run refresh-historical-jerseys
+ *   bun run refresh-historical-jerseys --check    # verify only, upload/write nothing
  *
  * The images themselves are NOT checked into the repo: this corpus is a
  * trimmed ~600 home/road and primary-alternate designs (the "special" bucket

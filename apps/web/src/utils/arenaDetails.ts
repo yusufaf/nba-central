@@ -1,6 +1,8 @@
 import arenaData from '@/assets/data/arenas.json';
 import type { Arena } from '@/models/types';
 import type { ResolvedArena } from '@/models/api';
+import { i18n } from '@/i18n';
+import { formatNumber } from '@/i18n/format';
 
 const builtInArenas = arenaData as Arena[];
 
@@ -11,10 +13,16 @@ export const parseCapacity = (capacity: string | number | null | undefined): num
     return typeof value === 'number' && Number.isFinite(value) && capacity !== '' ? value : undefined;
 };
 
-// Fixed to en-US so a built-in arena reads the same as its arenas.json row.
-const capacityFormat = new Intl.NumberFormat('en-US');
+// What the arena form reads. Capacity is a whole number, so whole groups of
+// three split by one kind of separator are grouping in any language: Spanish
+// shows "18.600", which parseCapacity alone would read as 18.6, and "20.000"
+// as 20.
+export const parseCapacityInput = (value: string): number | undefined =>
+    /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/.test(value) ? Number(value.replace(/[.,]/g, '')) : parseCapacity(value);
 
-export const formatCapacity = (capacity: number) => capacityFormat.format(capacity);
+// In the app language; in English a built-in arena reads the same as its
+// arenas.json row.
+export const formatCapacity = (capacity: number) => formatNumber(capacity);
 
 /** "Seattle, Washington · 18,600 · opened 2026", leaving out what's missing. */
 export const arenaDetails = (arena: {
@@ -26,7 +34,7 @@ export const arenaDetails = (arena: {
     return [
         arena.location,
         capacity !== undefined ? formatCapacity(capacity) : null,
-        arena.openedYear ? `opened ${arena.openedYear}` : null,
+        arena.openedYear ? i18n.global.t('common.arena.opened', { year: arena.openedYear }) : null,
     ]
         .filter(Boolean)
         .join(' · ');

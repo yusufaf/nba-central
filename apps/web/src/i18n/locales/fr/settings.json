@@ -1,0 +1,183 @@
+{
+    "settings": {
+        "tabs": {
+            "preferences": "Préférences",
+            "account": "Compte"
+        },
+        "saving": "Enregistrement",
+        "preferences": {
+            "loading": "Chargement de tes paramètres...",
+            "loadFailed": "Impossible de charger tes paramètres.",
+            "loadFailedHint": "Tant qu’ils ne sont pas chargés, les modifications que tu fais ailleurs restent sur cet appareil.",
+            "intro": "Ils sont enregistrés sur ton compte au fur et à mesure et utilisés sur tous les appareils où tu te connectes."
+        },
+        "playerStats": {
+            "title": "Statistiques des joueurs",
+            "seasonFormat": {
+                "label": "Format de saison",
+                "description": "La façon d’écrire les saisons dans le tableau des statistiques d’un joueur."
+            },
+            "statValues": {
+                "label": "Valeurs",
+                "description": "Moyennes par match, ou totaux de la saison.",
+                "perGame": "Par match",
+                "totals": "Totaux"
+            },
+            "careerSummary": {
+                "label": "Ligne de bilan de carrière",
+                "description": "Ligne de totaux fixée en bas du tableau."
+            },
+            "careerHighs": {
+                "label": "Surligner les records de carrière",
+                "description": "La meilleure saison de chaque colonne, en orange."
+            }
+        },
+        "scores": {
+            "title": "Scores",
+            "conference": {
+                "label": "Filtre de conférence",
+                "description": "Les matchs affichés à l’ouverture du tableau des scores.",
+                "all": "Tous",
+                "east": "Est",
+                "west": "Ouest",
+                "cross": "E c. O"
+            },
+            "layout": {
+                "label": "Disposition",
+                "description": "Cartes de match en grille, ou en liste compacte."
+            },
+            "shortNames": {
+                "label": "Noms de match courts",
+                "description": "« LAL {'@'} BOS » au lieu des noms complets des équipes."
+            },
+            "hideScores": {
+                "label": "Masquer les scores",
+                "description": "Tableau des scores sans spoiler : aucun score sur les cartes de match."
+            },
+            "hideFinished": {
+                "label": "Masquer les matchs terminés",
+                "description": "N’affiche que les matchs qui ne sont pas finis."
+            }
+        },
+        "teamBuilder": {
+            "title": "Créateur d’équipe",
+            "confirmReset": {
+                "label": "Confirmer avant de vider",
+                "description": "Demande confirmation avant que le bouton Vider efface l’équipe. Désactivé, l’équipe est vidée tout de suite et tu peux annuler. Supprimer une équipe enregistrée ou un coach, GM ou joueur personnalisé demande toujours confirmation."
+            },
+            "undo": {
+                "label": "Notification d’annulation",
+                "description": "Combien de temps le bouton Annuler reste affiché après avoir retiré un joueur ou réinitialisé l’équipe.",
+                "groupLabel": "Durée de la notification d’annulation",
+                "seconds": "{seconds} s"
+            },
+            "flipNewCards": {
+                "label": "Afficher les actions sur les nouvelles cartes",
+                "description": "Les joueurs arrivent dans l’effectif avec leur carte retournée sur Voir les stats, Remplacer et Comparer."
+            },
+            "drawerSide": {
+                "label": "Côté du panneau",
+                "description": "L’endroit où s’ouvrent les sélecteurs de coach, de GM et de salle."
+            }
+        },
+        "display": {
+            "title": "Affichage",
+            "theme": {
+                "followsDark": "Système suit cet appareil, qui est en mode sombre.",
+                "followsLight": "Système suit cet appareil, qui est en mode clair."
+            },
+            "dateFormat": {
+                "label": "Format de date",
+                "description": "Les dates dans Scores, les pages de match, Actualités et tes équipes. Aujourd’hui : {date}",
+                "auto": "Automatique",
+                "ymd": "AAAA-MM-JJ",
+                "dmy": "JJ/MM/AAAA",
+                "mdy": "MM/JJ/AAAA"
+            },
+            "timeFormat": {
+                "label": "Format de l’heure",
+                "description": "Heures de début des matchs. Maintenant : {time}",
+                "auto": "Automatique",
+                "hours12": "12 heures",
+                "hours24": "24 heures"
+            },
+            "motion": {
+                "label": "Animations réduites",
+                "followsReduce": "Désactive les animations non essentielles, comme la vidéo de la page d’accueil et le titre qui s’écrit tout seul. Système suit cet appareil, qui demande moins d’animations.",
+                "followsAllow": "Désactive les animations non essentielles, comme la vidéo de la page d’accueil et le titre qui s’écrit tout seul. Système suit cet appareil, qui autorise les animations.",
+                "system": "Système",
+                "reduce": "Réduire",
+                "allow": "Autoriser"
+            },
+            "textSize": {
+                "label": "Taille du texte",
+                "description": "Agrandit ou réduit le texte et les espacements dans toute l’appli. Fais glisser pour prévisualiser ; le réglage s’applique et s’enregistre quand tu relâches.",
+                "sample": "Hawks à Magic, {time}"
+            }
+        },
+        "profile": {
+            "changeAvatar": "Changer d’avatar",
+            "yourAccount": "Ton compte",
+            "memberSince": "Membre depuis le {date}",
+            "countsFailed": "Impossible de charger tes totaux.",
+            "reloadCounts": "Recharger les totaux",
+            "stats": {
+                "teams": "Équipes créées",
+                "publishedTeams": "Publiées",
+                "customCoaches": "Coachs perso",
+                "customGMs": "GM perso",
+                "customPlayers": "Joueurs perso"
+            }
+        },
+        "avatar": {
+            "title": "Choisis ton avatar",
+            "description": "Choisis-en un créé pour ton compte, ou téléverse une image. Il s’affiche dans Paramètres et dans le menu.",
+            "label": "Avatar",
+            "none": "Aucun avatar",
+            "generated": "Avatar généré {n}",
+            "uploaded": "Ton image téléversée",
+            "uploading": "Téléversement...",
+            "upload": "Téléverser une image",
+            "fileHint": "PNG, JPEG ou WebP, jusqu’à 10 Mo. Elle est recadrée en carré.",
+            "uploadFailed": "Impossible de téléverser ton image."
+        },
+        "account": {
+            "signIn": {
+                "title": "Connexion",
+                "signedInAs": "Connecté en tant que {username}",
+                "signedIn": "Connecté",
+                "description": "Ta connexion yusufaf.dev. Les paramètres ici ne s’appliquent qu’à NBA Central."
+            },
+            "email": {
+                "label": "E-mail",
+                "description": "Change l’adresse e-mail avec laquelle tu te connectes, sur yusufaf.dev.",
+                "change": "Changer l’e-mail"
+            },
+            "password": {
+                "label": "Mot de passe",
+                "description": "Change-le une seule fois pour toutes les applis yusufaf.dev.",
+                "change": "Changer le mot de passe"
+            },
+            "dataTitle": "Tes données",
+            "export": {
+                "label": "Exporter",
+                "description": "Tes équipes avec leurs effectifs complets, tes coachs, GM et joueurs personnalisés, et tes paramètres, dans un seul fichier JSON. Les images sont incluses sous forme de liens.",
+                "button": "Télécharger mes données",
+                "preparing": "Préparation...",
+                "failed": "Impossible de télécharger tes données. {reason}",
+                "retry": "Réessaie."
+            },
+            "delete": {
+                "label": "Supprimer",
+                "description": "Supprime définitivement tes équipes, y compris les équipes publiées (leurs liens cessent de fonctionner), tes coachs, GM et joueurs personnalisés, tes paramètres et ton avatar. Ta connexion yusufaf.dev reste active, ici et dans les autres applis.",
+                "button": "Supprimer mes données",
+                "title": "Supprimer tes données NBA Central ?",
+                "body": "Cette action est irréversible. Télécharge d’abord tes données si tu veux en garder une copie. Tu seras déconnecté à la fin.",
+                "confirm": "Supprimer définitivement",
+                "typeToConfirm": "Écris {phrase} pour confirmer",
+                "phrase": "supprimer mes données",
+                "failed": "Impossible de supprimer tes données. Une partie a peut-être déjà disparu, mais tu peux réessayer sans risque."
+            }
+        }
+    }
+}

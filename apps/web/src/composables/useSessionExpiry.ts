@@ -1,6 +1,7 @@
 import { useLogto } from '@logto/vue';
+import { i18n } from '@/i18n';
 
-export const SESSION_EXPIRED_MESSAGE = 'Your session expired. Please sign in again.';
+export const sessionExpiredMessage = (): string => i18n.global.t('common.session.expired');
 
 // sessionStorage rather than a ref: signOut() leaves the page (Logto's
 // end-session endpoint, then back to origin), so the toast has to outlive
@@ -90,7 +91,7 @@ export function createAuthenticatedTokenGetter({
         const token = await getAccessToken();
         if (!token) {
             void expireSession();
-            throw new Error(SESSION_EXPIRED_MESSAGE);
+            throw new Error(sessionExpiredMessage());
         }
         return token;
     };

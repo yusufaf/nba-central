@@ -1,0 +1,35 @@
+{
+    "home": {
+        "getStarted": "Lance-toi maintenant",
+        "hero": {
+            "goat": {
+                "sentence": "Crée l’équipe {word}",
+                "word": "GOAT"
+            },
+            "best": {
+                "sentence": "Crée {word} équipe",
+                "word": "la meilleure"
+            },
+            "greatest": {
+                "sentence": "Crée l’équipe {word}",
+                "word": "légendaire"
+            },
+            "coldest": {
+                "sentence": "Crée l’équipe {word}",
+                "word": "la plus glaciale"
+            },
+            "dopest": {
+                "sentence": "Crée l’équipe {word}",
+                "word": "la plus dingue"
+            },
+            "coolest": {
+                "sentence": "Crée l’équipe {word}",
+                "word": "la plus stylée"
+            },
+            "hottest": {
+                "sentence": "Crée l’équipe {word}",
+                "word": "en feu"
+            }
+        }
+    }
+}

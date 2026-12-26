@@ -12,6 +12,9 @@ import {
     useDrawing,
     type StrokePoint,
 } from "@/composables/useDrawing";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 // One freehand drawing surface, for the jersey and the court. The owner
 // passes the stroke state in (useDrawing), so it outlives this component
@@ -43,9 +46,9 @@ const props = withDefaults(
         brushScale: 1,
         editingSaved: false,
         maxWidth: undefined,
-        label: "Drawing canvas",
-        tooLargeMessage: "This drawing is too detailed to save - try Clear and a simpler design.",
-        templateErrorMessage: "Couldn't load the saved drawing, so changes can't be saved right now - try reopening this dialog.",
+        label: undefined,
+        tooLargeMessage: undefined,
+        templateErrorMessage: undefined,
     },
 );
 
@@ -63,17 +66,17 @@ const emit = defineEmits<{
 // "Team orange" mirrors --primary's current value (35 100% 50%, see
 // DESIGN.md) converted to hex.
 const STROKE_COLORS = [
-    { label: "White", value: "#ffffff" },
-    { label: "Black", value: "#000000" },
-    { label: "Team orange", value: "#ff9500" },
-    { label: "Sky blue", value: "#259df4" },
-    { label: "Crimson", value: "#df2030" },
+    { labelKey: "teamBuilder.colours.white", value: "#ffffff" },
+    { labelKey: "teamBuilder.colours.black", value: "#000000" },
+    { labelKey: "teamBuilder.colours.teamOrange", value: "#ff9500" },
+    { labelKey: "teamBuilder.colours.skyBlue", value: "#259df4" },
+    { labelKey: "teamBuilder.colours.crimson", value: "#df2030" },
 ];
 
 const WIDTH_OPTIONS = [
-    { value: "thin", label: "Thin", width: 3 },
-    { value: "medium", label: "Medium", width: DEFAULT_STROKE_WIDTH },
-    { value: "thick", label: "Thick", width: 12 },
+    { value: "thin", labelKey: "teamBuilder.drawing.widths.thin", width: 3 },
+    { value: "medium", labelKey: "teamBuilder.drawing.widths.medium", width: DEFAULT_STROKE_WIDTH },
+    { value: "thick", labelKey: "teamBuilder.drawing.widths.thick", width: 12 },
 ];
 
 const { strokes, strokeColor, strokeWidth, canUndo, isEmpty, beginStroke, extendStroke, undo, clear } = props.drawing;
@@ -188,7 +191,7 @@ function commit() {
 
     const dataUrl = output.toDataURL("image/png");
     if (dataUrlBytes(dataUrl) > props.maxBytes) {
-        sizeError.value = props.tooLargeMessage;
+        sizeError.value = props.tooLargeMessage ?? t("teamBuilder.drawing.tooLarge");
         emit("commit", null);
         return;
     }
@@ -234,7 +237,7 @@ defineExpose({ resetError: () => (sizeError.value = null) });
                 :width="width"
                 :height="height"
                 class="drawing-canvas"
-                :aria-label="label"
+                :aria-label="label ?? t('teamBuilder.drawing.label')"
                 @pointerdown="handlePointerDown"
                 @pointermove="handlePointerMove"
                 @pointerup="stopDrawing"
@@ -247,7 +250,7 @@ defineExpose({ resetError: () => (sizeError.value = null) });
         </div>
 
         <div class="drawing-controls">
-            <div class="drawing-swatches" role="group" aria-label="Stroke color">
+            <div class="drawing-swatches" role="group" :aria-label="t('teamBuilder.drawing.strokeColour')">
                 <button
                     v-for="swatch in STROKE_COLORS"
                     :key="swatch.value"
@@ -255,11 +258,11 @@ defineExpose({ resetError: () => (sizeError.value = null) });
                     class="drawing-swatch"
                     :class="{ selected: strokeColor === swatch.value }"
                     :style="{ '--swatch-color': swatch.value }"
-                    :aria-label="swatch.label"
+                    :aria-label="t(swatch.labelKey)"
                     :aria-pressed="strokeColor === swatch.value"
                     @click="strokeColor = swatch.value"
                 />
-                <ColorPicker v-model="strokeColor" :selected="isCustomColor" />
+                <ColorPicker v-model="strokeColor" :selected="isCustomColor" :label="t('teamBuilder.colourField.customColor')" />
             </div>
 
             <ToggleGroup v-model="widthOption" type="single" class="drawing-width-group">
@@ -269,27 +272,27 @@ defineExpose({ resetError: () => (sizeError.value = null) });
                     :value="option.value"
                     class="drawing-width-item"
                 >
-                    {{ option.label }}
+                    {{ t(option.labelKey) }}
                 </ToggleGroupItem>
             </ToggleGroup>
 
             <div class="drawing-actions">
                 <Button type="button" variant="outline" size="sm" :disabled="!canUndo" @click="handleUndo">
                     <Undo2 class="h-4 w-4" />
-                    Undo
+                    {{ t('teamBuilder.drawing.undo') }}
                 </Button>
                 <Button type="button" variant="outline" size="sm" :disabled="isEmpty" @click="handleClear">
                     <Eraser class="h-4 w-4" />
-                    Clear
+                    {{ t('teamBuilder.drawing.clear') }}
                 </Button>
                 <slot name="actions" />
             </div>
         </div>
 
-        <p v-if="templateLoadError" role="alert" class="drawing-error">{{ templateErrorMessage }}</p>
+        <p v-if="templateLoadError" role="alert" class="drawing-error">{{ templateErrorMessage ?? t('teamBuilder.drawing.templateError') }}</p>
         <p v-else-if="sizeError" role="alert" class="drawing-error">{{ sizeError }}</p>
         <p v-else-if="editingSaved" class="drawing-hint">
-            Editing your saved drawing - Undo only covers strokes made in this session.
+            {{ t('teamBuilder.drawing.editingSaved') }}
         </p>
     </div>
 </template>

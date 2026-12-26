@@ -1,0 +1,25 @@
+{
+    "standings": {
+        "loading": "正在加载排名...",
+        "unavailable": "暂时无法获取排名。",
+        "summary": "{season} 赛季。更新于 {updated}。非官方数据，可能落后于实时结果。",
+        "conference": {
+            "east": "东部联盟",
+            "west": "西部联盟"
+        },
+        "columns": {
+            "team": "球队",
+            "wins": "胜",
+            "losses": "负",
+            "winPercent": "PCT",
+            "gamesBehind": "胜差",
+            "lastTen": "近10场",
+            "streak": "连续",
+            "next": "下一场"
+        },
+        "next": {
+            "home": "vs {opponent} {day}",
+            "away": "{'@'} {opponent} {day}"
+        }
+    }
+}

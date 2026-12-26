@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useLogto } from '@logto/vue';
 import { Download, ExternalLink, LogOut, Trash2 } from 'lucide-vue-next';
 import SectionHeading from '@/components/layout/SectionHeading.vue';
@@ -10,15 +11,12 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCurrentUser } from '@/composables/useCurrentUser';
-import {
-    DELETE_CONFIRMATION_PHRASE,
-    matchesDeleteConfirmation,
-    useAccountData,
-} from '@/composables/useAccountData';
+import { matchesDeleteConfirmation, useAccountData } from '@/composables/useAccountData';
 
+const { t } = useI18n();
 const { signOut } = useLogto();
 const { currentUser } = useCurrentUser();
-const { exporting, exportError, exportData, deleting, deleteError, deleteData } = useAccountData();
+const { exporting, exportError, exportData, deleting, deleteFailed, deleteData } = useAccountData();
 
 // Logto owns the sign-in itself. Its Account Center (enabled on
 // auth.yusufaf.dev with email and password editable) takes `redirect` as
@@ -34,11 +32,12 @@ const passwordLink = accountCenterLink('password');
 
 const deleteOpen = ref(false);
 const typedConfirmation = ref('');
-const confirmed = computed(() => matchesDeleteConfirmation(typedConfirmation.value));
+const phrase = computed(() => t('settings.account.delete.phrase'));
+const confirmed = computed(() => matchesDeleteConfirmation(typedConfirmation.value, phrase.value));
 
 const openDeleteDialog = () => {
     typedConfirmation.value = '';
-    deleteError.value = null;
+    deleteFailed.value = false;
     deleteOpen.value = true;
 };
 
@@ -50,34 +49,38 @@ const handleSignOut = () => {
 <template>
     <div class="flex flex-col gap-8">
         <section class="flex flex-col gap-3">
-            <SectionHeading>Sign-in</SectionHeading>
+            <SectionHeading>{{ t('settings.account.signIn.title') }}</SectionHeading>
             <Card class="px-6 py-2">
                 <SettingRow
-                    :label="currentUser?.username ? `Signed in as ${currentUser.username}` : 'Signed in'"
-                    description="Your yusufaf.dev sign-in. Settings here apply to NBA Central only."
+                    :label="
+                        currentUser?.username
+                            ? t('settings.account.signIn.signedInAs', { username: currentUser.username })
+                            : t('settings.account.signIn.signedIn')
+                    "
+                    :description="t('settings.account.signIn.description')"
                 >
                     <Button variant="outline" size="sm" @click="handleSignOut">
                         <LogOut />
-                        Logout
+                        {{ t('common.nav.logout') }}
                     </Button>
                 </SettingRow>
                 <SettingRow
                     v-if="emailLink"
-                    label="Email"
-                    description="Change the email you sign in with, on yusufaf.dev."
+                    :label="t('settings.account.email.label')"
+                    :description="t('settings.account.email.description')"
                 >
                     <Button as="a" :href="emailLink" variant="outline" size="sm">
-                        Change email
+                        {{ t('settings.account.email.change') }}
                         <ExternalLink />
                     </Button>
                 </SettingRow>
                 <SettingRow
                     v-if="passwordLink"
-                    label="Password"
-                    description="Change it once for every yusufaf.dev app."
+                    :label="t('settings.account.password.label')"
+                    :description="t('settings.account.password.description')"
                 >
                     <Button as="a" :href="passwordLink" variant="outline" size="sm">
-                        Change password
+                        {{ t('settings.account.password.change') }}
                         <ExternalLink />
                     </Button>
                 </SettingRow>
@@ -85,16 +88,16 @@ const handleSignOut = () => {
         </section>
 
         <section class="flex flex-col gap-3">
-            <SectionHeading>Your data</SectionHeading>
+            <SectionHeading>{{ t('settings.account.dataTitle') }}</SectionHeading>
             <Card class="px-6 py-2">
                 <SettingRow
-                    label="Export"
-                    description="Your teams with their full rosters, your custom coaches, GMs and players, and your settings, as one JSON file. Images are included as links."
+                    :label="t('settings.account.export.label')"
+                    :description="t('settings.account.export.description')"
                 >
                     <div class="flex flex-col items-start gap-2 sm:items-end">
                         <Button variant="outline" size="sm" :disabled="exporting" @click="exportData">
                             <Download />
-                            {{ exporting ? 'Preparing...' : 'Download my data' }}
+                            {{ exporting ? t('settings.account.export.preparing') : t('settings.account.export.button') }}
                         </Button>
                         <p
                             v-if="exportError"
@@ -102,17 +105,17 @@ const handleSignOut = () => {
                             role="alert"
                             class="max-w-[20rem] text-[0.8125rem] text-destructive-strong sm:text-right"
                         >
-                            Couldn't download your data. {{ exportError }}
+                            {{ t('settings.account.export.failed', { reason: exportError }) }}
                         </p>
                     </div>
                 </SettingRow>
                 <SettingRow
-                    label="Delete"
-                    description="Permanently deletes your teams, including published ones (their links stop working), your custom coaches, GMs and players, your settings and your avatar. Your yusufaf.dev sign-in stays, here and in other apps."
+                    :label="t('settings.account.delete.label')"
+                    :description="t('settings.account.delete.description')"
                 >
                     <Button variant="destructive" size="sm" @click="openDeleteDialog">
                         <Trash2 />
-                        Delete my data
+                        {{ t('settings.account.delete.button') }}
                     </Button>
                 </SettingRow>
             </Card>
@@ -120,9 +123,9 @@ const handleSignOut = () => {
 
         <ConfirmDialog
             v-model:open="deleteOpen"
-            title="Delete your NBA Central data?"
-            description="This can't be undone. Download your data first if you want a copy. You'll be signed out when it's done."
-            confirm-text="Delete permanently"
+            :title="t('settings.account.delete.title')"
+            :description="t('settings.account.delete.body')"
+            :confirm-text="t('settings.account.delete.confirm')"
             variant="destructive"
             :loading="deleting"
             :confirm-disabled="!confirmed"
@@ -130,8 +133,11 @@ const handleSignOut = () => {
         >
             <div class="flex flex-col gap-2">
                 <Label for="delete-data-confirmation" class="text-[0.8125rem] font-normal text-foreground/80">
-                    Type <span class="font-semibold text-foreground">{{ DELETE_CONFIRMATION_PHRASE }}</span> to
-                    confirm
+                    <i18n-t keypath="settings.account.delete.typeToConfirm" tag="span">
+                        <template #phrase>
+                            <span class="font-semibold text-foreground">{{ phrase }}</span>
+                        </template>
+                    </i18n-t>
                 </Label>
                 <Input
                     id="delete-data-confirmation"
@@ -142,12 +148,12 @@ const handleSignOut = () => {
                     :disabled="deleting"
                 />
                 <p
-                    v-if="deleteError"
+                    v-if="deleteFailed"
                     data-testid="delete-error"
                     role="alert"
                     class="text-[0.8125rem] text-destructive-strong"
                 >
-                    {{ deleteError }}
+                    {{ t('settings.account.delete.failed') }}
                 </p>
             </div>
         </ConfirmDialog>

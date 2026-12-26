@@ -1,8 +1,10 @@
 import type { CapFiveResult } from "@/models/api";
-import { CAP_FIVE_LINEUP_SIZE } from "@/constants/capFive";
+import { CAP_FIVE_FIRST_DATE, CAP_FIVE_LINEUP_SIZE } from "@/constants/capFive";
 import { ratingTier, type RatingTier } from "@/constants/ratings";
-import { addDays, parseIsoDate } from "@/utils/date";
+import { addDays, daysBetween, parseIsoDate } from "@/utils/date";
+import { archiveDays } from "@/utils/dailyEra";
 import { appUrl } from "@/utils/appUrl";
+import { i18n } from "@/i18n";
 
 export interface StoredCapFiveGame {
     result: CapFiveResult;
@@ -113,6 +115,25 @@ export const capFiveGrade = (result: CapFiveResult): CapFiveGrade => {
     return "far";
 };
 
+export const capFivePuzzleNumber = (day: string): number => daysBetween(CAP_FIVE_FIRST_DATE, day) + 1;
+
+export const capFiveArchiveDays = (today: string): string[] => archiveDays(today, CAP_FIVE_FIRST_DATE);
+
+export interface CapFiveDayStatus {
+    label: string;
+    tone: "success" | "destructive" | "muted" | "play";
+}
+
+/** An archive row's status: Play until a lineup is locked in, then its outcome. */
+export const capFiveDayStatus = (game: StoredCapFiveGame | undefined): CapFiveDayStatus => {
+    if (!game) return { label: i18n.global.t("daily.archive.play"), tone: "play" };
+    const { result } = game;
+    const grade = capFiveGrade(result);
+    if (grade === "perfect") return { label: i18n.global.t("daily.capFive.grade.perfect"), tone: "success" };
+    if (grade === "bust") return { label: i18n.global.t("daily.capFive.grade.bust"), tone: "destructive" };
+    return { label: `${result.total}/${result.optimal.total}`, tone: "muted" };
+};
+
 export interface CapFiveStats {
     played: number;
     perfect: number;
@@ -172,7 +193,9 @@ export const capFiveShareText = (result: CapFiveResult, streak: number | null, u
     return `Cap Five #${result.puzzleNumber} ${score} ${tiles}${flame} ${url}`;
 };
 
-export const capFiveShareUrl = (): string => appUrl("/cap-five");
+// An archive game links to its own day, so a friend plays the same puzzle.
+export const capFiveShareUrl = (date: string, archive: boolean): string =>
+    appUrl(archive ? `/cap-five?date=${date}` : "/cap-five");
 
 /** "Karl-Anthony Towns" to "K. Towns", for the lineup's narrow slots. */
 export const capFiveShortName = (name: string): string => {

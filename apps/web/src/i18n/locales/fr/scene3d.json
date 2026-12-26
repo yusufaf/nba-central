@@ -1,0 +1,34 @@
+{
+    "scene3d": {
+        "loading": "Chargement de la vue 3D…",
+        "paused": "Vue 3D en pause",
+        "camera": "Caméra",
+        "presets": {
+            "team": "Photo d’équipe",
+            "courtside": "Bord de terrain",
+            "broadcast": "Retransmission",
+            "rafters": "Vue du plafond",
+            "banners": "Bannières"
+        },
+        "role": {
+            "coach": "Coach",
+            "gm": "GM"
+        },
+        "unavailable": {
+            "noWebgl": "Ce navigateur ne peut pas afficher la vue 3D. Tout le reste fonctionne toujours.",
+            "load": "La vue 3D n’a pas pu se charger. Tout le reste fonctionne toujours.",
+            "contextLost": "La vue 3D a cessé de fonctionner. Tout le reste fonctionne toujours."
+        },
+        "label": {
+            "team": "Vue 3D du parquet de {team}",
+            "unnamed": "Vue 3D du parquet de l’équipe",
+            "withPeople": "{view} : {names}"
+        },
+        "dialog": {
+            "open": "Voir en 3D",
+            "title": "{team} en 3D",
+            "untitled": "Ton équipe en 3D",
+            "unsaved": "Inclut tes modifications non enregistrées."
+        }
+    }
+}

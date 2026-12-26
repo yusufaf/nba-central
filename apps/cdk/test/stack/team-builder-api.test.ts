@@ -28,6 +28,7 @@ import {
 const PUBLIC_ROUTE_PATHS = [
 	"/api/data/get-players",
 	"/api/data/get-player-stats",
+	"/api/data/get-sim-profiles",
 	"/api/news/get",
 	"/api/teams/public/{teamUUID}",
 	"/t/{teamUUID}",
@@ -85,8 +86,8 @@ describe("team-builder-api-routes", () => {
 		// upload and delete routes: 41. Removing the unused get-team-logos
 		// route (#165) leaves 40. Daily Era's puzzle and guess routes (#173)
 		// make 42, and Cap Five's puzzle and submit routes (#183) 44. The
-		// scores routes (#263) make 47.
-		expect(publicPaths.size + privatePaths.size).toBe(47);
+		// scores routes (#263) make 47, and the game sim's profiles route 48.
+		expect(publicPaths.size + privatePaths.size).toBe(48);
 	});
 
 	it("the user routes are private, with GET for reads, PUT for writes and DELETE for the delete", () => {

@@ -12,7 +12,9 @@ vi.mock('@/components/DailyEra/dailyEraCard', () => ({
     renderDailyEraCard: vi.fn(async () => new Blob(['x'], { type: 'image/png' })),
 }));
 
+import { toast } from 'vue-sonner';
 import { dailyEraApi } from '@/network/api';
+import { loadLocale } from '@/i18n';
 import DailyEra from '@/views/DailyEra.vue';
 import DailyEraShare from '@/components/DailyEra/DailyEraShare.vue';
 import { renderDailyEraCard } from '@/components/DailyEra/dailyEraCard';
@@ -291,6 +293,25 @@ describe('DailyEra archive', () => {
         },
     );
 
+    // Mounted outside a RouterView, the view outlives the route change, as
+    // it would under a KeepAlive; in the app's RouterView it unmounts first.
+    it('stays on another page whose date is today', async () => {
+        await mountPage('/daily?date=2026-11-01');
+        await router.push('/teambuilder?date=2026-11-06');
+        await flushPromises();
+        expect(router.currentRoute.value.fullPath).toBe('/teambuilder?date=2026-11-06');
+    });
+
+    it('leaves an archive day without loading another game', async () => {
+        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+        await mountPage('/daily?date=2026-11-01');
+        getPuzzle.mockClear();
+        await router.push('/teambuilder');
+        await flushPromises();
+        expect(getPuzzle).not.toHaveBeenCalled();
+        expect(scrollTo).not.toHaveBeenCalled();
+    });
+
     it('switches games when the query changes and scrolls back up', async () => {
         const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
         await mountPage();
@@ -341,6 +362,87 @@ describe('DailyEra share', () => {
         seed('2026-11-05', [hitGuess]);
         const w = await mountPage('/daily?date=2026-11-05');
         expect(shareProps(w)).toMatchObject({ archive: true, streak: null });
+    });
+
+    it('remakes the card after a language switch', async () => {
+        const w = await mountPage();
+        await winOneGuess(w);
+        // By uid: test-utils wraps a <script setup> vm in a fresh proxy on every find.
+        const first = w.findComponent(DailyEraShare).vm.$.uid;
+
+        await loadLocale('es');
+        await flushPromises();
+        expect(w.findComponent(DailyEraShare).vm.$.uid).not.toBe(first);
+        expect(w.find('[data-testid="share-copy"]').text()).toBe('Copiar resultado');
+    });
+});
+
+describe('DailyEra in Spanish', () => {
+    beforeEach(() => loadLocale('es'));
+
+    it('plays a miss then a hit in Spanish', async () => {
+        const w = await mountPage();
+        expect(w.find('h1').text()).toBe('¿Qué época?');
+        expect(w.text()).toContain('Reto #33 · Adivina en qué temporada se usó esta camiseta');
+        expect(w.text()).toContain('Intentos restantes: 4 de 4');
+        expect(w.find('img[alt="La camiseta misteriosa de hoy"]').exists()).toBe(true);
+        expect(w.find('[data-testid="guess-button"]').text()).toBe('Elige una temporada');
+
+        guessApi
+            .mockResolvedValueOnce({ success: true, data: { hit: false, direction: 'later', band: 'near' } })
+            .mockResolvedValueOnce({ success: true, data: { hit: true, direction: null, band: null, answer } });
+        await clickText(w, '1990s');
+        await clickText(w, '1995-96');
+        expect(w.find('[data-testid="guess-button"]').text()).toBe('Adivinar 1995-96');
+        await w.find('[data-testid="guess-button"]').trigger('click');
+        await flushPromises();
+
+        const row = w.get('[data-testid="guess-row"]');
+        expect(row.text()).toContain('A 10 o menos');
+        expect(row.text()).toContain('Después');
+        expect(w.find('[aria-label="Tus intentos"]').exists()).toBe(true);
+
+        await clickText(w, '2000s');
+        await clickText(w, '2003-04');
+        await w.find('[data-testid="guess-button"]').trigger('click');
+        await flushPromises();
+        expect(w.text()).toContain('Acertaste en 2/4');
+        expect(w.text()).toContain('Tus estadísticas');
+        expect(w.text()).toContain('% ganados');
+        expect(w.text()).toContain('Próximo reto en');
+    });
+
+    it('keeps the share text language-neutral in Spanish', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { clipboard: { writeText } });
+        const w = await mountPage();
+        await winOneGuess(w);
+        await w.get('[data-testid="share-copy"]').trigger('click');
+        await flushPromises();
+        expect(writeText.mock.lastCall![0]).toMatch(/^Which Era\? #33 1\/4 🔥1 🟩 /);
+        expect(toast.success).toHaveBeenCalledWith('Resultado copiado');
+    });
+
+    it('lists the archive in Spanish', async () => {
+        seed('2026-11-05', [missGuess, hitGuess]);
+        seed('2026-11-04', lostGuesses);
+        seed('2026-11-03', [missGuess]);
+        const w = await mountPage();
+        const links = archiveLinks(w);
+        expect(links[0]!.text()).toContain('Resuelto 2/4');
+        expect(links[1]!.text()).toContain('Fallido');
+        expect(links[2]!.text()).toContain('En curso');
+        expect(links[3]!.text()).toContain('Jugar');
+        expect(w.text()).toContain('Archivo');
+        expect(w.text()).toContain(
+            'Retos anteriores que aún puedes jugar. Los retos del archivo no cuentan para tu racha.',
+        );
+    });
+
+    it('says there is no puzzle today in Spanish', async () => {
+        getPuzzle.mockRejectedValueOnce({ response: { status: 410 } });
+        const w = await mountPage();
+        expect(w.text()).toContain('Hoy no hay reto. Vuelve mañana.');
     });
 });
 

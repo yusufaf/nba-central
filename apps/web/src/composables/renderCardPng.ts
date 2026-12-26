@@ -1,5 +1,6 @@
 import { createApp, nextTick, type Component } from 'vue';
 import { toPng } from 'html-to-image';
+import { i18n } from '@/i18n';
 
 // Its own module, apart from useShareCard: that one imports the team card,
 // which a page rendering another card shouldn't have to load.
@@ -28,7 +29,8 @@ const waitForImages = async (root: HTMLElement) => {
 
 /**
  * Renders a 1200x630 card component off-screen and returns it as a PNG data
- * URL. Mounts a throwaway Vue app, so the card must be pure props, and the
+ * URL. Mounts a throwaway Vue app that has only i18n, with the messages the
+ * page has loaded, so the card must otherwise be pure props, and the
  * props must be plain values: createApp doesn't unwrap refs passed to it.
  */
 export const renderCardPng = async (component: Component, props: Record<string, unknown>): Promise<string> => {
@@ -39,6 +41,7 @@ export const renderCardPng = async (component: Component, props: Record<string, 
     document.body.appendChild(host);
 
     const app = createApp(component, props);
+    app.use(i18n);
     try {
         const vm = app.mount(host);
         const el = vm.$el as HTMLElement;

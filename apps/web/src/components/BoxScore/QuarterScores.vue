@@ -4,7 +4,7 @@
             <Table>
                 <TableHeader>
                     <TableRow class="text-xs uppercase text-foreground/60">
-                        <TableHead class="w-[10rem] pt-[0.35rem] pb-[0.35rem]">Team</TableHead>
+                        <TableHead class="w-[10rem] pt-[0.35rem] pb-[0.35rem]">{{ t('boxScore.team') }}</TableHead>
                         <TableHead
                             v-for="period in periods"
                             :key="period.period"
@@ -12,7 +12,7 @@
                         >
                             {{ period.label }}
                         </TableHead>
-                        <TableHead class="text-center font-bold pt-[0.35rem] pb-[0.35rem]">Total</TableHead>
+                        <TableHead class="text-center font-bold pt-[0.35rem] pb-[0.35rem]">{{ t('boxScore.total') }}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -86,6 +86,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { ESPNCompetitor, ESPNTeamPlayers } from '@/models/types';
 import { periodScore, isWinningTeam } from '@/utils/lineScore';
 import { getTeamLogo } from '@/utils/teamLogo';
+import { periodLabel } from '@/utils/winProbability';
+import { useAreaMessages } from '@/i18n';
+import boxScoreEn from '@/i18n/locales/en/boxScore.json';
 
 interface Props {
     competitors: ESPNCompetitor[];
@@ -96,6 +99,9 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+// Its own area, not its view's: the game page and the sim game page both use it.
+const { t } = useAreaMessages(boxScoreEn);
 
 const awayTeam = computed(() => props.competitors.find(c => c.homeAway === 'away'));
 const homeTeam = computed(() => props.competitors.find(c => c.homeAway === 'home'));
@@ -123,17 +129,7 @@ const periods = computed(() => {
 
     return Array.from({ length: maxPeriods }, (_, i) => {
         const period = i + 1;
-        let label: string;
-
-        if (period <= 4) {
-            label = `Q${period}`;
-        } else if (period === 5) {
-            label = 'OT';
-        } else {
-            label = `OT${period - 4}`;
-        }
-
-        return { period, label };
+        return { period, label: periodLabel(period) };
     });
 });
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import type { DailyEraStats } from '@/utils/dailyEra';
 
 const props = defineProps<{
@@ -8,16 +9,17 @@ const props = defineProps<{
     attempts: number | null;
     archive: boolean;
 }>();
+const { t } = useI18n();
 
 const winRate = computed(() =>
     props.stats.played ? Math.round((props.stats.wins / props.stats.played) * 100) : 0,
 );
 
 const tiles = computed(() => [
-    { label: 'Played', value: props.stats.played, testid: 'stat-played' },
-    { label: 'Win %', value: winRate.value, testid: 'stat-win-rate' },
-    { label: 'Streak', value: props.stats.currentStreak, testid: 'stat-streak' },
-    { label: 'Best', value: props.stats.bestStreak, testid: 'stat-best' },
+    { label: t('daily.stats.played'), value: props.stats.played, testid: 'stat-played' },
+    { label: t('daily.era.stats.winRate'), value: winRate.value, testid: 'stat-win-rate' },
+    { label: t('daily.stats.streak'), value: props.stats.currentStreak, testid: 'stat-streak' },
+    { label: t('daily.stats.best'), value: props.stats.bestStreak, testid: 'stat-best' },
 ]);
 
 const maxCount = computed(() => Math.max(1, ...props.stats.distribution));
@@ -25,7 +27,7 @@ const maxCount = computed(() => Math.max(1, ...props.stats.distribution));
 
 <template>
     <section aria-labelledby="daily-era-stats-heading" class="flex flex-col gap-4">
-        <h2 id="daily-era-stats-heading" class="text-[1.125rem] font-semibold">Your stats</h2>
+        <h2 id="daily-era-stats-heading" class="text-[1.125rem] font-semibold">{{ t('daily.stats.title') }}</h2>
         <dl class="grid grid-cols-4 gap-2 text-center">
             <!-- Value first on screen, label first in the markup, as a dl wants. -->
             <div v-for="tile in tiles" :key="tile.testid" class="flex flex-col-reverse">
@@ -34,7 +36,7 @@ const maxCount = computed(() => Math.max(1, ...props.stats.distribution));
             </div>
         </dl>
         <div class="flex flex-col gap-2">
-            <h3 class="text-sm font-semibold">Guess distribution</h3>
+            <h3 class="text-sm font-semibold">{{ t('daily.era.stats.distribution') }}</h3>
             <ol class="flex flex-col gap-1">
                 <li
                     v-for="(count, i) in stats.distribution"
@@ -53,6 +55,6 @@ const maxCount = computed(() => Math.max(1, ...props.stats.distribution));
                 </li>
             </ol>
         </div>
-        <p v-if="archive" class="text-sm text-foreground/80">Archive games don't count toward your streak.</p>
+        <p v-if="archive" class="text-sm text-foreground/80">{{ t('daily.era.archiveNote') }}</p>
     </section>
 </template>

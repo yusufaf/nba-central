@@ -36,9 +36,10 @@
                 text-anchor="middle"
             >{{ label.text }}</text>
             <text class="wp-label" :x="padL - 0.375 * rem" :y="padT" dominant-baseline="hanging" text-anchor="end">{{ teams.home }}</text>
-            <text class="wp-label" :x="padL - 0.375 * rem" :y="midY" dominant-baseline="middle" text-anchor="end">50%</text>
+            <text class="wp-label" :x="padL - 0.375 * rem" :y="midY" dominant-baseline="middle" text-anchor="end">{{ formatWp(0.5) }}</text>
             <text class="wp-label" :x="padL - 0.375 * rem" :y="padT + plotH" text-anchor="end">{{ teams.away }}</text>
 
+            <path v-if="compare" data-testid="wp-compare-line" class="wp-compare" :d="comparePath" fill="none" stroke-linejoin="round" />
             <path data-testid="wp-area" :d="areaPath" :fill="colors.home.fill" fill-opacity="0.2" :clip-path="`url(#${aboveId})`" />
             <path data-testid="wp-area" :d="areaPath" :fill="colors.away.fill" fill-opacity="0.2" :clip-path="`url(#${belowId})`" />
             <path data-testid="wp-line" :d="linePath" fill="none" :stroke="colors.home.fill" stroke-width="2" stroke-linejoin="round" :clip-path="`url(#${aboveId})`" />
@@ -58,6 +59,15 @@
                 />
                 <text class="wp-dot-label" text-anchor="middle" dominant-baseline="central" :fill="sideColor(swing).ink">{{ swing.rank }}</text>
             </g>
+
+            <circle
+                v-if="markerPoint"
+                data-testid="wp-edit-marker"
+                class="wp-edit-marker"
+                :cx="x(markerPoint.elapsed)"
+                :cy="y(markerPoint.homeWp)"
+                :r="0.5 * rem"
+            />
 
             <g v-if="hoverPoint" data-testid="wp-cursor">
                 <line class="wp-cursor" :x1="x(hoverPoint.elapsed)" :x2="x(hoverPoint.elapsed)" :y1="padT" :y2="padT + plotH" />
@@ -100,12 +110,16 @@
                     {{ teams.away }} {{ formatWp(1 - tooltipPoint.homeWp) }}
                 </span>
             </p>
+            <p v-if="comparePoint" data-testid="wp-tooltip-real" class="tabular-nums text-foreground/60">
+                {{ t('game.whatIf.tooltipReal', { team: teams.home, wp: formatWp(comparePoint.homeWp) }) }}
+            </p>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import { useDisplayPreferences } from '@/composables/useDisplayPreferences';
 import {
@@ -126,7 +140,12 @@ const props = defineProps<{
     teams: { home: string; away: string };
     periods: number;
     activePlayId: string | null;
+    // our model's real line, drawn dashed under the edited one in the what-if
+    compare?: WpPoint[];
+    // the flipped play in the what-if
+    markerPlayId?: string | null;
 }>();
+const { t } = useI18n();
 
 // The svg, not its wrapper: a grid row can stretch the wrapper taller.
 const chart = ref<SVGSVGElement | null>(null);
@@ -155,10 +174,13 @@ const x = (elapsed: number) => padL.value + (elapsed / totalSeconds.value) * plo
 const y = (homeWp: number) => padT.value + (1 - homeWp) * plotH.value;
 const midY = computed(() => y(0.5));
 
-const linePath = computed(() =>
-    props.series
-        .map((point, i) => `${i === 0 ? 'M' : 'L'}${x(point.elapsed).toFixed(1)} ${y(point.homeWp).toFixed(1)}`)
-        .join(' '),
+const pathOf = (points: WpPoint[]) =>
+    points.map((point, i) => `${i === 0 ? 'M' : 'L'}${x(point.elapsed).toFixed(1)} ${y(point.homeWp).toFixed(1)}`).join(' ');
+
+const linePath = computed(() => pathOf(props.series));
+const comparePath = computed(() => pathOf(props.compare ?? []));
+const markerPoint = computed(() =>
+    props.markerPlayId ? (props.series.find((point) => point.playId === props.markerPlayId) ?? null) : null,
 );
 const areaPath = computed(() => {
     const first = props.series[0];
@@ -216,6 +238,11 @@ const hoverPoint = computed(() => (hoverIndex.value === null ? null : props.seri
 
 const activeSwing = computed(() => props.swings.find((s) => s.point.playId === props.activePlayId) ?? null);
 const tooltipPoint = computed(() => hoverPoint.value ?? activeSwing.value?.point ?? null);
+const comparePoint = computed(() => {
+    if (!props.compare || !tooltipPoint.value) return null;
+    const index = pointIndexAt(props.compare, tooltipPoint.value.elapsed);
+    return index === null ? null : props.compare[index];
+});
 
 const tooltipStyle = computed(() => {
     const point = tooltipPoint.value;
@@ -229,8 +256,13 @@ const tooltipStyle = computed(() => {
 
 const ariaLabel = computed(() => {
     const last = props.series.at(-1);
-    if (!last) return 'Win probability chart';
-    return `Win probability chart, ${props.teams.home} ${formatWp(last.homeWp)} to ${props.teams.away} ${formatWp(1 - last.homeWp)}`;
+    if (!last) return t('game.winProbability.chart');
+    return t('game.winProbability.chartSummary', {
+        home: props.teams.home,
+        homeWp: formatWp(last.homeWp),
+        away: props.teams.away,
+        awayWp: formatWp(1 - last.homeWp),
+    });
 });
 </script>
 
@@ -274,5 +306,17 @@ const ariaLabel = computed(() => {
 
 .wp-cursor-dot {
     fill: hsl(var(--foreground));
+}
+
+.wp-compare {
+    stroke: hsl(var(--muted-foreground));
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+}
+
+.wp-edit-marker {
+    fill: none;
+    stroke: hsl(var(--foreground));
+    stroke-width: 2;
 }
 </style>

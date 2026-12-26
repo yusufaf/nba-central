@@ -1,0 +1,83 @@
+{
+    "scores": {
+        "games": "{count} Game | {count} Games",
+        "conference": {
+            "all": "ALL",
+            "east": "EAST",
+            "west": "WEST",
+            "cross": "E v W"
+        },
+        "manageNotifications": "Manage Notifications",
+        "replays": {
+            "button": "GAME REPLAYS",
+            "buttonTitle": "Secret Link",
+            "title": "External Website",
+            "body": "This will take you to an external website to access full game replays for today's slate of games. View at your own risk 🙂",
+            "continue": "Continue"
+        },
+        "options": {
+            "more": "More",
+            "hideScores": "Hide Scores",
+            "hideFinished": "Hide Finished Games",
+            "shortNames": "Use Short Names"
+        },
+        "card": {
+            "follow": "Notify me about this game",
+            "unfollow": "Stop notifying me about this game",
+            "homeRecord": "{record} Home",
+            "awayRecord": "{record} Away",
+            "overtime": "OT",
+            "overtimeNumbered": "{n}OT",
+            "total": "T",
+            "clockQuarter": "{clock} - {n}Q",
+            "clockOvertime": "{clock} - {n}OT",
+            "halftime": "Halftime",
+            "playersToWatch": "Players to Watch",
+            "topPerformers": "Top Performers"
+        },
+        "empty": {
+            "noGames": {
+                "title": "No games scheduled",
+                "body": "There are no NBA games on {date}."
+            },
+            "conference": {
+                "east": "No Eastern Conference games",
+                "west": "No Western Conference games",
+                "cross": "No East vs. West games",
+                "other": "No matching games",
+                "body": "None of this day's games match the conference filter.",
+                "action": "Show all games"
+            },
+            "finished": {
+                "title": "All games are final",
+                "body": "Hide Finished Games is on, so every result is hidden.",
+                "action": "Show finished games"
+            }
+        },
+        "notifications": {
+            "description": "Get a browser notification when the score changes for games you're following. Click the bell on a game's scorecard to follow it.",
+            "browser": "Browser notifications:",
+            "enabled": "Enabled",
+            "blocked": "Blocked",
+            "notEnabled": "Not enabled",
+            "enable": "Enable Notifications",
+            "unsupported": "This browser doesn't support notifications.",
+            "blockedHelp": "Notifications are blocked. Update your browser's site permissions to allow them.",
+            "empty": "You're not following any games yet.",
+            "permissionToast": "Please update your browser permissions to allow us to send you notifications",
+            "unsupportedToast": "This browser doesn't support notifications"
+        },
+        "tooltip": {
+            "east": "{ordinal} in Eastern Conference",
+            "west": "{ordinal} in Western Conference",
+            "streak": "Streak: {streak}",
+            "seed": "Seed: {seed}",
+            "overall": "Overall Win Pct: {pct}",
+            "home": "Home Win Pct: {pct}",
+            "away": "Away Win Pct: {pct}",
+            "gamesBehind": "Games Behind 1st: {gamesBehind}",
+            "unavailable": "Standings unavailable.",
+            "loading": "Loading..."
+        }
+    }
+}

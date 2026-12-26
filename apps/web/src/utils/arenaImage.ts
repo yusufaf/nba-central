@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n';
+
 // The arena photo is resized in the browser and always encoded as JPEG. The
 // avatar's WebP encode isn't reused: browsers that can't encode WebP
 // (Safari) silently fall back to PNG, which at 1600px is several MB and
@@ -28,10 +30,10 @@ export const encodeUnderLimit = async (
     const steps = Math.round((FIRST_QUALITY - LOWEST_QUALITY) / QUALITY_STEP);
     for (let step = 0; step <= steps; step++) {
         const blob = await encode(FIRST_QUALITY - step * QUALITY_STEP);
-        if (!blob) throw new Error("Your browser couldn't resize the image.");
+        if (!blob) throw new Error(i18n.global.t('common.imageError.resizeFailed'));
         if (blob.size < ARENA_PHOTO_MAX_BYTES) return blob;
     }
-    throw new Error("That photo couldn't be made small enough. Try a smaller image.");
+    throw new Error(i18n.global.t('common.imageError.photoTooBig'));
 };
 
 // Draws the image onto a canvas scaled to `longEdge` (never up). Drawing it
@@ -41,7 +43,7 @@ const drawFitted = async (file: File, longEdge: number, background?: string) => 
     try {
         bitmap = await createImageBitmap(file);
     } catch {
-        throw new Error("That file couldn't be read as an image.");
+        throw new Error(i18n.global.t('common.imageError.unreadable'));
     }
     const { width, height } = fitLongEdge(bitmap.width, bitmap.height, longEdge);
     const canvas = document.createElement('canvas');
@@ -50,7 +52,7 @@ const drawFitted = async (file: File, longEdge: number, background?: string) => 
     const context = canvas.getContext('2d');
     if (!context) {
         bitmap.close();
-        throw new Error("Your browser couldn't resize the image.");
+        throw new Error(i18n.global.t('common.imageError.resizeFailed'));
     }
     if (background) {
         context.fillStyle = background;
@@ -82,9 +84,9 @@ export const COURT_LOGO_EDGE = 512;
 export const resizeCourtLogo = async (file: File): Promise<Blob> => {
     const canvas = await drawFitted(file, COURT_LOGO_EDGE);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error("Your browser couldn't resize the image.");
+    if (!blob) throw new Error(i18n.global.t('common.imageError.resizeFailed'));
     if (blob.size >= ARENA_PHOTO_MAX_BYTES) {
-        throw new Error('That logo is too detailed to fit in 1 MB. Try a simpler image.');
+        throw new Error(i18n.global.t('common.imageError.logoTooDetailed'));
     }
     return blob;
 };

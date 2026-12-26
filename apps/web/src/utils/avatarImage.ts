@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n';
+
 // What the avatar upload accepts from the file picker. The server checks the
 // bytes again (and its own 1 MB cap, on the resized image), so these exist
 // to give a clear message before any work is done.
@@ -9,10 +11,10 @@ export const AVATAR_SIZE = 256;
 
 export const validateAvatarFile = (file: File): string | null => {
     if (!(AVATAR_FILE_TYPES as readonly string[]).includes(file.type)) {
-        return 'Choose a PNG, JPEG or WebP image.';
+        return i18n.global.t('common.imageError.wrongType');
     }
     if (file.size > MAX_AVATAR_FILE_BYTES) {
-        return 'Choose an image under 10 MB.';
+        return i18n.global.t('common.imageError.tooBig');
     }
     return null;
 };
@@ -28,14 +30,14 @@ export const resizeAvatar = async (file: File): Promise<Blob> => {
     try {
         bitmap = await createImageBitmap(file);
     } catch {
-        throw new Error("That file couldn't be read as an image.");
+        throw new Error(i18n.global.t('common.imageError.unreadable'));
     }
     const side = Math.min(bitmap.width, bitmap.height);
     const canvas = document.createElement('canvas');
     canvas.width = AVATAR_SIZE;
     canvas.height = AVATAR_SIZE;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error("Your browser couldn't resize the image.");
+    if (!context) throw new Error(i18n.global.t('common.imageError.resizeFailed'));
     context.drawImage(
         bitmap,
         (bitmap.width - side) / 2,
@@ -52,7 +54,7 @@ export const resizeAvatar = async (file: File): Promise<Blob> => {
     const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, 'image/webp', 0.9),
     );
-    if (!blob) throw new Error("Your browser couldn't resize the image.");
+    if (!blob) throw new Error(i18n.global.t('common.imageError.resizeFailed'));
     return blob;
 };
 

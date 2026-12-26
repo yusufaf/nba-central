@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { compareText, formatPercent, formatPercentValue } from '@/i18n/format';
 import { ref, computed } from 'vue';
 import type { Coach, SortDirection, DrawerSide } from '@/models/types';
 import { currentSeasonEndYear } from '@/utils/season';
 import coachesData from '@/assets/data/coaches.json';
-import { getRandomIndex, roundValueToNPlaces, getWikipediaUrl } from '@/constants/utilities';
+import { getRandomIndex, getWikipediaUrl } from '@/constants/utilities';
 import ExternalLinksMenu from '@/components/ExternalLinksMenu.vue';
 import { useCustomCoaches } from '@/composables/useCustomCoaches';
+import { staffUUID } from '@/composables/useTeamPersistence';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,14 +47,21 @@ import {
     Edit2,
     Trash,
 } from 'lucide-vue-next';
-import CreateCustomCoachModal from './CreateCustomCoachModal.vue';
+import CustomStaffCreator from './creator/CustomStaffCreator.vue';
+import type { CustomCoachPayload } from './creator/types';
+import type { StaffAppearance } from '@/constants/appearance';
+import { track } from '@/lib/analytics';
 import ConfirmDialog from '@/components/ui/confirm-dialog/ConfirmDialog.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     selectedDrawerSide: DrawerSide;
 }>();
 
 const teamCoach = defineModel<Coach | null>('teamCoach');
+const emit = defineEmits<{ customStaffSaved: [saved: { uuid: string; name: string; appearance: StaffAppearance }] }>();
 const showCoachDrawer = defineModel<boolean>('showCoachDrawer');
 
 const typedCoachesData = coachesData as Coach[];
@@ -63,55 +72,34 @@ const search = ref<string>('');
 const { customCoaches, createCoach, updateCoach, deleteCoach: deleteCustomCoach } = useCustomCoaches();
 const showCreateCoachModal = ref<boolean>(false);
 const editingCoach = ref<Coach | null>(null);
-const createCoachModalRef = ref<any>(null);
+const creatorSaving = ref(false);
 const showDeleteDialog = ref<boolean>(false);
 const coachToDelete = ref<Coach | null>(null);
 
-const sortOptions = [
-    'Alphabetic',
-    'Win Percentage',
-    'Playoff Win Percentage',
-    'Championships',
-    'Years Coached',
-    'Year Started Coaching',
-];
+// The values are ids: the sort below and the selection keep them in any language.
+const sortOptions = computed(() => [
+    { value: 'Alphabetic', label: t('teamBuilder.drawer.sort.alphabetic') },
+    { value: 'Win Percentage', label: t('teamBuilder.drawer.sort.winPct') },
+    { value: 'Playoff Win Percentage', label: t('teamBuilder.drawer.sort.playoffWinPct') },
+    { value: 'Championships', label: t('teamBuilder.drawer.sort.championships') },
+    { value: 'Years Coached', label: t('teamBuilder.drawer.sort.yearsCoached') },
+    { value: 'Year Started Coaching', label: t('teamBuilder.drawer.sort.yearStarted') },
+]);
 
 /* Sorting and Filtering */
 const selectedSort = ref<string | null>(null);
 const selectedFilters = ref<string[]>([]);
-const COACH_FILTERS = ['Current Season Only', 'Hall of Famer'];
+const coachFilters = computed(() => [
+    { value: 'Current Season Only', label: t('teamBuilder.coach.filter.currentSeason') },
+    { value: 'Hall of Famer', label: t('teamBuilder.coach.filter.hallOfFamer') },
+]);
 
 const sortDirection = ref<SortDirection>('asc');
-
-const cleanCoachesData = typedCoachesData.map((coach: Coach) => {
-    const {
-        l,
-        w,
-        wlPercent,
-        playoffW,
-        playoffL,
-        playoffWLPercent,
-        championships,
-        confTitles,
-        from,
-        to,
-    } = coach;
-
-    return {
-        ...coach,
-        generalRecord: `Record: ${w} - ${l}, ${coachWinPercent(wlPercent)}`,
-        playoffRecord: `Playoffs: ${playoffW} - ${playoffL}, ${coachWinPercent(
-            playoffWLPercent,
-        )}`,
-        champsCount: `Championships: ${championships}, Conf: ${confTitles}`,
-        yearsCoached: `Years Coached: ${from} - ${to}`,
-    };
-});
 
 /* Computed Props */
 const allCoaches = computed(() => {
     const custom = customCoaches.value.map(coach => ({ ...coach, isCustom: true }));
-    const predefined = cleanCoachesData;
+    const predefined = typedCoachesData;
     return [...custom, ...predefined];
 });
 
@@ -123,7 +111,7 @@ const sortedCoachesData = computed(() => {
     switch (selectedSort.value) {
         case 'Alphabetic':
             return copyCoachData.sort((a: Coach, b: Coach) => {
-                return sortModifier * a.name.localeCompare(b.name);
+                return sortModifier * compareText(a.name, b.name);
             });
         case 'Win Percentage':
             return copyCoachData.sort((a: Coach, b: Coach) => {
@@ -216,10 +204,10 @@ const deleteCoach = () => {
 
 function coachWinPercent(wlPercent: string | number) {
     if (typeof wlPercent === 'number') {
-        return `0%`;
+        return formatPercentValue(0);
     }
 
-    return `${roundValueToNPlaces(parseFloat(wlPercent) * 100, 1)}%`;
+    return formatPercent(parseFloat(wlPercent), 1);
 }
 
 const selectRandomCoach = () => {
@@ -248,38 +236,25 @@ const openEditModal = (coach: Coach) => {
     showCreateCoachModal.value = true;
 };
 
-const handleCreateCoach = async () => {
-    if (!createCoachModalRef.value) return;
-
-    const name = createCoachModalRef.value.getName();
-    const overallRating = createCoachModalRef.value.getOverallRating();
-    const specialty = createCoachModalRef.value.getSpecialty();
-
-    createCoachModalRef.value.setLoading(true);
-    const result = await createCoach({ name, overallRating, specialty });
-    createCoachModalRef.value.setLoading(false);
-
-    if (result) {
+const onCreatorSubmit = async (data: CustomCoachPayload) => {
+    const coachUUID = editingCoach.value?.coachUUID;
+    creatorSaving.value = true;
+    try {
+        const result = coachUUID ? await updateCoach(coachUUID, data) : await createCoach(data);
+        if (!result) return;
+        // Only a save that went through counts.
+        track('creator_saved', {
+            kind: 'coach',
+            mode: coachUUID ? 'edit' : 'create',
+            frame: data.appearance.frame,
+            outfit: data.appearance.outfit.style,
+            age: data.appearance.ageLook,
+        });
+        if (coachUUID) emit('customStaffSaved', { uuid: coachUUID, name: data.name, appearance: data.appearance });
         showCreateCoachModal.value = false;
-        createCoachModalRef.value.reset();
-    }
-};
-
-const handleUpdateCoach = async () => {
-    if (!createCoachModalRef.value || !editingCoach.value?.coachUUID) return;
-
-    const name = createCoachModalRef.value.getName();
-    const overallRating = createCoachModalRef.value.getOverallRating();
-    const specialty = createCoachModalRef.value.getSpecialty();
-
-    createCoachModalRef.value.setLoading(true);
-    const result = await updateCoach(editingCoach.value.coachUUID, { name, overallRating, specialty });
-    createCoachModalRef.value.setLoading(false);
-
-    if (result) {
-        showCreateCoachModal.value = false;
-        createCoachModalRef.value.reset();
         editingCoach.value = null;
+    } finally {
+        creatorSaving.value = false;
     }
 };
 
@@ -300,13 +275,33 @@ const handleDeleteCoach = async () => {
         coachToDelete.value = null;
 
         // Clear from team if currently selected
-        if (teamCoach.value?.coachUUID === coachUUID) {
+        if (staffUUID(teamCoach.value) === coachUUID) {
             teamCoach.value = null;
         }
     }
 };
 
 const isHallOfFamer = (coachName: string) => coachName.endsWith('*');
+
+const honours = (coach: Coach) =>
+    t('teamBuilder.coach.honours', {
+        championships: t('teamBuilder.coach.championships', { count: coach.championships }, coach.championships),
+        confTitles: t('teamBuilder.coach.confTitles', { count: coach.confTitles }, coach.confTitles),
+    });
+
+// A custom coach stores its specialty as an id ('Offensive'…).
+const specialtyLabel = (specialty: string | undefined) => {
+    switch (specialty) {
+        case 'Offensive':
+            return t('teamBuilder.coach.specialty.offensive');
+        case 'Defensive':
+            return t('teamBuilder.coach.specialty.defensive');
+        case 'Balanced':
+            return t('teamBuilder.coach.specialty.balanced');
+        default:
+            return specialty ?? '';
+    }
+};
 
 const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
 </script>
@@ -317,7 +312,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
             <Card class="section-card border-0">
                 <CardContent class="pt-6">
                     <div class="card-title-section">
-                        <h3 class="card-title">Coach</h3>
+                        <h3 class="card-title">{{ t('teamBuilder.coach.title') }}</h3>
                     </div>
                     <Separator class="mb-4" />
                     <div class="main-card-section">
@@ -327,8 +322,9 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                             variant="outline"
                             class="rounded-full h-16 w-16"
                             @click="showCoachDrawer = true"
+                            :aria-label="t('teamBuilder.coach.add')"
                         >
-                            <Plus class="h-8 w-8" />
+                            <Plus class="h-8 w-8" aria-hidden="true" />
                         </Button>
                         <template v-else>
                             <UserCircle2
@@ -341,7 +337,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                                 <Star
                                     v-if="isHallOfFamer(teamCoach.name ?? '')"
                                     class="h-4 w-4 text-yellow-500 fill-yellow-500 self-center"
-                                    title="Hall of Fame"
+                                    :title="t('teamBuilder.coach.hallOfFame')"
                                 />
                                 <ExternalLinksMenu
                                     v-if="!teamCoach.isCustom"
@@ -375,7 +371,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
             >
                 <SheetHeader>
                     <SheetTitle class="text-foreground text-xl"
-                        >Add Coach</SheetTitle
+                        >{{ t('teamBuilder.coach.drawerTitle') }}</SheetTitle
                     >
                 </SheetHeader>
 
@@ -386,7 +382,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                     variant="default"
                 >
                     <Plus class="h-4 w-4 mr-2" />
-                    Create Custom Coach
+                    {{ t('teamBuilder.coach.createCustom') }}
                 </Button>
 
                 <div class="drawer-header-controls">
@@ -394,7 +390,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                     <div class="relative search-wrapper">
                         <Input
                             v-model="search"
-                            placeholder="Search for a coach"
+                            :placeholder="t('teamBuilder.coach.search')"
                             type="search"
                             class="pr-10 h-11 focus-visible:ring-offset-0 outline-offset-[-0.125rem]"
                         />
@@ -413,8 +409,8 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                                 class="sort-direction-btn"
                                 :title="
                                     sortDirection === 'asc'
-                                        ? 'Ascending'
-                                        : 'Descending'
+                                        ? t('teamBuilder.drawer.ascending')
+                                        : t('teamBuilder.drawer.descending')
                                 "
                             >
                                 <ArrowUp
@@ -425,7 +421,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                             </Button>
                             <Select v-model="selectedSort">
                                 <SelectTrigger class="sort-select-trigger">
-                                    <SelectValue placeholder="Sort by..." />
+                                    <SelectValue :placeholder="t('teamBuilder.drawer.sortBy')" />
                                 </SelectTrigger>
                                 <SelectContent
                                     class="bg-surface-raised border-2 shadow-xl"
@@ -434,11 +430,11 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                                 >
                                     <SelectItem
                                         v-for="option in sortOptions"
-                                        :key="option"
-                                        :value="option"
+                                        :key="option.value"
+                                        :value="option.value"
                                         class="cursor-pointer hover:!bg-accent focus:!bg-accent"
                                     >
-                                        {{ option }}
+                                        {{ option.label }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -450,7 +446,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                         <DropdownMenu>
                             <DropdownMenuTrigger as-child>
                                 <Button variant="default" class="flex-1 h-11">
-                                    Filters
+                                    {{ t('teamBuilder.drawer.filters') }}
                                     <span
                                         v-if="selectedFilters.length > 0"
                                         class="ml-2 text-xs bg-primary-foreground text-primary rounded-full px-2 py-0.5"
@@ -464,13 +460,13 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                                 :side-offset="8"
                             >
                                 <DropdownMenuCheckboxItem
-                                    v-for="filter in COACH_FILTERS"
-                                    :key="filter"
-                                    :model-value="selectedFilters.includes(filter)"
-                                    @update:model-value="() => toggleFilter(filter)"
+                                    v-for="filter in coachFilters"
+                                    :key="filter.value"
+                                    :model-value="selectedFilters.includes(filter.value)"
+                                    @update:model-value="() => toggleFilter(filter.value)"
                                     class="cursor-pointer focus:!bg-accent"
                                 >
-                                    {{ filter }}
+                                    {{ filter.label }}
                                 </DropdownMenuCheckboxItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
@@ -478,7 +474,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                         <Button
                             size="icon"
                             variant="default"
-                            title="Select random coach"
+                            :title="t('teamBuilder.coach.random')"
                             @click="selectRandomCoach"
                             class="rounded-full shrink-0 w-11 h-11"
                         >
@@ -490,7 +486,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                     <div class="flex items-center justify-center gap-2 pt-2">
                         <Star class="h-4 w-4 text-yellow-500 fill-yellow-500" />
                         <span class="text-sm font-medium text-muted-foreground"
-                            >Hall of Fame Coach</span
+                            >{{ t('teamBuilder.coach.legend') }}</span
                         >
                     </div>
                 </div>
@@ -507,10 +503,10 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                             class="h-16 w-16 text-muted-foreground/50 mb-4"
                         />
                         <h3 class="text-lg font-semibold text-foreground mb-2">
-                            No coaches found
+                            {{ t('teamBuilder.coach.none') }}
                         </h3>
                         <p class="text-sm text-muted-foreground">
-                            Try adjusting your search or filters
+                            {{ t('teamBuilder.drawer.emptyHint') }}
                         </p>
                     </div>
 
@@ -532,36 +528,40 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                                             {{ getCleanName(coach.name) }}
                                         </h3>
                                         <Badge v-if="coach.isCustom" variant="secondary" class="text-xs">
-                                            Custom
+                                            {{ t('teamBuilder.drawer.custom') }}
                                         </Badge>
                                         <Star
                                             v-if="isHallOfFamer(coach.name)"
                                             class="h-4 w-4 text-yellow-500 fill-yellow-500 flex-shrink-0 self-center"
-                                            title="Hall of Fame"
+                                            :title="t('teamBuilder.coach.hallOfFame')"
                                         />
                                     </div>
 
                                     <!-- Edit/Delete buttons for custom coaches -->
                                     <div
                                         v-if="coach.isCustom"
-                                        class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                        class="flex items-center gap-1 opacity-100 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
                                         @click.stop
                                     >
+                                        <!-- Hidden until hover only where hovering is possible: touch
+                                             and keyboard users always need to reach them. -->
                                         <Button
                                             size="icon"
                                             variant="ghost"
                                             class="h-8 w-8 hover:bg-primary/20"
+                                            :aria-label="t('teamBuilder.drawer.edit', { name: coach.name })"
                                             @click="openEditModal(coach)"
                                         >
-                                            <Edit2 class="h-4 w-4" />
+                                            <Edit2 class="h-4 w-4" aria-hidden="true" />
                                         </Button>
                                         <Button
                                             size="icon"
                                             variant="ghost"
                                             class="h-8 w-8 hover:bg-destructive/20 hover:text-destructive-strong"
+                                            :aria-label="t('teamBuilder.drawer.delete', { name: coach.name })"
                                             @click="openDeleteDialog(coach)"
                                         >
-                                            <Trash class="h-4 w-4" />
+                                            <Trash class="h-4 w-4" aria-hidden="true" />
                                         </Button>
                                     </div>
                                 </div>
@@ -570,12 +570,12 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                             <!-- Custom Coach Stats -->
                             <div v-if="coach.isCustom" class="grid grid-cols-1 gap-2">
                                 <div class="stats-row">
-                                    <span class="stats-label">Overall Rating:</span>
+                                    <span class="stats-label">{{ t('teamBuilder.coach.overallRating') }}</span>
                                     <span class="stats-value font-bold text-primary-strong">{{ coach.overallRating }}</span>
                                 </div>
                                 <div class="stats-row">
-                                    <span class="stats-label">Specialty:</span>
-                                    <span class="stats-value">{{ coach.specialty }}</span>
+                                    <span class="stats-label">{{ t('teamBuilder.coach.specialtyLabel') }}</span>
+                                    <span class="stats-value">{{ specialtyLabel(coach.specialty) }}</span>
                                 </div>
                             </div>
 
@@ -584,7 +584,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                                 <!-- Regular Season -->
                                 <div class="stats-row">
                                     <span class="stats-label"
-                                        >Regular Season:</span
+                                        >{{ t('teamBuilder.coach.regularSeason') }}</span
                                     >
                                     <span class="stats-value"
                                         >{{ coach.w }} - {{ coach.l }} ({{
@@ -595,7 +595,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
 
                                 <!-- Playoffs -->
                                 <div class="stats-row">
-                                    <span class="stats-label">Playoffs:</span>
+                                    <span class="stats-label">{{ t('teamBuilder.coach.playoffs') }}</span>
                                     <span class="stats-value"
                                         >{{ coach.playoffW }} -
                                         {{ coach.playoffL }} ({{
@@ -611,18 +611,7 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
                                     <Trophy
                                         class="h-3.5 w-3.5 text-yellow-500"
                                     />
-                                    <span class="stats-value"
-                                        >{{
-                                            coach.championships
-                                        }}
-                                        Championship{{
-                                            coach.championships !== 1
-                                                ? 's'
-                                                : ''
-                                        }}, {{ coach.confTitles }} Conf. Title{{
-                                            coach.confTitles !== 1 ? 's' : ''
-                                        }}</span
-                                    >
+                                    <span class="stats-value">{{ honours(coach) }}</span>
                                 </div>
 
                                 <!-- Years -->
@@ -641,21 +630,21 @@ const getCleanName = (coachName: string) => coachName.replace(/\*$/, '').trim();
             </SheetContent>
         </Sheet>
 
-        <!-- Create/Edit Coach Modal -->
-        <CreateCustomCoachModal
-            ref="createCoachModalRef"
+        <!-- Create/Edit Coach: the creator in staff mode -->
+        <CustomStaffCreator
             v-model:open="showCreateCoachModal"
-            :editing-coach="editingCoach"
-            @created="handleCreateCoach"
-            @updated="handleUpdateCoach"
+            kind="coach"
+            :editing="editingCoach"
+            :saving="creatorSaving"
+            @submit="(data) => onCreatorSubmit(data as CustomCoachPayload)"
         />
 
         <!-- Delete Confirmation Dialog -->
         <ConfirmDialog
             v-model:open="showDeleteDialog"
-            title="Delete Custom Coach?"
-            :description="`Are you sure you want to delete ${coachToDelete?.name}? This action cannot be undone.`"
-            confirm-text="Delete"
+            :title="t('teamBuilder.coach.deleteDialog.title')"
+            :description="t('teamBuilder.coach.deleteDialog.body', { name: coachToDelete?.name ?? '' })"
+            :confirm-text="t('common.delete')"
             variant="destructive"
             @confirm="handleDeleteCoach"
         />

@@ -10,11 +10,11 @@ const poster = '/hero/hero-poster.jpg';
         class="dark relative flex h-[39.375rem] w-[75rem] flex-col justify-between overflow-hidden bg-background p-12 text-foreground">
         <!-- The home page's link preview (index.html's og:image, and the
              README image), rendered to public/og-image-home.jpg by
-             `pnpm --filter web render:og`. It copies Home.vue's hero: the
+             `bun run --filter @team-builder/web render:og`. It copies Home.vue's hero: the
              poster, under a darker scrim so the smaller lines stay legible
              at thumbnail size, and TypeWriter's headline with its first
-             word. The whole headline is hard-coded, not read from
-             TYPE_WRITER_PROPS: this card must match the committed JPEG and
+             word. The whole headline is hard-coded, not read from Home's
+             hero messages (home.hero): this card must match the committed JPEG and
              index.html's og:image:alt, which only change on a re-render.
              Sized in rem because it is only ever rendered on that
              script's page, at the default 16px root (75rem x 39.375rem =

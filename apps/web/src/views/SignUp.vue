@@ -2,6 +2,8 @@
 import { onMounted } from 'vue';
 import { useLogtoSignIn } from '@/composables/useLogtoSignIn';
 import { Button } from '@/components/ui/button';
+import { useAreaMessages } from '@/i18n';
+import shellEn from '@/i18n/locales/en/shell.json';
 
 // Same redirect as Login.vue, just landing on Logto's registration screen
 // first instead of sign-in — Logto's hosted sign-in/register pages cross-link
@@ -13,17 +15,19 @@ const { error, isSigningIn, startSignIn } = useLogtoSignIn(() => ({
 }));
 
 onMounted(startSignIn);
+
+const { t } = useAreaMessages(shellEn);
 </script>
 
 <template>
     <div class="auth-container">
         <template v-if="error">
-            <p class="text-destructive-strong">Couldn't sign up. {{ error }}</p>
+            <p class="text-destructive-strong">{{ t('shell.signUp.failed', { error }) }}</p>
             <Button variant="outline" :disabled="isSigningIn" @click="startSignIn">
-                Try again
+                {{ t('shell.tryAgain') }}
             </Button>
         </template>
-        <p v-else>Redirecting to sign up...</p>
+        <p v-else>{{ t('shell.signUp.redirecting') }}</p>
     </div>
 </template>
 

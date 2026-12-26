@@ -11,8 +11,10 @@ vi.mock("@/network/api", () => ({
     },
 }));
 
+import { AxiosError, type AxiosResponse } from "axios";
 import { useUserTeamsStore } from "@/stores/userTeams";
 import { teamApi } from "@/network/api";
+import { loadLocale } from "@/i18n";
 import type {
     SavedTeam,
     SaveTeamPayload,
@@ -110,6 +112,46 @@ describe("useUserTeamsStore.fetch", () => {
 
         expect(store.error).toBe("boom");
         expect(store.loading).toBe(false);
+    });
+
+    it("falls back to its own message when the error has none", async () => {
+        vi.mocked(teamApi.listTeams).mockRejectedValue({});
+
+        const store = useUserTeamsStore();
+        await store.fetch();
+        expect(store.error).toBe("Couldn't load your teams.");
+
+        await loadLocale("es");
+        await store.fetch();
+        expect(store.error).toBe("No se pudieron cargar tus equipos.");
+    });
+
+    it("explains a rejected session instead of the raw 401", async () => {
+        vi.mocked(teamApi.listTeams).mockRejectedValue(
+            new AxiosError("Request failed with status code 401", "ERR_BAD_REQUEST", undefined, undefined, {
+                status: 401,
+                data: { message: "Unauthorized" },
+            } as AxiosResponse),
+        );
+
+        const store = useUserTeamsStore();
+        await store.fetch();
+
+        expect(store.error).toBe("Your session expired. Please sign in again.");
+    });
+
+    it("keeps server failures generic", async () => {
+        vi.mocked(teamApi.listTeams).mockRejectedValue(
+            new AxiosError("Request failed with status code 500", "ERR_BAD_RESPONSE", undefined, undefined, {
+                status: 500,
+                data: {},
+            } as AxiosResponse),
+        );
+
+        const store = useUserTeamsStore();
+        await store.fetch();
+
+        expect(store.error).toBe("Something went wrong on our end. Please try again later.");
     });
 });
 

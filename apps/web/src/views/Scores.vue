@@ -31,8 +31,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Calendar as CalendarIcon, BellRing } from "lucide-vue-next";
 import { DatePicker } from "v-calendar";
+import { dateLocale } from "@/i18n/format";
+import { useAreaMessages } from "@/i18n";
+import scoresEn from "@/i18n/locales/en/scores.json";
 /* v-calendar's stylesheet is imported in main.ts so it lands at a predictable
    point in the cascade rather than wherever this route's chunk loads. */
+
+const { t } = useAreaMessages(scoresEn);
 
 const numGames = ref<number>(0);
 const scoreData = ref<ESPNScoreboardResponse | null>(null);
@@ -67,7 +72,7 @@ const calendarAttributes = computed(() => {
                     class: "opacity-40"
                 },
                 popover: {
-                    label: "0 Games",
+                    label: t("scores.games", { count }, count),
                     visibility: "hover",
                     hideIndicator: true
                 }
@@ -77,7 +82,7 @@ const calendarAttributes = computed(() => {
                 key: dateStr,
                 dates: new Date(year, month, day),
                 popover: {
-                    label: `${count} Game${count !== 1 ? 's' : ''}`,
+                    label: t("scores.games", { count }, count),
                     visibility: "hover",
                     hideIndicator: true
                 }
@@ -182,10 +187,10 @@ const customizationState = computed(() => {
 
 /* ==== Conference Filter ==== */
 const conferenceFilterOptions = [
-    { label: "ALL", value: "ALL" },
-    { label: "EAST", value: "EAST" },
-    { label: "WEST", value: "WEST" },
-    { label: "E v W", value: "CROSS" }
+    { labelKey: "scores.conference.all", value: "ALL" },
+    { labelKey: "scores.conference.east", value: "EAST" },
+    { labelKey: "scores.conference.west", value: "WEST" },
+    { labelKey: "scores.conference.cross", value: "CROSS" }
 ];
 
 const getTeamConference = (teamDisplayName: string): "EAST" | "WEST" | null => {
@@ -352,6 +357,7 @@ onUnmounted(() => {
                                 v-model="selectedDate"
                                 :max-date="maxDate"
                                 :min-date="minDate"
+                                :locale="dateLocale()"
                                 mode="date"
                                 color="orange"
                                 :is-dark="theme === 'dark'"
@@ -362,7 +368,7 @@ onUnmounted(() => {
                         </PopoverContent>
                     </Popover>
                 </div>
-                <h2>{{ displayedGamesCount }} Games</h2>
+                <h2>{{ t("scores.games", { count: displayedGamesCount }, displayedGamesCount) }}</h2>
             </div>
         </div>
         <div class="buttons">
@@ -378,7 +384,7 @@ onUnmounted(() => {
                     :value="option.value"
                     class="conference-toggle-item"
                 >
-                    {{ option.label }}
+                    {{ t(option.labelKey) }}
                 </ToggleGroupItem>
             </ToggleGroup>
             <div class="right-buttons">
@@ -386,7 +392,7 @@ onUnmounted(() => {
                     variant="outline"
                     size="icon"
                     class="rounded-full"
-                    title="Manage Notifications"
+                    :title="t('scores.manageNotifications')"
                     @click="toggleNotificationsMenu"
                 >
                     <BellRing class="h-5 w-5" />
@@ -403,16 +409,16 @@ onUnmounted(() => {
                         :value="option.value"
                         class="view-toggle-item"
                     >
-                        {{ option.label }}
+                        {{ t(option.labelKey) }}
                     </ToggleGroupItem>
                 </ToggleGroup>
                 <Button
                     @click="showReplayWarning"
                     variant="outline"
                     class="replay-link-btn"
-                    title="Secret Link"
+                    :title="t('scores.replays.buttonTitle')"
                 >
-                    GAME REPLAYS
+                    {{ t("scores.replays.button") }}
                 </Button>
             </div>
         </div>

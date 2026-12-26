@@ -1,0 +1,35 @@
+{
+    "home": {
+        "getStarted": "Get Started Now",
+        "hero": {
+            "goat": {
+                "sentence": "Build the {word} team",
+                "word": "GOAT"
+            },
+            "best": {
+                "sentence": "Build the {word} team",
+                "word": "best"
+            },
+            "greatest": {
+                "sentence": "Build the {word} team",
+                "word": "greatest"
+            },
+            "coldest": {
+                "sentence": "Build the {word} team",
+                "word": "coldest"
+            },
+            "dopest": {
+                "sentence": "Build the {word} team",
+                "word": "dopest"
+            },
+            "coolest": {
+                "sentence": "Build the {word} team",
+                "word": "coolest"
+            },
+            "hottest": {
+                "sentence": "Build the {word} team",
+                "word": "hottest"
+            }
+        }
+    }
+}

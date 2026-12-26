@@ -18,6 +18,9 @@ import {
     type CourtWood,
     type LinesMode,
 } from '@/utils/court';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 // The Court tab: a live preview beside (or, in a narrow dialog, pinned
 // above) the seven settings. The dialog owns the apron and line modes,
@@ -93,13 +96,13 @@ const onLogoInput = (event: Event) => {
              beside them in a wide one. -->
         <div class="sticky top-0 z-[var(--z-sticky)] -mx-6 -mt-4 bg-card px-6 pb-3 pt-4 @min-[44rem]:mx-0 @min-[44rem]:px-0">
             <div class="aspect-[104/58] overflow-hidden rounded-lg shadow-md" data-testid="court-preview">
-                <CourtFloor :court="court" :logo-url="logoUrl" :drawing-url="drawingUrl" label="Court preview" />
+                <CourtFloor :court="court" :logo-url="logoUrl" :drawing-url="drawingUrl" :label="t('teamBuilder.courtDesign.preview')" />
             </div>
         </div>
 
         <div class="grid gap-5">
             <div class="grid gap-2">
-                <Label id="court-floor-label">Floor</Label>
+                <Label id="court-floor-label">{{ t('teamBuilder.courtDesign.floor') }}</Label>
                 <ToggleGroup
                     type="single"
                     variant="outline"
@@ -111,13 +114,13 @@ const onLogoInput = (event: Event) => {
                 >
                     <ToggleGroupItem v-for="[wood, preset] in woods" :key="wood" :value="wood" size="sm" class="gap-2">
                         <span class="court-chip" :style="{ backgroundColor: preset.base }" aria-hidden="true" />
-                        {{ preset.label }}
+                        {{ t(preset.labelKey) }}
                     </ToggleGroupItem>
                 </ToggleGroup>
             </div>
 
             <div class="grid gap-2">
-                <Label id="court-paint-label">Paint (keys and centre circle)</Label>
+                <Label id="court-paint-label">{{ t('teamBuilder.courtDesign.paint') }}</Label>
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-labelledby="court-paint-label">
                     <button
                         v-for="swatch in PAINT_SWATCHES"
@@ -126,7 +129,7 @@ const onLogoInput = (event: Event) => {
                         class="court-swatch"
                         :class="{ selected: court.paint === swatch.value }"
                         :style="{ backgroundColor: swatch.value }"
-                        :aria-label="swatch.label"
+                        :aria-label="t(swatch.labelKey)"
                         :aria-pressed="court.paint === swatch.value"
                         :disabled="disabled"
                         @click="setPaint(swatch.value)"
@@ -135,8 +138,8 @@ const onLogoInput = (event: Event) => {
                         type="button"
                         class="court-swatch court-swatch-none"
                         :class="{ selected: court.paint === null }"
-                        aria-label="No paint"
-                        title="No paint"
+                        :aria-label="t('teamBuilder.courtDesign.noPaint')"
+                        :title="t('teamBuilder.courtDesign.noPaint')"
                         :aria-pressed="court.paint === null"
                         :disabled="disabled"
                         @click="setPaint(null)"
@@ -144,13 +147,14 @@ const onLogoInput = (event: Event) => {
                     <ColorPicker
                         :model-value="court.paint ?? PAINT_SWATCHES[0].value"
                         :selected="isCustomPaint"
+                        :label="t('teamBuilder.colourField.customColor')"
                         @update:model-value="(value: string) => withHex(value, setPaint)"
                     />
                 </div>
             </div>
 
             <div class="grid gap-2">
-                <Label id="court-apron-label">Apron</Label>
+                <Label id="court-apron-label">{{ t('teamBuilder.courtDesign.apron') }}</Label>
                 <div class="flex flex-wrap items-center gap-2">
                     <ToggleGroup
                         type="single"
@@ -161,21 +165,22 @@ const onLogoInput = (event: Event) => {
                         :disabled="disabled"
                         @update:model-value="(mode) => setApronMode(mode as ApronMode)"
                     >
-                        <ToggleGroupItem value="match" size="sm" :disabled="court.paint === null">Match paint</ToggleGroupItem>
-                        <ToggleGroupItem value="stained" size="sm">Stained wood</ToggleGroupItem>
-                        <ToggleGroupItem value="custom" size="sm">Custom</ToggleGroupItem>
+                        <ToggleGroupItem value="match" size="sm" :disabled="court.paint === null">{{ t('teamBuilder.courtDesign.matchPaint') }}</ToggleGroupItem>
+                        <ToggleGroupItem value="stained" size="sm">{{ t('teamBuilder.courtDesign.stained') }}</ToggleGroupItem>
+                        <ToggleGroupItem value="custom" size="sm">{{ t('teamBuilder.courtDesign.custom') }}</ToggleGroupItem>
                     </ToggleGroup>
                     <ColorPicker
                         v-if="apronMode === 'custom'"
                         :model-value="court.apron ?? PAINT_SWATCHES[0].value"
                         selected
+                        :label="t('teamBuilder.colourField.customColor')"
                         @update:model-value="(value: string) => withHex(value, (apron) => update({ apron }))"
                     />
                 </div>
             </div>
 
             <div class="grid gap-2">
-                <Label id="court-lines-label">Lines</Label>
+                <Label id="court-lines-label">{{ t('teamBuilder.courtDesign.lines') }}</Label>
                 <div class="flex flex-wrap items-center gap-2">
                     <ToggleGroup
                         type="single"
@@ -187,21 +192,22 @@ const onLogoInput = (event: Event) => {
                         @update:model-value="(mode) => setLinesMode(mode as LinesMode)"
                     >
                         <ToggleGroupItem v-for="preset in LINE_PRESETS" :key="preset.value" :value="preset.value" size="sm">
-                            {{ preset.label }}
+                            {{ t(preset.labelKey) }}
                         </ToggleGroupItem>
-                        <ToggleGroupItem value="custom" size="sm">Custom</ToggleGroupItem>
+                        <ToggleGroupItem value="custom" size="sm">{{ t('teamBuilder.courtDesign.custom') }}</ToggleGroupItem>
                     </ToggleGroup>
                     <ColorPicker
                         v-if="linesMode === 'custom'"
                         :model-value="court.lines"
                         selected
+                        :label="t('teamBuilder.colourField.customColor')"
                         @update:model-value="(value: string) => withHex(value, (lines) => update({ lines }))"
                     />
                 </div>
             </div>
 
             <div class="grid gap-2">
-                <Label id="court-logo-label">Centre logo</Label>
+                <Label id="court-logo-label">{{ t('teamBuilder.courtDesign.centreLogo') }}</Label>
                 <ToggleGroup
                     type="single"
                     variant="outline"
@@ -211,23 +217,23 @@ const onLogoInput = (event: Event) => {
                     :disabled="disabled"
                     @update:model-value="(mode) => mode && update({ centerLogo: mode as CourtDesign['centerLogo'] })"
                 >
-                    <ToggleGroupItem value="none" size="sm">None</ToggleGroupItem>
-                    <ToggleGroupItem value="team" size="sm">Team logo</ToggleGroupItem>
-                    <ToggleGroupItem value="upload" size="sm">Upload</ToggleGroupItem>
+                    <ToggleGroupItem value="none" size="sm">{{ t('teamBuilder.courtDesign.logoNone') }}</ToggleGroupItem>
+                    <ToggleGroupItem value="team" size="sm">{{ t('teamBuilder.courtDesign.logoTeam') }}</ToggleGroupItem>
+                    <ToggleGroupItem value="upload" size="sm">{{ t('teamBuilder.courtDesign.logoUpload') }}</ToggleGroupItem>
                 </ToggleGroup>
                 <p v-if="court.centerLogo === 'team'" class="text-xs text-muted-foreground">
-                    Team logo uses whichever team plays here.
+                    {{ t('teamBuilder.courtDesign.teamLogoHint') }}
                 </p>
                 <div v-if="court.centerLogo === 'upload'" class="grid gap-2">
                     <div class="flex flex-wrap items-center gap-3">
                         <img
                             v-if="uploadedLogo"
                             :src="uploadedLogo"
-                            alt="Centre logo"
+                            :alt="t('teamBuilder.courtDesign.logoAlt')"
                             class="h-14 w-14 rounded-md border border-border bg-muted object-contain"
                         />
                         <Button as="label" for="court-logo" variant="outline" size="sm" :disabled="disabled || logoPreparing" class="cursor-pointer">
-                            {{ logoPreparing ? 'Preparing logo…' : uploadedLogo ? 'Replace logo' : 'Choose image' }}
+                            {{ logoPreparing ? t('teamBuilder.courtDesign.preparingLogo') : uploadedLogo ? t('teamBuilder.courtDesign.replaceLogo') : t('teamBuilder.courtDesign.chooseImage') }}
                         </Button>
                         <Button
                             v-if="uploadedLogo"
@@ -238,7 +244,7 @@ const onLogoInput = (event: Event) => {
                             class="text-destructive-strong hover:bg-destructive/10 hover:text-destructive-strong"
                             @click="emit('removeLogo')"
                         >
-                            Remove logo
+                            {{ t('teamBuilder.courtDesign.removeLogo') }}
                         </Button>
                     </div>
                     <input
@@ -249,38 +255,38 @@ const onLogoInput = (event: Event) => {
                         :disabled="disabled"
                         @change="onLogoInput"
                     />
-                    <p class="text-xs text-muted-foreground">PNG, JPEG or WebP. Resized to 512 pixels and kept as PNG.</p>
+                    <p class="text-xs text-muted-foreground">{{ t('teamBuilder.courtDesign.logoFormat') }}</p>
                     <p v-if="logoError" role="alert" class="text-sm text-destructive-strong">{{ logoError }}</p>
                     <p v-else-if="props.logoMissing" class="text-sm text-destructive-strong">
-                        Choose an image, or pick None or Team logo.
+                        {{ t('teamBuilder.courtDesign.logoMissing') }}
                     </p>
                 </div>
             </div>
 
             <div class="grid gap-2">
-                <Label for="court-baseline">Baseline text</Label>
+                <Label for="court-baseline">{{ t('teamBuilder.courtDesign.baseline') }}</Label>
                 <Input
                     id="court-baseline"
                     :model-value="court.baselineText"
                     :maxlength="BASELINE_TEXT_MAX"
-                    placeholder="Harbor Pavilion"
+                    :placeholder="t('teamBuilder.arenaEditor.namePlaceholder')"
                     :disabled="disabled"
                     aria-describedby="court-baseline-hint"
                     class="h-11"
                     @update:model-value="(value) => update({ baselineText: String(value) })"
                 />
                 <p id="court-baseline-hint" class="text-xs text-muted-foreground">
-                    {{ court.baselineText.length }}/{{ BASELINE_TEXT_MAX }}. Colour picked for contrast with the apron.
+                    {{ t('teamBuilder.courtDesign.baselineHint', { count: court.baselineText.length, max: BASELINE_TEXT_MAX }) }}
                 </p>
             </div>
 
             <div class="grid gap-2">
-                <Label for="court-sideline">Sideline text</Label>
+                <Label for="court-sideline">{{ t('teamBuilder.courtDesign.sideline') }}</Label>
                 <Input
                     id="court-sideline"
                     :model-value="court.sidelineText"
                     :maxlength="SIDELINE_TEXT_MAX"
-                    placeholder="Seattle"
+                    :placeholder="t('teamBuilder.courtDesign.sidelinePlaceholder')"
                     :disabled="disabled"
                     aria-describedby="court-sideline-hint"
                     class="h-11"

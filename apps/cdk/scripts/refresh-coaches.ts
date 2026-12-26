@@ -2,8 +2,8 @@
  * Regenerates nba-central's checked-in coaches.json, the only writer of that
  * file.
  *
- *   pnpm run refresh-coaches
- *   pnpm run refresh-coaches -- --check    # verify only, write nothing
+ *   bun run refresh-coaches
+ *   bun run refresh-coaches --check    # verify only, write nothing
  */
 import { parseCoaches } from "./lib/coaches";
 import {

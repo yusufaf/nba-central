@@ -1,0 +1,159 @@
+{
+    "sim": {
+        "defaultTeamName": "你的球队",
+        "you": "你",
+        "customPlayer": "自定义球员",
+        "reserve": "替补 {n}",
+        "replacementLevel": "替补水平",
+        "outOfRotation": "不在轮换中",
+        "backToBuilder": "返回组建",
+        "buildYourOwn": "组建你自己的球队",
+        "share": "分享",
+        "copyFailed": "无法复制链接",
+        "unknownSeason": "我们没有这个球队赛季，或者链接已失效。",
+        "final": "结束",
+        "finalOvertime": "结束/{period}",
+        "rankOf": "{rank}（共 {teams} 队）",
+        "day": "第 {n} 天",
+        "round": {
+            "playIn": "附加赛",
+            "firstRound": "首轮",
+            "quarterfinals": "四分之一决赛",
+            "semifinals": "半决赛",
+            "finals": "总决赛"
+        },
+        "roundShort": {
+            "playIn": "PI",
+            "firstRound": "R1",
+            "quarterfinals": "QF",
+            "semifinals": "SF",
+            "finals": "F"
+        },
+        "finish": {
+            "champion": "夺得总冠军",
+            "playIn": "止步附加赛",
+            "missed": "未进季后赛",
+            "none": "最终排名",
+            "lost": {
+                "firstRound": "止步首轮",
+                "quarterfinals": "止步四分之一决赛",
+                "semifinals": "止步半决赛",
+                "finals": "总决赛落败"
+            }
+        },
+        "leaders": {
+            "points": "得分",
+            "rebounds": "篮板",
+            "assists": "助攻"
+        },
+        "notes": {
+            "bestSeasons": "你的每名球员都打出自己的最佳赛季，并按 {season} 联盟环境做了调整。",
+            "customPlayers": "自定义球员没有统计数据，会按普通替补球员出战。",
+            "unknownPlayers": "你的球员中有 {count} 人尚无统计数据，将按普通替补球员出战。",
+            "noThreePointLine": "按 {season} 年规则进行：没有三分线。",
+            "currentSeason": "本赛季球员按目前的数据出战，所以结果会每周变化。"
+        },
+        "game": {
+            "loading": "正在加载球队…",
+            "loadFailed": "无法加载球队。",
+            "badLink": "这个链接没有指定比赛。请先组建球队，再点击“比赛”开始。",
+            "court": {
+                "label": "你的球队在哪里比赛",
+                "labelTeam": "{team}在哪里比赛",
+                "home": "主场",
+                "away": "客场",
+                "neutral": "中立场"
+            },
+            "changeTeam": "更换球队",
+            "playAsRealTeam": "使用真实球队",
+            "playAgain": "再来一场",
+            "odds": {
+                "yours": "你的球队对阵他们，{games} 场比赛赢下 {percent}。",
+                "team": "{season}年的{team}对阵他们，{games} 场比赛赢下 {percent}。",
+                "playing": "再模拟 {games} 场比赛…"
+            },
+            "notes": {
+                "ownSeasons": "每支球队都使用自己的赛季，并按 {season} 联盟环境做了调整。",
+                "missing": "{team}有 {count} 名球员尚无统计数据，他们的时间由替补球员顶上。",
+                "olderLink": "这个链接由旧版模拟器生成，所以比赛过程可能不同。"
+            }
+        },
+        "season": {
+            "loading": "正在加载赛季…",
+            "loadFailed": "无法加载赛季。",
+            "badLink": "这个链接没有指定赛季。请先组建球队，再点击“赛季”开始。",
+            "subtitle": "{season} 赛季，取代{team}",
+            "status": {
+                "day": "第 {day} 天，共 {days} 天",
+                "playoffs": "季后赛：{round}"
+            },
+            "stale": {
+                "engine": "这个赛季由旧版模拟器打完。排名保持原样，但无法重放技术统计。",
+                "schedule": "这个赛季按旧赛程进行。排名保持原样，但无法重放比赛。"
+            },
+            "replay": "用当前模拟器重打",
+            "gamesPerTeam": "每队场次",
+            "simDay": "模拟1天",
+            "simWeek": "模拟1周",
+            "simToEnd": "模拟到结束",
+            "simRound": "模拟本轮",
+            "simPlayoffs": "模拟季后赛",
+            "playing": "模拟中…",
+            "playFailed": "无法模拟这些比赛",
+            "playoffGame": "{round} 第{n}场",
+            "playoffGameTitle": "{round}，第 {n} 场",
+            "boxScore": {
+                "title": "{title}：{away} 客战 {home}",
+                "mismatch": "这次重放与比赛实际打出的比分不符：球员数据在那之后发生了变化。"
+            },
+            "shareText": {
+                "record": "{team} {record}，{season} 赛季",
+                "finish": "{team} {record}，{finish}，{season} 赛季"
+            },
+            "downloadImage": "下载图片",
+            "notes": {
+                "shortTeams": "有 {count} 支球队缺少统计数据中的球员，他们的时间由替补球员顶上。",
+                "traded": "赛季中被交易的球员会为他效力过的每支球队出战，你的球员也可以代表他们的真实球队出战。",
+                "playoffSeeds": "季后赛种子排位按全联盟计算：赛季文件没有分区或赛区信息，所以第一名对阵最后一名。",
+                "bye1950": "1950 年，直通决赛的轮空资格给了战绩最好的幸存球队；这里给了头号种子所在的一侧。",
+                "roundRobin1954": "1954 年季后赛以循环赛开场；这里改为球队和系列赛场次相同的淘汰赛对阵。",
+                "olderLink": "这个链接由旧版模拟器生成，所以赛季过程可能不同。",
+                "replayedOlder": "这个链接由旧版模拟器生成，所以这些比赛可能与分享出来的不一致。",
+                "notSaving": "这个浏览器没有保存赛季，所以刷新页面会重新开始。"
+            }
+        },
+        "summary": {
+            "title": "赛季总结",
+            "seed": "第 {seed} 号种子"
+        },
+        "card": {
+            "subtitle": "{season} 赛季 · 取代{team}",
+            "tagline": "一个模拟赛季"
+        },
+        "playoffs": {
+            "title": "季后赛",
+            "tbd": "待定",
+            "oneGame": "单场",
+            "bestOf": "{n} 场制"
+        },
+        "schedule": {
+            "title": "你的赛程",
+            "vs": "vs {team}",
+            "at": "客场 {team}",
+            "win": "胜",
+            "loss": "负"
+        },
+        "standings": {
+            "title": "排名",
+            "team": "球队",
+            "wins": "胜",
+            "losses": "负",
+            "pct": "PCT",
+            "gb": "胜差",
+            "pf": "PF",
+            "pa": "PA",
+            "pyth": "Pyth",
+            "pythTitle": "根据得分和失分推算出的战绩"
+        }
+    }
+}

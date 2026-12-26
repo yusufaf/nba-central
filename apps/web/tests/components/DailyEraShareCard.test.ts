@@ -3,6 +3,11 @@ import { mount } from '@vue/test-utils';
 import DailyEraShareCard from '@/components/DailyEra/DailyEraShareCard.vue';
 import { dailyEraShareResult } from '@/utils/dailyEraShare';
 import { far, hit, near, secretsOf, solvedGame } from '../helpers/dailyEraShare';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const CROP = 'data:image/webp;base64,UklGRg==';
 const lost = [far(1960, 'later'), near(1980, 'later'), near(2000, 'earlier'), far(2020, 'earlier')];
@@ -11,6 +16,17 @@ const mountCard = (result = dailyEraShareResult(solvedGame, 5), imageUrl: string
     mount(DailyEraShareCard, { props: { result, imageUrl } });
 
 describe('DailyEraShareCard', () => {
+    it('labels the card in Spanish', async () => {
+        await loadLocale('es');
+        const w = mountCard();
+        expect(w.text()).toContain('¿Qué época?');
+        expect(w.text()).toContain('Reto #12');
+        expect(w.text()).toContain('Diseño de camisetas: Basketball Jersey Database');
+        expect(w.text()).toContain('nba.yusufaf.dev/daily');
+        expect(w.get('ol').attributes('aria-label')).toBe('Intentos');
+        expect(w.get('[data-testid="share-score"]').text()).toBe('3/4');
+    });
+
     it('shows the score, the streak, a tile per guess and the art credit', () => {
         const w = mountCard();
         expect(w.get('[data-testid="share-score"]').text()).toBe('3/4');

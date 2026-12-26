@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ref } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 import { shallowMount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { createRouter, createMemoryHistory } from 'vue-router';
@@ -34,6 +34,7 @@ vi.mock('@/network/api', () => ({
         getPublicTeam: vi.fn(),
     },
     customArenaApi: { list: vi.fn(async () => ({ success: true, data: { customArenas: [] } })) },
+    customPlayerApi: { list: vi.fn() },
 }));
 vi.mock('@/composables/useCurrentUser', async () => {
     const { ref } = await import('vue');
@@ -42,10 +43,11 @@ vi.mock('@/composables/useCurrentUser', async () => {
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }));
 
 import TeamBuilder from '@/views/TeamBuilder.vue';
-import { dataApi, teamApi } from '@/network/api';
+import { customPlayerApi, dataApi, teamApi } from '@/network/api';
 import { stashPendingSave, hasPendingSave } from '@/composables/usePendingSave';
 import { toast } from 'vue-sonner';
 import type { SaveTeamPayload } from '@/models/api';
+import { loadLocale } from '@/i18n';
 
 const PENDING_KEY = 'nba-central:pending-save';
 
@@ -81,7 +83,7 @@ const makeRouter = () =>
 
 let wrapper: VueWrapper | null = null;
 
-const mountAt = async (url: string) => {
+const mountAt = async (url: string, stubs: Record<string, unknown> = {}) => {
     const router = makeRouter();
     await router.push(url);
     await router.isReady();
@@ -90,6 +92,7 @@ const mountAt = async (url: string) => {
             plugins: [createPinia(), router],
             // The sign-in prompt's "Create an account" link lives in the dialog's slot.
             renderStubDefaultSlot: true,
+            stubs,
         },
     });
     await flushPromises();
@@ -106,6 +109,7 @@ const signInPrompt = () => wrapper!.findComponent({ name: 'ConfirmDialog' });
 beforeEach(() => {
     setActivePinia(createPinia());
     sessionStorage.clear();
+    localStorage.clear();
     signedIn.value = false;
     authLoading.value = false;
     vi.clearAllMocks();
@@ -185,6 +189,17 @@ describe('Save, signed out', () => {
 });
 
 describe('Save, signed in', () => {
+    // The default description is stored data, not text on screen.
+    it('stores the same default description in every language', async () => {
+        await loadLocale('es');
+        signedIn.value = true;
+        await mountAt('/teambuilder');
+
+        await saveClicked();
+
+        expect(teamApi.createTeam).toHaveBeenCalledWith(expect.objectContaining({ description: 'Custom NBA Team' }));
+    });
+
     it('saves straight away, with no prompt', async () => {
         signedIn.value = true;
         await mountAt('/teambuilder');
@@ -222,6 +237,73 @@ describe('Save, signed in', () => {
     });
 });
 
+describe('Save, a remix', () => {
+    it('the first save of a remix sends the numbers and the uniform', async () => {
+        signedIn.value = true;
+        const uniform = { primary: '#aa0000', secondary: '#ffffff', trim: '#000000' };
+        const base = draft();
+        vi.mocked(teamApi.getPublicTeam).mockResolvedValue({
+            success: true,
+            data: { ...base, teamUUID: 'p-1', roster: [{ ...base.roster[0], number: '23' }], uniform } as never,
+        });
+        await mountAt('/teambuilder?remix=p-1');
+
+        await saveClicked();
+
+        const sent = vi.mocked(teamApi.createTeam).mock.calls[0][0];
+        expect(sent.roster[0].number).toBe('23');
+        expect(sent.uniform).toEqual(uniform);
+    });
+
+    it('a team with no override saves uniform null', async () => {
+        signedIn.value = true;
+        await mountAt('/teambuilder');
+        await saveClicked();
+        expect(vi.mocked(teamApi.createTeam).mock.calls[0][0].uniform).toBeNull();
+    });
+});
+
+describe("Save, the owner's team with a custom player", () => {
+    const look = (hair: string) => ({
+        version: 1,
+        frame: 'm',
+        skin: '#8d5a3b',
+        hair: { style: hair, color: '#1b1512' },
+        facialHair: { style: 'none', color: '#1b1512' },
+        build: { girth: 0, shoulders: 0, wingspan: 0 },
+        accessories: [],
+        pose: 'relaxed',
+    });
+    const openTeam = async () => {
+        const base = draft();
+        const nova = { fullName: 'Nova Reyes', name: 'Nova Reyes', isCustom: true, playerUUID: 'p1', position: 'PG', appearance: look('parted') };
+        vi.mocked(teamApi.getTeam).mockResolvedValue({
+            success: true,
+            data: { ...base, teamUUID: 't1', roster: [{ slot: 0, player: nova }] } as never,
+        });
+        vi.mocked(teamApi.updateTeam).mockResolvedValue({ success: true, data: { teamUUID: 't1' } as never });
+        signedIn.value = true;
+        await mountAt('/teambuilder?team=t1');
+        await saveClicked();
+        return vi.mocked(teamApi.updateTeam).mock.calls[0]?.[0] as SaveTeamPayload | undefined;
+    };
+
+    it("wears the player's current look, so the save stores it", async () => {
+        vi.mocked(customPlayerApi.list).mockResolvedValue({
+            success: true,
+            data: { customPlayers: [{ playerUUID: 'p1', name: 'Nova Reyes', appearance: look('buzzed') }] },
+        });
+        const sent = await openTeam();
+        expect(sent?.roster[0].player.appearance?.hair.style).toBe('buzzed');
+    });
+
+    it('still opens and saves with the old look when the list fails', async () => {
+        vi.mocked(customPlayerApi.list).mockRejectedValue(new Error('offline'));
+        const sent = await openTeam();
+        expect(sent?.roster[0].player.appearance?.hair.style).toBe('parted');
+    });
+});
+
 describe('Returning from sign-in (?resume=save)', () => {
     beforeEach(() => {
         signedIn.value = true;
@@ -238,6 +320,18 @@ describe('Returning from sign-in (?resume=save)', () => {
         expect(sent.roster.map((entry) => entry.player.id)).toEqual(['jamesle01']);
         expect(hasPendingSave()).toBe(false);
         expect(router.currentRoute.value.query).toEqual({ team: 'team-1' });
+    });
+
+    it('a resumed draft saves its numbers and uniform', async () => {
+        const uniform = { primary: '#aa0000', secondary: '#ffffff', trim: '#000000' };
+        const base = draft();
+        stashPendingSave(draft({ roster: [{ ...base.roster[0], number: '00' }], uniform }));
+
+        await mountAt('/teambuilder?resume=save');
+
+        const sent = vi.mocked(teamApi.createTeam).mock.calls[0][0];
+        expect(sent.roster[0].number).toBe('00');
+        expect(sent.uniform).toEqual(uniform);
     });
 
     it('waits for the session to finish loading before deciding who is signed in', async () => {
@@ -328,5 +422,75 @@ describe('A draft that nobody resumed', () => {
 
         expect(teamApi.createTeam).not.toHaveBeenCalled();
         expect(hasPendingSave()).toBe(false);
+    });
+});
+
+// #292: a custom player edited in the add-player dialog.
+describe('A custom player edited while their team is open', () => {
+    const look = (hair: string, frame = 'm') => ({
+        version: 1,
+        frame,
+        skin: '#8d5a3b',
+        hair: { style: hair, color: '#1b1512' },
+        facialHair: { style: 'none', color: '#1b1512' },
+        build: { girth: 0, shoulders: 0, wingspan: 0 },
+        accessories: [],
+        pose: 'relaxed',
+    });
+    const openTeam = async () => {
+        const nova = { fullName: 'Nova Reyes', name: 'Nova Reyes', isCustom: true, playerUUID: 'p1', position: 'PG', appearance: look('parted') };
+        vi.mocked(customPlayerApi.list).mockRejectedValue(new Error('offline'));
+        vi.mocked(teamApi.getTeam).mockResolvedValue({
+            success: true,
+            data: { ...draft(), teamUUID: 't1', roster: [{ slot: 1, player: nova }] } as never,
+        });
+        vi.mocked(teamApi.updateTeam).mockResolvedValue({ success: true, data: { teamUUID: 't1' } as never });
+        signedIn.value = true;
+        // RosterSection renders only the slot that holds the 3D dialog.
+        const RosterStub = defineComponent({
+            name: 'RosterSection',
+            emits: ['removePlayer', 'addPlayer', 'pickup'],
+            setup: (_, { slots }) => () => h('div', slots['lineup-actions']?.()),
+        });
+        await mountAt('/teambuilder?team=t1', { RosterSection: RosterStub });
+    };
+    const edited = async (playerUUID: string, appearance: object) => {
+        wrapper!.findComponent({ name: 'AddPlayerDialog' }).vm.$emit('customPlayerSaved', { playerUUID, appearance });
+        await flushPromises();
+    };
+    const scenePeople = () => wrapper!.findComponent({ name: 'TeamScene3DDialog' }).props('people') as { appearance?: { hair: { style: string } } }[];
+    const saved = async () => {
+        await saveClicked();
+        return vi.mocked(teamApi.updateTeam).mock.calls[0]?.[0] as SaveTeamPayload | undefined;
+    };
+
+    it('wears the new look in the 3D view at once, and the save stores it', async () => {
+        await openTeam();
+        expect(scenePeople()[0].appearance?.hair.style).toBe('parted');
+        await edited('p1', look('long', 'f'));
+        expect(scenePeople()[0].appearance?.hair.style).toBe('long');
+        expect((await saved())?.roster.find((entry) => entry.slot === 1)?.player.appearance).toMatchObject({ frame: 'f', hair: { style: 'long' } });
+    });
+
+    it("leaves the team alone for someone who isn't on it", async () => {
+        await openTeam();
+        await edited('p2', look('long', 'f'));
+        expect(scenePeople()[0].appearance?.hair.style).toBe('parted');
+    });
+});
+
+describe('Adding a custom player', () => {
+    it('names them in the toast', async () => {
+        await mountAt('/teambuilder');
+        wrapper!.findComponent({ name: 'RosterSection' }).vm.$emit('addPlayer', 1);
+        await flushPromises();
+        wrapper!.findComponent({ name: 'AddPlayerDialog' }).vm.$emit('select', {
+            isCustom: true,
+            name: 'Nova Reyes',
+            fullName: 'Nova Reyes',
+            playerUUID: 'p1',
+        });
+        await flushPromises();
+        expect(toast.loading).toHaveBeenCalledWith(expect.stringMatching(/^Adding Nova Reyes to /));
     });
 });

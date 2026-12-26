@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import WinProbabilityChart from '@/components/BoxScore/WinProbabilityChart.vue';
 import type { WpPoint, WpSwing } from '@/utils/winProbability';
+import { loadLocale } from '@/i18n';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 const point = (i: number, elapsed: number, homeWp: number, side: WpPoint['side'] = 'home'): WpPoint => ({
     playId: `p${i}`,
@@ -145,5 +150,15 @@ describe('WinProbabilityChart', () => {
 
         await fire(wrapper, 'pointermove', { clientX: at(2000 + 0.01 * 2880, 2880) });
         expect(wrapper.find('[data-testid="wp-tooltip"]').text()).toContain('Play 5');
+    });
+
+    it('labels the chart in Spanish', async () => {
+        await loadLocale('es');
+        const wrapper = mountChart();
+        const labels = wrapper.findAll('.wp-label').map((t) => t.text());
+        expect(labels).toContain('C1');
+        expect(labels).toContain('TE');
+        expect(labels).toContain('50\u00a0%');
+        expect(wrapper.find('svg').attributes('aria-label')).toMatch(/^Gráfico de probabilidad de victoria, /);
     });
 });

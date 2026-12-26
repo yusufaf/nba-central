@@ -1,0 +1,25 @@
+{
+    "publicTeam": {
+        "loading": "チームを読み込み中…",
+        "notFound": {
+            "title": "このチームは非公開です",
+            "body": "リンクが間違っているか、作成者が非公開にしました。"
+        },
+        "buildYourOwn": "あなただけのオールタイム・フランチャイズを作ろう →",
+        "logoAlt": "{team}のロゴ",
+        "jerseyAlt": "{team}のジャージ",
+        "byline": "作成者：{username}",
+        "bylinePublished": "作成者：{username}・{date}に公開",
+        "remix": "このチームをリミックス",
+        "view3d": "3Dで見る",
+        "hide3d": "3Dを隠す",
+        "section3d": "3Dビュー",
+        "startingFive": "スターティング5",
+        "average": "平均 {rating}",
+        "bench": "ベンチ",
+        "coach": "監督",
+        "gm": "GM",
+        "arena": "アリーナ",
+        "courtLabel": "{arena}のコート"
+    }
+}

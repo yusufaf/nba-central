@@ -1,0 +1,33 @@
+{
+    "teamPicker": {
+        "real": {
+            "title": "Start from a real team",
+            "description": "Pick any NBA, BAA or ABA season. Its roster, coach, arena, logo and jersey fill the builder.",
+            "confirm": "Start team",
+            "replace": "Replace team",
+            "replaceWarning": "This replaces the team you're building, and it can't be undone."
+        },
+        "play": {
+            "title": "Pick an opponent",
+            "description": "Play your team against any NBA, BAA or ABA team-season, in that season.",
+            "confirm": "Play"
+        },
+        "team": {
+            "title": "Pick your team",
+            "description": "Play any NBA, BAA or ABA team-season, in its own season.",
+            "confirm": "Play"
+        },
+        "season": {
+            "title": "Pick a team to replace",
+            "description": "Your team takes its place in that season and plays the rest of the league.",
+            "confirm": "Play season"
+        },
+        "loading": "Loading teams…",
+        "loadFailed": "Couldn't load the teams.",
+        "franchiseLabel": "Franchise",
+        "chooseFranchise": "Choose a franchise…",
+        "searchFranchises": "Search franchises…",
+        "noFranchise": "No franchise found.",
+        "seasonLabel": "Season"
+    }
+}

@@ -1,0 +1,183 @@
+{
+    "settings": {
+        "tabs": {
+            "preferences": "Preferencias",
+            "account": "Cuenta"
+        },
+        "saving": "Guardando",
+        "preferences": {
+            "loading": "Cargando tu configuración...",
+            "loadFailed": "No se pudo cargar tu configuración.",
+            "loadFailedHint": "Hasta que cargue, los cambios que hagas en otras páginas se quedan en este dispositivo.",
+            "intro": "Se guardan en tu cuenta a medida que las cambias y se usan en todos los dispositivos donde inicies sesión."
+        },
+        "playerStats": {
+            "title": "Estadísticas de jugadores",
+            "seasonFormat": {
+                "label": "Formato de temporada",
+                "description": "Cómo se escriben las temporadas en la tabla de estadísticas de un jugador."
+            },
+            "statValues": {
+                "label": "Valores",
+                "description": "Promedios por partido o totales de la temporada.",
+                "perGame": "Por partido",
+                "totals": "Totales"
+            },
+            "careerSummary": {
+                "label": "Fila de resumen de carrera",
+                "description": "Línea de totales fija al final de la tabla."
+            },
+            "careerHighs": {
+                "label": "Resaltar récords de carrera",
+                "description": "La mejor temporada de cada columna, en naranja."
+            }
+        },
+        "scores": {
+            "title": "Marcadores",
+            "conference": {
+                "label": "Filtro de conferencia",
+                "description": "Con qué partidos se abre la página de marcadores.",
+                "all": "Todos",
+                "east": "Este",
+                "west": "Oeste",
+                "cross": "E vs O"
+            },
+            "layout": {
+                "label": "Diseño",
+                "description": "Tarjetas de partidos en cuadrícula o en una lista compacta."
+            },
+            "shortNames": {
+                "label": "Nombres cortos",
+                "description": "\"LAL {'@'} BOS\" en lugar de los nombres completos de los equipos."
+            },
+            "hideScores": {
+                "label": "Ocultar resultados",
+                "description": "Marcadores sin spoilers: ningún resultado en las tarjetas de partidos."
+            },
+            "hideFinished": {
+                "label": "Ocultar partidos terminados",
+                "description": "Muestra solo los partidos que no han terminado."
+            }
+        },
+        "teamBuilder": {
+            "title": "Crear equipo",
+            "confirmReset": {
+                "label": "Confirmar antes de vaciar",
+                "description": "Pregunta antes de que Vaciar borre el equipo. Si está desactivado, lo borra al instante y puedes deshacerlo. Eliminar un equipo guardado o un entrenador, GM o jugador personalizado siempre pregunta."
+            },
+            "undo": {
+                "label": "Aviso para deshacer",
+                "description": "Cuánto tiempo queda visible el botón Deshacer después de quitar un jugador o vaciar el equipo.",
+                "groupLabel": "Duración del aviso para deshacer",
+                "seconds": "{seconds} s"
+            },
+            "flipNewCards": {
+                "label": "Mostrar acciones en tarjetas nuevas",
+                "description": "Los jugadores llegan a la plantilla con la tarjeta volteada para mostrar Ver estadísticas, Reemplazar y Comparar."
+            },
+            "drawerSide": {
+                "label": "Lado del panel",
+                "description": "Dónde se abren los selectores de entrenador, GM y arena."
+            }
+        },
+        "display": {
+            "title": "Pantalla",
+            "theme": {
+                "followsDark": "La opción Sistema sigue a este dispositivo, que está en modo oscuro.",
+                "followsLight": "La opción Sistema sigue a este dispositivo, que está en modo claro."
+            },
+            "dateFormat": {
+                "label": "Formato de fecha",
+                "description": "Fechas en Marcadores, las páginas de partidos, Noticias y tus equipos. Hoy: {date}",
+                "auto": "Automático",
+                "ymd": "AAAA-MM-DD",
+                "dmy": "DD/MM/AAAA",
+                "mdy": "MM/DD/AAAA"
+            },
+            "timeFormat": {
+                "label": "Formato de hora",
+                "description": "Horas de inicio de los partidos. Ahora: {time}",
+                "auto": "Automático",
+                "hours12": "12 horas",
+                "hours24": "24 horas"
+            },
+            "motion": {
+                "label": "Reducir movimiento",
+                "followsReduce": "Desactiva las animaciones no esenciales, como el video de la página de inicio y el titular que se escribe solo. La opción Sistema sigue a este dispositivo, que pide menos movimiento.",
+                "followsAllow": "Desactiva las animaciones no esenciales, como el video de la página de inicio y el titular que se escribe solo. La opción Sistema sigue a este dispositivo, que permite el movimiento.",
+                "system": "Sistema",
+                "reduce": "Reducir",
+                "allow": "Permitir"
+            },
+            "textSize": {
+                "label": "Tamaño del texto",
+                "description": "Escala el texto y los espacios de toda la app. Arrastra para previsualizar; se aplica y se guarda al soltar.",
+                "sample": "Hawks en Magic, {time}"
+            }
+        },
+        "profile": {
+            "changeAvatar": "Cambiar avatar",
+            "yourAccount": "Tu cuenta",
+            "memberSince": "Miembro desde el {date}",
+            "countsFailed": "No se pudieron cargar tus totales.",
+            "reloadCounts": "Volver a cargar",
+            "stats": {
+                "teams": "Equipos guardados",
+                "publishedTeams": "Publicados",
+                "customCoaches": "DT propios",
+                "customGMs": "GM propios",
+                "customPlayers": "Jugadores propios"
+            }
+        },
+        "avatar": {
+            "title": "Elige tu avatar",
+            "description": "Elige uno hecho para tu cuenta o sube una imagen. Se muestra en Configuración y en el menú.",
+            "label": "Avatar",
+            "none": "Sin avatar",
+            "generated": "Avatar generado {n}",
+            "uploaded": "Tu imagen subida",
+            "uploading": "Subiendo...",
+            "upload": "Subir una imagen",
+            "fileHint": "PNG, JPEG o WebP, de hasta 10 MB. Se recorta en forma de cuadrado.",
+            "uploadFailed": "No se pudo subir tu imagen."
+        },
+        "account": {
+            "signIn": {
+                "title": "Inicio de sesión",
+                "signedInAs": "Sesión iniciada como {username}",
+                "signedIn": "Sesión iniciada",
+                "description": "Tu inicio de sesión de yusufaf.dev. Esta configuración solo se aplica a NBA Central."
+            },
+            "email": {
+                "label": "Correo electrónico",
+                "description": "Cambia el correo con el que inicias sesión, en yusufaf.dev.",
+                "change": "Cambiar correo"
+            },
+            "password": {
+                "label": "Contraseña",
+                "description": "Cámbiala una sola vez para todas las apps de yusufaf.dev.",
+                "change": "Cambiar contraseña"
+            },
+            "dataTitle": "Tus datos",
+            "export": {
+                "label": "Exportar",
+                "description": "Tus equipos con sus plantillas completas, tus entrenadores, GM y jugadores personalizados, y tu configuración, en un solo archivo JSON. Las imágenes se incluyen como enlaces.",
+                "button": "Descargar mis datos",
+                "preparing": "Preparando...",
+                "failed": "No se pudieron descargar tus datos. {reason}",
+                "retry": "Inténtalo de nuevo."
+            },
+            "delete": {
+                "label": "Eliminar",
+                "description": "Elimina para siempre tus equipos, incluidos los publicados (sus enlaces dejan de funcionar), tus entrenadores, GM y jugadores personalizados, tu configuración y tu avatar. Tu inicio de sesión de yusufaf.dev se conserva, aquí y en otras apps.",
+                "button": "Eliminar mis datos",
+                "title": "¿Eliminar tus datos de NBA Central?",
+                "body": "Esto no se puede deshacer. Descarga tus datos antes si quieres una copia. Se cerrará tu sesión cuando termine.",
+                "confirm": "Eliminar para siempre",
+                "typeToConfirm": "Escribe {phrase} para confirmar",
+                "phrase": "eliminar mis datos",
+                "failed": "No se pudieron eliminar tus datos. Puede que una parte ya no exista, pero puedes volver a intentarlo sin riesgo."
+            }
+        }
+    }
+}

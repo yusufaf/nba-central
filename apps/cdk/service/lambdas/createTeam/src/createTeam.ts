@@ -10,8 +10,10 @@ import { AuthorizerContext } from "models/auth";
 import { removeKeys } from "resources/dynamo/utilities";
 import { teamGsiKey, PRIVATE_SK2 } from "resources/dynamo/teams";
 import { CreateTeamResponse, SaveTeamPayload, SavedTeam } from "models/api/teams-api";
-import { validateTeamData } from "utilities/team-validation";
+import { toRoster, toUniform, validateTeamData } from "utilities/team-validation";
+import { isRecord } from "utilities/type-guards";
 import { toStoredArenaRef } from "resources/dynamo/arenas";
+import { toStoredEntityRef } from "resources/dynamo/staff";
 
 const { mainTable = "" } = process.env;
 
@@ -41,7 +43,11 @@ export const handler: Handler = async (
 			};
 		}
 
-		const arena = await toStoredArenaRef(docClient, mainTable, userUUID, payload.arena);
+		const [arena, coach, gm] = await Promise.all([
+			toStoredArenaRef(docClient, mainTable, userUUID, payload.arena),
+			toStoredEntityRef(docClient, mainTable, userUUID, "coach", payload.coach),
+			toStoredEntityRef(docClient, mainTable, userUUID, "gm", payload.gm),
+		]);
 
 		const teamUUID = randomUUID();
 		const timestamp = new Date().getTime();
@@ -60,13 +66,15 @@ export const handler: Handler = async (
 			logoUrl: payload.logoUrl || "",
 			jerseyUrl: payload.jerseyUrl || "",
 			playerCount: payload.roster.length,
-			roster: payload.roster,
-			coach: payload.coach ?? null,
-			gm: payload.gm ?? null,
+			roster: toRoster(payload.roster),
+			coach: coach.stored,
+			gm: gm.stored,
 			arena: arena.stored,
 			favorited: false,
 			label: "",
 			public: false,
+			...(payload.cardStyle !== undefined && { cardStyle: payload.cardStyle }),
+			...(isRecord(payload.uniform) && { uniform: toUniform(payload.uniform) }),
 			lastViewed: timestamp,
 			createdAt: timestamp,
 			updatedAt: timestamp,
@@ -81,7 +89,7 @@ export const handler: Handler = async (
 
 		// Copy before stripping keys - initialTeam is the same object
 		// referenced by putCommand.input.Item, and removeKeys mutates in place.
-		const responseTeam = { ...initialTeam, arena: arena.resolved };
+		const responseTeam = { ...initialTeam, arena: arena.resolved, coach: coach.resolved, gm: gm.resolved };
 		removeKeys(responseTeam);
 
 		const response: CreateTeamResponse = {

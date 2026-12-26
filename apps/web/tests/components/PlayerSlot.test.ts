@@ -2,6 +2,11 @@ import { describe, it, expect, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import PlayerSlot from "@/components/TeamBuilder/PlayerSlot.vue";
 import type { PlayerStatsStatus } from "@/models/types";
+import { loadLocale } from "@/i18n";
+import { mergeEnglish } from "../helpers/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+
+mergeEnglish(teamBuilderEn);
 
 // No case here fetches headshots.json; PlayerSlotHeadshot.test.ts covers the
 // real lookup.
@@ -104,5 +109,33 @@ describe("PlayerSlot stats states", () => {
         const wrapper = mountSlot({ player: player("unavailable"), isFlipped: true });
         const viewStats = wrapper.findAll("button").find((b) => b.text().includes("View Stats"))!;
         expect(viewStats.attributes("disabled")).toBeUndefined();
+    });
+});
+
+describe("PlayerSlot in Spanish", () => {
+    it("labels an empty bench slot", async () => {
+        await loadLocale("es");
+        const wrapper = mountSlot({ slotIndex: 6 });
+        expect(wrapper.get(".position-badge").text()).toBe("Puesto 6");
+        expect(wrapper.get(".add-button").text()).toBe("Agregar jugador");
+    });
+
+    it("explains a failed stats load and how to retry", async () => {
+        await loadLocale("es");
+        const wrapper = mountSlot({ player: player("failed") });
+        expect(wrapper.get(".stats-notice-text").text()).toBe("No se cargaron las estadísticas");
+        expect(wrapper.find('[aria-label="Reintentar las estadísticas de LeBron James"]').exists()).toBe(true);
+    });
+
+    it("keeps the position code and names the rating", async () => {
+        await loadLocale("es");
+        const wrapper = mountSlot({
+            position: "SF",
+            player: { ...player("ready", [SEASON]), rating: 96, ratingSource: "current" },
+        });
+        expect(wrapper.get(".position-badge").text()).toBe("SF");
+        expect(wrapper.get(".rating-badge").attributes("title")).toBe("Valoración actual de NBA 2K");
+        expect(wrapper.get(".drag-handle").attributes("aria-label")).toBe("Mover a LeBron James (SF)");
+        expect(wrapper.get(".stats-grid").text()).toContain("24,4");
     });
 });

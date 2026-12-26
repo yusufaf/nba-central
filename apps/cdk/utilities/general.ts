@@ -56,7 +56,13 @@ export const getDefaultExportForLambda = async (lambdaName: string) => {
         __dirname,
         `../service/lambdas/${lambdaName}`
     );
-    const module = await import(filePath);
+    // require(), not import(): tsx keeps import() as a real ESM import, which
+    // loads a second copy of every module the wrapper shares with the stack
+    // (the resources/roles registry among them) and rejects Windows paths like
+    // C:\... require() stays in the one CommonJS module graph, as ts-node's
+    // compiled import() did.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const module = require(filePath);
     const defaultExport = module.default;
     return defaultExport;
 };

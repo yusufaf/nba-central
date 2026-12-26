@@ -1,3 +1,5 @@
+import type { PersonAppearance, StaffAppearance } from "@/constants/appearance";
+
 export type CustomizationKey =
     | "shortNames"
     | "hideScores";
@@ -29,6 +31,7 @@ export type Coach = {
     created?: string;
     overallRating?: number;
     specialty?: 'Offensive' | 'Defensive' | 'Balanced';
+    appearance?: StaffAppearance;
 };
 
 export type Arena = {
@@ -46,6 +49,7 @@ export type GM = {
     isCustom?: boolean;
     gmUUID?: string;
     created?: string;
+    appearance?: StaffAppearance;
 };
 
 export type NBATeam = {
@@ -71,9 +75,11 @@ export type HistoricalLogo = {
     logo: string;
 };
 
-// One row of currentTeamLogos.json (refresh-current-logos in apps/cdk).
+// One row of currentTeamLogos.json (refresh-current-logos in apps/cdk);
+// `logo` is the team's assets CDN URL.
 export type CurrentTeamLogo = {
     name: string;
+    slug: string;
     logo: string;
 };
 
@@ -147,6 +153,8 @@ export type Player = {
     heightInches?: number;
     weightPounds?: number;
     overallRating?: number;
+    // How a custom player looks in 3D; never honoured on a real player.
+    appearance?: PersonAppearance;
 };
 
 // "unavailable": the stats snapshot hasn't reached this player yet.
@@ -505,6 +513,9 @@ export type ESPNPlay = {
     };
     scoringPlay?: boolean;
     scoreValue?: number;
+    shootingPlay?: boolean;
+    // 1 for a free throw, 2 or 3 for a field goal attempt.
+    pointsAttempted?: number;
     team?: {
         id: string;
     };
@@ -530,6 +541,14 @@ export type ESPNGameInfo = {
     officials?: ESPNOfficial[];
 };
 
+// Betting lines. spread is relative to the home team: negative when home is favoured.
+export type ESPNPickCenter = {
+    provider?: { name: string };
+    details?: string;
+    spread?: number;
+    overUnder?: number;
+};
+
 export type ESPNGameSummary = {
     boxscore?: {
         teams: ESPNBoxScoreTeam[];
@@ -540,6 +559,7 @@ export type ESPNGameSummary = {
     broadcasts?: ESPNBroadcast[];
     plays?: ESPNPlay[];
     winprobability?: ESPNWinProbability[];
+    pickcenter?: ESPNPickCenter[];
     header?: {
         id: string;
         uid: string;

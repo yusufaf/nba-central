@@ -10,8 +10,8 @@ type DateInput = Date | string | number;
 
 /**
  * The formatters in utils/date.ts, bound to the user's date and time
- * format. They read the preference when called, so a computed or template
- * that calls them updates when the setting changes.
+ * format and the app language. They read both when called, so a computed or
+ * template that calls them updates when either changes.
  */
 export const useDateFormat = () => {
   const { preferences } = useDisplayPreferences();

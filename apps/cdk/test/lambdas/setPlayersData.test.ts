@@ -23,8 +23,10 @@ const {
 	hasPlayersTable,
 	rosterMembers,
 	writeCurrentTeamSeason,
+	writeCurrentLeagueEnv,
 	MIN_CURRENT_SEASON_ROWS,
 } = await import("lambdas/setPlayersData/src/setPlayersData");
+const { leagueAveragesPage, leagueAveragesRow } = await import("../fixtures/league-averages");
 
 const row = (id: string, name: string, yearMax: string) =>
 	`<tr><th data-stat="player" data-append-csv="${id}"><a>${name}</a></th>` +
@@ -258,6 +260,11 @@ describe("handler guard (#168)", () => {
 	) =>
 		fetchMock.mockImplementation(async (url: string) => {
 			if (url.includes("/draft/")) return draft();
+			// A season long past whatever a test's clock says, so the current
+			// league averages always skip quietly here.
+			if (url.endsWith("/leagues/NBA_stats_per_game.html")) {
+				return { ok: true, status: 200, text: async () => leagueAveragesPage(leagueAveragesRow({ year: 2000 })) };
+			}
 			const letter = url.split("/").slice(-2)[0];
 			return (
 				(override && (await override(letter))) ?? {
@@ -409,7 +416,23 @@ describe("handler guard (#168)", () => {
 
 		expect(puts()).toHaveLength(1);
 		expect(JSON.parse((puts()[0] as any).input.Body).data).toHaveLength(FULL_SCRAPE);
-		expect(console.error).toHaveBeenCalled();
+		expect(console.error).toHaveBeenCalledWith(expect.stringMatching(/^Skipping the \d+ draft class$/), expect.anything());
+	});
+
+	it("fetches the league averages last, after the current team season", async () => {
+		stubS3(() => currentFile(78));
+		stubBBRef();
+
+		const res = await run();
+
+		const urls = fetchMock.mock.calls.map(([u]) => String(u));
+		// Both URLs end in _per_game.html, so neither is matched on that alone.
+		const seasonIdx = urls.findIndex((u) => /NBA_\d{4}_per_game\.html$/.test(u));
+		const avgIdx = urls.findIndex((u) => u.endsWith("/leagues/NBA_stats_per_game.html"));
+		expect(seasonIdx).toBeGreaterThanOrEqual(0);
+		expect(avgIdx).toBeGreaterThan(seasonIdx);
+		expect(avgIdx).toBe(urls.length - 1);
+		expect(JSON.parse(res.body).currentLeagueEnv).toMatch(/^skipped: /);
 	});
 
 	it("writes when there is no current file", async () => {
@@ -593,5 +616,85 @@ describe("writeCurrentTeamSeason", () => {
 		stub({ failLeague: true });
 		expect(await run()).toMatch(/^kept previous: .*429/);
 		expect(putBodies()).toEqual([]);
+	});
+});
+
+describe("writeCurrentLeagueEnv", () => {
+	const NOW = new Date(2026, 11, 7);
+	const finished = leagueAveragesRow({ year: 2026, values: { g: "1230" } });
+	const averagesPage = (current: Parameters<typeof leagueAveragesRow>[0] | null) =>
+		leagueAveragesPage(`${current ? leagueAveragesRow(current) : ""}${finished}`);
+
+	const stub = (response: () => unknown) => {
+		fetchMock.mockImplementation(async () => response());
+		s3Send.mockImplementation(async () => ({}));
+	};
+	const ok = (body: string) => () => ({ ok: true, status: 200, text: async () => body });
+
+	const puts = () =>
+		s3Send.mock.calls
+			.map(([cmd]) => cmd)
+			.filter((cmd) => cmd instanceof PutObjectCommand)
+			.map((cmd) => (cmd as InstanceType<typeof PutObjectCommand>).input);
+
+	const run = async () => {
+		const p = writeCurrentLeagueEnv(NOW);
+		await vi.runAllTimersAsync();
+		return p;
+	};
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		s3Send.mockReset();
+		fetchMock.mockReset();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+	});
+
+	it("writes the current season's averages to the private static-data bucket", async () => {
+		stub(ok(averagesPage({ year: 2027, values: { g: "327" } })));
+
+		expect(await run()).toBe("saved 2027: 327 games");
+
+		const [put, ...rest] = puts();
+		expect(rest).toEqual([]);
+		expect(put).toMatchObject({ Key: "sim/league-env-current.json", ContentType: "application/json" });
+		expect(put.CacheControl).toBeUndefined();
+		expect(JSON.parse(put.Body as string)).toMatchObject({
+			version: 1,
+			generatedAt: NOW.toISOString(),
+			games: 327,
+			season: { league: "NBA", year: 2027 },
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/leagues\/NBA_stats_per_game\.html$/);
+		expect(fetchMock.mock.calls[0][1]).toMatchObject({ signal: expect.any(AbortSignal) });
+	});
+
+	it("skips before the season's row appears", async () => {
+		stub(ok(averagesPage(null)));
+		expect(await run()).toMatch(/^skipped: /);
+		expect(puts()).toEqual([]);
+	});
+
+	it("keeps the previous file, without throwing, when the page fails", async () => {
+		stub(() => ({ ok: false, status: 429, text: async () => "" }));
+		expect(await run()).toMatch(/^kept previous: .*429/);
+		expect(puts()).toEqual([]);
+	});
+
+	it("keeps the previous file when the row fails validation", async () => {
+		stub(ok(averagesPage({ year: 2027, blank: ["tov_per_g"], values: { g: "327" } })));
+		expect(await run()).toMatch(/^kept previous: .*tov/);
+		expect(puts()).toEqual([]);
+	});
+
+	it("keeps the previous file when the write fails", async () => {
+		stub(ok(averagesPage({ year: 2027, values: { g: "327" } })));
+		s3Send.mockRejectedValue(new Error("AccessDenied"));
+		expect(await run()).toBe("kept previous: AccessDenied");
 	});
 });

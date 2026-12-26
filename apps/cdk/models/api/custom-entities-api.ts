@@ -1,4 +1,4 @@
-import type { ArenaImageSlot, CourtDesign } from "../custom-entities";
+import type { ArenaImageSlot, CourtDesign, PersonAppearance, StaffAppearance, VenueDesign } from "../custom-entities";
 
 // Generic API response wrapper with discriminated union for type safety
 export type ApiResponse<T = void> =
@@ -13,12 +13,15 @@ export type ApiResponse<T = void> =
 export interface CreateCustomGMPayload {
 	name: string;
 	teams: string[];
+	appearance?: StaffAppearance | null;
 }
 
 export interface UpdateCustomGMPayload {
 	gmUUID: string;
 	name: string;
 	teams: string[];
+	// Absent leaves a stored look alone; null removes it.
+	appearance?: StaffAppearance | null;
 }
 
 // Response data structures
@@ -27,6 +30,7 @@ export interface CustomGMData {
 	name: string;
 	teams: string[];
 	created: string;
+	appearance?: StaffAppearance;
 }
 
 export interface UpdatedCustomGMData {
@@ -34,6 +38,7 @@ export interface UpdatedCustomGMData {
 	name: string;
 	teams: string[];
 	updated: string;
+	appearance?: StaffAppearance;
 }
 
 export interface CustomGMListItem {
@@ -42,6 +47,7 @@ export interface CustomGMListItem {
 	teams: string[];
 	created: string;
 	isCustom: true;
+	appearance?: StaffAppearance;
 }
 
 export interface ListCustomGMsData {
@@ -66,6 +72,7 @@ export interface CreateCustomCoachPayload {
 	name: string;
 	overallRating: number;
 	specialty: CoachSpecialty;
+	appearance?: StaffAppearance | null;
 }
 
 export interface UpdateCustomCoachPayload {
@@ -73,6 +80,8 @@ export interface UpdateCustomCoachPayload {
 	name: string;
 	overallRating: number;
 	specialty: CoachSpecialty;
+	// Absent leaves a stored look alone; null removes it.
+	appearance?: StaffAppearance | null;
 }
 
 // Response data structures
@@ -82,6 +91,7 @@ export interface CustomCoachData {
 	overallRating: number;
 	specialty: CoachSpecialty;
 	created: string;
+	appearance?: StaffAppearance;
 }
 
 export interface UpdatedCustomCoachData {
@@ -90,6 +100,7 @@ export interface UpdatedCustomCoachData {
 	overallRating: number;
 	specialty: CoachSpecialty;
 	updated: string;
+	appearance?: StaffAppearance;
 }
 
 export interface CustomCoachListItem {
@@ -99,6 +110,7 @@ export interface CustomCoachListItem {
 	specialty: CoachSpecialty;
 	created: string;
 	isCustom: true;
+	appearance?: StaffAppearance;
 }
 
 export interface ListCustomCoachesData {
@@ -123,6 +135,7 @@ export interface CreateCustomPlayerPayload {
 	heightInches: number;
 	weightPounds: number;
 	overallRating: number;
+	appearance?: PersonAppearance | null;
 }
 
 export interface UpdateCustomPlayerPayload {
@@ -133,6 +146,8 @@ export interface UpdateCustomPlayerPayload {
 	heightInches: number;
 	weightPounds: number;
 	overallRating: number;
+	// Absent leaves a stored look alone; null removes it.
+	appearance?: PersonAppearance | null;
 }
 
 // Response data structures
@@ -145,6 +160,7 @@ export interface CustomPlayerData {
 	weightPounds: number;
 	overallRating: number;
 	created: string;
+	appearance?: PersonAppearance;
 }
 
 export interface UpdatedCustomPlayerData {
@@ -156,6 +172,7 @@ export interface UpdatedCustomPlayerData {
 	weightPounds: number;
 	overallRating: number;
 	updated: string;
+	appearance?: PersonAppearance;
 }
 
 export interface CustomPlayerListItem {
@@ -168,6 +185,7 @@ export interface CustomPlayerListItem {
 	overallRating: number;
 	created: string;
 	isCustom: true;
+	appearance?: PersonAppearance;
 }
 
 export interface ListCustomPlayersData {
@@ -190,6 +208,8 @@ export interface CreateCustomArenaPayload {
 	capacity: number | null;
 	openedYear: number | null;
 	court: CourtDesign | null;
+	// Absent on update leaves the stored venue; null removes it.
+	venue?: VenueDesign | null;
 }
 
 export interface UpdateCustomArenaPayload extends CreateCustomArenaPayload {
@@ -204,6 +224,7 @@ export interface CustomArenaListItem {
 	capacity: number | null;
 	openedYear: number | null;
 	court: CourtDesign | null;
+	venue?: VenueDesign;
 	photoUrl?: string;
 	logoUrl?: string;
 	drawingUrl?: string;

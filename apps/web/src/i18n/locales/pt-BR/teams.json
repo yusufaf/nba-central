@@ -1,0 +1,28 @@
+{
+    "teams": {
+        "loading": "Carregando seus times...",
+        "build": "Montar um time",
+        "signedOut": {
+            "title": "Entre para ver seus times",
+            "body": "Você pode montar um time sem conta. Entre para salvá-lo e compartilhá-lo.",
+            "signIn": "Entrar"
+        },
+        "empty": {
+            "title": "Nenhum time ainda",
+            "body": "Você ainda não criou nenhum time. Vá ao montador de times para montar um."
+        },
+        "defaultDescription": "Time personalizado da NBA",
+        "playerCount": "{count} jogador | {count} de jogadores | {count} jogadores",
+        "public": "Público",
+        "updated": "Atualizado: {date}",
+        "open": "Abrir",
+        "copyPublicLink": "Copiar link público",
+        "delete": {
+            "label": "Excluir time",
+            "title": "Excluir time?",
+            "body": "Tem certeza de que quer excluir {name}? Esta ação não pode ser desfeita.",
+            "done": "{name} excluído",
+            "failed": "Não foi possível excluir o time"
+        }
+    }
+}

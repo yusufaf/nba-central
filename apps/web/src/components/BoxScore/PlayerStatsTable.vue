@@ -3,6 +3,7 @@
         <CardHeader class="pb-2 py-3 border-b-2 border-b-primary/30">
             <div class="flex items-center gap-2">
                 <img
+                    v-if="team.logo"
                     :src="team.logo"
                     :alt="team.abbreviation"
                     class="object-contain shrink-0 w-8 h-8"
@@ -16,7 +17,7 @@
                     <TableRow class="bg-primary/5 text-xs uppercase tracking-[0.04em] text-foreground/60">
                         <TableHead class="w-[10rem] sticky left-0 bg-primary/5 font-semibold pt-[0.35rem] pb-[0.35rem]">
                             <button @click="sortBy('name')" class="flex items-center font-semibold gap-1 text-foreground/60">
-                                Player
+                                {{ t('boxScore.player') }}
                                 <SortIcon :active="sortColumn === 'name'" :direction="sortDirection" />
                             </button>
                         </TableHead>
@@ -43,7 +44,7 @@
                                 :colspan="totalColumns"
                                 class="text-primary-strong bg-primary/6 py-1 text-[0.7rem] font-bold uppercase tracking-[0.08em]"
                             >
-                                Starters
+                                {{ t('boxScore.starters') }}
                             </TableCell>
                         </TableRow>
                         <TableRow
@@ -63,7 +64,7 @@
                                     <div class="flex flex-col">
                                         <span class="leading-tight text-[0.8rem] font-semibold">{{ player.athlete.displayName }}</span>
                                         <span class="leading-tight text-[0.65rem] text-foreground/40">
-                                            {{ player.athlete.position?.abbreviation }} · #{{ player.athlete.jersey }}
+                                            {{ [player.athlete.position?.abbreviation, player.athlete.jersey && `#${player.athlete.jersey}`].filter(Boolean).join(' · ') }}
                                         </span>
                                     </div>
                                 </div>
@@ -86,7 +87,7 @@
                                 :colspan="totalColumns"
                                 class="text-primary-strong bg-primary/6 py-1 text-[0.7rem] font-bold uppercase tracking-[0.08em]"
                             >
-                                Bench
+                                {{ t('boxScore.bench') }}
                             </TableCell>
                         </TableRow>
                         <TableRow
@@ -106,7 +107,7 @@
                                     <div class="flex flex-col">
                                         <span class="leading-tight text-[0.8rem] font-semibold">{{ player.athlete.displayName }}</span>
                                         <span class="leading-tight text-[0.65rem] text-foreground/40">
-                                            {{ player.athlete.position?.abbreviation }} · #{{ player.athlete.jersey }}
+                                            {{ [player.athlete.position?.abbreviation, player.athlete.jersey && `#${player.athlete.jersey}`].filter(Boolean).join(' · ') }}
                                         </span>
                                     </div>
                                 </div>
@@ -130,7 +131,7 @@
                                     @click="dnpExpanded = !dnpExpanded"
                                     class="flex items-center justify-between w-full hover:text-foreground transition-colors text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-foreground/60"
                                 >
-                                    <span>Did Not Play ({{ dnpPlayers.length }})</span>
+                                    <span>{{ t('boxScore.didNotPlay', { count: dnpPlayers.length }) }}</span>
                                     <span>{{ dnpExpanded ? '▾' : '▸' }}</span>
                                 </button>
                             </TableCell>
@@ -163,7 +164,7 @@
                                          sideways. left-[10rem] must match the name column's w-[10rem] (header);
                                          max-w wraps a long reason inside the visible width of a phone. -->
                                     <div class="sticky left-[10rem] right-2 mx-auto w-fit max-w-[12rem]">
-                                        DNP<template v-if="player.reason"> — {{ player.reason }}</template>
+                                        {{ t('boxScore.dnp') }}<template v-if="player.reason"> — {{ player.reason }}</template>
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -172,7 +173,7 @@
 
                     <!-- Team Totals -->
                     <TableRow class="bg-primary/6 border-t-2 border-t-primary/20">
-                        <TableCell class="sticky left-0 bg-primary/6 py-2 text-foreground font-bold text-[0.65rem]">Team Totals</TableCell>
+                        <TableCell class="sticky left-0 bg-primary/6 py-2 text-foreground font-bold text-[0.65rem]">{{ t('boxScore.teamTotals') }}</TableCell>
                         <TableCell
                             v-for="(total, index) in statistics.totals"
                             :key="index"
@@ -192,6 +193,8 @@ import { ref, computed, defineComponent, h } from 'vue';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ESPNTeamInfo, ESPNPlayerStatistics, ESPNPlayerStat } from '@/models/types';
+import { useAreaMessages } from '@/i18n';
+import boxScoreEn from '@/i18n/locales/en/boxScore.json';
 
 interface Props {
     team: ESPNTeamInfo;
@@ -200,6 +203,9 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+// Its own area, not its view's: the game page and the sim game page both use it.
+const { t } = useAreaMessages(boxScoreEn);
 
 // Player column + one per stat - real column count for the full-width
 // section-header rows, instead of the technically-invalid colspan="100%"

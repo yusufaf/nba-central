@@ -1,4 +1,6 @@
 import { computed, shallowRef } from "vue";
+import type { TeamUniform } from "@/models/api";
+import type { RosterNumbers } from "@/utils/rosterNumbers";
 
 export interface HistoryAction {
     // Toast text for undoing and redoing this change, e.g. "Restored X to PG"
@@ -103,6 +105,8 @@ export interface TeamDetails {
     coach: unknown;
     arena: unknown;
     gm: unknown;
+    uniform: TeamUniform | null;
+    numbers: RosterNumbers;
 }
 
 // Which saved team the builder is editing - Save updates that team in place,
@@ -111,6 +115,8 @@ export interface LoadedTeam {
     uuid: string | null;
     isPublic: boolean;
     cardUrl: string | null;
+    // The link preview chosen at publish (CardStyle in models/api).
+    cardStyle: '2d' | '3d';
     owner: string;
 }
 
@@ -168,7 +174,7 @@ export const restoreBuilder = <P>(current: BuilderState<P>, snapshot: BuilderSta
         cardsFlipped,
         comparison,
         details: { ...snapshot.details },
-        // isPublic, cardUrl and owner are the server's record of the loaded
+        // isPublic, cardUrl, cardStyle and owner are the server's record of the loaded
         // team, not builder edits - publishing isn't undoable, so they only
         // rewind when the team itself does (undoing Clear Team).
         loadedTeam:

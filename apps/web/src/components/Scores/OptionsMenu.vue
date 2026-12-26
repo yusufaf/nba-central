@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import CustomSwitch from "./CustomSwitch.vue";
 import { MoreVertical } from "lucide-vue-next";
+import { useI18n } from "vue-i18n";
 
 interface Props {
     hideScores: boolean;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 
 const emit = defineEmits<{
     'update:hideScores': [value: boolean];
@@ -35,14 +37,14 @@ const handleHideFinishedGamesChange = (value: boolean) => {
 <template>
     <DropdownMenu>
         <DropdownMenuTrigger as-child>
-            <Button variant="ghost" size="icon" title="More">
+            <Button variant="ghost" size="icon" :title="t('scores.options.more')">
                 <MoreVertical class="h-5 w-5" />
             </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" class="min-w-60">
             <div class="cursor-default px-4 py-3 text-foreground hover:bg-accent/15">
                 <div class="flex items-center justify-between w-full gap-4">
-                    <Label for="hide-scores" class="cursor-pointer text-[0.95rem] font-medium">Hide Scores</Label>
+                    <Label for="hide-scores" class="cursor-pointer text-[0.95rem] font-medium">{{ t("scores.options.hideScores") }}</Label>
                     <CustomSwitch
                         id="hide-scores"
                         :checked="props.hideScores"
@@ -52,7 +54,7 @@ const handleHideFinishedGamesChange = (value: boolean) => {
             </div>
             <div class="cursor-default px-4 py-3 text-foreground hover:bg-accent/15">
                 <div class="flex items-center justify-between w-full gap-4">
-                    <Label for="hide-finished" class="cursor-pointer text-[0.95rem] font-medium">Hide Finished Games</Label>
+                    <Label for="hide-finished" class="cursor-pointer text-[0.95rem] font-medium">{{ t("scores.options.hideFinished") }}</Label>
                     <CustomSwitch
                         id="hide-finished"
                         :checked="props.hideFinishedGames"
@@ -62,7 +64,7 @@ const handleHideFinishedGamesChange = (value: boolean) => {
             </div>
             <div class="cursor-default px-4 py-3 text-foreground hover:bg-accent/15">
                 <div class="flex items-center justify-between w-full gap-4">
-                    <Label for="short-names" class="cursor-pointer text-[0.95rem] font-medium">Use Short Names</Label>
+                    <Label for="short-names" class="cursor-pointer text-[0.95rem] font-medium">{{ t("scores.options.shortNames") }}</Label>
                     <CustomSwitch
                         id="short-names"
                         :checked="props.useShortNames"

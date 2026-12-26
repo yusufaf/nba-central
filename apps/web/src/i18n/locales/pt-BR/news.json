@@ -1,0 +1,16 @@
+{
+    "news": {
+        "searchPlaceholder": "Buscar manchetes, resumos, autores...",
+        "clearSearch": "Limpar busca",
+        "refreshLabel": "Atualizar notícias",
+        "refresh": "Atualizar",
+        "all": "Todas",
+        "showing": "Mostrando {count} artigo | Mostrando {count} de artigos | Mostrando {count} artigos",
+        "showingFor": "Mostrando {count} artigo para “{query}” | Mostrando {count} de artigos para “{query}” | Mostrando {count} artigos para “{query}”",
+        "loadFailed": "Não foi possível carregar as notícias agora. Tente novamente.",
+        "retry": "Tentar de novo",
+        "noResults": "Nenhum resultado para “{query}”",
+        "emptyAll": "Nenhuma notícia encontrada",
+        "emptySource": "Nenhuma notícia encontrada para {source}"
+    }
+}

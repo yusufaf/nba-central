@@ -47,6 +47,8 @@ import type {
     SubmitCapFiveResponse,
 } from '@/models/api';
 import type { SettingsMap } from '@/constants/settings';
+import type { PersonAppearance, StaffAppearance } from '@/constants/appearance';
+import type { SimProfilesResponse, SimSeasonProfilesResponse } from '@/sim/types';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -246,6 +248,23 @@ export const dataApi = {
             );
             return response.data;
         }),
+    // Both sides of an exhibition game. `players` holds 5-15 player ids or
+    // "custom", in roster order; `opp` names a team-season, e.g. "CHI-1996".
+    // A `team`, also a team-season, plays the user's side instead of `players`.
+    getSimProfiles: async (opp: string, players: string[], team: string | null = null): Promise<SimProfilesResponse> => {
+        const response = await api.get<SimProfilesResponse>('/api/data/get-sim-profiles', {
+            params: team ? { opp, team } : { opp, players: players.join(',') },
+        });
+        return response.data;
+    },
+    // A whole season: every other team of `season` (a team-season, e.g.
+    // "CHI-1996") and the visitor's `players` in that team's place.
+    getSimSeason: async (season: string, players: string[]): Promise<SimSeasonProfilesResponse> => {
+        const response = await api.get<SimSeasonProfilesResponse>('/api/data/get-sim-profiles', {
+            params: { season, players: players.join(',') },
+        });
+        return response.data;
+    },
 };
 
 // News API
@@ -282,7 +301,7 @@ export const capFiveApi = {
 
 // Custom GM API
 export const customGMApi = {
-    create: async (data: { name: string; teams: string[] }) => {
+    create: async (data: { name: string; teams: string[]; appearance?: StaffAppearance | null }) => {
         const response = await api.post('/api/custom-entities/gm/create', data);
         return response.data;
     },
@@ -290,7 +309,7 @@ export const customGMApi = {
         const response = await api.get('/api/custom-entities/gm/list');
         return response.data;
     },
-    update: async (gmUUID: string, data: { name: string; teams: string[] }) => {
+    update: async (gmUUID: string, data: { name: string; teams: string[]; appearance?: StaffAppearance | null }) => {
         const response = await api.put('/api/custom-entities/gm/update', { gmUUID, ...data });
         return response.data;
     },
@@ -302,7 +321,7 @@ export const customGMApi = {
 
 // Custom Coach API
 export const customCoachApi = {
-    create: async (data: { name: string; overallRating: number; specialty: string }) => {
+    create: async (data: { name: string; overallRating: number; specialty: string; appearance?: StaffAppearance | null }) => {
         const response = await api.post('/api/custom-entities/coach/create', data);
         return response.data;
     },
@@ -310,7 +329,10 @@ export const customCoachApi = {
         const response = await api.get('/api/custom-entities/coach/list');
         return response.data;
     },
-    update: async (coachUUID: string, data: { name: string; overallRating: number; specialty: string }) => {
+    update: async (
+        coachUUID: string,
+        data: { name: string; overallRating: number; specialty: string; appearance?: StaffAppearance | null },
+    ) => {
         const response = await api.put('/api/custom-entities/coach/update', { coachUUID, ...data });
         return response.data;
     },
@@ -362,6 +384,7 @@ export const customPlayerApi = {
         heightInches: number;
         weightPounds: number;
         overallRating: number;
+        appearance?: PersonAppearance | null;
     }) => {
         const response = await api.post('/api/custom-entities/player/create', data);
         return response.data;
@@ -377,6 +400,7 @@ export const customPlayerApi = {
         heightInches: number;
         weightPounds: number;
         overallRating: number;
+        appearance?: PersonAppearance | null;
     }) => {
         const response = await api.put('/api/custom-entities/player/update', { playerUUID, ...data });
         return response.data;

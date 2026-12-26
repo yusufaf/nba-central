@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import type { ESPNEvent } from "@/models/types";
+import scoresEn from "@/i18n/locales/en/scores.json";
 
 vi.mock("vue-sonner", () => ({ toast: { error: vi.fn() } }));
 
@@ -31,6 +32,7 @@ const makeEvent = (overrides: {
 describe("useGameNotifications", () => {
     let notificationCtor: ReturnType<typeof vi.fn>;
     let useGameNotifications: typeof import("@/composables/useGameNotifications").useGameNotifications;
+    let loadLocale: typeof import("@/i18n").loadLocale;
 
     beforeEach(async () => {
         localStorage.clear();
@@ -43,6 +45,10 @@ describe("useGameNotifications", () => {
                 requestPermission: vi.fn().mockResolvedValue("granted"),
             }),
         );
+        // resetModules gives the composable a fresh @/i18n, so its English is merged there.
+        const fresh = await import("@/i18n");
+        fresh.i18n.global.mergeLocaleMessage("en", scoresEn);
+        loadLocale = fresh.loadLocale;
         ({ useGameNotifications } = await import("@/composables/useGameNotifications"));
     });
 
@@ -157,5 +163,16 @@ describe("useGameNotifications", () => {
         notifyScoreChanges([updated]);
 
         expect(notificationCtor).not.toHaveBeenCalled();
+    });
+
+    it("warns in Spanish", async () => {
+        const { toast } = await import("vue-sonner");
+        (Notification.requestPermission as ReturnType<typeof vi.fn>).mockResolvedValue("denied");
+        await loadLocale("es");
+
+        const { toggleFollow } = useGameNotifications();
+        await toggleFollow(makeEvent({ uid: "game-1", awayScore: "10", homeScore: "12" }));
+
+        expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("permisos de tu navegador"));
     });
 });

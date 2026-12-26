@@ -1,0 +1,83 @@
+{
+    "scores": {
+        "games": "{count}試合",
+        "conference": {
+            "all": "すべて",
+            "east": "東",
+            "west": "西",
+            "cross": "東 vs 西"
+        },
+        "manageNotifications": "通知を管理",
+        "replays": {
+            "button": "試合リプレイ",
+            "buttonTitle": "シークレットリンク",
+            "title": "外部サイト",
+            "body": "今日の全試合のフルリプレイを見るため、外部サイトに移動します。自己責任でご利用ください 🙂",
+            "continue": "続ける"
+        },
+        "options": {
+            "more": "その他",
+            "hideScores": "スコアを隠す",
+            "hideFinished": "終了した試合を隠す",
+            "shortNames": "略称を使う"
+        },
+        "card": {
+            "follow": "この試合の通知を受け取る",
+            "unfollow": "この試合の通知を停止",
+            "homeRecord": "ホーム {record}",
+            "awayRecord": "アウェイ {record}",
+            "overtime": "OT",
+            "overtimeNumbered": "{n}OT",
+            "total": "計",
+            "clockQuarter": "{clock} - {n}Q",
+            "clockOvertime": "{clock} - {n}OT",
+            "halftime": "ハーフタイム",
+            "playersToWatch": "注目選手",
+            "topPerformers": "活躍した選手"
+        },
+        "empty": {
+            "noGames": {
+                "title": "予定されている試合はありません",
+                "body": "{date}にNBAの試合はありません。"
+            },
+            "conference": {
+                "east": "イースタン・カンファレンスの試合はありません",
+                "west": "ウェスタン・カンファレンスの試合はありません",
+                "cross": "東対西の試合はありません",
+                "other": "該当する試合はありません",
+                "body": "この日の試合に、カンファレンスフィルターに一致するものはありません。",
+                "action": "すべての試合を表示"
+            },
+            "finished": {
+                "title": "すべての試合が終了しました",
+                "body": "「終了した試合を隠す」がオンのため、すべての結果が非表示です。",
+                "action": "終了した試合を表示"
+            }
+        },
+        "notifications": {
+            "description": "フォロー中の試合のスコアが変わると、ブラウザ通知が届きます。試合のスコアカードにあるベルをクリックしてフォローしてください。",
+            "browser": "ブラウザ通知：",
+            "enabled": "有効",
+            "blocked": "ブロック中",
+            "notEnabled": "無効",
+            "enable": "通知を有効にする",
+            "unsupported": "このブラウザは通知に対応していません。",
+            "blockedHelp": "通知がブロックされています。ブラウザのサイト権限を変更して許可してください。",
+            "empty": "フォロー中の試合はまだありません。",
+            "permissionToast": "通知を送れるよう、ブラウザの権限を更新してください",
+            "unsupportedToast": "このブラウザは通知に対応していません"
+        },
+        "tooltip": {
+            "east": "イースタン・カンファレンス{ordinal}",
+            "west": "ウェスタン・カンファレンス{ordinal}",
+            "streak": "連続記録：{streak}",
+            "seed": "シード：{seed}",
+            "overall": "通算勝率：{pct}",
+            "home": "ホーム勝率：{pct}",
+            "away": "アウェイ勝率：{pct}",
+            "gamesBehind": "首位との差：{gamesBehind}",
+            "unavailable": "順位表を利用できません。",
+            "loading": "読み込み中..."
+        }
+    }
+}

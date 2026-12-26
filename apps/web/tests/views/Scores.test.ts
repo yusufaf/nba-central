@@ -8,6 +8,7 @@ vi.mock("@/composables/useGameNotifications", () => ({
 }));
 
 import Scores from "@/views/Scores.vue";
+import { loadLocale } from "@/i18n";
 import scoreboard from "../../../cdk/test/fixtures/espn/scoreboard-20261026.json";
 
 type Events = typeof scoreboard.events;
@@ -134,5 +135,32 @@ describe("Scores", () => {
         await flushPromises();
         await vi.advanceTimersByTimeAsync(30_000);
         expect(dayRequests()).toHaveLength(3);
+    });
+
+    it("counts one game in the singular", async () => {
+        fetchMock.mockImplementation(async (url: string) =>
+            respond(url.includes("/day/") ? scoreboard.events.slice(0, 1) : []),
+        );
+
+        await mountScores("2026-10-26");
+        await flushPromises();
+        expect(wrapper!.findAll("h2").map((h) => h.text())).toContain("1 Game");
+    });
+
+    it("counts games and names the filters in Spanish", async () => {
+        fetchMock.mockImplementation(async (url: string) =>
+            respond(url.includes("/day/") ? scoreboard.events.slice(0, 2) : []),
+        );
+        await loadLocale("es");
+
+        await mountScores("2026-10-26");
+        await flushPromises();
+        expect(wrapper!.findAll("h2").map((h) => h.text())).toContain("2 partidos");
+        expect(wrapper!.findAll(".conference-toggle-item").map((i) => i.text())).toEqual([
+            "TODOS",
+            "ESTE",
+            "OESTE",
+            "E vs O",
+        ]);
     });
 });

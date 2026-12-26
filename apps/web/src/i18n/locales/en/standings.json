@@ -1,0 +1,25 @@
+{
+    "standings": {
+        "loading": "Loading standings...",
+        "unavailable": "Standings aren't available right now.",
+        "summary": "{season} season. Updated {updated}. Unofficial; may lag behind live results.",
+        "conference": {
+            "east": "Eastern Conference",
+            "west": "Western Conference"
+        },
+        "columns": {
+            "team": "Team",
+            "wins": "W",
+            "losses": "L",
+            "winPercent": "PCT",
+            "gamesBehind": "GB",
+            "lastTen": "L10",
+            "streak": "STRK",
+            "next": "Next"
+        },
+        "next": {
+            "home": "vs {opponent} {day}",
+            "away": "{'@'} {opponent} {day}"
+        }
+    }
+}

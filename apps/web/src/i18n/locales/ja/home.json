@@ -1,0 +1,35 @@
+{
+    "home": {
+        "getStarted": "今すぐ始める",
+        "hero": {
+            "goat": {
+                "sentence": "{word}チームを作ろう",
+                "word": "GOAT"
+            },
+            "best": {
+                "sentence": "{word}チームを作ろう",
+                "word": "最高の"
+            },
+            "greatest": {
+                "sentence": "{word}チームを作ろう",
+                "word": "史上最強の"
+            },
+            "coldest": {
+                "sentence": "{word}チームを作ろう",
+                "word": "容赦ない"
+            },
+            "dopest": {
+                "sentence": "{word}チームを作ろう",
+                "word": "ヤバい"
+            },
+            "coolest": {
+                "sentence": "{word}チームを作ろう",
+                "word": "最高にクールな"
+            },
+            "hottest": {
+                "sentence": "{word}チームを作ろう",
+                "word": "絶好調の"
+            }
+        }
+    }
+}

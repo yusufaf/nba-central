@@ -1,0 +1,12 @@
+{
+    "boxScore": {
+        "team": "球队",
+        "total": "总计",
+        "player": "球员",
+        "starters": "首发",
+        "bench": "替补",
+        "didNotPlay": "未出场（{count}）",
+        "dnp": "未出场",
+        "teamTotals": "球队总计"
+    }
+}

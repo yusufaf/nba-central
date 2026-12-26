@@ -1,0 +1,16 @@
+{
+    "news": {
+        "searchPlaceholder": "Search headlines, summaries, authors...",
+        "clearSearch": "Clear search",
+        "refreshLabel": "Refresh news",
+        "refresh": "Refresh",
+        "all": "All",
+        "showing": "Showing {count} article | Showing {count} articles",
+        "showingFor": "Showing {count} article for \"{query}\" | Showing {count} articles for \"{query}\"",
+        "loadFailed": "Unable to load news right now. Please try again.",
+        "retry": "Retry",
+        "noResults": "No results for \"{query}\"",
+        "emptyAll": "No news found for All",
+        "emptySource": "No news found for {source}"
+    }
+}

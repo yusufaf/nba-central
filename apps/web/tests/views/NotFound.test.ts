@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import NotFound from '@/views/NotFound.vue';
+import { loadLocale } from '@/i18n';
 
 const mountNotFound = async () => {
     const router = createRouter({
@@ -25,5 +26,12 @@ describe('NotFound', () => {
     it('links back to the home page', async () => {
         const wrapper = await mountNotFound();
         expect(wrapper.get('a[href="/"]').text()).toBe('Go to the home page');
+    });
+
+    it('renders in Spanish', async () => {
+        await loadLocale('es');
+        const wrapper = await mountNotFound();
+        expect(wrapper.get('h1').text()).toBe('Esta página no existe');
+        expect(wrapper.get('a[href="/"]').text()).toBe('Ir a la página de inicio');
     });
 });

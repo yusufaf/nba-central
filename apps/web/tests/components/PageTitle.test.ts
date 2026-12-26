@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { createRouter, createMemoryHistory } from "vue-router";
 import PageTitle from "@/components/PageTitle.vue";
+import { loadLocale } from "@/i18n";
 
 const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 afterEach(() => warn.mockClear());
@@ -32,5 +33,13 @@ describe("PageTitle", () => {
 
         expect(wrapper.classes()).not.toContain("scores");
         expect(warn.mock.calls.flat().join(" ")).not.toMatch(/inject\(\)|Unhandled error/);
+    });
+
+    it("renders the heading in Spanish", async () => {
+        await loadLocale("es");
+        const router = makeRouter();
+        await router.push("/news");
+        const wrapper = mount(PageTitle, { global: { plugins: [router] } });
+        expect(wrapper.text()).toBe("Noticias de la NBA");
     });
 });

@@ -1,0 +1,25 @@
+{
+    "publicTeam": {
+        "loading": "Carregando time…",
+        "notFound": {
+            "title": "Este time não é público",
+            "body": "O link pode estar errado ou o dono deixou o time privado."
+        },
+        "buildYourOwn": "Monte sua própria franquia histórica →",
+        "logoAlt": "Logo do {team}",
+        "jerseyAlt": "Camisa do {team}",
+        "byline": "por {username}",
+        "bylinePublished": "por {username} · publicado em {date}",
+        "remix": "Fazer um remix",
+        "view3d": "Ver em 3D",
+        "hide3d": "Ocultar 3D",
+        "section3d": "Visão 3D",
+        "startingFive": "Quinteto inicial",
+        "average": "Méd. {rating}",
+        "bench": "Banco",
+        "coach": "Técnico",
+        "gm": "GM",
+        "arena": "Arena",
+        "courtLabel": "Quadra do {arena}"
+    }
+}

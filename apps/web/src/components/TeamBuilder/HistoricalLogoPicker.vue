@@ -13,6 +13,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { HistoricalLogo } from '@/models/types';
 import historicalLogosData from '@/assets/data/historicalLogos.json';
 import { useExpandablePicker } from '@/composables/useExpandablePicker';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const logos = historicalLogosData as HistoricalLogo[];
 
@@ -82,11 +85,11 @@ const { collapse } = useExpandablePicker(expanded, pickerRoot, searchField);
     <Teleport to="body" :disabled="!expanded">
         <div ref="pickerRoot" class="historical-logo-picker" :class="{ expanded }">
             <div v-if="expanded" class="picker-header">
-                <span class="picker-title">All-time team logos</span>
+                <span class="picker-title">{{ t('teamBuilder.pickers.logo.title') }}</span>
                 <button
                     type="button"
                     class="picker-icon-button"
-                    aria-label="Collapse logo browser"
+                    :aria-label="t('teamBuilder.pickers.logo.collapse')"
                     @click="collapse"
                 >
                     <X class="h-4 w-4" />
@@ -97,7 +100,7 @@ const { collapse } = useExpandablePicker(expanded, pickerRoot, searchField);
                 <div ref="searchField" class="relative flex-1">
                     <Input
                         v-model="search"
-                        placeholder="Search team or franchise..."
+                        :placeholder="t('teamBuilder.pickers.searchPlaceholder')"
                         type="search"
                         class="pl-9"
                     />
@@ -107,21 +110,21 @@ const { collapse } = useExpandablePicker(expanded, pickerRoot, searchField);
                 </div>
                 <Select v-model="selectedLeague">
                     <SelectTrigger class="league-select">
-                        <SelectValue placeholder="League" />
+                        <SelectValue :placeholder="t('teamBuilder.pickers.league')" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem v-for="league in LEAGUES" :key="league" :value="league">
-                            {{ league === 'All' ? 'All leagues' : league }}
+                            {{ league === 'All' ? t('teamBuilder.pickers.allLeagues') : league }}
                         </SelectItem>
                     </SelectContent>
                 </Select>
                 <Select v-model="selectedDecade">
                     <SelectTrigger class="decade-select">
-                        <SelectValue placeholder="Decade" />
+                        <SelectValue :placeholder="t('teamBuilder.pickers.decade')" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem v-for="decade in DECADES" :key="decade" :value="decade">
-                            {{ decade === 'All' ? 'All decades' : decade }}
+                            {{ decade === 'All' ? t('teamBuilder.pickers.allDecades') : t('teamBuilder.pickers.decadeName', { decade: parseInt(decade, 10) }) }}
                         </SelectItem>
                     </SelectContent>
                 </Select>
@@ -129,8 +132,8 @@ const { collapse } = useExpandablePicker(expanded, pickerRoot, searchField);
                     v-if="!expanded"
                     type="button"
                     class="picker-icon-button"
-                    aria-label="Expand logo browser"
-                    title="Expand"
+                    :aria-label="t('teamBuilder.pickers.logo.expand')"
+                    :title="t('teamBuilder.pickers.expand')"
                     @click="expanded = true"
                 >
                     <Maximize2 class="h-4 w-4" />
@@ -138,16 +141,16 @@ const { collapse } = useExpandablePicker(expanded, pickerRoot, searchField);
             </div>
 
             <p class="picker-count">
-                {{ filteredLogos.length }}
-                {{ filteredLogos.length === 1 ? 'logo' : 'logos' }}
-                <template v-if="filteredLogos.length !== logos.length">
-                    of {{ logos.length }}
-                </template>
+                {{
+                    filteredLogos.length === logos.length
+                        ? t('teamBuilder.pickers.logo.count', { count: filteredLogos.length }, filteredLogos.length)
+                        : t('teamBuilder.pickers.logo.countOf', { count: filteredLogos.length, total: logos.length }, filteredLogos.length)
+                }}
             </p>
 
             <ScrollArea class="picker-results">
                 <div v-if="filteredLogos.length === 0" class="empty-state">
-                    No logos match that search.
+                    {{ t('teamBuilder.pickers.logo.none') }}
                 </div>
                 <div v-else class="team-logos">
                     <button
@@ -162,7 +165,7 @@ const { collapse } = useExpandablePicker(expanded, pickerRoot, searchField);
                         <span class="team-logo-plate">
                             <img
                                 :src="logo.logo"
-                                :alt="`${logo.name} logo`"
+                                :alt="t('teamBuilder.pickers.logo.alt', { team: logo.name })"
                                 class="team-logo"
                                 width="125"
                                 height="125"

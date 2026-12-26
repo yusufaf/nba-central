@@ -1,5 +1,9 @@
 import type { ESPNGameSummary, ESPNPlay, ESPNTeamInfo, ESPNWinProbability } from '@/models/types';
 import { contrastRatio, normaliseHex } from '@/utils/court';
+import { REGULATION_PERIODS, elapsedSeconds } from '@/utils/gameClock';
+import { appLanguage, formatPercent } from '@/i18n/format';
+import type { LanguageCode } from '@/i18n/languages';
+import { i18n } from '@/i18n';
 
 export type WpSide = 'home' | 'away';
 
@@ -37,36 +41,20 @@ export interface WpSwing extends WpPlaySwing {
     rank: number;
 }
 
-export const REGULATION_PERIODS = 4;
-export const QUARTER_SECONDS = 720;
-export const OVERTIME_SECONDS = 300;
-
-/** ESPN's clock: "5:12" above a minute, "34.2" below it. */
-export const parseClock = (clock: string): number | null => {
-    const match = /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(clock.trim());
-    if (!match) return null;
-    return Number(match[1] ?? 0) * 60 + Number(match[2]);
-};
-
-export const periodLength = (period: number) =>
-    period <= REGULATION_PERIODS ? QUARTER_SECONDS : OVERTIME_SECONDS;
-
-const secondsBefore = (period: number) =>
-    Math.min(period - 1, REGULATION_PERIODS) * QUARTER_SECONDS +
-    Math.max(0, period - 1 - REGULATION_PERIODS) * OVERTIME_SECONDS;
-
-export const elapsedSeconds = (period: number, clock: string): number | null => {
-    const remaining = parseClock(clock);
-    if (remaining === null) return null;
-    return secondsBefore(period) + periodLength(period) - remaining;
-};
-
-export const gameLength = (periods: number) => secondsBefore(Math.max(periods, REGULATION_PERIODS) + 1);
+export {
+    REGULATION_PERIODS,
+    QUARTER_SECONDS,
+    OVERTIME_SECONDS,
+    parseClock,
+    periodLength,
+    elapsedSeconds,
+    gameLength,
+} from '@/utils/gameClock';
 
 export const periodLabel = (period: number) => {
-    if (period <= REGULATION_PERIODS) return `Q${period}`;
+    if (period <= REGULATION_PERIODS) return i18n.global.t('common.period.quarter', { n: period });
     const overtime = period - REGULATION_PERIODS;
-    return overtime === 1 ? 'OT' : `OT${overtime}`;
+    return i18n.global.t('common.period.overtime', { n: overtime }, overtime);
 };
 
 // Plays a team is credited with that aren't basketball actions, so they never
@@ -332,10 +320,10 @@ export const pointIndexAt = (series: WpPoint[], elapsed: number): number | null 
     return low;
 };
 
-export const formatWp = (wp: number) => `${Math.round(wp * 100)}%`;
+export const formatWp = (wp: number, lng: LanguageCode = appLanguage()) => formatPercent(wp, 0, lng);
 
-export const formatDelta = (delta: number) =>
-    `${delta < 0 ? '−' : '+'}${Math.abs(delta * 100).toFixed(1)}%`;
+export const formatDelta = (delta: number, lng: LanguageCode = appLanguage()) =>
+    `${delta < 0 ? '−' : '+'}${formatPercent(Math.abs(delta), 1, lng)}`;
 
 export type WpTheme = 'light' | 'dark';
 

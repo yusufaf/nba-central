@@ -12,6 +12,11 @@ import { track } from '@/lib/analytics';
 import { useCapFive } from '@/composables/useCapFive';
 import { readCapFiveGames, writeCapFiveGame } from '@/utils/capFive';
 import { picks, puzzleView, result } from '../helpers/capFive';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const DAY = '2026-11-02';
 const getPuzzle = vi.mocked(capFiveApi.getPuzzle);
@@ -118,6 +123,25 @@ describe('useCapFive', () => {
         expect((await loaded()).status.value).toBe('unavailable');
     });
 
+    it('expires an earlier day the server no longer serves', async () => {
+        getPuzzle.mockRejectedValue(gone);
+        const game = useCapFive();
+        await game.load('2026-11-01');
+        expect(game.status.value).toBe('expired');
+    });
+
+    it('locks in an earlier day as an archive game', async () => {
+        getPuzzle.mockResolvedValue({ success: true, data: { ...puzzleView, date: '2026-11-01', puzzleNumber: 11 } });
+        submitApi.mockResolvedValue({ success: true, data: result({ date: '2026-11-01', puzzleNumber: 11 }) });
+        const game = useCapFive();
+        await game.load('2026-11-01');
+        pickAll(game);
+        await game.submit();
+        expect(readCapFiveGames()['2026-11-01'].archive).toBe(true);
+        expect(game.stats.value.currentStreak).toBe(0);
+        expect(game.stats.value.played).toBe(1);
+    });
+
     it('is an error when the load fails otherwise', async () => {
         getPuzzle.mockRejectedValue(new Error('network'));
         vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -138,5 +162,15 @@ describe('useCapFive', () => {
         await game.submit();
         expect(game.status.value).toBe('expired');
         expect(readCapFiveGames()).toEqual({});
+    });
+
+    it('warns in Spanish when a submit fails', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        await loadLocale('es');
+        const game = await loaded();
+        pickAll(game);
+        submitApi.mockRejectedValueOnce(new Error('network'));
+        await game.submit();
+        expect(toast.error).toHaveBeenCalledWith('No se pudo enviar tu alineación. Inténtalo de nuevo.');
     });
 });

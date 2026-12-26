@@ -1,4 +1,29 @@
-import { isRecord } from "./type-guards";
+import { CARD_STYLES, TeamRosterEntry, TeamUniform } from "../models/api/teams-api";
+import { appearanceError, HEX_COLOUR, JERSEY_NUMBER, toAppearance } from "./custom-entities-validation";
+import { isOneOf, isRecord } from "./type-guards";
+
+const UNIFORM_FIELDS = ["primary", "secondary", "trim"] as const;
+
+export const cardStyleError = (value: unknown): string | null =>
+	isOneOf(CARD_STYLES, value) ? null : "cardStyle must be 2d or 3d";
+
+export const uniformError = (value: unknown): string | null => {
+	if (!isRecord(value)) return "uniform must be null or {primary, secondary, trim}";
+	for (const field of UNIFORM_FIELDS) {
+		const colour = value[field];
+		if (typeof colour !== "string" || !HEX_COLOUR.test(colour)) {
+			return `uniform ${field} must be a #rrggbb colour`;
+		}
+	}
+	return null;
+};
+
+// Known keys only, so nothing else a client sends reaches the item.
+export const toUniform = (value: Record<string, unknown>): TeamUniform => ({
+	primary: value.primary as string,
+	secondary: value.secondary as string,
+	trim: value.trim as string,
+});
 
 const isEntityRef = (value: unknown): boolean => {
 	if (value === null) return true;
@@ -83,6 +108,16 @@ export const validateTeamData = (data: unknown): { valid: boolean; error?: strin
 		if (!isPlayerSnapshot(entry.player)) {
 			return { valid: false, error: "Each roster entry must have a valid player" };
 		}
+		const number = entry.number;
+		if (number != null && (typeof number !== "string" || !JERSEY_NUMBER.test(number))) {
+			return { valid: false, error: "Roster numbers must be 0-99 or 00" };
+		}
+		// Only a custom player's look is checked; any other player's is dropped by toRoster.
+		const player = entry.player as Record<string, unknown>;
+		if (player.isCustom === true && player.appearance != null) {
+			const error = appearanceError(player.appearance);
+			if (error) return { valid: false, error: `${(player.fullName as string).trim()}'s look is invalid: ${error}` };
+		}
 	}
 
 	if (data.coach !== undefined && !isEntityRef(data.coach)) {
@@ -100,5 +135,27 @@ export const validateTeamData = (data: unknown): { valid: boolean; error?: strin
 		};
 	}
 
+	if (data.cardStyle !== undefined) {
+		const error = cardStyleError(data.cardStyle);
+		if (error) return { valid: false, error };
+	}
+
+	if (data.uniform !== undefined && data.uniform !== null) {
+		const error = uniformError(data.uniform);
+		if (error) return { valid: false, error };
+	}
+
 	return { valid: true };
 };
+
+/**
+ * The roster as stored: a custom player keeps only the known keys of their
+ * look, and no other player keeps one at all (real people are figurines).
+ */
+export const toRoster = (roster: TeamRosterEntry[]): TeamRosterEntry[] =>
+	roster.map((entry) => {
+		const { appearance, ...player } = entry.player as TeamRosterEntry["player"] & { appearance?: unknown };
+		if (appearance === undefined) return entry;
+		const keep = player.isCustom === true && isRecord(appearance);
+		return { ...entry, player: keep ? { ...player, appearance: toAppearance(appearance) } : player };
+	});

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Flame } from 'lucide-vue-next';
+import { useI18n } from 'vue-i18n';
 import type { RatingTier } from '@/constants/ratings';
 import { capFiveTiers } from '@/utils/capFive';
 import type { CapFiveResult } from '@/models/api';
@@ -10,6 +11,10 @@ const props = defineProps<{
     /** Null leaves the streak out. */
     streak: number | null;
 }>();
+const { t } = useI18n();
+
+const SITE = 'nba.yusufaf.dev/cap-five';
+const RATINGS_SITE = '2kratings.com';
 
 const score = computed(() =>
     props.result.busted ? `${props.result.total}` : `${props.result.total}/${props.result.optimal.total}`,
@@ -34,13 +39,13 @@ const tiles = computed(() => capFiveTiers(props.result).map((tier) => TILE_CLASS
              1200x630 PNG, and .dark keeps one look whatever the player's
              theme. Never a name: the card is shared before friends play. -->
         <div class="flex flex-col gap-2">
-            <h1 class="text-6xl font-bold leading-tight">Cap Five</h1>
-            <p class="text-3xl text-muted-foreground">Daily #{{ result.puzzleNumber }}</p>
+            <h1 class="text-6xl font-bold leading-tight">{{ t('common.dailyGames.capFive.name') }}</h1>
+            <p class="text-3xl text-muted-foreground">{{ t('daily.number', { n: result.puzzleNumber }) }}</p>
         </div>
 
         <div class="flex items-end gap-8">
             <span class="text-8xl font-bold leading-none tabular-nums" data-testid="share-score">{{ score }}</span>
-            <span v-if="result.busted" class="pb-2 text-5xl font-bold text-destructive">Bust</span>
+            <span v-if="result.busted" class="pb-2 text-5xl font-bold text-destructive">{{ t('daily.capFive.grade.bust') }}</span>
             <span
                 v-if="streak"
                 class="flex items-center gap-2 pb-2 text-5xl font-bold text-primary"
@@ -51,7 +56,7 @@ const tiles = computed(() => capFiveTiers(props.result).map((tier) => TILE_CLASS
             </span>
         </div>
 
-        <ol class="flex gap-4" aria-label="Picks by rating tier">
+        <ol class="flex gap-4" :aria-label="t('daily.capFive.card.tiers')">
             <li
                 v-for="(tile, i) in tiles"
                 :key="i"
@@ -62,8 +67,10 @@ const tiles = computed(() => capFiveTiers(props.result).map((tier) => TILE_CLASS
         </ol>
 
         <div class="flex items-end justify-between">
-            <p class="text-xl text-muted-foreground">nba.yusufaf.dev/cap-five</p>
-            <p class="text-sm text-muted-foreground">Ratings: NBA {{ result.gameVersion }} via 2kratings.com</p>
+            <p class="text-xl text-muted-foreground">{{ SITE }}</p>
+            <p class="text-sm text-muted-foreground">
+                {{ t('daily.capFive.cardCredit', { version: result.gameVersion, site: RATINGS_SITE }) }}
+            </p>
         </div>
     </div>
 </template>

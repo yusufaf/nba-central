@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n";
+
 // Thin wrapper over the Umami tracker loaded by index.html. Umami is
 // cookieless and self-hosted; `window.umami` is absent under content
 // blockers (or with `umami.disabled` set), and analytics must never break a
@@ -21,13 +23,26 @@ export const ACTION_EVENTS: ReadonlySet<string> = new Set([
     "team_published",
     "share_clicked",
     "card_downloaded",
+    "scene3d_preset",
+    "scene3d_view_clicked",
+    "creator_saved",
     "remix_clicked",
     "real_team_clicked",
+    "sim_team_picked",
     "daily_era_guessed",
     "daily_era_builder_clicked",
     "daily_era_shared",
     "cap_five_submitted",
     "cap_five_shared",
+    "cap_five_builder_clicked",
+    "sim_game_started",
+    "sim_game_shared",
+    "sim_season_started",
+    "sim_season_simmed",
+    "sim_season_shared",
+    "what_if_started",
+    "what_if_flipped",
+    "what_if_shared",
 ]);
 
 const FIRST_ACTION_KEY = "nba-central:first-action";
@@ -52,7 +67,11 @@ export const track = (event: string, data?: Record<string, unknown>): void => {
         const umami = window.umami;
         umami?.track(event, data);
         if (umami && ACTION_EVENTS.has(event) && claimFirstAction()) {
-            umami.track("first_action", { action: event });
+            umami.track("first_action", {
+                action: event,
+                lang: i18n.global.locale.value,
+                browser_lang: navigator.language,
+            });
         }
     } catch (err) {
         console.error("analytics.track failed:", err);

@@ -2,6 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import PlayByPlay from '@/components/BoxScore/PlayByPlay.vue';
 import type { ESPNPlay } from '@/models/types';
+import { loadLocale } from '@/i18n';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 const play = (id: string, text: string, type: string): ESPNPlay => ({
     id,
@@ -79,6 +84,49 @@ describe('PlayByPlay', () => {
         const wrapper = mountPlays(SWINGS);
         await filter(wrapper, /shots only/i)!.trigger('click');
         expect(visibleTexts(wrapper)).toEqual(['Away One misses layup']);
+        wrapper.unmount();
+    });
+
+    it('counts one play in the singular', () => {
+        const wrapper = mount(PlayByPlay, { props: { plays: PLAYS.slice(0, 1), competitors: [] }, attachTo: document.body });
+        expect(wrapper.text()).toContain('1 play');
+        expect(wrapper.text()).not.toContain('1 plays');
+        wrapper.unmount();
+    });
+
+    it("filters in Spanish by ESPN's English play types", async () => {
+        await loadLocale('es');
+        const wrapper = mountPlays(SWINGS);
+        const badges = wrapper.findAll('[data-testid="wp-badge"]').map((b) => b.text());
+        expect(badges.some((b) => b.startsWith('+6,0\u00a0% PV'))).toBe(true);
+
+        await filter(wrapper, /^Solo tiros$/)!.trigger('click');
+        expect(visibleTexts(wrapper)).toEqual(['Away One misses layup']);
+
+        await filter(wrapper, /^Solo faltas$/)!.trigger('click');
+        expect(wrapper.text()).toContain('No hay faltas en este periodo');
+        wrapper.unmount();
+    });
+    it('offers a what-if flip on the shots it can flip, labelled by the real result', async () => {
+        const plays = [{ ...PLAYS[0], scoringPlay: true }, ...PLAYS.slice(1)];
+        const wrapper = mount(PlayByPlay, {
+            props: { plays, competitors: [], flippable: new Set(['1', '2']), flippedId: '2' },
+            attachTo: document.body,
+        });
+        // Newest first.
+        const flips = wrapper.findAll('[data-testid="pbp-flip"]');
+        expect(flips.map((f) => [f.attributes('aria-label'), f.attributes('aria-pressed')])).toEqual([
+            ['What if it went in?', 'true'],
+            ['What if it missed?', 'false'],
+        ]);
+        await flips[1].trigger('click');
+        expect(wrapper.emitted('flip')).toEqual([['1']]);
+        wrapper.unmount();
+    });
+
+    it('has no flip buttons without flippable shots', () => {
+        const wrapper = mountPlays();
+        expect(wrapper.find('[data-testid="pbp-flip"]').exists()).toBe(false);
         wrapper.unmount();
     });
 });

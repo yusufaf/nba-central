@@ -32,7 +32,11 @@ vi.mock("../../service/constructs/TeamBuilderLambda", async (importOriginal) => 
 });
 
 type MonitorConfig = {
-	monitor?: { failuresToAlarm?: number };
+	monitor?: {
+		failuresToAlarm?: number;
+		softFailurePattern?: string;
+		softFailureAlarm?: { hours: number; hoursToAlarm: number };
+	};
 	functionProps?: { retryAttempts?: number };
 };
 
@@ -65,10 +69,28 @@ describe("scheduled Lambda monitoring", () => {
 	});
 
 	// An isolated timeout or flaky feed recovers on the next 15-minute run.
-	it("fetchNewsCron alarms only after three failed runs and doesn't retry", () => {
+	// The pattern has to match the handler's `<source> Fetch Error` line, which
+	// news.test.ts pins on the handler side.
+	it("fetchNewsCron alarms only after three failed runs, counts failed sources and doesn't retry", () => {
 		const config = configOf(fetchNewsCron);
-		expect(config.monitor).toEqual({ failuresToAlarm: 3 });
+		expect(config.monitor).toEqual({ failuresToAlarm: 3, softFailurePattern: '"Fetch Error"' });
 		expect(config.functionProps?.retryAttempts).toBe(0);
+	});
+
+	// Each pattern has to match the handler's line, which
+	// setPlayerStatsData.test.ts and setSeasonContextData.test.ts pin.
+	it("setPlayerStatsData emails when BBRef stops two runs within 28 hours", () => {
+		expect(configOf(setPlayerStatsData).monitor).toEqual({
+			softFailurePattern: '{ $.stoppedBy = "blocked" || $.stoppedBy = "failures" }',
+			softFailureAlarm: { hours: 28, hoursToAlarm: 2 },
+		});
+	});
+
+	it("setSeasonContextData emails when ESPN data is kept in three of four hours", () => {
+		expect(configOf(setSeasonContextData).monitor).toEqual({
+			softFailurePattern: '"Kept the previous"',
+			softFailureAlarm: { hours: 4, hoursToAlarm: 3 },
+		});
 	});
 
 	it.each(wrappers.filter(([name]) => name !== "fetchNewsCron"))(

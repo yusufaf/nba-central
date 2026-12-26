@@ -1,0 +1,25 @@
+{
+    "standings": {
+        "loading": "順位表を読み込み中...",
+        "unavailable": "現在、順位表を利用できません。",
+        "summary": "{season}シーズン。{updated}更新。非公式のため、実際の結果より遅れる場合があります。",
+        "conference": {
+            "east": "イースタン・カンファレンス",
+            "west": "ウェスタン・カンファレンス"
+        },
+        "columns": {
+            "team": "チーム",
+            "wins": "勝",
+            "losses": "敗",
+            "winPercent": "PCT",
+            "gamesBehind": "差",
+            "lastTen": "直近10",
+            "streak": "連続",
+            "next": "次戦"
+        },
+        "next": {
+            "home": "vs {opponent} {day}",
+            "away": "{'@'} {opponent} {day}"
+        }
+    }
+}

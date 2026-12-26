@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useReducedMotion } from "@/composables/useDisplayPreferences";
 
+// Each sentence is a whole message with a {word} slot, so a translation can
+// put the word anywhere.
 const props = defineProps<{
-  leadInText: string;
-  textDisplayArray: string[];
-  closingText: string;
+  sentences: { keypath: string; word: string }[];
 }>();
 
 const typeValue = ref<string>("");
 const typeStatus = ref<boolean>(false);
-const displayTextArray = ref<string[]>(props.textDisplayArray);
+const displayTextArray = computed(() => props.sentences.map((sentence) => sentence.word));
 const typingSpeed = ref<number>(100);
 const erasingSpeed = ref<number>(100);
 const newTextDelay = ref<number>(1500);
@@ -40,10 +40,11 @@ const typeText = () => {
 }
 
 // With motion reduced the headline holds still on its first word, and
-// starts typing again from the top if motion is turned back on.
+// starts typing again from the top if motion is turned back on. A language
+// change restarts it too, so no half-typed word from the old language stays.
 watch(
-  reduceMotion,
-  (reduce) => {
+  [reduceMotion, displayTextArray],
+  ([reduce]) => {
     clearTimeout(timer);
     displayTextArrayIndex.value = 0;
     typeStatus.value = false;
@@ -82,11 +83,12 @@ const eraseText = () => {
 <template>
   <div class="container">
     <h1>
-      {{props.leadInText}}
-      <span class="typed-text">{{ typeValue }}</span>
-      <span v-if="!reduceMotion" class="blinking-cursor">|</span>
-      <!-- <span class="cursor" :class="{ typing: typeStatus }">&nbsp;</span> -->
-      <span class="close-text">{{props.closingText}}</span>
+      <i18n-t :keypath="sentences[displayTextArrayIndex].keypath">
+        <template #word>
+          <span class="typed-text">{{ typeValue }}</span>
+          <span v-if="!reduceMotion" class="blinking-cursor">|</span>
+        </template>
+      </i18n-t>
     </h1>
   </div>
 </template>
@@ -176,10 +178,6 @@ span.typed-text {
 
 .typing {
   border-right: 0.2rem solid hsl(var(--primary-strong));
-}
-
-.close-text {
-  /* margin-left: -0.25rem; */
 }
 
 </style>

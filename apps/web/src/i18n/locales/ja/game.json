@@ -1,0 +1,104 @@
+{
+    "game": {
+        "loading": "試合データを読み込み中...",
+        "backToScores": "スコアに戻る",
+        "error": {
+            "notFound": "試合が見つからないか、まだ利用できません",
+            "failed": "試合サマリーを取得できませんでした"
+        },
+        "tabs": {
+            "boxScore": "ボックススコア",
+            "playByPlay": "プレイバイプレイ",
+            "teamStats": "チームスタッツ",
+            "advanced": "詳細"
+        },
+        "unavailable": {
+            "teamPlayers": "{team}のスタッツはありません",
+            "players": "選手スタッツはまだありません",
+            "plays": "この試合のプレイバイプレイはありません",
+            "teams": "チームスタッツはまだありません",
+            "advanced": "詳細スタッツはまだありません"
+        },
+        "status": {
+            "scheduled": "予定",
+            "final": "終了",
+            "live": "{clock} - {period}"
+        },
+        "stats": {
+            "points": "得点",
+            "rebounds": "リバウンド",
+            "assists": "アシスト",
+            "turnovers": "ターンオーバー",
+            "steals": "スティール",
+            "blocks": "ブロック"
+        },
+        "leaders": {
+            "title": "ゲームリーダー"
+        },
+        "winProbability": {
+            "title": "勝利確率",
+            "source": "勝利確率：ESPN Analytics",
+            "chart": "勝利確率チャート",
+            "chartSummary": "勝利確率チャート、{home} {homeWp}対{away} {awayWp}",
+            "biggestPlays": "最大のプレイ"
+        },
+        "playByPlay": {
+            "filters": {
+                "all": "すべて",
+                "allLabel": "すべてのプレイ",
+                "shot": "シュート",
+                "shotLabel": "シュートのみ",
+                "foul": "ファウル",
+                "foulLabel": "ファウルのみ",
+                "turnover": "ターンオーバー",
+                "turnoverLabel": "ターンオーバーのみ",
+                "swing": "大きな変動",
+                "swingLabel": "大きな変動のみ"
+            },
+            "plays": "{count}プレイ",
+            "scoringPlay": "得点プレイ",
+            "swing": "{delta} WP",
+            "swingFor": "プレイしたチームにとっての変動",
+            "empty": {
+                "all": "このピリオドにプレイはありません",
+                "shot": "このピリオドにシュートはありません",
+                "foul": "このピリオドにファウルはありません",
+                "turnover": "このピリオドにターンオーバーはありません",
+                "swing": "このピリオドに大きな変動はありません"
+            }
+        },
+        "teamStats": {
+            "title": "チームスタッツ",
+            "vs": "vs",
+            "fieldGoalPct": "フィールドゴール成功率",
+            "threePointPct": "3ポイント成功率",
+            "freeThrowPct": "フリースロー成功率",
+            "fastBreakPoints": "速攻得点",
+            "pointsInPaint": "ペイント内得点"
+        },
+        "advanced": {
+            "plusMinus": "プラスマイナスリーダー",
+            "top": "+/-上位",
+            "bottom": "+/-下位",
+            "shooting": "シュート効率",
+            "fieldGoals": "{shots} FG（{pct}）",
+            "bench": "ベンチの得点",
+            "benchPoints": "{points}点",
+            "fgPct": "FG%"
+        },
+        "wpa": {
+            "title": "勝利確率貢献度",
+            "mvp": "ゲームMVP",
+            "lvp": "ゲームLVP",
+            "excitement": "盛り上がり度",
+            "movement": "勝利確率の総変動量。",
+            "typical": "平均的な試合で約7.6です。",
+            "comeback": "カムバック",
+            "wonFrom": "{team}は{wp}まで追い込まれながら勝利",
+            "neverBelow": "{team}は{wp}を下回ることはありませんでした",
+            "credit": "シュート、ターンオーバー、リバウンドをした選手に貢献が付き、ファウルの変動はそのファウルでフリースローを得た選手に付きます。アシスト、スティール、ブロック、フリースローにならないファウル、チームリバウンド、チームターンオーバー、タイムアウト、選手交代、リプレイ判定は誰にも付かないため、チーム内の選手の合計がチーム全体の値と一致しないことがあります。",
+            "unknownPlayer": "不明な選手",
+            "source": "勝利確率：ESPN Analytics。"
+        }
+    }
+}

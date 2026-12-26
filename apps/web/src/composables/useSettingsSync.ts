@@ -1,6 +1,7 @@
 import { computed, reactive, watch, type Ref, type WritableComputedRef } from 'vue';
 import { toast } from 'vue-sonner';
 import { settingsApi } from '@/network/api';
+import { i18n } from '@/i18n';
 import {
     SETTING_KEYS,
     isValidSetting,
@@ -199,7 +200,7 @@ const save = async (patch: SettingsMap) => {
         for (const key of keys) sent[key] = confirmed[key];
         for (const key of reverted) writeField(key, confirmed[key]);
         if (reverted.length > 0) {
-            toast.error("Couldn't save your settings. The change was undone.");
+            toast.error(i18n.global.t('common.settingsSaveFailed'));
         }
     } finally {
         if (run === generation) {

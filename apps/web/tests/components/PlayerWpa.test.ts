@@ -3,6 +3,11 @@ import { mount } from '@vue/test-utils';
 import PlayerWpa from '@/components/BoxScore/PlayerWpa.vue';
 import type { ESPNCompetitor, ESPNPlay, ESPNTeamPlayers } from '@/models/types';
 import { buildWpSeries } from '@/utils/winProbability';
+import { loadLocale } from '@/i18n';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 // [clock, acting team, athlete, type, home score, away score, homeWp]
 type Row = [string, 'H' | 'A' | null, string | null, string, number, number, number];
@@ -95,7 +100,7 @@ describe('PlayerWpa', () => {
         expect(excitement).toContain('0.6');
         // A partial game isn't comparable to a typical full one.
         expect(excitement).not.toContain('typical game');
-        expect(mountCard({ final: true }).get('[data-testid="wpa-excitement"]').text()).toContain('typical game');
+        expect(mountCard({ final: true }).get('[data-testid="wpa-excitement"]').text()).toContain('movement. A typical game');
     });
 
     it('renders nothing for an empty series', () => {
@@ -105,7 +110,7 @@ describe('PlayerWpa', () => {
     });
 
     it("explains that players don't add up to the team", () => {
-        expect(mountCard().text()).toContain("a team's players don't add up to its total");
+        expect(mountCard().text()).toContain("a team's players don't add up to its total. Win probability: ESPN Analytics.");
     });
 
     it("falls back to 'Unknown player' when a team has no statistics", () => {
@@ -122,5 +127,12 @@ describe('PlayerWpa', () => {
             .findAll('[data-testid="wpa-team"] img')
             .map((img) => img.attributes('src'));
         expect(logos).toEqual(['SA.png', 'NY.png']);
+    });
+
+    it('reads in Spanish', async () => {
+        await loadLocale('es');
+        const wrapper = mountCard();
+        expect(wrapper.get('[data-testid="wpa-comeback"]').text()).toContain('NY ganó tras caer hasta 38\u00a0%');
+        expect(wrapper.text()).toContain('MVP del partido');
     });
 });

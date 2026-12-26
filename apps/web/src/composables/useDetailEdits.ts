@@ -1,23 +1,36 @@
 import { useEventListener } from "@vueuse/core";
 import type { HistoryAction, TeamDetails } from "@/composables/useTeamHistory";
+import { i18n } from "@/i18n";
+import { formatList } from "@/i18n/format";
 
 export type DetailField = keyof TeamDetails;
 
 type Labels = Pick<HistoryAction, "undoLabel" | "redoLabel">;
 
-const TEXT_FIELDS: ReadonlySet<DetailField> = new Set(["name", "description", "city", "country"]);
-const STAFF_ROLES: Partial<Record<DetailField, string>> = { coach: "coach", arena: "arena", gm: "GM" };
-const NOUNS: Record<DetailField, string> = {
-    name: "team name",
-    description: "team description",
-    city: "city",
-    country: "country",
-    logo: "team logo",
-    jersey: "team jersey",
-    coach: "coach",
-    arena: "arena",
-    gm: "GM",
-};
+// One undo step per focus: typing, and the colour picker, which emits on
+// every pointer move of a drag.
+const FOCUS_MERGED: ReadonlySet<DetailField> = new Set([
+    "name",
+    "description",
+    "city",
+    "country",
+    "uniform",
+    "numbers",
+]);
+// The order several changed fields are named in.
+const DETAIL_FIELDS: DetailField[] = [
+    "name",
+    "description",
+    "city",
+    "country",
+    "logo",
+    "jersey",
+    "coach",
+    "arena",
+    "gm",
+    "uniform",
+    "numbers",
+];
 
 // JerseyDrawingCanvas writes the finished drawing as a data: URL after every
 // stroke; picked jerseys are CDN URLs.
@@ -25,24 +38,27 @@ const isDrawnJersey = (value: unknown) => typeof value === "string" && value.sta
 
 // Hall of Famers carry a trailing "*" in the coaches data.
 const staffName = (entity: unknown) =>
-    ((entity as { name?: string } | null)?.name ?? "").replace(/\*$/, "").trim() || "unnamed";
+    ((entity as { name?: string } | null)?.name ?? "").replace(/\*$/, "").trim() ||
+    i18n.global.t("teamBuilder.history.unnamed");
 
 const describeField = (field: DetailField, before: unknown, after: unknown): Labels => {
-    const role = STAFF_ROLES[field];
-    if (role) {
+    const label = (change: "restored" | "cleared" | "changed", named: Record<string, unknown> = {}) =>
+        i18n.global.t(`teamBuilder.history.${field}.${change}`, named);
+
+    if (field === "coach" || field === "arena" || field === "gm") {
         return {
-            undoLabel: before ? `Restored ${staffName(before)} as ${role}` : `Removed ${staffName(after)} as ${role}`,
-            redoLabel: after ? `Changed ${role} to ${staffName(after)}` : `Removed ${staffName(before)} as ${role}`,
+            undoLabel: before
+                ? label("restored", { name: staffName(before) })
+                : label("cleared", { name: staffName(after) }),
+            redoLabel: after
+                ? label("changed", { name: staffName(after) })
+                : label("cleared", { name: staffName(before) }),
         };
     }
-
-    const noun = NOUNS[field];
-    let redoLabel: string;
-    if (!after) redoLabel = field === "logo" || field === "jersey" ? `Removed ${noun}` : `Cleared ${noun}`;
-    else if (field === "name") redoLabel = `Renamed team to ${after}`;
-    else if (field === "city" || field === "country") redoLabel = `Changed ${noun} to ${after}`;
-    else redoLabel = `Changed ${noun}`;
-    return { undoLabel: `Restored ${noun}`, redoLabel };
+    return {
+        undoLabel: label("restored"),
+        redoLabel: after ? label("changed", { value: after }) : label("cleared"),
+    };
 };
 
 /**
@@ -51,18 +67,21 @@ const describeField = (field: DetailField, before: unknown, after: unknown): Lab
  * for most edits, city and country together for a historical team pick.
  */
 export const describeDetailEdit = (before: TeamDetails, after: TeamDetails, field: DetailField): Labels => {
-    const changed = (Object.keys(NOUNS) as DetailField[]).filter((key) => before[key] !== after[key]);
+    const changed = DETAIL_FIELDS.filter((key) => before[key] !== after[key]);
     // A burst typed back to where it started still has to say something.
     if (changed.length <= 1) {
         const only = changed[0] ?? field;
         return describeField(only, before[only], after[only]);
     }
 
-    const nouns = changed.map((key) => NOUNS[key]).join(" and ");
+    const { t } = i18n.global;
+    const fields = formatList(changed.map((key) => t(`teamBuilder.history.${key}.noun`)));
     const moved = changed.length === 2 && changed[0] === "city" && changed[1] === "country" && after.city && after.country;
     return {
-        undoLabel: `Restored ${nouns}`,
-        redoLabel: moved ? `Moved team to ${after.city}, ${after.country}` : `Changed ${nouns}`,
+        undoLabel: t("teamBuilder.history.restoredMany", { fields }),
+        redoLabel: moved
+            ? t("teamBuilder.history.movedTeam", { city: after.city, country: after.country })
+            : t("teamBuilder.history.changedMany", { fields }),
     };
 };
 
@@ -109,7 +128,7 @@ export const useDetailEdits = ({ details, apply, record, baseFor }: DetailEditsO
     });
 
     const mergeKeyFor = (field: DetailField, value: unknown) => {
-        if (TEXT_FIELDS.has(field)) return `${field}:${focusSession}`;
+        if (FOCUS_MERGED.has(field)) return `${field}:${focusSession}`;
         if (field === "jersey" && isDrawnJersey(value)) return `jersey:drawing:${pageFocusSession}`;
         return `${field}#${editCount}`;
     };

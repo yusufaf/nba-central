@@ -13,8 +13,12 @@ import DailyEraArchive from '@/components/DailyEra/DailyEraArchive.vue';
 import DailyEraShare from '@/components/DailyEra/DailyEraShare.vue';
 import { useDailyEra } from '@/composables/useDailyEra';
 import { useDateFormat } from '@/composables/useDateFormat';
+import { useAreaMessages } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
 import { parseIsoDate, toIsoDate } from '@/utils/date';
 import { DAILY_ERA_MAX_ATTEMPTS, isArchiveDay, seasonLabel } from '@/utils/dailyEra';
+
+const { t, locale } = useAreaMessages(dailyEn);
 
 // Destructured so the template sees top-level refs; it doesn't unwrap refs
 // nested in a plain object.
@@ -60,6 +64,10 @@ let firstRun = true;
 watch(
     () => route.query.date,
     (raw) => {
+        // In the app's RouterView this view unmounts before it sees another
+        // page's route; cached by a KeepAlive it would not, and another
+        // page's ?date= is not a Daily Era day.
+        if (route.name !== 'dailyEra') return;
         const now = toIsoDate(new Date());
         const day = raw === undefined ? now : typeof raw === 'string' && isArchiveDay(raw, now) ? raw : null;
         if (day === null) {
@@ -97,6 +105,15 @@ const dateLabel = computed(() => {
     const parsed = parseIsoDate(date.value);
     return parsed ? formatDate(parsed, 'medium') : '';
 });
+const subtitle = computed(() =>
+    [
+        puzzle.value ? t('daily.number', { n: puzzle.value.puzzleNumber }) : null,
+        viewingArchive.value && dateLabel.value ? dateLabel.value : null,
+        t('daily.era.tagline'),
+    ]
+        .filter(Boolean)
+        .join(' · '),
+);
 
 const submit = async () => {
     if (selected.value === null) return;
@@ -111,12 +128,10 @@ const submit = async () => {
             <!-- A narrow game column inside the narrow shell, as in NotFound.vue. -->
             <Card class="mx-auto flex w-full max-w-[40rem] flex-col gap-5 p-4 sm:p-8">
                 <header class="flex flex-col gap-1">
-                    <h1 ref="heading" tabindex="-1" class="text-[2rem] font-bold">Which Era?</h1>
-                    <p class="text-sm text-foreground/60">
-                        <template v-if="puzzle">Daily #{{ puzzle.puzzleNumber }} · </template>
-                        <template v-if="viewingArchive && dateLabel">{{ dateLabel }} · </template>
-                        Guess the season this jersey was worn
-                    </p>
+                    <h1 ref="heading" tabindex="-1" class="text-[2rem] font-bold">
+                        {{ t('common.dailyGames.dailyEra.name') }}
+                    </h1>
+                    <p class="text-sm text-foreground/60">{{ subtitle }}</p>
                     <!-- The archive list leaves today out, so this is the way back
                          mid-game. A link from an archive date; a button on plain
                          /daily after midnight, where a link to /daily would be a
@@ -127,7 +142,7 @@ const submit = async () => {
                         data-testid="today-link"
                         class="self-start rounded-sm text-sm text-primary-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        Back to today's puzzle
+                        {{ t('daily.backToToday') }}
                     </RouterLink>
                     <button
                         v-else-if="viewingArchive"
@@ -136,21 +151,21 @@ const submit = async () => {
                         class="cursor-pointer self-start rounded-sm text-sm text-primary-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         @click="playToday"
                     >
-                        Back to today's puzzle
+                        {{ t('daily.backToToday') }}
                     </button>
                 </header>
 
                 <p v-if="status === 'loading'" class="text-foreground/80">
-                    {{ viewingArchive ? 'Loading the jersey…' : "Loading today's jersey…" }}
+                    {{ viewingArchive ? t('daily.era.loading.day') : t('daily.era.loading.today') }}
                 </p>
 
                 <p v-else-if="status === 'unavailable'">
-                    {{ viewingArchive ? 'No puzzle for this day.' : 'No puzzle today. Check back tomorrow.' }}
+                    {{ viewingArchive ? t('daily.unavailable.day') : t('daily.unavailable.today') }}
                 </p>
 
                 <div v-else-if="status === 'error'" class="flex flex-col items-start gap-3">
-                    <p>{{ viewingArchive ? "Couldn't load this puzzle." : "Couldn't load today's puzzle." }}</p>
-                    <Button @click="retry">Try again</Button>
+                    <p>{{ viewingArchive ? t('daily.loadFailed.day') : t('daily.loadFailed.today') }}</p>
+                    <Button @click="retry">{{ t('common.tryAgain') }}</Button>
                 </div>
 
                 <template v-else-if="status === 'playing' && puzzle">
@@ -159,7 +174,7 @@ const submit = async () => {
                             <img
                                 class="size-full object-contain"
                                 :src="puzzle.imageUrl"
-                                :alt="viewingArchive ? 'The mystery jersey' : `Today's mystery jersey`"
+                                :alt="viewingArchive ? t('daily.era.imageAlt.day') : t('daily.era.imageAlt.today')"
                             />
                         </div>
                         <DailyEraCredit />
@@ -173,10 +188,14 @@ const submit = async () => {
                             data-testid="guess-button"
                             @click="submit"
                         >
-                            {{ selected === null ? 'Pick a season' : `Guess ${seasonLabel(selected)}` }}
+                            {{
+                                selected === null
+                                    ? t('daily.era.pickSeason')
+                                    : t('daily.era.guessSeason', { season: seasonLabel(selected) })
+                            }}
                         </Button>
                         <p class="text-center text-sm text-foreground/80">
-                            {{ attemptsLeft }} of {{ DAILY_ERA_MAX_ATTEMPTS }} guesses left
+                            {{ t('daily.era.guessesLeft', { left: attemptsLeft, max: DAILY_ERA_MAX_ATTEMPTS }) }}
                         </p>
                     </div>
                 </template>
@@ -192,9 +211,10 @@ const submit = async () => {
                         :date="date"
                         @next="playToday"
                     />
-                    <!-- Keyed by streak too: the card is rendered once, so a streak that drops at midnight needs a fresh one. -->
+                    <!-- Keyed by streak and language too: the card is rendered once, so a streak that drops at
+                         midnight or a switch of language needs a fresh one. -->
                     <DailyEraShare
-                        :key="`${date}:${shareStreak}`"
+                        :key="`${date}:${shareStreak}:${locale}`"
                         :puzzle-number="puzzle.puzzleNumber"
                         :guesses="guesses"
                         :image-url="puzzle.imageUrl"
@@ -211,8 +231,8 @@ const submit = async () => {
 
                 <div v-else-if="status === 'expired'" class="flex flex-col items-start gap-3">
                     <GuessList v-if="guesses.length" :guesses="guesses" :max-attempts="DAILY_ERA_MAX_ATTEMPTS" />
-                    <p>This puzzle is no longer playable.</p>
-                    <Button @click="playToday">Play today's puzzle</Button>
+                    <p>{{ t('daily.noLongerPlayable') }}</p>
+                    <Button @click="playToday">{{ t('daily.playToday') }}</Button>
                 </div>
             </Card>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { Loader2 } from 'lucide-vue-next';
 
 defineProps<{
@@ -9,6 +10,8 @@ defineProps<{
     /** A save for this field is in flight. */
     saving?: boolean;
 }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -22,7 +25,7 @@ defineProps<{
                 <Loader2
                     v-if="saving"
                     class="size-3.5 animate-spin text-primary-strong"
-                    aria-label="Saving"
+                    :aria-label="t('settings.saving')"
                     data-testid="setting-saving"
                 />
             </div>

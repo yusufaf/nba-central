@@ -2,6 +2,11 @@ import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import RosterSection from "@/components/TeamBuilder/RosterSection.vue";
 import PlayerSlot from "@/components/TeamBuilder/PlayerSlot.vue";
+import { loadLocale } from "@/i18n";
+import { mergeEnglish } from "../helpers/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+
+mergeEnglish(teamBuilderEn);
 
 // Stub the PlayerSlot child so this test stays focused on RosterSection's own
 // counting logic rather than rendering the full slot tree.
@@ -44,6 +49,17 @@ const court = {
 };
 
 describe("RosterSection", () => {
+    it("renders lineup-actions in the Starting Lineup header only", () => {
+        const wrapper = mount(RosterSection, {
+            props: { selectedPlayers: new Map(), cardsFlipped: new Map<number, boolean>() },
+            slots: { "lineup-actions": '<button data-testid="x">3D</button>' },
+            global: { stubs: { PlayerSlot: true } },
+        });
+        const actions = wrapper.findAll('[data-testid="x"]');
+        expect(actions).toHaveLength(1);
+        expect(wrapper.findAll(".section-header")[0].find('[data-testid="x"]').exists()).toBe(true);
+    });
+
     it("renders 0 counts for an empty roster", () => {
         const wrapper = mountRoster(new Map());
         const counts = wrapper.findAll(".starter-count").map((n) => n.text());
@@ -59,6 +75,23 @@ describe("RosterSection", () => {
         const wrapper = mountRoster(selected);
         const counts = wrapper.findAll(".starter-count").map((n) => n.text());
         expect(counts).toEqual(["2/5", "1/10"]);
+    });
+
+    it.each([
+        [1, "Average NBA 2K rating of 1 rated starter"],
+        [2, "Average NBA 2K rating of 2 rated starters"],
+    ])("says the rating covers %i rated starters", (count, title) => {
+        const selected = new Map<number, any>(
+            Array.from({ length: count }, (_, i) => [i + 1, { ...player(i + 1), rating: 90 }]),
+        );
+        expect(mountRoster(selected).get(".team-rating").attributes("title")).toBe(title);
+    });
+
+    it("heads its sections in Spanish", async () => {
+        await loadLocale("es");
+        const wrapper = mountRoster(new Map([[1, { ...player(1), rating: 90 }]]));
+        expect(wrapper.findAll(".section-subtitle").map((n) => n.text())).toEqual(["Quinteto inicial", "Banca"]);
+        expect(wrapper.get(".team-rating-label").text()).toBe("GRL");
     });
 
     // vue-tsc doesn't check listener names, so only this catches a misnamed

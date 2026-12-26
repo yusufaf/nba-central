@@ -4,6 +4,11 @@ import {
     swapSetMembers,
     useRosterDragDrop,
 } from "@/composables/useRosterDragDrop";
+import { loadLocale } from "@/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 describe("swapMapEntries", () => {
     it("swaps two occupied keys", () => {
@@ -159,6 +164,15 @@ describe("useRosterDragDrop - keyboard pickup", () => {
         expect(onSwap).toHaveBeenCalledWith(6, 7);
         expect(pickedUpSlot.value).toBeNull();
         expect(liveMessage.value).toBe("Swapped slot 6 with slot 7.");
+    });
+
+    it("announces the swap in Spanish", async () => {
+        await loadLocale("es");
+        const { togglePickup, liveMessage } = setup();
+
+        togglePickup(6);
+        togglePickup(7);
+        expect(liveMessage.value).toBe("Intercambio hecho: slot 6 por slot 7.");
     });
 
     it("puts the card back when the same slot is pressed twice", () => {

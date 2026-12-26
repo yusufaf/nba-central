@@ -3,7 +3,7 @@
  * Style guard for the design system.
  *
  * Each rule here corresponds to a real defect this codebase shipped, not a
- * stylistic preference. Run with `pnpm check:styles`.
+ * stylistic preference. Run with `bun run check:styles`.
  *
  *  1. Bare-rem Tailwind classes (`px-1rem`, `text-1.125rem`)
  *     Tailwind cannot generate these, so they emit no CSS at all. A px-to-rem

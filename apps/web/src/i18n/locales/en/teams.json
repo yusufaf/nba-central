@@ -1,0 +1,28 @@
+{
+    "teams": {
+        "loading": "Loading your teams...",
+        "build": "Build a Team",
+        "signedOut": {
+            "title": "Sign in to see your teams",
+            "body": "You can build a team without an account. Sign in to save it and share it.",
+            "signIn": "Sign in"
+        },
+        "empty": {
+            "title": "No teams yet",
+            "body": "You haven't created any teams. Head to Team Builder to put one together."
+        },
+        "defaultDescription": "Custom NBA Team",
+        "playerCount": "{count} player | {count} players",
+        "public": "Public",
+        "updated": "Updated {date}",
+        "open": "Open",
+        "copyPublicLink": "Copy public link",
+        "delete": {
+            "label": "Delete team",
+            "title": "Delete team?",
+            "body": "Are you sure you want to delete {name}? This action cannot be undone.",
+            "done": "Deleted {name}",
+            "failed": "Failed to delete team"
+        }
+    }
+}

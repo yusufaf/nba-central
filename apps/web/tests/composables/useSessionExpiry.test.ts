@@ -3,8 +3,8 @@ import {
     createSessionExpiry,
     createAuthenticatedTokenGetter,
     consumeSessionExpiredFlag,
-    SESSION_EXPIRED_MESSAGE,
 } from "@/composables/useSessionExpiry";
+import { loadLocale } from "@/i18n";
 
 beforeEach(() => {
     sessionStorage.clear();
@@ -111,7 +111,16 @@ describe("createAuthenticatedTokenGetter", () => {
             getAccessToken: vi.fn().mockResolvedValue(undefined),
         });
 
-        await expect(getToken()).rejects.toThrow(SESSION_EXPIRED_MESSAGE);
+        await expect(getToken()).rejects.toThrow("Your session expired. Please sign in again.");
         expect(deps.expireSession).toHaveBeenCalledTimes(1);
+    });
+
+    it("explains the expired session in Spanish", async () => {
+        await loadLocale("es");
+        const { getToken } = build({
+            getAccessToken: vi.fn().mockResolvedValue(undefined),
+        });
+
+        await expect(getToken()).rejects.toThrow("Tu sesión expiró. Vuelve a iniciar sesión.");
     });
 });

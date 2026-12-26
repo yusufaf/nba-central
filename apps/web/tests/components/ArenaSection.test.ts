@@ -2,6 +2,10 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import ArenaSection from "@/components/TeamBuilder/ArenaSection.vue";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 // Sheet and DropdownMenu both portal their content to document.body via
 // Teleport, so everything below queries the live document directly instead

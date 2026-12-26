@@ -4,6 +4,10 @@ import CreateCustomArenaModal from "@/components/TeamBuilder/CreateCustomArenaMo
 import type { CourtDesign, CustomArena, CustomArenaPayload } from "@/models/api";
 import type { ArenaImageChanges } from "@/composables/useCustomArenas";
 import { installFakeCanvas, installFakeImages } from "../helpers/fakeCanvas";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 vi.mock("@/utils/arenaImage", () => ({
     resizeArenaPhoto: async () => new Blob(["jpeg"], { type: "image/jpeg" }),
@@ -95,12 +99,16 @@ const submitted = async (wrapper: VueWrapper) => {
 };
 
 describe("CreateCustomArenaModal drawing", () => {
-    it("has a Drawing tab next to Details and Court", async () => {
+    it("has a Drawing tab after Details and Court, then Seats, Scoreboard, Banners and Lighting", async () => {
         await mountModal(null);
         expect([...document.querySelectorAll('[role="tab"]')].map((t) => t.textContent?.trim())).toEqual([
             "Details",
             "Court",
             "Drawing",
+            "Seats",
+            "Scoreboard",
+            "Banners",
+            "Lighting",
         ]);
     });
 

@@ -11,10 +11,9 @@ on:
     types: [opened, reopened, synchronize]
     paths:
       - 'apps/web/**'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
+      - 'bun.lock'
       - 'package.json'
-      - '.npmrc'
+      - 'bunfig.toml'
       - '.github/workflows/preview.yml'
 
 concurrency: preview-${{ github.event.number }}
@@ -22,26 +21,36 @@ concurrency: preview-${{ github.event.number }}
 jobs:
   # Not named changes/web/cdk: those are the required checks on main.
   preview:
-    # Fork and Dependabot PRs get a read-only token and can't push to gh-pages.
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    # Fork and Dependabot PRs get a read-only token and can't push to gh-pages;
+    # Renovate dependency bumps don't need a preview (keyed on the PR author, so
+    # a maintainer pushing onto a Renovate PR doesn't start one either).
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'renovate[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
       pages: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      # Node still runs Vite, Vitest, tsc and the CDK app (their bins have a node
+      # shebang); Bun is only the package manager and script runner. setup-bun
+      # reads the version from package.json#packageManager.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
 
-      - run: pnpm --filter web build
+      # --frozen-lockfile fails if package.json and bun.lock have drifted apart,
+      # but installs unlocked when bun.lock is missing, so check that first.
+      # (No --lockfile-only drift check: release-please bumps member versions,
+      # which bun.lock records, so it would fail after every release.)
+      - run: test -f bun.lock && bun install --frozen-lockfile
+
+      - run: bun run --filter @team-builder/web build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
           VITE_PREVIEW: '1'
@@ -50,7 +59,7 @@ jobs:
           VITE_LOGTO_APP_ID: ${{ vars.VITE_LOGTO_APP_ID }}
           VITE_LOGTO_API_RESOURCE: ${{ vars.VITE_LOGTO_API_RESOURCE }}
 
-      - uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
+      - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
         with:
           action: deploy
           source-dir: apps/web/dist

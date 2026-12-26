@@ -3,8 +3,8 @@
  * TeamBuilderAssetsCdn and writes apps/web/src/assets/data/heroMedia.json
  * with the resulting CDN URL - same pattern as historicalJerseys.json.
  *
- *   pnpm run upload-hero-video
- *   pnpm run upload-hero-video -- --check    # validate the local file only, upload nothing
+ *   bun run upload-hero-video
+ *   bun run upload-hero-video --check    # validate the local file only, upload nothing
  *
  * The clip used to be Git LFS-tracked and served straight from apps/web's
  * public/ dir, but CI's checkout never fetched LFS objects, so production

@@ -29,6 +29,11 @@ import {
     useGeneratedAvatars,
 } from '@/composables/useAvatar';
 import { resizeAvatar } from '@/utils/avatarImage';
+import { loadLocale } from '@/i18n';
+import settingsEn from '@/i18n/locales/en/settings.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(settingsEn);
 
 const UPLOAD_URL = 'https://cdn.example/avatars/u1/1.webp';
 
@@ -187,6 +192,18 @@ describe('useAvatar upload', () => {
             message: 'Something went wrong on our end. Please try again later.',
         });
         expect(choice.value).toBe('none');
+    });
+
+    it('falls back to its own message when the upload fails without a reason', async () => {
+        await signIn();
+        const { upload } = useAvatar();
+
+        vi.mocked(profileApi.uploadAvatar).mockRejectedValueOnce({});
+        expect(await upload(file())).toEqual({ ok: false, message: "Couldn't upload your image." });
+
+        await loadLocale('es');
+        vi.mocked(profileApi.uploadAvatar).mockRejectedValueOnce({});
+        expect(await upload(file())).toEqual({ ok: false, message: 'No se pudo subir tu imagen.' });
     });
 
     it("explains a file the browser can't read as an image", async () => {

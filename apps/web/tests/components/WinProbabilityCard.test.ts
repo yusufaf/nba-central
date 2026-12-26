@@ -1,7 +1,22 @@
-import { describe, it, expect } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+
+// The share block pre-renders its card; html-to-image can't run in jsdom.
+vi.mock('@/components/BoxScore/whatIfCard', () => ({
+    renderWhatIfCard: vi.fn(async () => new Blob(['png'], { type: 'image/png' })),
+}));
+
+import { computed, defineComponent, h, reactive, ref } from 'vue';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import WinProbabilityCard from '@/components/BoxScore/WinProbabilityCard.vue';
+import { useWhatIf } from '@/composables/useWhatIf';
 import type { ESPNGameSummary } from '@/models/types';
+import gameEn from '@/i18n/locales/en/game.json';
+import { summaryWpSeries } from '@/utils/winProbability';
+import { mergeEnglish } from '../helpers/i18n';
+import { BRUNSON_MISSED_THREE, TOWNS_LAST_MISS, whatIfGameWithWp } from '../helpers/whatIf';
+
+mergeEnglish(gameEn);
 
 type State = 'pre' | 'in' | 'post';
 
@@ -95,5 +110,180 @@ describe('WinProbabilityCard', () => {
         await wrapper.setProps({ gameSummary: summary([...ROWS, ...bigger], 'in') });
         expect(pressed(wrapper)).toEqual([]);
         expect(active()).toHaveLength(0);
+    });
+});
+
+// What-if mode, on a real game (NY @ IND) with a WP series varied enough to have swings.
+const setWide = (wide: boolean) => {
+    window.matchMedia = vi.fn(
+        (media: string) => Object.assign(new EventTarget(), { media, matches: wide }) as unknown as MediaQueryList,
+    );
+};
+
+const mountWhatIf = async (query: Record<string, string> = {}) => {
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/game/:gameId', component: { template: '<div/>' } }],
+    });
+    const gameSummary = whatIfGameWithWp();
+    const Host = defineComponent({
+        emits: ['whatIfStart', 'flip', 'whatIfReset'],
+        setup(_, { emit }) {
+            const espn = computed(() => summaryWpSeries(gameSummary));
+            const whatIf = reactive(useWhatIf(ref(gameSummary), espn));
+            return () =>
+                h(WinProbabilityCard, {
+                    gameSummary,
+                    whatIf,
+                    onWhatIfStart: () => {
+                        whatIf.start();
+                        emit('whatIfStart');
+                    },
+                    onFlip: (id: string, source: string) => {
+                        emit('flip', id, source);
+                        void whatIf.flip(id);
+                    },
+                    onWhatIfReset: () => {
+                        emit('whatIfReset');
+                        void whatIf.reset();
+                    },
+                });
+        },
+    });
+    const search = new URLSearchParams(query).toString();
+    await router.push(`/game/401909296${search ? `?${search}` : ''}`);
+    const wrapper = mount(Host, { global: { plugins: [router] }, attachTo: document.body });
+    await flushPromises();
+    return { wrapper, router };
+};
+
+const resultsInBody = () => document.body.querySelectorAll('[data-testid="wp-what-if-result"]');
+
+describe('WinProbabilityCard what-if', () => {
+    let wrapper: VueWrapper | null = null;
+
+    afterEach(() => {
+        wrapper?.unmount();
+        wrapper = null;
+        delete (window as { matchMedia?: unknown }).matchMedia;
+    });
+
+    it('has no what-if action without what-if state', () => {
+        const card = mount(WinProbabilityCard, { props: { gameSummary: summary(ROWS) } });
+        expect(card.find('[data-testid="wp-what-if"]').exists()).toBe(false);
+        expect(card.find('[data-testid="wp-flip"]').exists()).toBe(false);
+    });
+
+    it('offers the what-if and a flip on the biggest plays that are shots', async () => {
+        setWide(true);
+        ({ wrapper } = await mountWhatIf());
+        const rows = wrapper.findAll('[data-testid="wp-play"]');
+        const flips = wrapper.findAll('[data-testid="wp-flip"]');
+        expect(flips.length).toBeGreaterThanOrEqual(1);
+        expect(flips.length).toBeLessThan(rows.length);
+
+        expect(wrapper.find('[data-testid="wp-what-if"]').exists()).toBe(true);
+
+        await flips[0].trigger('click');
+        await flushPromises();
+        expect(wrapper.emitted('flip')![0]).toEqual([expect.any(String), 'biggest_plays']);
+        expect(wrapper.find('[data-testid="wp-what-if-reset"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="wp-what-if-result"]').exists()).toBe(true);
+    });
+
+    it('draws both of our lines and the result for a flipped shot', async () => {
+        setWide(true);
+        ({ wrapper } = await mountWhatIf({ whatif: BRUNSON_MISSED_THREE }));
+        expect(wrapper.text()).not.toContain('ESPN Analytics');
+        expect(wrapper.text()).toContain("Both lines: our win probability model, not ESPN's. Dashed: the real game.");
+        expect(wrapper.find('[data-testid="wp-compare-line"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="wp-edit-marker"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="wp-swing"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="wp-play"]').exists()).toBe(false);
+
+        const result = wrapper.get('[data-testid="wp-what-if-result"]').text();
+        expect(result).toContain('If that 3 goes in, NY win by 1.');
+        expect(result).toContain('Real final: NY 104 – 106 IND');
+        expect(result).toContain('What-if final: NY 107 – 106 IND');
+        expect(result).toContain('so this is a score shift, not a replayed game.');
+
+        await wrapper.get('[data-testid="wp-what-if-reset"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.emitted('whatIfReset')).toHaveLength(1);
+        expect(wrapper.find('[data-testid="wp-what-if-result"]').exists()).toBe(false);
+        expect(wrapper.text()).toContain('Win probability: ESPN Analytics');
+    });
+
+    it('suggests the biggest flips before one is picked', async () => {
+        setWide(true);
+        ({ wrapper } = await mountWhatIf());
+        await wrapper.get('[data-testid="wp-what-if"]').trigger('click');
+        expect(wrapper.emitted('whatIfStart')).toHaveLength(1);
+        expect(wrapper.find('[data-testid="wp-compare-line"]').exists()).toBe(false);
+        expect(wrapper.text()).toContain("Win probability: our model, not ESPN's.");
+        const suggestions = wrapper.findAll('[data-testid="wp-flip-suggestion"]');
+        expect(suggestions).toHaveLength(5);
+        expect(suggestions[0].text()).toContain('Towns');
+
+        await suggestions[0].trigger('click');
+        expect(wrapper.emitted('flip')).toEqual([[TOWNS_LAST_MISS, 'suggested']]);
+        await flushPromises();
+        expect(wrapper.get('[data-testid="wp-what-if-result"]').text()).toContain('the game goes to overtime');
+    });
+
+    it('picks flips from a sheet on a narrow screen', async () => {
+        setWide(false);
+        ({ wrapper } = await mountWhatIf());
+        await wrapper.get('[data-testid="wp-what-if"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.find('[data-testid="wp-flip-suggestion"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="wp-open-flips"]').exists()).toBe(true);
+        const dialog = document.body.querySelector('[role="dialog"]');
+        expect(dialog?.querySelectorAll('[data-testid="wp-flip-suggestion"]')).toHaveLength(5);
+
+        (dialog!.querySelector('[data-testid="wp-flip-suggestion"]') as HTMLElement).click();
+        await flushPromises();
+        expect(document.body.querySelector('[role="dialog"] [data-testid="wp-what-if-result"]')).not.toBeNull();
+        expect(resultsInBody()).toHaveLength(1);
+    });
+
+    it('opens the sheet on a narrow screen for a link that names a flip', async () => {
+        setWide(false);
+        ({ wrapper } = await mountWhatIf({ whatif: BRUNSON_MISSED_THREE }));
+        await flushPromises();
+        const inDialog = document.body.querySelector('[role="dialog"] [data-testid="wp-what-if-result"]');
+        expect(inDialog?.textContent).toContain('If that 3 goes in, NY win by 1.');
+        expect(resultsInBody()).toHaveLength(1);
+
+        const close = [...document.body.querySelectorAll('[role="dialog"] button')].find((b) => b.textContent?.trim() === 'Close');
+        (close as HTMLElement).click();
+        await flushPromises();
+        expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+        expect(wrapper.find('[data-testid="wp-what-if-result"]').exists()).toBe(true);
+        expect(resultsInBody()).toHaveLength(1);
+    });
+
+    it('offers the share actions under a result, outside its live region', async () => {
+        setWide(true);
+        ({ wrapper } = await mountWhatIf());
+        expect(wrapper.find('[data-testid="what-if-copy-link"]').exists()).toBe(false);
+        await wrapper.get('[data-testid="wp-what-if"]').trigger('click');
+        expect(wrapper.find('[data-testid="what-if-copy-link"]').exists()).toBe(false);
+        wrapper.unmount();
+
+        ({ wrapper } = await mountWhatIf({ whatif: BRUNSON_MISSED_THREE }));
+        const result = wrapper.get('[data-testid="wp-what-if-result"]');
+        expect(result.find('[data-testid="what-if-copy-link"]').exists()).toBe(true);
+        expect(result.find('[data-testid="what-if-download"]').exists()).toBe(true);
+        expect(result.get('[role="status"]').find('[data-testid="what-if-copy-link"]').exists()).toBe(false);
+        expect(result.get('[role="status"]').text()).toContain('If that 3 goes in, NY win by 1.');
+    });
+
+    it('offers the share actions in the sheet on a narrow screen', async () => {
+        setWide(false);
+        ({ wrapper } = await mountWhatIf({ whatif: BRUNSON_MISSED_THREE }));
+        await flushPromises();
+        expect(document.body.querySelector('[role="dialog"] [data-testid="what-if-copy-link"]')).not.toBeNull();
+        expect(document.body.querySelectorAll('[data-testid="what-if-copy-link"]')).toHaveLength(1);
     });
 });

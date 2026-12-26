@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import {
     HOME,
     AWAY,
@@ -20,6 +21,7 @@ import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Bell } from "lucide-vue-next";
 
 const router = useRouter();
+const { t } = useI18n();
 
 /* Resource: https://dmitripavlutin.com/props-destructure-vue-composition/ */
 const props = defineProps<{
@@ -91,7 +93,11 @@ const getRecordParts = (
     );
     return {
         overall: overallRecord.summary,
-        split: splitRecord ? `${splitRecord.summary} ${homeAway === HOME ? "Home" : "Away"}` : "",
+        split: splitRecord
+            ? homeAway === HOME
+                ? t("scores.card.homeRecord", { record: splitRecord.summary })
+                : t("scores.card.awayRecord", { record: splitRecord.summary })
+            : "",
     };
 };
 
@@ -104,13 +110,16 @@ const recordsById = computed(
 
 const timePeriodLabels = computed(() => {
     const headerVals: string[] = [...Array(4).keys()].map((i) => `${i + 1}`);
-    headerVals.push("T");
+    headerVals.push(t("scores.card.total"));
     const currentTeams = props.gameTeams[props.index];
     const lineScores = currentTeams[0].linescores ?? [];
     if (lineScores.length > 4) {
         const overtimePeriods = lineScores.length - 4;
         for (let i = 0; i < overtimePeriods; i++) {
-            const otLabel = overtimePeriods === 1 ? "OT" : `${i + 1}OT`;
+            const otLabel =
+                overtimePeriods === 1
+                    ? t("scores.card.overtime")
+                    : t("scores.card.overtimeNumbered", { n: i + 1 });
             headerVals.splice(4 + i, 0, otLabel);
         }
     }
@@ -153,18 +162,12 @@ const gameStatusDetail = computed(() => props.game.status.type.detail);
 const gameClock = computed(() => {
     const { displayClock, period } = props.game.status;
 
-    let currentPeriodString = `${period}Q`;
-    if (period > 4) {
-        const otNumber = period - 4;
-        currentPeriodString = `${otNumber ? otNumber : ""}OT`;
-    }
-
-    const clockString = `${displayClock} - ${currentPeriodString}`;
-
     if (period === 2 && displayClock === ZERO_CLOCK) {
-        return "Halftime";
+        return t("scores.card.halftime");
     }
-    return clockString;
+    return period > 4
+        ? t("scores.card.clockOvertime", { clock: displayClock, n: period - 4 })
+        : t("scores.card.clockQuarter", { clock: displayClock, n: period });
 });
 
 const leaderData = computed(() => gameLeaders(props.gameTeams[props.index]));
@@ -194,7 +197,7 @@ const toggleGameNotification = (): void => {
                 :class="{ following: isGameFollowed }"
                 variant="ghost"
                 size="icon"
-                :title="isGameFollowed ? 'Stop notifying me about this game' : 'Notify me about this game'"
+                :title="isGameFollowed ? t('scores.card.unfollow') : t('scores.card.follow')"
             >
                 <Bell class="h-5 w-5" :fill="isGameFollowed ? 'currentColor' : 'none'" />
             </Button>
@@ -290,7 +293,7 @@ const toggleGameNotification = (): void => {
         <Separator />
         <CardContent class="leaders-section">
             <div class="leaders-header">
-                {{ gameScheduled ? "Players to Watch" : "Top Performers" }}
+                {{ gameScheduled ? t("scores.card.playersToWatch") : t("scores.card.topPerformers") }}
             </div>
             <div class="leaders">
                 <!-- One slot per team, away then home: an empty slot keeps a

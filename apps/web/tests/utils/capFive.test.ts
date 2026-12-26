@@ -1,8 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
     CAP_FIVE_STORAGE_KEY,
+    capFiveArchiveDays,
+    capFiveDayStatus,
     capFiveGrade,
+    capFivePuzzleNumber,
     capFiveShareText,
+    capFiveShareUrl,
     capFiveShortName,
     capFiveStats,
     capFiveTiers,
@@ -11,6 +15,11 @@ import {
     type StoredCapFiveGame,
 } from '@/utils/capFive';
 import { candidates, result } from '../helpers/capFive';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(dailyEn);
 
 const game = (over: Partial<StoredCapFiveGame['result']> = {}, archive = false): StoredCapFiveGame => ({
     result: result(over),
@@ -117,6 +126,11 @@ describe('share text', () => {
         }
     });
 
+    it("links an archive share to its own day and today's to the bare page", () => {
+        expect(capFiveShareUrl('2026-11-01', true)).toMatch(/\/cap-five\?date=2026-11-01$/);
+        expect(capFiveShareUrl('2026-11-02', false)).toMatch(/\/cap-five$/);
+    });
+
     it('says bust and leaves an empty streak out', () => {
         expect(capFiveShareText(result({ total: 431, busted: true }), 0, 'u')).toBe(
             'Cap Five #12 BUST 431/415 cap 🟨🟩🟩🟦⬜ u',
@@ -125,6 +139,46 @@ describe('share text', () => {
 
     it('lists tiers in pick order', () => {
         expect(capFiveTiers(result())).toEqual(['elite', 'great', 'great', 'good', 'average']);
+    });
+});
+
+describe('archive', () => {
+    it('numbers a puzzle by its date', () => {
+        expect(capFivePuzzleNumber('2026-10-22')).toBe(1);
+        expect(capFivePuzzleNumber('2026-11-02')).toBe(12);
+        expect(capFivePuzzleNumber('2026-11-25')).toBe(35);
+    });
+
+    it('lists the 30 days before today, newest first', () => {
+        const days = capFiveArchiveDays('2026-11-26');
+        expect(days).toHaveLength(30);
+        expect(days[0]).toBe('2026-11-25');
+        expect(days.at(-1)).toBe('2026-10-27');
+    });
+
+    it('stops at Cap Five #1', () => {
+        const days = capFiveArchiveDays('2026-11-02');
+        expect(days).toHaveLength(11);
+        expect(days.at(-1)).toBe('2026-10-22');
+        expect(capFiveArchiveDays('2026-10-22')).toEqual([]);
+    });
+
+    it.each([
+        ['an unplayed day', undefined, { label: 'Play', tone: 'play' }],
+        ['a perfect lineup', game({ total: 415 }), { label: 'Perfect', tone: 'success' }],
+        ['a busted lineup', game({ busted: true, total: 431 }), { label: 'Bust', tone: 'destructive' }],
+        ['any other score', game(), { label: '412/415', tone: 'muted' }],
+        ['an archive game', game({ total: 415 }, true), { label: 'Perfect', tone: 'success' }],
+    ])('labels %s', (_label, stored, status) => {
+        expect(capFiveDayStatus(stored)).toEqual(status);
+    });
+
+    it('labels archive days in Spanish', async () => {
+        await loadLocale('es');
+        expect(capFiveDayStatus(undefined).label).toBe('Jugar');
+        expect(capFiveDayStatus(game({ total: 415 })).label).toBe('Perfecto');
+        expect(capFiveDayStatus(game({ busted: true, total: 431 })).label).toBe('Te pasaste');
+        expect(capFiveDayStatus(game()).label).toBe('412/415');
     });
 });
 

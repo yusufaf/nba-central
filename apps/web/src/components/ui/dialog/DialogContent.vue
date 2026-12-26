@@ -3,6 +3,7 @@ import type { DialogContentEmits, DialogContentProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { DialogVariants } from "."
 import { reactiveOmit } from "@vueuse/core"
+import { useI18n } from "vue-i18n"
 import { X } from "lucide-vue-next"
 import {
   DialogClose,
@@ -25,6 +26,8 @@ const emits = defineEmits<DialogContentEmits>()
 const delegatedProps = reactiveOmit(props, "class", "size")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -42,7 +45,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         class="absolute right-6 top-6 inline-flex size-9 items-center justify-center rounded-md border border-border bg-foreground/5 text-foreground transition-colors hover:bg-foreground/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none"
       >
         <X class="size-5" />
-        <span class="sr-only">Close</span>
+        <span class="sr-only">{{ t("common.close") }}</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

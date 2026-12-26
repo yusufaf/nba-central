@@ -6,6 +6,11 @@ vi.mock("vue-sonner", () => ({ toast: { error: vi.fn() } }));
 
 import { toast } from "vue-sonner";
 import { useGameSummary } from "@/composables/useGameSummary";
+import { loadLocale } from "@/i18n";
+import gameEn from "@/i18n/locales/en/game.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(gameEn);
 
 const GAME_ID = "401859965";
 
@@ -68,6 +73,15 @@ describe("useGameSummary", () => {
 
         expect(state().error.value).toBe("Game not found or not yet available");
         expect(toast.error).toHaveBeenCalledOnce();
+    });
+
+    it("reports a missing game in Spanish", async () => {
+        await loadLocale("es");
+        fetchMock.mockResolvedValue(respond({ success: false }, 410));
+        const state = mountSummary();
+        await flushPromises();
+
+        expect(state().error.value).toBe("Partido no encontrado o aún no disponible");
     });
 
     it("refreshes a live game every 15 s", async () => {

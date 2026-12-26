@@ -2,8 +2,8 @@
  * Regenerates nba-central's checked-in arenas.json, the only writer of that
  * file, then verifies every image URL still resolves.
  *
- *   pnpm run refresh-arenas
- *   pnpm run refresh-arenas -- --check    # verify only, write nothing
+ *   bun run refresh-arenas
+ *   bun run refresh-arenas --check    # verify only, write nothing
  */
 import { parseArenas } from "./lib/arenas";
 import {

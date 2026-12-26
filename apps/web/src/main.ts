@@ -12,7 +12,9 @@ import 'v-calendar/style.css';
 
 import App from './App.vue';
 import router from './router';
+import { i18n, initialLanguage, loadLocale } from './i18n';
 import { captureLandingSource } from './lib/attribution';
+import { consumeDataDeletedFlag } from './composables/useAccountData';
 
 import './assets/main.css';
 import './assets/vendor-overrides.css';
@@ -24,6 +26,7 @@ const app = createApp(App);
 
 app.use(createPinia());
 app.use(router);
+app.use(i18n);
 
 const logtoConfig: LogtoConfig = {
     endpoint: import.meta.env.VITE_LOGTO_ENDPOINT,
@@ -36,6 +39,25 @@ const logtoConfig: LogtoConfig = {
 
 app.use(createLogto, logtoConfig);
 
+// Signing out after a delete can only return to the site root, the one
+// post-sign-out URL Logto is known to accept; this finishes the trip. Here,
+// after app.use(router) has started the first navigation, rather than in
+// App.vue, so Home never renders first: the replace cancels the navigation
+// to /, and isReady() then waits for the replace.
+if (consumeDataDeletedFlag()) void router.replace({ name: 'data-deleted' }).catch(() => {});
+
 // The theme class is already on <html>: index.html sets it before the first
 // paint, and applyDisplayPreferences (App.vue) keeps it in step from there.
-app.mount('#app');
+// The first view is its own chunk, so mounting before it loads would paint
+// the footer under the header and then shove it down. A failed first
+// navigation still mounts, and one that hangs (a guard waiting on Logto with
+// site data blocked, a stalled chunk) shows the layout after 3 s. The
+// visitor's language (their stored choice, else the browser's) loads in the
+// same wait, so a non-English visitor sees English first only if that takes
+// over 3 s; a failed locale load mounts in English.
+const firstRoute = router.isReady().catch(() => {});
+const firstLocale = loadLocale(initialLanguage()).catch((error: unknown) => {
+    console.error('Locale failed to load, showing English instead:', error);
+});
+const stalled = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+void Promise.race([Promise.all([firstRoute, firstLocale]), stalled]).then(() => app.mount('#app'));

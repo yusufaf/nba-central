@@ -1,0 +1,17 @@
+{
+  "src/components/CapFive/CapFivePreviewCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 5
+    }
+  },
+  "src/components/DailyEra/DailyEraPreviewCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 3
+    }
+  },
+  "src/components/Home/HomePreviewCard.vue": {
+    "@intlify/vue-i18n/no-raw-text": {
+      "count": 6
+    }
+  }
+}

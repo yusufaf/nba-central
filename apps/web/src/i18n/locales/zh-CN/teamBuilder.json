@@ -1,0 +1,1004 @@
+{
+    "teamBuilder": {
+        "header": {
+            "teamName": "球队名称",
+            "teamNamePlaceholder": "输入球队名称...",
+            "teamSettings": "球队设置",
+            "teamScore": "球队评分",
+            "settings": "设置",
+            "drawerSide": "面板位置",
+            "viewMode": "视图",
+            "publish": "发布",
+            "publishTitle": "发布公开链接（会显示你的用户名）",
+            "unpublish": "取消发布",
+            "unpublishTitle": "将此球队设为私密",
+            "saveFirst": "请先保存球队",
+            "working": "处理中…",
+            "share": "分享",
+            "changePreview": "更改链接预览…",
+            "realTeam": "真实球队",
+            "realTeamTitle": "从一支真实的 NBA 球队开始",
+            "playGame": "比赛",
+            "playGameTitle": "与一支真实球队打一场比赛",
+            "playGameNeeds": "再添加 {count} 名球员才能比赛",
+            "playSeason": "赛季",
+            "playSeasonTitle": "代替一支真实球队打一个赛季",
+            "playSeasonNeeds": "再添加 {count} 名球员才能打赛季",
+            "reset": "清空",
+            "resetTitle": "清空球队",
+            "save": "保存",
+            "saveTitle": "保存球队",
+            "resetDialog": {
+                "title": "清空球队",
+                "body": "这会移除所有球员并清除球队信息。你可以通过通知或 Ctrl+Z 撤销。",
+                "confirm": "清空球队"
+            }
+        },
+        "publishDialog": {
+            "publishTitle": "发布球队",
+            "changeTitle": "更改链接预览",
+            "publishBody": "任何拥有链接的人都能查看，并会看到你的用户名。选择分享链接时显示的图片。",
+            "changeBody": "选择分享链接时显示的图片。",
+            "optionsLabel": "链接预览",
+            "flat": {
+                "label": "2D 卡片",
+                "hint": "你的标志、球场和首发五人"
+            },
+            "photo": {
+                "label": "3D 球队合影",
+                "hint": "你的首发五人、教练和 GM 站在你的球场上"
+            },
+            "publish": "发布",
+            "update": "更新预览"
+        },
+        "card": {
+            "untitled": "未命名球队",
+            "homeCourt": "主场：{arena}",
+            "startingFive": "首发五人",
+            "byline": "作者：{username}"
+        },
+        "staffTitle": "球队工作人员与设施",
+        "signInToSave": {
+            "title": "登录后保存你的球队",
+            "body": "保存需要账号。你登录期间，球队会保留在此标签页中，回来后立即保存。",
+            "signIn": "登录",
+            "newHere": "第一次来？",
+            "createAccount": "创建账号",
+            "storageBlocked": "你的浏览器阻止了存储，因此登录期间无法保留球队。"
+        },
+        "remix": {
+            "title": "改编：{team}",
+            "untitled": "改编"
+        },
+        "roster": {
+            "startingLineup": "首发阵容",
+            "bench": "替补席",
+            "overall": "综合",
+            "averageRating": "{count} 名有评分首发球员的 NBA 2K 平均评分"
+        },
+        "slot": {
+            "name": "位置 {n}",
+            "inline": "位置 {n}",
+            "filled": "{slot}：{player}",
+            "empty": "{slot}为空",
+            "move": "移动 {slot}的 {player}",
+            "putBack": "将 {player} 放回{slot}",
+            "swapInto": "换到{slot}",
+            "moveHeld": "将选中的球员移到{slot}",
+            "moveHere": "移到这里",
+            "adding": "正在添加到{slot}...",
+            "noPlayer": "未选择球员",
+            "addPlayer": "添加球员",
+            "points": "PTS",
+            "rebounds": "REB",
+            "assists": "AST",
+            "injuryStatus": "伤病状态：",
+            "injuryUpdated": "更新于 {date}",
+            "loadingStats": "正在加载数据...",
+            "statsFailed": "无法加载数据",
+            "statsFailedFlip": "无法加载数据。翻转卡片重试。",
+            "statsUnavailable": "暂无数据",
+            "noGames": "尚未参加过 NBA 比赛",
+            "retry": "重试",
+            "retryFor": "重试加载 {player} 的数据",
+            "viewStats": "查看数据",
+            "replace": "替换",
+            "compare": "对比"
+        },
+        "drag": {
+            "moved": "已移动 {target}。",
+            "pickedUp": "已选中 {target}。移到另一个位置后按 Enter 交换，或按 Esc 取消。",
+            "putBack": "{target} 已放回。",
+            "stillLoading": "该位置仍在加载，请选择其他位置。",
+            "swapped": "已将 {source} 与 {target} 交换。"
+        },
+        "rating": {
+            "current": "当前 NBA 2K 评分",
+            "allTime": "历史球队评分",
+            "classicPeak": "经典球队巅峰评分",
+            "custom": "自定义球员评分"
+        },
+        "addPlayer": {
+            "title": "添加球员",
+            "createCustom": "创建自定义球员",
+            "searchPlaceholder": "搜索球员...",
+            "sortBy": "排序方式...",
+            "sort": {
+                "alphabetic": "按字母",
+                "teamName": "球队名称",
+                "rating": "评分"
+            },
+            "filterByPosition": "按位置筛选...",
+            "allPositions": "全部位置",
+            "searching": "正在搜索球员...",
+            "start": {
+                "title": "开始搜索",
+                "body": "输入球员姓名即可开始"
+            },
+            "none": {
+                "title": "未找到球员",
+                "body": "试试调整搜索或筛选条件"
+            },
+            "customBadge": "自定义",
+            "customPlayer": "自定义球员",
+            "noTeam": "自由球员 / 已退役",
+            "weight": "{pounds} 磅",
+            "edit": "编辑 {name}",
+            "delete": "删除 {name}",
+            "deleteDialog": {
+                "title": "删除自定义球员？",
+                "body": "确定要删除 {name} 吗？此操作无法撤销。"
+            }
+        },
+        "stats": {
+            "perGame": "场均{stat}",
+            "total": "{stat}：赛季总计",
+            "labels": {
+                "season": "赛季",
+                "games_played": "场次",
+                "min": "时间",
+                "fgm": "投中",
+                "fga": "出手",
+                "fg_pct": "命中率",
+                "fg3m": "3P",
+                "fg3a": "3PA",
+                "fg3_pct": "3P%",
+                "ftm": "罚中",
+                "fta": "罚球",
+                "ft_pct": "罚球%",
+                "oreb": "前板",
+                "dreb": "后板",
+                "reb": "REB",
+                "ast": "AST",
+                "stl": "抢断",
+                "blk": "盖帽",
+                "turnover": "失误",
+                "pf": "犯规",
+                "pts": "PTS"
+            },
+            "titles": {
+                "season": "赛季",
+                "games_played": "出场次数",
+                "min": "出场时间",
+                "fgm": "投篮命中",
+                "fga": "投篮出手",
+                "fg_pct": "投篮命中率",
+                "fg3m": "三分命中",
+                "fg3a": "三分出手",
+                "fg3_pct": "三分命中率",
+                "ftm": "罚球命中",
+                "fta": "罚球出手",
+                "ft_pct": "罚球命中率",
+                "oreb": "进攻篮板",
+                "dreb": "防守篮板",
+                "reb": "总篮板",
+                "ast": "助攻",
+                "stl": "抢断",
+                "blk": "盖帽",
+                "turnover": "失误",
+                "pf": "个人犯规",
+                "pts": "得分"
+            }
+        },
+        "statsDialog": {
+            "title": "球员数据",
+            "titleFor": "{player} — 数据",
+            "preferences": "偏好设置",
+            "preferencesTitle": "数据显示偏好",
+            "display": "数据显示",
+            "displayHint": "适用于所有球员的数据表。",
+            "seasonFormat": {
+                "label": "赛季格式",
+                "nba": "NBA 样式",
+                "full": "完整年份",
+                "start": "起始年份",
+                "end": "结束年份"
+            },
+            "values": {
+                "label": "数据类型",
+                "perGame": "场均",
+                "perGameHint": "平均值",
+                "totals": "总计",
+                "totalsHint": "赛季累计"
+            },
+            "summary": {
+                "label": "生涯汇总行",
+                "hint": "总计行固定在表格底部。"
+            },
+            "highs": {
+                "label": "高亮生涯最佳",
+                "hint": "每列中表现最好的赛季，以橙色显示。出场少于 {games} 场的赛季不计入。"
+            },
+            "reset": "恢复默认",
+            "ratingHistory": "NBA 2K 评分历史",
+            "ratingRange": "{min}–{max} 综合",
+            "ratingChart": "{from} 至 {to} 的综合评分",
+            "sortHint": "点击排序",
+            "careerHigh": "生涯最高",
+            "careerLow": "生涯最低",
+            "career": "生涯",
+            "careerTotal": "生涯总计"
+        },
+        "comparison": {
+            "title": "球员对比",
+            "notLoaded": "两名球员的生涯数据尚未全部加载。请关闭此窗口，分别打开每名球员的数据，再重新对比。",
+            "rating": "{rating} 综合",
+            "seasons": "{count} 个赛季",
+            "games": "{count} 场比赛",
+            "caption": "生涯场均数据，按出场次数加权。投篮命中率根据命中数和出手数重新计算。",
+            "categoriesLed": "领先项目",
+            "onlyTwo": "一次只能对比两名球员",
+            "added": "已将 {player} 加入对比",
+            "removed": "已将 {player} 移出对比"
+        },
+        "toast": {
+            "adding": "正在将 {player} 添加到{slot}...",
+            "added": "已将 {player} 添加到{slot}",
+            "addFailed": "无法将 {player} 添加到{slot}",
+            "removed": "已将 {player} 移出球队",
+            "cleared": "球队已清空",
+            "undo": "撤销",
+            "saving": "正在保存球队...",
+            "saved": "球队已保存！",
+            "saveFailed": "无法保存球队",
+            "creating": "正在创建球队...",
+            "created": "球队已创建！",
+            "createFailed": "无法创建球队",
+            "loadFailed": "无法加载球队",
+            "loadThatFailed": "无法加载该球队",
+            "notPublic": "该球队未公开",
+            "badSeasonLink": "该链接没有指明球队和赛季",
+            "noSeason": "我们没有该球队该赛季的数据",
+            "teamPlayersFailed": "无法加载该球队的球员",
+            "teamPlayersPartial": "已加载该球队的 {count} 名球员",
+            "playersFailed": "无法加载这些球员",
+            "playersLoadFailed": "无法加载这些球员",
+            "playersPartial": "已加载 {total} 名球员中的 {count} 名",
+            "draftRestored": "已恢复你未保存的球队",
+            "startOver": "重新开始",
+            "nothingToResume": "该球队已不再等待保存。请重新组建并保存。",
+            "resumeFailed": "已登录，但无法恢复球队。请重新组建并保存。"
+        },
+        "published": {
+            "done": {
+                "copied": "已发布，链接已复制",
+                "notCopied": "已发布，请从“分享”中复制链接"
+            },
+            "noImage": {
+                "copied": "已发布，但没有预览图，链接已复制",
+                "notCopied": "已发布，但没有预览图，请从“分享”中复制链接"
+            },
+            "flat": {
+                "copied": "已发布 2D 卡片，这里无法生成 3D 合影，链接已复制",
+                "notCopied": "已发布 2D 卡片，这里无法生成 3D 合影，请从“分享”中复制链接"
+            },
+            "private": "球队已恢复为私密",
+            "refreshFailed": "已保存，但无法刷新分享预览",
+            "publishFailed": "无法发布球队",
+            "unpublishFailed": "无法取消发布球队"
+        },
+        "history": {
+            "unnamed": "未命名",
+            "addedPlayer": "已将 {player} 添加到{slot}",
+            "removedPlayer": "已将 {player} 从{slot}移除",
+            "restoredPlayer": "已将 {player} 恢复到{slot}",
+            "swapped": "已交换 {player} 和 {other}",
+            "swappedBack": "已换回 {player} 和 {other}",
+            "moved": "已将 {player} 移到{slot}",
+            "movedBack": "已将 {player} 移回{slot}",
+            "restoredTeam": "已恢复球队",
+            "clearedTeam": "已清空球队",
+            "restoredMany": "已恢复：{fields}",
+            "changedMany": "已更改：{fields}",
+            "movedTeam": "球队已迁至 {city}，{country}",
+            "name": {
+                "noun": "球队名称",
+                "restored": "已恢复球队名称",
+                "cleared": "已清除球队名称",
+                "changed": "球队已改名为 {value}"
+            },
+            "description": {
+                "noun": "球队简介",
+                "restored": "已恢复球队简介",
+                "cleared": "已清除球队简介",
+                "changed": "已更改球队简介"
+            },
+            "city": {
+                "noun": "城市",
+                "restored": "已恢复城市",
+                "cleared": "已清除城市",
+                "changed": "城市已改为 {value}"
+            },
+            "country": {
+                "noun": "国家",
+                "restored": "已恢复国家",
+                "cleared": "已清除国家",
+                "changed": "国家已改为 {value}"
+            },
+            "logo": {
+                "noun": "球队标志",
+                "restored": "已恢复球队标志",
+                "cleared": "已移除球队标志",
+                "changed": "已更改球队标志"
+            },
+            "jersey": {
+                "noun": "球队球衣",
+                "restored": "已恢复球队球衣",
+                "cleared": "已移除球队球衣",
+                "changed": "已更改球队球衣"
+            },
+            "uniform": {
+                "noun": "球衣配色",
+                "restored": "已恢复球衣配色",
+                "cleared": "已重置球衣配色",
+                "changed": "已更改球衣配色"
+            },
+            "numbers": {
+                "noun": "球衣号码",
+                "restored": "已恢复球衣号码",
+                "cleared": "已清除球衣号码",
+                "changed": "已更改球衣号码"
+            },
+            "coach": {
+                "noun": "教练",
+                "restored": "已恢复 {name} 为教练",
+                "cleared": "已移除教练 {name}",
+                "changed": "教练已改为 {name}"
+            },
+            "arena": {
+                "noun": "球馆",
+                "restored": "已恢复 {name} 为球馆",
+                "cleared": "已移除球馆 {name}",
+                "changed": "球馆已改为 {name}"
+            },
+            "gm": {
+                "noun": "GM",
+                "restored": "已恢复 {name} 为 GM",
+                "cleared": "已移除 GM {name}",
+                "changed": "GM 已改为 {name}"
+            }
+        },
+        "drawer": {
+            "sortBy": "排序方式...",
+            "ascending": "升序",
+            "descending": "降序",
+            "filters": "筛选",
+            "emptyHint": "试试调整搜索或筛选条件",
+            "custom": "自定义",
+            "edit": "编辑 {name}",
+            "delete": "删除 {name}",
+            "sort": {
+                "alphabetic": "按字母",
+                "winPct": "胜率",
+                "playoffWinPct": "季后赛胜率",
+                "championships": "总冠军数",
+                "yearsCoached": "执教年数",
+                "yearStarted": "执教起始年份",
+                "capacity": "容量"
+            },
+            "filter": {
+                "west": "西部联盟",
+                "east": "东部联盟"
+            }
+        },
+        "coach": {
+            "title": "教练",
+            "add": "添加教练",
+            "drawerTitle": "添加教练",
+            "createCustom": "创建自定义教练",
+            "search": "搜索教练",
+            "random": "随机选择教练",
+            "hallOfFame": "名人堂",
+            "legend": "名人堂教练",
+            "none": "未找到教练",
+            "filter": {
+                "currentSeason": "仅当前赛季",
+                "hallOfFamer": "名人堂成员"
+            },
+            "overallRating": "综合评分：",
+            "specialtyLabel": "擅长：",
+            "regularSeason": "常规赛：",
+            "playoffs": "季后赛：",
+            "championships": "{count} 次总冠军",
+            "confTitles": "{count} 次分区冠军",
+            "honours": "{championships}，{confTitles}",
+            "specialty": {
+                "offensive": "进攻型",
+                "defensive": "防守型",
+                "balanced": "均衡型"
+            },
+            "deleteDialog": {
+                "title": "删除自定义教练？",
+                "body": "确定要删除 {name} 吗？此操作无法撤销。"
+            }
+        },
+        "gm": {
+            "title": "总经理",
+            "add": "添加 GM",
+            "drawerTitle": "添加 GM",
+            "createCustom": "创建自定义 GM",
+            "search": "搜索 GM",
+            "random": "随机选择 GM",
+            "none": "未找到 GM",
+            "deleteDialog": {
+                "title": "删除自定义 GM？",
+                "body": "确定要删除 {name} 吗？此操作无法撤销。"
+            }
+        },
+        "arena": {
+            "title": "球馆",
+            "add": "添加球馆",
+            "drawerTitle": "添加球馆",
+            "create": "创建球馆",
+            "search": "搜索球馆",
+            "random": "随机选择球馆",
+            "none": "未找到球馆",
+            "yours": "你的球馆",
+            "nba": "NBA 球馆",
+            "custom": "自定义",
+            "capacity": "容量：{capacity}",
+            "opened": "{year} 年启用",
+            "editButton": "编辑球馆",
+            "editNamed": "编辑 {name}",
+            "deleteNamed": "删除 {name}",
+            "removeFromTeam": "从球队中移除球馆",
+            "courtLabel": "{arena}的球场",
+            "signInToCreate": "登录后即可创建你自己的球馆",
+            "deleteDialog": {
+                "title": "删除球馆？",
+                "body": "{name} 及其图片将被删除。使用它的球队会保留其名称和详情。此操作无法撤销。"
+            }
+        },
+        "custom": {
+            "created": "已创建 {name}",
+            "updated": "已更新 {name}",
+            "deleted": "已删除 {name}",
+            "player": {
+                "loadFailed": "无法加载自定义球员",
+                "createFailed": "无法创建球员",
+                "updateFailed": "无法更新球员",
+                "deleteFailed": "无法删除球员"
+            },
+            "coach": {
+                "loadFailed": "无法加载自定义教练",
+                "createFailed": "无法创建教练",
+                "updateFailed": "无法更新教练",
+                "deleteFailed": "无法删除教练"
+            },
+            "gm": {
+                "loadFailed": "无法加载自定义 GM",
+                "createFailed": "无法创建 GM",
+                "updateFailed": "无法更新 GM",
+                "deleteFailed": "无法删除 GM"
+            },
+            "arena": {
+                "loadFailed": "无法加载你的球馆",
+                "saveFailed": "无法保存球馆",
+                "deleteFailed": "无法删除球馆",
+                "tryAgain": "请重试",
+                "imageFailed": {
+                    "photo": "球馆已保存，但照片未能保存：{reason}",
+                    "logo": "球馆已保存，但中圈标志未能保存：{reason}",
+                    "drawing": "球馆已保存，但绘图未能保存：{reason}"
+                }
+            }
+        },
+        "creator": {
+            "defaultDescription": "你所做的更改会实时显示在预览中。",
+            "saving": "正在保存…",
+            "tabs": {
+                "profile": "资料",
+                "body": "体型",
+                "face": "面部",
+                "hair": "头发",
+                "gear": "装备",
+                "outfit": "服装",
+                "pose": "姿势"
+            },
+            "name": "姓名",
+            "characters": "{count}/{max} 个字符",
+            "overallRating": "综合评分",
+            "ratingRange": "0（较差）– 99（精英）",
+            "player": {
+                "create": "创建球员",
+                "edit": "编辑球员",
+                "save": "保存球员",
+                "namePlaceholder": "Nova Reyes",
+                "position": "位置",
+                "selectPosition": "选择位置...",
+                "unnamed": "你的球员"
+            },
+            "positions": {
+                "PG": "PG - 控球后卫",
+                "SG": "SG - 得分后卫",
+                "SF": "SF - 小前锋",
+                "PF": "PF - 大前锋",
+                "C": "C - 中锋"
+            },
+            "jersey": {
+                "label": "球衣号码",
+                "invalid": "0-99，或 00",
+                "hint": "球队没有给这名球员分配号码时穿这个号码。"
+            },
+            "coach": {
+                "create": "创建教练",
+                "edit": "编辑教练",
+                "save": "保存教练",
+                "namePlaceholder": "维加教练",
+                "unnamed": "你的教练"
+            },
+            "gm": {
+                "create": "创建 GM",
+                "edit": "编辑 GM",
+                "save": "保存 GM",
+                "namePlaceholder": "奥尔蒂斯经理",
+                "unnamed": "你的 GM"
+            },
+            "specialty": {
+                "label": "执教专长",
+                "select": "选择专长...",
+                "offensive": "偏重进攻",
+                "defensive": "偏重防守",
+                "balanced": "均衡型"
+            },
+            "teams": {
+                "label": "球队（可选）",
+                "remove": "移除 {team}",
+                "none": "未选择球队",
+                "add": "添加球队",
+                "addPlaceholder": "添加球队...",
+                "count": "这位 GM 管理过的球队（已选 {count}/30）"
+            },
+            "body": {
+                "archetype": "类型",
+                "custom": "自定义",
+                "manual": "手动",
+                "frame": "体格",
+                "height": "身高",
+                "feet": "英尺",
+                "inches": "英寸",
+                "weight": "体重（磅）",
+                "profileHint": "来自球员资料：4′0″–8′11″，100–400 磅。",
+                "girth": "壮硕程度",
+                "lean": "精瘦",
+                "heavy": "魁梧",
+                "shoulders": "肩宽",
+                "narrow": "窄",
+                "broad": "宽",
+                "wingspan": "臂展",
+                "short": "短",
+                "long": "长",
+                "standard": "标准",
+                "skin": "肤色",
+                "ageLook": "年龄外观",
+                "ageHint": "让头发变灰；老将会稍微增加壮硕程度。"
+            },
+            "presets": {
+                "guard": "后卫",
+                "wing": "锋线",
+                "big": "内线"
+            },
+            "frames": {
+                "m": "运动型男",
+                "f": "运动型女"
+            },
+            "ages": {
+                "young": "年轻",
+                "prime": "巅峰",
+                "veteran": "老将"
+            },
+            "face": {
+                "facialHair": "胡须",
+                "noneFits": "这个体格暂时没有适合的胡须。",
+                "colour": "胡须颜色",
+                "eyebrows": "眉毛颜色与头发一致。"
+            },
+            "hair": {
+                "style": "发型",
+                "fitHint": "适合这个体格头型的发型。",
+                "colour": "发色",
+                "ageGreys": "年龄外观会在 3D 中让这个颜色变灰。"
+            },
+            "hairStyles": {
+                "none": "无",
+                "buzzed": "寸头",
+                "parted": "分头",
+                "long": "长发",
+                "buns": "丸子头"
+            },
+            "facialHairStyles": {
+                "none": "无",
+                "beard": "胡子"
+            },
+            "poseLabel": "姿势",
+            "poses": {
+                "relaxed": "放松",
+                "handsOnHips": "双手叉腰",
+                "armsCrossed": "双臂交叉",
+                "celebrate": "庆祝"
+            },
+            "outfit": {
+                "label": "服装",
+                "primary": "主色",
+                "secondary": "副色",
+                "hint": "领带、衣领和条纹。"
+            },
+            "outfits": {
+                "suit": "西装",
+                "polo": "Polo 衫",
+                "tracksuit": "运动服"
+            },
+            "accessories": {
+                "label": "配饰",
+                "eyewearHint": "护目镜和眼镜不能同时佩戴。"
+            },
+            "accessoryNames": {
+                "headband": "发带",
+                "armSleeve": "护臂",
+                "goggles": "护目镜",
+                "glasses": "眼镜"
+            },
+            "accessoryColours": {
+                "headband": "发带颜色",
+                "armSleeve": "护臂颜色",
+                "goggles": "护目镜颜色",
+                "glasses": "眼镜颜色"
+            },
+            "describe": {
+                "player": "{name} 的 3D 预览：{frame}，{hair}，{facial}，{pose}",
+                "playerWearing": "{name} 的 3D 预览：{frame}，{hair}，{facial}，{pose}，佩戴{gear}",
+                "staff": "{look}，{age}，{outfit}",
+                "frame": {
+                    "m": "运动型男性体格",
+                    "f": "运动型女性体格"
+                },
+                "hair": {
+                    "none": "无头发",
+                    "buzzed": "寸头",
+                    "parted": "分头",
+                    "long": "长发",
+                    "buns": "丸子头"
+                },
+                "facial": {
+                    "none": "无胡须",
+                    "beard": "有胡子"
+                },
+                "pose": {
+                    "relaxed": "放松",
+                    "handsOnHips": "双手叉腰",
+                    "armsCrossed": "双臂交叉",
+                    "celebrate": "庆祝"
+                },
+                "gear": {
+                    "headband": "发带",
+                    "armSleeve": "护臂",
+                    "goggles": "护目镜",
+                    "glasses": "眼镜"
+                },
+                "age": {
+                    "young": "年轻",
+                    "prime": "巅峰期",
+                    "veteran": "老将"
+                },
+                "outfit": {
+                    "suit": "西装",
+                    "polo": "Polo 衫",
+                    "tracksuit": "运动服"
+                }
+            }
+        },
+        "preview3d": {
+            "dragToOrbit": "拖动旋转",
+            "rotateLeft": "向左旋转",
+            "rotateRight": "向右旋转",
+            "resetView": "重置视角",
+            "stale": "预览无法显示这个造型，但你的更改仍会保存。",
+            "paused": "3D 视图已暂停"
+        },
+        "colourField": {
+            "custom": "自定义{label}",
+            "hex": "{label}十六进制值",
+            "invalid": "请使用 #rrggbb 格式",
+            "customColor": "自定义颜色"
+        },
+        "colours": {
+            "white": "白色",
+            "black": "黑色",
+            "red": "红色",
+            "royal": "皇家蓝",
+            "royalBlue": "宝蓝色",
+            "navy": "藏青色",
+            "blue": "蓝色",
+            "skyBlue": "天蓝色",
+            "cyan": "青色",
+            "teal": "蓝绿色",
+            "green": "绿色",
+            "purple": "紫色",
+            "gold": "金色",
+            "amber": "琥珀色",
+            "burntOrange": "焦橙色",
+            "teamOrange": "球队橙",
+            "crimson": "绯红色",
+            "slate": "石板灰",
+            "charcoal": "炭灰色",
+            "grey": "灰色",
+            "warm": "暖色",
+            "cool": "冷色",
+            "darkBrown": "深棕色",
+            "brown": "棕色",
+            "auburn": "赤褐色",
+            "blonde": "浅金色",
+            "platinum": "铂金色",
+            "skinTone": "肤色 {n}"
+        },
+        "arenaEditor": {
+            "create": "创建球馆",
+            "edit": "编辑球馆",
+            "save": "保存球馆",
+            "description": "你的球馆会和 NBA 球馆一起显示在球馆面板中。",
+            "tabs": {
+                "details": "详情",
+                "court": "球场",
+                "drawing": "绘图",
+                "seats": "座位",
+                "scoreboard": "记分牌",
+                "banners": "横幅",
+                "lighting": "灯光"
+            },
+            "preview": {
+                "seats": "球馆看台预览",
+                "scoreboard": "球馆记分牌和灯带预览",
+                "banners": "球馆穹顶横幅预览",
+                "lighting": "球馆灯光预览"
+            },
+            "name": "名称",
+            "namePlaceholder": "港湾体育馆",
+            "city": "城市",
+            "cityPlaceholder": "西雅图，华盛顿州",
+            "capacity": "容量",
+            "capacityHint": "可选。1 – {max}",
+            "capacityInvalid": "请输入 1 到 {max} 之间的整数。",
+            "opened": "启用时间",
+            "openedHint": "可选。1850 – 2100，可填未来年份",
+            "openedInvalid": "请输入 1850 到 2100 之间的年份。",
+            "photo": {
+                "label": "照片",
+                "hint": "可选。PNG、JPEG 或 WebP，会在浏览器中调整大小，最大 1 MB。",
+                "alt": "球馆照片",
+                "replace": "更换照片",
+                "remove": "移除照片",
+                "preparing": "正在处理照片…",
+                "drop": "拖入图片或选择文件",
+                "where": "显示在面板和球馆卡片上。",
+                "unusable": "无法使用这张照片。"
+            },
+            "court": {
+                "remove": "移除球场",
+                "empty": "这个球馆还没有球场。球场会显示在你的首发五人身后、球队公开页面和分享卡片上。",
+                "design": "设计球场"
+            },
+            "drawing": {
+                "label": "球场绘图",
+                "tooLarge": "这幅绘图超过 1 MB，太精细无法保存。请撤销几笔，或清除后改用更简单的设计。",
+                "templateError": "无法加载你保存的绘图，因此目前无法保存更改。请重新打开此对话框。",
+                "narrow": "在球场上绘图需要更宽的屏幕。",
+                "narrowSaved": "你的绘图仍会显示在这里，你也可以清除它。",
+                "clear": "清除绘图",
+                "needsCourt": "请先设计球场，再在这里绘图。绘图叠在球场之上，所以之后更换球场也不会丢失。",
+                "goToCourt": "前往球场"
+            },
+            "seats": {
+                "remove": "移除座位设计",
+                "empty": "这个球馆使用标准座位。选择颜色和图案，打造属于你的看台。",
+                "design": "设计座位"
+            },
+            "colourNote": "球馆颜色在浅色和深色模式下看起来一样。"
+        },
+        "courtDesign": {
+            "preview": "球场预览",
+            "floor": "地板",
+            "paint": "涂色区（禁区与中圈）",
+            "noPaint": "无涂色",
+            "apron": "边区",
+            "matchPaint": "与涂色区一致",
+            "stained": "染色木纹",
+            "custom": "自定义",
+            "lines": "线条",
+            "centreLogo": "中圈标志",
+            "logoNone": "无",
+            "logoTeam": "球队标志",
+            "logoUpload": "上传",
+            "teamLogoHint": "“球队标志”会使用在这里比赛的球队的标志。",
+            "logoAlt": "中圈标志",
+            "preparingLogo": "正在处理标志…",
+            "replaceLogo": "更换标志",
+            "chooseImage": "选择图片",
+            "removeLogo": "移除标志",
+            "logoFormat": "PNG、JPEG 或 WebP。会缩放到 512 像素，并保存为 PNG。",
+            "logoMissing": "请选择图片，或选择“无”或“球队标志”。",
+            "logoUnusable": "无法使用这个标志。",
+            "baseline": "底线文字",
+            "baselineHint": "{count}/{max}。颜色会根据边区自动选择以保证对比度。",
+            "sideline": "边线文字",
+            "sidelinePlaceholder": "西雅图",
+            "woods": {
+                "maple": "枫木",
+                "honey": "蜜色",
+                "walnut": "胡桃木",
+                "ash": "白蜡木",
+                "ebony": "乌木"
+            }
+        },
+        "seatDesign": {
+            "pattern": "图案",
+            "patterns": {
+                "solid": "纯色",
+                "sections": "分区",
+                "rows": "分排",
+                "gradient": "渐变"
+            },
+            "secondaryHints": {
+                "solid": "纯色不使用。",
+                "sections": "每隔一个分区使用。",
+                "rows": "每隔两排使用。",
+                "gradient": "用于上方几排；主色在底部。"
+            },
+            "primary": "主色",
+            "secondary": "副色",
+            "upperDeck": "上层看台",
+            "upperDeckHint": "下层看台上方的第二层。{depth}",
+            "depthDefault": "看台深度会根据“详情”中的容量调整（未设置容量，因此按 {seats} 个座位计算）。",
+            "depth": "看台深度会根据“详情”中的容量调整：{seats} 个座位。"
+        },
+        "scoreboardDesign": {
+            "scoreboard": "记分牌",
+            "text": "记分牌文字",
+            "textHint": "最多 {max} 个字符，显示在全部四块屏幕上。",
+            "accent": "强调色",
+            "ribbon": "LED 灯带",
+            "ribbonText": "灯带文字",
+            "ribbonHint": "最多 {max} 个字符。灯带会绕着看台滚动，触屏设备或开启“减少动态效果”时除外。",
+            "ribbonColour": "灯带颜色",
+            "welcome": "欢迎",
+            "welcomeTo": "欢迎来到 {name}"
+        },
+        "bannerDesign": {
+            "empty": "还没有横幅。在穹顶挂上总冠军或退役号码横幅吧。",
+            "name": "横幅 {n}",
+            "kind": "类型",
+            "kinds": {
+                "title": "总冠军",
+                "number": "退役号码"
+            },
+            "title": "标题",
+            "titleHint": "最多 {max} 个字符。年份或数字在远处最易辨认。",
+            "subtitle": "副标题",
+            "subtitleHint": "最多 {max} 个字符。",
+            "colour": "横幅颜色",
+            "moveUp": "上移横幅 {n}",
+            "moveDown": "下移横幅 {n}",
+            "remove": "移除横幅 {n}",
+            "up": "上移",
+            "down": "下移",
+            "removeShort": "移除",
+            "add": "添加横幅",
+            "count": "{count}/{max}",
+            "defaultTitle": "冠军"
+        },
+        "lightingDesign": {
+            "preset": "预设",
+            "presets": {
+                "broadcast": "转播",
+                "theater": "剧场"
+            },
+            "hints": {
+                "broadcast": "明亮均匀，像电视转播的比赛。",
+                "theater": "看台昏暗，球场上有一束聚光灯。"
+            },
+            "tint": "色调",
+            "tintHint": "为球馆的场馆灯光上色。球场仍以白光照明，记分牌、灯带和横幅保留各自的颜色。"
+        },
+        "drawing": {
+            "label": "绘图画布",
+            "tooLarge": "这幅绘图太精细，无法保存。请清除后改用更简单的设计。",
+            "templateError": "无法加载已保存的绘图，因此目前无法保存更改。请重新打开此对话框。",
+            "strokeColour": "笔画颜色",
+            "widths": {
+                "thin": "细",
+                "medium": "中",
+                "thick": "粗"
+            },
+            "undo": "撤销",
+            "clear": "清除",
+            "editingSaved": "你正在编辑已保存的绘图。撤销只对本次所画的笔画有效。",
+            "startOver": "重新开始"
+        },
+        "customize": {
+            "title": "球队自定义",
+            "description": "球队简介",
+            "descriptionPlaceholder": "输入球队简介...",
+            "historical": "以历史球队为基础",
+            "historicalHint": "选择球队后会自动填写下方的城市和国家，之后你可以随意修改。",
+            "historicalSelect": "选择历史球队...",
+            "historicalSearch": "搜索球队名称...",
+            "historicalNone": "未找到球队。",
+            "city": "城市",
+            "cityPlaceholder": "输入城市...",
+            "country": "国家",
+            "countryPlaceholder": "输入国家...",
+            "logo": "球队标志",
+            "existingLogo": "或选择现有球队的标志：",
+            "current": "现役",
+            "allTime": "历史",
+            "jersey": "球队球衣",
+            "jerseyAlt": "已选球队球衣",
+            "pickJersey": "选择球衣",
+            "drawJersey": "自己绘制",
+            "jerseyDrawing": "球衣绘图",
+            "jerseyTemplateError": "无法加载球衣底图，因此目前无法保存绘图。请重新打开此对话框。",
+            "uniform": "球衣配色",
+            "shownIn3d": "显示在 3D 视图和 3D 分享卡片上。",
+            "numbers": "球衣号码",
+            "noPlayers": "添加球员后才能为他们设置号码。",
+            "numberHint": "0 到 99，或 00。留空表示无号码。",
+            "uniformFields": {
+                "primary": "主色",
+                "secondary": "副色",
+                "trim": "镶边",
+                "primaryColour": "主色",
+                "secondaryColour": "副色",
+                "trimColour": "镶边颜色",
+                "useJersey": "使用球衣颜色"
+            }
+        },
+        "pickers": {
+            "searchPlaceholder": "搜索球队或队名...",
+            "league": "联盟",
+            "decade": "年代",
+            "allLeagues": "全部联盟",
+            "allDecades": "全部年代",
+            "decadeName": "{decade}年代",
+            "expand": "展开",
+            "logo": {
+                "title": "历史球队标志",
+                "collapse": "收起标志浏览器",
+                "expand": "展开标志浏览器",
+                "count": "{count} 个标志",
+                "countOf": "{count} 个标志，共 {total} 个",
+                "none": "没有与搜索匹配的标志。",
+                "alt": "{team}标志"
+            },
+            "jersey": {
+                "title": "历史球队球衣",
+                "collapse": "收起球衣浏览器",
+                "expand": "展开球衣浏览器",
+                "count": "{count} 件球衣",
+                "countOf": "{count} 件球衣，共 {total} 件",
+                "none": "没有与搜索匹配的球衣。",
+                "alternate": "替代款",
+                "attribution": "球衣图片来自 {source}。",
+                "source": "Basketball Jersey Database"
+            }
+        }
+    }
+}

@@ -6,7 +6,7 @@ import getScoreboardMonth from "../../service/lambdas/getScoreboardMonth";
 import getGameSummary from "../../service/lambdas/getGameSummary";
 
 // A real TeamBuilderLambda needs the role registry and an esbuild bundle;
-// `pnpm synth` covers those. This checks the config each one is given.
+// `bun run synth` covers those. This checks the config each one is given.
 const { calls } = vi.hoisted(() => ({ calls: [] as unknown[][] }));
 vi.mock("../../service/constructs/TeamBuilderLambda", () => ({
 	TeamBuilderLambda: class {

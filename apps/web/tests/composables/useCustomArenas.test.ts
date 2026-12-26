@@ -3,6 +3,11 @@ import { flushPromises } from '@vue/test-utils';
 import { ref } from 'vue';
 import { findLiveArena, useCustomArenas } from '@/composables/useCustomArenas';
 import type { CourtDesign, CustomArena, CustomArenaPayload } from '@/models/api';
+import { loadLocale } from '@/i18n';
+import teamBuilderEn from '@/i18n/locales/en/teamBuilder.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(teamBuilderEn);
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('vue-sonner', () => ({ toast }));
@@ -146,6 +151,27 @@ describe('useCustomArenas', () => {
         expect(saved?.arenaUUID).toBe('a1');
         expect(toast.error).toHaveBeenCalledWith("The arena was saved, but its centre logo wasn't: Image must be under 1 MB");
         expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('keeps the arena and says so when the photo upload fails', async () => {
+        api.uploadImage.mockResolvedValueOnce({ success: false, error: 'Image must be under 1 MB' } as never);
+        const { saveArena } = useCustomArenas();
+        await flushPromises();
+
+        await saveArena(null, payload, { photo: png() });
+
+        expect(toast.error).toHaveBeenCalledWith("The arena was saved, but its photo wasn't: Image must be under 1 MB");
+    });
+
+    it('says which image failed in the app language', async () => {
+        await loadLocale('es');
+        api.uploadImage.mockResolvedValueOnce({ success: false, error: 'Drawing must be under 1 MB' } as never);
+        const { saveArena } = useCustomArenas();
+        await flushPromises();
+
+        await saveArena(null, payload, { drawing: png() });
+
+        expect(toast.error).toHaveBeenCalledWith('La arena se guardó, pero su dibujo no: Drawing must be under 1 MB');
     });
 });
 

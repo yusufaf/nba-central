@@ -5,6 +5,7 @@ import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
 import { capFiveHtml } from "./build/capFiveHtml.ts";
 import { dailyEraHtml } from "./build/dailyEraHtml.ts";
+import { vueI18n } from "./build/i18n.ts";
 
 const isPreview = process.env.VITE_PREVIEW === "1";
 
@@ -65,7 +66,7 @@ export default defineConfig({
         //   }
         // }
     },
-    plugins: [vue(), tailwindcss(), ...(isPreview ? [previewHtml()] : []), gamePages()],
+    plugins: [vue(), vueI18n(), tailwindcss(), ...(isPreview ? [previewHtml()] : []), gamePages()],
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./src", import.meta.url)),

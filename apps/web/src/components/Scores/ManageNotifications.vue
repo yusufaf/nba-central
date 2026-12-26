@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useGameNotifications } from "@/composables/useGameNotifications";
 import { X } from "lucide-vue-next";
+
+const { t } = useI18n();
 
 /* 2-Way Bound Props */
 const notificationsMenuOpen = defineModel<boolean>("notificationsMenuOpen");
@@ -22,11 +25,11 @@ const followedGamesList = computed(() => Object.values(followedGames.value));
 const permissionBadge = computed(() => {
     switch (notificationPermission.value) {
         case "granted":
-            return { label: "Enabled", variant: "default" as const };
+            return { label: t("scores.notifications.enabled"), variant: "default" as const };
         case "denied":
-            return { label: "Blocked", variant: "destructive" as const };
+            return { label: t("scores.notifications.blocked"), variant: "destructive" as const };
         default:
-            return { label: "Not enabled", variant: "secondary" as const };
+            return { label: t("scores.notifications.notEnabled"), variant: "secondary" as const };
     }
 });
 </script>
@@ -35,18 +38,16 @@ const permissionBadge = computed(() => {
     <Dialog v-model:open="notificationsMenuOpen">
         <DialogContent class="notifications-dialog">
             <DialogHeader>
-                <DialogTitle class="pr-10">Manage Notifications</DialogTitle>
+                <DialogTitle class="pr-10">{{ t("scores.manageNotifications") }}</DialogTitle>
             </DialogHeader>
             <div class="content-area">
                 <p class="description-text">
-                    Get a browser notification when the score changes for games
-                    you're following. Click the bell on a game's scorecard to
-                    follow it.
+                    {{ t("scores.notifications.description") }}
                 </p>
 
                 <div class="permission-row">
                     <div class="permission-status">
-                        <span>Browser notifications:</span>
+                        <span>{{ t("scores.notifications.browser") }}</span>
                         <Badge :variant="permissionBadge.variant">{{ permissionBadge.label }}</Badge>
                     </div>
                     <Button
@@ -54,15 +55,14 @@ const permissionBadge = computed(() => {
                         size="sm"
                         @click="requestPermission"
                     >
-                        Enable Notifications
+                        {{ t("scores.notifications.enable") }}
                     </Button>
                 </div>
                 <p v-if="!notificationsSupported" class="unsupported-text">
-                    This browser doesn't support notifications.
+                    {{ t("scores.notifications.unsupported") }}
                 </p>
                 <p v-else-if="notificationPermission === 'denied'" class="unsupported-text">
-                    Notifications are blocked. Update your browser's site
-                    permissions to allow them.
+                    {{ t("scores.notifications.blockedHelp") }}
                 </p>
 
                 <div class="followed-games">
@@ -76,7 +76,7 @@ const permissionBadge = computed(() => {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                title="Stop notifying me about this game"
+                                :title="t('scores.card.unfollow')"
                                 @click="unfollowGame(game.uid)"
                             >
                                 <X class="h-4 w-4" />
@@ -84,13 +84,13 @@ const permissionBadge = computed(() => {
                         </div>
                     </template>
                     <p v-else class="empty-text">
-                        You're not following any games yet.
+                        {{ t("scores.notifications.empty") }}
                     </p>
                 </div>
             </div>
             <DialogFooter>
                 <Button @click="notificationsMenuOpen = false">
-                    Close
+                    {{ t("common.close") }}
                 </Button>
             </DialogFooter>
         </DialogContent>

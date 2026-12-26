@@ -5,9 +5,9 @@
  * at `live/team-seasons/index.json`. The web reads them to start a team from
  * a real one. The current season is setPlayersData's job.
  *
- *   pnpm run refresh-team-seasons
- *   pnpm run refresh-team-seasons -- --check --only NBA-1996  # fetch + validate, upload nothing
- *   pnpm run refresh-team-seasons -- --only NBA-1996,ABA-1975  # just these (re-publishes them)
+ *   bun run refresh-team-seasons
+ *   bun run refresh-team-seasons --check --only NBA-1996  # fetch + validate, upload nothing
+ *   bun run refresh-team-seasons --only NBA-1996,ABA-1975  # just these (re-publishes them)
  *
  * A finished season never changes, so a normal run only scrapes seasons the
  * published index doesn't have yet: the first run takes ~16 minutes (3 pages a

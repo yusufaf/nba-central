@@ -6,6 +6,10 @@ vi.mock("html-to-image", () => ({
 
 import { toPng } from "html-to-image";
 import { renderShareCard, toShareCardProps } from "@/composables/useShareCard";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 const court = {
     version: 1 as const,

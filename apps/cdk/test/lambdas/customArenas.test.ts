@@ -397,6 +397,173 @@ describe("updateCustomArena", () => {
 	});
 });
 
+describe("an arena's venue (#295)", () => {
+	const venue = {
+		version: 1,
+		seats: { primary: "#1e293b", secondary: "#b91c1c", pattern: "sections" },
+		upperDeck: true,
+	};
+	const update = (body: Item) => run(updateHandler, { body: JSON.stringify({ ...payload(), arenaUUID: "a1", ...body }) });
+
+	it("is stored on create as a key-by-key copy, and returned", async () => {
+		const result = await run(createHandler, {
+			body: JSON.stringify(payload({ venue: { ...venue, extra: 1, seats: { ...venue.seats, extra: 2 } } })),
+		});
+
+		expect(result.statusCode).toBe(200);
+		expect(parseBody(result).data.venue).toEqual(venue);
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("isn't stored on create without one", async () => {
+		await run(createHandler, { body: JSON.stringify(payload({ venue: null })) });
+		expect(arenasOf(ME)[0]).not.toHaveProperty("venue");
+	});
+
+	it("is set by an update with a venue", async () => {
+		db.push(storedArena(ME, "a1"));
+		const result = await update({ venue });
+		expect(result.statusCode).toBe(200);
+		expect(parseBody(result).data.venue).toEqual(venue);
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("is kept by an update that leaves it out", async () => {
+		db.push(storedArena(ME, "a1", { venue }));
+		const result = await update({ name: "Renamed" });
+		expect(result.statusCode).toBe(200);
+		expect(arenasOf(ME)[0]).toMatchObject({ name: "Renamed", venue });
+	});
+
+	it("is removed by an update with venue: null", async () => {
+		db.push(storedArena(ME, "a1", { venue }));
+		const result = await update({ venue: null });
+		expect(result.statusCode).toBe(200);
+		expect(parseBody(result).data).not.toHaveProperty("venue");
+		expect(arenasOf(ME)[0]).not.toHaveProperty("venue");
+	});
+
+	it("400s on a bad venue and leaves the item as it was", async () => {
+		db.push(storedArena(ME, "a1", { venue }));
+		const result = await update({ name: "Renamed", venue: { ...venue, upperDeck: "yes" } });
+		expect(result.statusCode).toBe(400);
+		expect(parseBody(result).error).toBe("Venue upper deck must be true or false");
+		expect(arenasOf(ME)[0]).toMatchObject({ name: `${ME}'s arena`, venue });
+	});
+
+	it("is listed", async () => {
+		db.push(storedArena(ME, "a1", { venue }));
+		const result = await run(listHandler);
+		expect(parseBody(result).data.customArenas[0].venue).toEqual(venue);
+	});
+});
+
+describe("an arena's scoreboard and LED ribbon (#296)", () => {
+	const scoreboard = { text: "HARBOR", accent: "#c8102e" };
+	const ribbon = { text: "WELCOME", color: "#f59e0b" };
+	const venue = {
+		version: 1,
+		seats: { primary: "#1e293b", secondary: "#b91c1c", pattern: "sections" },
+		upperDeck: true,
+		scoreboard,
+		ribbon,
+	};
+	const update = (body: Item) => run(updateHandler, { body: JSON.stringify({ ...payload(), arenaUUID: "a1", ...body }) });
+
+	it("stores both on create as key-by-key copies", async () => {
+		const result = await run(createHandler, {
+			body: JSON.stringify(
+				payload({ venue: { ...venue, scoreboard: { ...scoreboard, extra: 1 }, ribbon: { ...ribbon, extra: 2 } } }),
+			),
+		});
+		expect(result.statusCode).toBe(200);
+		expect(parseBody(result).data.venue).toEqual(venue);
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("400s on a 17-character scoreboard text and leaves the item as it was", async () => {
+		db.push(storedArena(ME, "a1"));
+		const result = await update({ venue: { ...venue, scoreboard: { ...scoreboard, text: "x".repeat(17) } } });
+		expect(result.statusCode).toBe(400);
+		expect(parseBody(result).error).toBe("Venue scoreboard text must be at most 16 characters");
+		expect(arenasOf(ME)[0]).not.toHaveProperty("venue");
+	});
+
+	it("stores a venue that holds only a ribbon", async () => {
+		db.push(storedArena(ME, "a1"));
+		const result = await update({ venue: { version: 1, ribbon } });
+		expect(result.statusCode).toBe(200);
+		expect(arenasOf(ME)[0].venue).toEqual({ version: 1, ribbon });
+	});
+});
+
+describe("an arena's rafters banners (#297)", () => {
+	const banner = { kind: "title", title: "CHAMPIONS", subtitle: "1998", color: "#c9a227" };
+	const retired = { kind: "number", title: "23", subtitle: "JORDAN", color: "#b91c1c" };
+	const venue = { version: 1, banners: [banner, retired] };
+	const update = (body: Item) => run(updateHandler, { body: JSON.stringify({ ...payload(), arenaUUID: "a1", ...body }) });
+
+	it("stores them on create as key-by-key copies, in order", async () => {
+		const result = await run(createHandler, {
+			body: JSON.stringify(payload({ venue: { version: 1, banners: [{ ...banner, extra: 1 }, retired] } })),
+		});
+		expect(result.statusCode).toBe(200);
+		expect(parseBody(result).data.venue).toEqual(venue);
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("400s on nine banners and leaves the item as it was", async () => {
+		db.push(storedArena(ME, "a1", { venue }));
+		const result = await update({ venue: { version: 1, banners: Array.from({ length: 9 }, () => banner) } });
+		expect(result.statusCode).toBe(400);
+		expect(parseBody(result).error).toBe("Venue banners must be a list of at most 8");
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("stores a venue that holds only banners", async () => {
+		db.push(storedArena(ME, "a1"));
+		const result = await update({ venue });
+		expect(result.statusCode).toBe(200);
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+});
+
+describe("an arena's lighting (#298)", () => {
+	const lighting = { preset: "theater", tint: "#a855f7" };
+	const venue = { version: 1, lighting };
+	const update = (body: Item) => run(updateHandler, { body: JSON.stringify({ ...payload(), arenaUUID: "a1", ...body }) });
+
+	it("stores it on create as a key-by-key copy", async () => {
+		const result = await run(createHandler, {
+			body: JSON.stringify(payload({ venue: { version: 1, lighting: { ...lighting, extra: 1 } } })),
+		});
+		expect(result.statusCode).toBe(200);
+		expect(parseBody(result).data.venue).toEqual(venue);
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("400s on an unknown preset and leaves the item as it was", async () => {
+		db.push(storedArena(ME, "a1", { venue }));
+		const result = await update({ venue: { version: 1, lighting: { ...lighting, preset: "disco" } } });
+		expect(result.statusCode).toBe(400);
+		expect(parseBody(result).error).toBe("Venue lighting preset must be one of broadcast, theater");
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("stores a venue that holds only lighting", async () => {
+		db.push(storedArena(ME, "a1"));
+		const result = await update({ venue });
+		expect(result.statusCode).toBe(200);
+		expect(arenasOf(ME)[0].venue).toEqual(venue);
+	});
+
+	it("is listed", async () => {
+		db.push(storedArena(ME, "a1", { venue }));
+		const result = await run(listHandler);
+		expect(parseBody(result).data.customArenas[0].venue).toEqual(venue);
+	});
+});
+
 describe("deleteCustomArena", () => {
 	const seedWithImages = () => {
 		db.push(

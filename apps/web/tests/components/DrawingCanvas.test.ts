@@ -4,6 +4,11 @@ import { h, nextTick } from "vue";
 import DrawingCanvas from "@/components/drawing/DrawingCanvas.vue";
 import { useDrawing } from "@/composables/useDrawing";
 import { installFakeCanvas, installFakeImages } from "../helpers/fakeCanvas";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+import { mergeEnglish } from "../helpers/i18n";
+import { loadLocale } from "@/i18n";
+
+mergeEnglish(teamBuilderEn);
 
 class ResizeObserverStub {
     observe() {}
@@ -266,5 +271,17 @@ describe("DrawingCanvas", () => {
         const order = [...surface.children].map((el) => el.firstElementChild?.id || el.tagName.toLowerCase());
         expect(order).toEqual(["court-under", "canvas", "court-text"]);
         expect(wrapper.get("#court-text").element.parentElement!.className).toContain("pointer-events-none");
+    });
+
+    it("speaks the app language, with the owner's own label kept", async () => {
+        await loadLocale("es");
+        const { wrapper } = mountCanvas();
+        const buttons = wrapper.findAll("button").map((button) => button.text());
+        expect(buttons).toContain("Deshacer");
+        expect(buttons).toContain("Borrar");
+        expect(buttons).toContain("Medio");
+        expect(canvasOf(wrapper).getAttribute("aria-label")).toBe("Lienzo de dibujo");
+        expect(wrapper.find('[role="group"]').attributes("aria-label")).toBe("Color del trazo");
+        expect(mountCanvas({ label: "Court drawing" }).wrapper.get("canvas").attributes("aria-label")).toBe("Court drawing");
     });
 });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { CircleUser, Loader2, Upload } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +19,7 @@ import type { AvatarChoice } from '@/constants/preferences';
 
 const open = defineModel<boolean>('open', { required: true });
 
+const { t } = useI18n();
 const { currentUser } = useCurrentUser();
 const { choice, choose, upload } = useAvatar();
 const { avatarUrl, isSaving } = useSettingsSync();
@@ -52,21 +54,18 @@ const onFileChosen = async (event: Event) => {
     <Dialog v-model:open="open">
         <DialogContent size="sm">
             <DialogHeader>
-                <DialogTitle>Choose your avatar</DialogTitle>
-                <DialogDescription>
-                    Pick one made for your account, or upload an image. It shows on
-                    Settings and in the menu.
-                </DialogDescription>
+                <DialogTitle>{{ t('settings.avatar.title') }}</DialogTitle>
+                <DialogDescription>{{ t('settings.avatar.description') }}</DialogDescription>
             </DialogHeader>
 
             <div class="flex items-center gap-2">
                 <span class="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-foreground/50">
-                    Avatar
+                    {{ t('settings.avatar.label') }}
                 </span>
                 <Loader2
                     v-if="isSaving('profile.avatar')"
                     class="size-3.5 animate-spin text-primary-strong"
-                    aria-label="Saving"
+                    :aria-label="t('settings.saving')"
                     data-testid="setting-saving"
                 />
             </div>
@@ -77,14 +76,14 @@ const onFileChosen = async (event: Event) => {
                 type="single"
                 variant="outline"
                 class="grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2"
-                aria-label="Avatar"
+                :aria-label="t('settings.avatar.label')"
                 :model-value="choice"
                 :disabled="isSaving('profile.avatar') || uploading"
                 @update:model-value="onChoose"
             >
                 <ToggleGroupItem
                     value="none"
-                    aria-label="No avatar"
+                    :aria-label="t('settings.avatar.none')"
                     class="aspect-square h-auto p-1.5"
                 >
                     <CircleUser class="size-full text-foreground/60" aria-hidden="true" />
@@ -93,7 +92,7 @@ const onFileChosen = async (event: Event) => {
                     v-for="(option, index) in generated"
                     :key="option.choice"
                     :value="option.choice"
-                    :aria-label="`Generated avatar ${index + 1}`"
+                    :aria-label="t('settings.avatar.generated', { n: index + 1 })"
                     class="aspect-square h-auto p-1.5"
                     :data-testid="`avatar-option-${option.choice}`"
                 >
@@ -108,7 +107,7 @@ const onFileChosen = async (event: Event) => {
                 <ToggleGroupItem
                     v-if="avatarUrl"
                     value="upload"
-                    aria-label="Your uploaded image"
+                    :aria-label="t('settings.avatar.uploaded')"
                     class="aspect-square h-auto p-1.5"
                     data-testid="avatar-option-upload"
                 >
@@ -133,10 +132,10 @@ const onFileChosen = async (event: Event) => {
                 >
                     <Loader2 v-if="uploading" class="size-4 animate-spin" aria-hidden="true" />
                     <Upload v-else class="size-4" aria-hidden="true" />
-                    {{ uploading ? 'Uploading...' : 'Upload an image' }}
+                    {{ uploading ? t('settings.avatar.uploading') : t('settings.avatar.upload') }}
                 </Button>
                 <p class="text-[0.8125rem] text-foreground/60">
-                    PNG, JPEG or WebP, up to 10 MB. It's cropped to a square.
+                    {{ t('settings.avatar.fileHint') }}
                 </p>
                 <p
                     v-if="uploadError"

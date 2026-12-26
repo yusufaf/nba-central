@@ -5,6 +5,10 @@ import { resetHeadshots } from "@/composables/useHeadshots";
 import { resetInjuries } from "@/composables/useInjuries";
 import { LIVE_DATA_BASE_URL } from "@/constants/liveData";
 import headshots from "../fixtures/liveData/headshots.json";
+import { mergeEnglish } from "../helpers/i18n";
+import teamBuilderEn from "@/i18n/locales/en/teamBuilder.json";
+
+mergeEnglish(teamBuilderEn);
 
 // Its own file because PlayerSlot.test.ts mocks useHeadshots for every case;
 // this one goes from the cached JSON to the rendered <img>.

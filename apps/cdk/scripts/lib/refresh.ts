@@ -7,8 +7,8 @@
  * fetch the source page, run the dataset's parser, validate every
  * row, and refuse to write anything if a single row looks wrong.
  *
- *   pnpm run refresh-<dataset>
- *   pnpm run refresh-<dataset> -- --check    # verify only, write nothing
+ *   bun run refresh-<dataset>
+ *   bun run refresh-<dataset> --check    # verify only, write nothing
  */
 import * as fs from "fs";
 import * as path from "path";

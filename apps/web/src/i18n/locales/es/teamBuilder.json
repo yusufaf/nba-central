@@ -1,0 +1,979 @@
+{
+    "teamBuilder": {
+        "header": {
+            "teamName": "Nombre del equipo",
+            "teamNamePlaceholder": "Escribe el nombre del equipo...",
+            "teamSettings": "Personalizar equipo",
+            "teamScore": "Puntaje",
+            "settings": "Ajustes",
+            "drawerSide": "Lado del panel",
+            "viewMode": "Vista",
+            "publish": "Publicar",
+            "publishTitle": "Publicar un enlace público (muestra tu nombre de usuario)",
+            "unpublish": "Ocultar",
+            "unpublishTitle": "Hacer privado este equipo",
+            "saveFirst": "Primero guarda el equipo",
+            "working": "Espera…",
+            "share": "Compartir",
+            "changePreview": "Cambiar vista previa del enlace…",
+            "realTeam": "Equipo real",
+            "realTeamTitle": "Empezar con un equipo real de la NBA",
+            "playGame": "Partido",
+            "playGameTitle": "Jugar un partido contra un equipo real",
+            "playGameNeeds": "Agrega {count} jugadores para jugar un partido",
+            "playSeason": "Temporada",
+            "playSeasonTitle": "Jugar una temporada en lugar de un equipo real",
+            "playSeasonNeeds": "Agrega {count} jugadores para jugar una temporada",
+            "reset": "Vaciar",
+            "resetTitle": "Vaciar equipo",
+            "save": "Guardar",
+            "saveTitle": "Guardar equipo",
+            "resetDialog": {
+                "title": "Vaciar equipo",
+                "body": "Esto quita a todos los jugadores y borra los datos del equipo. Puedes deshacerlo desde la notificación o con Ctrl+Z.",
+                "confirm": "Vaciar equipo"
+            }
+        },
+        "publishDialog": {
+            "publishTitle": "Publicar equipo",
+            "changeTitle": "Cambiar vista previa del enlace",
+            "publishBody": "Cualquiera que tenga el enlace puede verlo. Muestra tu nombre de usuario. Elige la imagen que aparece al compartir el enlace.",
+            "changeBody": "Elige la imagen que aparece al compartir el enlace.",
+            "optionsLabel": "Vista previa del enlace",
+            "flat": { "label": "Tarjeta 2D", "hint": "Tu logo, tu cancha y tu quinteto inicial" },
+            "photo": { "label": "Foto del equipo en 3D", "hint": "Tu quinteto inicial, tu entrenador y tu GM en tu cancha" },
+            "publish": "Publicar",
+            "update": "Actualizar vista previa"
+        },
+        "card": {
+            "untitled": "Equipo sin nombre",
+            "homeCourt": "Cancha local: {arena}",
+            "startingFive": "Quinteto inicial",
+            "byline": "por {username}"
+        },
+        "staffTitle": "Personal e instalaciones del equipo",
+        "signInToSave": {
+            "title": "Inicia sesión para guardar tu equipo",
+            "body": "Para guardar necesitas una cuenta. Tu equipo se conserva en esta pestaña mientras inicias sesión y se guarda en cuanto vuelves.",
+            "signIn": "Iniciar sesión",
+            "newHere": "¿Es tu primera vez aquí?",
+            "createAccount": "Crear una cuenta",
+            "storageBlocked": "Tu navegador bloquea el almacenamiento, así que el equipo no se puede conservar mientras inicias sesión."
+        },
+        "remix": { "title": "Remix de {team}", "untitled": "Remix" },
+        "roster": {
+            "startingLineup": "Quinteto inicial",
+            "bench": "Banca",
+            "overall": "GRL",
+            "averageRating": "Valoración promedio de NBA 2K de {count} titular con valoración | Valoración promedio de NBA 2K de {count} de titulares con valoración | Valoración promedio de NBA 2K de {count} titulares con valoración"
+        },
+        "slot": {
+            "name": "Puesto {n}",
+            "inline": "puesto {n}",
+            "filled": "{player} en {slot}",
+            "empty": "{slot} vacío",
+            "move": "Mover a {player} ({slot})",
+            "putBack": "Devolver a {player} a su lugar ({slot})",
+            "swapInto": "Intercambiar aquí ({slot})",
+            "moveHeld": "Mover aquí al jugador seleccionado ({slot})",
+            "moveHere": "Mover aquí",
+            "adding": "Agregando ({slot})...",
+            "noPlayer": "Ningún jugador seleccionado",
+            "addPlayer": "Agregar jugador",
+            "points": "PTS",
+            "rebounds": "REB",
+            "assists": "AST",
+            "injuryStatus": "Estado de la lesión:",
+            "injuryUpdated": "Actualizado: {date}",
+            "loadingStats": "Cargando estadísticas...",
+            "statsFailed": "No se cargaron las estadísticas",
+            "statsFailedFlip": "No se cargaron las estadísticas. Voltea la tarjeta para reintentar.",
+            "statsUnavailable": "Estadísticas aún no disponibles",
+            "noGames": "Aún no ha jugado en la NBA",
+            "retry": "Reintentar",
+            "retryFor": "Reintentar las estadísticas de {player}",
+            "viewStats": "Ver estadísticas",
+            "replace": "Reemplazar",
+            "compare": "Comparar"
+        },
+        "drag": {
+            "moved": "Nueva posición: {target}.",
+            "pickedUp": "Seleccionado: {target}. Ve a otro puesto y presiona Enter para intercambiar, o Escape para cancelar.",
+            "putBack": "De vuelta en su lugar: {target}.",
+            "stillLoading": "Ese puesto todavía se está cargando. Elige otro.",
+            "swapped": "Intercambio hecho: {source} por {target}."
+        },
+        "rating": {
+            "current": "Valoración actual de NBA 2K",
+            "allTime": "Valoración en su equipo histórico (All-Time)",
+            "classicPeak": "Mejor valoración en un equipo clásico",
+            "custom": "Valoración de jugador personalizado"
+        },
+        "addPlayer": {
+            "title": "Agregar jugador",
+            "createCustom": "Crear jugador personalizado",
+            "searchPlaceholder": "Busca un jugador...",
+            "sortBy": "Ordenar por...",
+            "sort": { "alphabetic": "Orden alfabético", "teamName": "Nombre del equipo", "rating": "Valoración" },
+            "filterByPosition": "Filtrar por posición...",
+            "allPositions": "Todas las posiciones",
+            "searching": "Buscando jugadores...",
+            "start": { "title": "Empieza tu búsqueda", "body": "Escribe el nombre de un jugador para empezar" },
+            "none": { "title": "No se encontraron jugadores", "body": "Intenta cambiar la búsqueda o los filtros" },
+            "customBadge": "Personalizado",
+            "customPlayer": "Jugador personalizado",
+            "noTeam": "Agente libre / Retirado",
+            "weight": "{pounds} lb",
+            "edit": "Editar a {name}",
+            "delete": "Eliminar a {name}",
+            "deleteDialog": {
+                "title": "¿Eliminar jugador personalizado?",
+                "body": "¿Seguro que quieres eliminar a {name}? Esta acción no se puede deshacer."
+            }
+        },
+        "stats": {
+            "perGame": "{stat} por partido",
+            "total": "{stat}: total de la temporada",
+            "labels": {
+                "season": "Temporada",
+                "games_played": "PJ",
+                "min": "MIN",
+                "fgm": "TC",
+                "fga": "TCI",
+                "fg_pct": "TC%",
+                "fg3m": "3P",
+                "fg3a": "3PI",
+                "fg3_pct": "3P%",
+                "ftm": "TL",
+                "fta": "TLI",
+                "ft_pct": "TL%",
+                "oreb": "RO",
+                "dreb": "RD",
+                "reb": "REB",
+                "ast": "AST",
+                "stl": "ROB",
+                "blk": "BLQ",
+                "turnover": "PÉR",
+                "pf": "FP",
+                "pts": "PTS"
+            },
+            "titles": {
+                "season": "Temporada",
+                "games_played": "Partidos jugados",
+                "min": "Minutos jugados",
+                "fgm": "Tiros de campo anotados",
+                "fga": "Tiros de campo intentados",
+                "fg_pct": "Porcentaje de tiros de campo",
+                "fg3m": "Triples anotados",
+                "fg3a": "Triples intentados",
+                "fg3_pct": "Porcentaje de triples",
+                "ftm": "Tiros libres anotados",
+                "fta": "Tiros libres intentados",
+                "ft_pct": "Porcentaje de tiros libres",
+                "oreb": "Rebotes ofensivos",
+                "dreb": "Rebotes defensivos",
+                "reb": "Rebotes totales",
+                "ast": "Asistencias",
+                "stl": "Robos",
+                "blk": "Bloqueos",
+                "turnover": "Pérdidas de balón",
+                "pf": "Faltas personales",
+                "pts": "Puntos"
+            }
+        },
+        "statsDialog": {
+            "title": "Estadísticas del jugador",
+            "titleFor": "{player} — Estadísticas",
+            "preferences": "Preferencias",
+            "preferencesTitle": "Preferencias de las estadísticas",
+            "display": "Vista de estadísticas",
+            "displayHint": "Se aplica a la tabla de estadísticas de todos los jugadores.",
+            "seasonFormat": {
+                "label": "Formato de temporada",
+                "nba": "Estilo NBA",
+                "full": "Años completos",
+                "start": "Año de inicio",
+                "end": "Año final"
+            },
+            "values": {
+                "label": "Valores",
+                "perGame": "Por partido",
+                "perGameHint": "Promedios",
+                "totals": "Totales",
+                "totalsHint": "Sumas por temporada"
+            },
+            "summary": { "label": "Fila de resumen de carrera", "hint": "Línea de totales fija al final de la tabla." },
+            "highs": {
+                "label": "Resaltar máximos de carrera",
+                "hint": "La mejor temporada de cada columna, en naranja. No cuentan las temporadas con menos de {games} partidos."
+            },
+            "reset": "Restablecer valores",
+            "ratingHistory": "Historial de valoración en NBA 2K",
+            "ratingRange": "{min}–{max} GRL",
+            "ratingChart": "Valoración general de {from} a {to}",
+            "sortHint": "Haz clic para ordenar",
+            "careerHigh": "Máximo de carrera",
+            "careerLow": "Mínimo de carrera",
+            "career": "Carrera",
+            "careerTotal": "Total de carrera"
+        },
+        "comparison": {
+            "title": "Comparación de jugadores",
+            "notLoaded": "Aún no se han cargado las estadísticas de carrera de ambos jugadores. Cierra esto, abre una vez las estadísticas de cada jugador y vuelve a comparar.",
+            "rating": "{rating} GRL",
+            "seasons": "{count} temporada | {count} de temporadas | {count} temporadas",
+            "games": "{count} partido | {count} de partidos | {count} partidos",
+            "caption": "Promedios de carrera por partido, ponderados por partidos jugados. Los porcentajes de tiro se recalculan con los tiros anotados e intentados.",
+            "categoriesLed": "Categorías ganadas",
+            "onlyTwo": "Solo puedes comparar dos jugadores a la vez",
+            "added": "Se agregó a {player} a la comparación",
+            "removed": "Se quitó a {player} de la comparación"
+        },
+        "toast": {
+            "adding": "Agregando a {player} ({slot})...",
+            "added": "Se agregó a {player} ({slot})",
+            "addFailed": "No se pudo agregar a {player} ({slot})",
+            "removed": "Se quitó a {player} del equipo",
+            "cleared": "Se vació el equipo",
+            "undo": "Deshacer",
+            "saving": "Guardando equipo...",
+            "saved": "¡Equipo guardado!",
+            "saveFailed": "No se pudo guardar el equipo",
+            "creating": "Creando equipo...",
+            "created": "¡Equipo creado!",
+            "createFailed": "No se pudo crear el equipo",
+            "loadFailed": "No se pudo cargar el equipo",
+            "loadThatFailed": "No se pudo cargar ese equipo",
+            "notPublic": "Ese equipo no es público",
+            "badSeasonLink": "Ese enlace no indica un equipo y una temporada",
+            "noSeason": "No tenemos ese equipo en esa temporada",
+            "teamPlayersFailed": "No se pudieron cargar los jugadores de ese equipo",
+            "teamPlayersPartial": "Jugadores del equipo que se pudieron cargar: {count}",
+            "playersFailed": "No se encontraron esos jugadores",
+            "playersLoadFailed": "No se pudieron cargar esos jugadores",
+            "playersPartial": "Jugadores que se pudieron cargar: {count} de {total}",
+            "draftRestored": "Se restauró tu equipo sin guardar",
+            "startOver": "Empezar de cero",
+            "nothingToResume": "Ese equipo ya no está pendiente de guardarse. Créalo otra vez y guárdalo.",
+            "resumeFailed": "Iniciaste sesión, pero no se pudo restaurar el equipo. Créalo otra vez y guárdalo."
+        },
+        "published": {
+            "done": { "copied": "Publicado. Enlace copiado", "notCopied": "Publicado. Copia el enlace desde Compartir" },
+            "noImage": {
+                "copied": "Publicado sin imagen de vista previa. Enlace copiado",
+                "notCopied": "Publicado sin imagen de vista previa. Copia el enlace desde Compartir"
+            },
+            "flat": {
+                "copied": "Publicado con la tarjeta 2D, porque aquí no se pudo crear la foto en 3D. Enlace copiado",
+                "notCopied": "Publicado con la tarjeta 2D, porque aquí no se pudo crear la foto en 3D. Copia el enlace desde Compartir"
+            },
+            "private": "El equipo vuelve a ser privado",
+            "refreshFailed": "Se guardó, pero no se pudo actualizar la vista previa para compartir",
+            "publishFailed": "No se pudo publicar el equipo",
+            "unpublishFailed": "No se pudo hacer privado el equipo"
+        },
+        "history": {
+            "unnamed": "sin nombre",
+            "addedPlayer": "Se agregó a {player} ({slot})",
+            "removedPlayer": "Se quitó a {player} ({slot})",
+            "restoredPlayer": "Se restauró a {player} ({slot})",
+            "swapped": "Se intercambió a {player} con {other}",
+            "swappedBack": "Se deshizo el intercambio de {player} con {other}",
+            "moved": "Se movió a {player} ({slot})",
+            "movedBack": "{player} volvió a su lugar ({slot})",
+            "restoredTeam": "Se restauró el equipo",
+            "clearedTeam": "Se vació el equipo",
+            "restoredMany": "Restaurado: {fields}",
+            "changedMany": "Cambiado: {fields}",
+            "movedTeam": "El equipo se mudó a {city}, {country}",
+            "name": {
+                "noun": "nombre del equipo",
+                "restored": "Se restauró el nombre del equipo",
+                "cleared": "Se borró el nombre del equipo",
+                "changed": "El equipo ahora se llama {value}"
+            },
+            "description": {
+                "noun": "descripción del equipo",
+                "restored": "Se restauró la descripción del equipo",
+                "cleared": "Se borró la descripción del equipo",
+                "changed": "Se cambió la descripción del equipo"
+            },
+            "city": {
+                "noun": "ciudad",
+                "restored": "Se restauró la ciudad",
+                "cleared": "Se borró la ciudad",
+                "changed": "Nueva ciudad: {value}"
+            },
+            "country": {
+                "noun": "país",
+                "restored": "Se restauró el país",
+                "cleared": "Se borró el país",
+                "changed": "Nuevo país: {value}"
+            },
+            "logo": {
+                "noun": "logo del equipo",
+                "restored": "Se restauró el logo del equipo",
+                "cleared": "Se quitó el logo del equipo",
+                "changed": "Se cambió el logo del equipo"
+            },
+            "jersey": {
+                "noun": "camiseta del equipo",
+                "restored": "Se restauró la camiseta del equipo",
+                "cleared": "Se quitó la camiseta del equipo",
+                "changed": "Se cambió la camiseta del equipo"
+            },
+            "uniform": {
+                "noun": "colores del uniforme",
+                "restored": "Se restauraron los colores del uniforme",
+                "cleared": "Se restablecieron los colores del uniforme",
+                "changed": "Se cambiaron los colores del uniforme"
+            },
+            "numbers": {
+                "noun": "números de camiseta",
+                "restored": "Se restauraron los números de camiseta",
+                "cleared": "Se borraron los números de camiseta",
+                "changed": "Se cambiaron los números de camiseta"
+            },
+            "coach": {
+                "noun": "entrenador",
+                "restored": "Se restauró a {name} como entrenador",
+                "cleared": "Se quitó a {name} como entrenador",
+                "changed": "Nuevo entrenador: {name}"
+            },
+            "arena": {
+                "noun": "arena",
+                "restored": "Se restauró la arena {name}",
+                "cleared": "Se quitó la arena {name}",
+                "changed": "Nueva arena: {name}"
+            },
+            "gm": {
+                "noun": "GM",
+                "restored": "Se restauró a {name} como GM",
+                "cleared": "Se quitó a {name} como GM",
+                "changed": "Nuevo GM: {name}"
+            }
+        },
+        "drawer": {
+            "sortBy": "Ordenar por...",
+            "ascending": "Ascendente",
+            "descending": "Descendente",
+            "filters": "Filtros",
+            "emptyHint": "Intenta cambiar la búsqueda o los filtros",
+            "custom": "Personalizado",
+            "edit": "Editar a {name}",
+            "delete": "Eliminar a {name}",
+            "sort": {
+                "alphabetic": "Orden alfabético",
+                "winPct": "Porcentaje de victorias",
+                "playoffWinPct": "Porcentaje de victorias en playoffs",
+                "championships": "Campeonatos",
+                "yearsCoached": "Años como entrenador",
+                "yearStarted": "Año de inicio como entrenador",
+                "capacity": "Capacidad"
+            },
+            "filter": {
+                "west": "Conferencia Oeste",
+                "east": "Conferencia Este"
+            }
+        },
+        "coach": {
+            "title": "Entrenador",
+            "add": "Agregar entrenador",
+            "drawerTitle": "Agregar entrenador",
+            "createCustom": "Crear entrenador personalizado",
+            "search": "Busca un entrenador",
+            "random": "Elegir un entrenador al azar",
+            "hallOfFame": "Salón de la Fama",
+            "legend": "Entrenador del Salón de la Fama",
+            "none": "No se encontraron entrenadores",
+            "filter": {
+                "currentSeason": "Solo la temporada actual",
+                "hallOfFamer": "Salón de la Fama"
+            },
+            "overallRating": "Valoración general:",
+            "specialtyLabel": "Especialidad:",
+            "regularSeason": "Temporada regular:",
+            "playoffs": "Playoffs:",
+            "championships": "{count} campeonato | {count} de campeonatos | {count} campeonatos",
+            "confTitles": "{count} título de conf. | {count} de títulos de conf. | {count} títulos de conf.",
+            "honours": "{championships}, {confTitles}",
+            "specialty": {
+                "offensive": "Ofensivo",
+                "defensive": "Defensivo",
+                "balanced": "Equilibrado"
+            },
+            "deleteDialog": {
+                "title": "¿Eliminar entrenador personalizado?",
+                "body": "¿Seguro que quieres eliminar a {name}? Esta acción no se puede deshacer."
+            }
+        },
+        "gm": {
+            "title": "Gerente general",
+            "add": "Agregar GM",
+            "drawerTitle": "Agregar GM",
+            "createCustom": "Crear GM personalizado",
+            "search": "Busca un GM",
+            "random": "Elegir un GM al azar",
+            "none": "No se encontraron GM",
+            "deleteDialog": {
+                "title": "¿Eliminar GM personalizado?",
+                "body": "¿Seguro que quieres eliminar a {name}? Esta acción no se puede deshacer."
+            }
+        },
+        "arena": {
+            "title": "Arena",
+            "add": "Agregar arena",
+            "drawerTitle": "Agregar arena",
+            "create": "Crear arena",
+            "search": "Busca una arena",
+            "random": "Elegir una arena al azar",
+            "none": "No se encontraron arenas",
+            "yours": "Tus arenas",
+            "nba": "Arenas de la NBA",
+            "custom": "Personalizada",
+            "capacity": "Capacidad: {capacity}",
+            "opened": "Inaugurada en {year}",
+            "editButton": "Editar arena",
+            "editNamed": "Editar {name}",
+            "deleteNamed": "Eliminar {name}",
+            "removeFromTeam": "Quitar la arena del equipo",
+            "courtLabel": "Cancha de {arena}",
+            "signInToCreate": "Inicia sesión para crear tus propias arenas",
+            "deleteDialog": {
+                "title": "¿Eliminar arena?",
+                "body": "Se eliminarán {name} y sus imágenes. Los equipos que la usan conservan su nombre y sus datos. Esto no se puede deshacer."
+            }
+        },
+        "custom": {
+            "created": "Se creó {name}",
+            "updated": "Se actualizó {name}",
+            "deleted": "Se eliminó {name}",
+            "player": {
+                "loadFailed": "No se pudieron cargar los jugadores personalizados",
+                "createFailed": "No se pudo crear el jugador",
+                "updateFailed": "No se pudo actualizar el jugador",
+                "deleteFailed": "No se pudo eliminar el jugador"
+            },
+            "coach": {
+                "loadFailed": "No se pudieron cargar los entrenadores personalizados",
+                "createFailed": "No se pudo crear el entrenador",
+                "updateFailed": "No se pudo actualizar el entrenador",
+                "deleteFailed": "No se pudo eliminar el entrenador"
+            },
+            "gm": {
+                "loadFailed": "No se pudieron cargar los GM personalizados",
+                "createFailed": "No se pudo crear el GM",
+                "updateFailed": "No se pudo actualizar el GM",
+                "deleteFailed": "No se pudo eliminar el GM"
+            },
+            "arena": {
+                "loadFailed": "No se pudieron cargar tus arenas",
+                "saveFailed": "No se pudo guardar la arena",
+                "deleteFailed": "No se pudo eliminar la arena",
+                "tryAgain": "inténtalo de nuevo",
+                "imageFailed": {
+                    "photo": "La arena se guardó, pero su foto no: {reason}",
+                    "logo": "La arena se guardó, pero su logo central no: {reason}",
+                    "drawing": "La arena se guardó, pero su dibujo no: {reason}"
+                }
+            }
+        },
+        "creator": {
+            "defaultDescription": "Los cambios se ven en la vista previa mientras los haces.",
+            "saving": "Guardando…",
+            "tabs": {
+                "profile": "Perfil",
+                "body": "Cuerpo",
+                "face": "Cara",
+                "hair": "Pelo",
+                "gear": "Accesorios",
+                "outfit": "Atuendo",
+                "pose": "Pose"
+            },
+            "name": "Nombre",
+            "characters": "{count}/{max} caracteres",
+            "overallRating": "Valoración general",
+            "ratingRange": "0 (Mala) – 99 (Élite)",
+            "player": {
+                "create": "Crear jugador",
+                "edit": "Editar jugador",
+                "save": "Guardar jugador",
+                "namePlaceholder": "Nova Reyes",
+                "position": "Posición",
+                "selectPosition": "Elige una posición...",
+                "unnamed": "tu jugador"
+            },
+            "positions": {
+                "PG": "PG - Base",
+                "SG": "SG - Escolta",
+                "SF": "SF - Alero",
+                "PF": "PF - Ala-pívot",
+                "C": "C - Pívot"
+            },
+            "jersey": {
+                "label": "Número de camiseta",
+                "invalid": "0-99, o 00",
+                "hint": "Lo usa cuando el equipo no le da un número."
+            },
+            "coach": {
+                "create": "Crear entrenador",
+                "edit": "Editar entrenador",
+                "save": "Guardar entrenador",
+                "namePlaceholder": "Marta Vega",
+                "unnamed": "tu entrenador"
+            },
+            "gm": {
+                "create": "Crear GM",
+                "edit": "Editar GM",
+                "save": "Guardar GM",
+                "namePlaceholder": "Luis Ortiz",
+                "unnamed": "tu GM"
+            },
+            "specialty": {
+                "label": "Especialidad como entrenador",
+                "select": "Elige una especialidad...",
+                "offensive": "Enfoque ofensivo",
+                "defensive": "Enfoque defensivo",
+                "balanced": "Equilibrado"
+            },
+            "teams": {
+                "label": "Equipos (opcional)",
+                "remove": "Quitar {team}",
+                "none": "No hay equipos seleccionados",
+                "add": "Agregar un equipo",
+                "addPlaceholder": "Agrega un equipo...",
+                "count": "Equipos que dirigió este GM ({count}/30 seleccionados)"
+            },
+            "body": {
+                "archetype": "Arquetipo",
+                "custom": "A medida",
+                "manual": "Manual",
+                "frame": "Complexión",
+                "height": "Estatura",
+                "feet": "Pies",
+                "inches": "Pulgadas",
+                "weight": "Peso (lb)",
+                "profileHint": "Del perfil del jugador: 4′0″–8′11″, 100–400 lb.",
+                "girth": "Corpulencia",
+                "lean": "Delgado",
+                "heavy": "Robusto",
+                "shoulders": "Hombros",
+                "narrow": "Estrechos",
+                "broad": "Anchos",
+                "wingspan": "Envergadura",
+                "short": "Corta",
+                "long": "Larga",
+                "standard": "Estándar",
+                "skin": "Piel",
+                "ageLook": "Edad aparente",
+                "ageHint": "Agrega canas; Veterano suma algo de corpulencia."
+            },
+            "presets": {
+                "guard": "Exterior",
+                "wing": "Alero",
+                "big": "Interior"
+            },
+            "frames": {
+                "m": "Atlética M",
+                "f": "Atlética F"
+            },
+            "ages": {
+                "young": "Joven",
+                "prime": "Plenitud",
+                "veteran": "Veterano"
+            },
+            "face": {
+                "facialHair": "Vello facial",
+                "noneFits": "Todavía no hay vello facial para esta complexión.",
+                "colour": "Color del vello facial",
+                "eyebrows": "Las cejas siguen el color del pelo."
+            },
+            "hair": {
+                "style": "Estilo",
+                "fitHint": "Los estilos que le quedan a la cabeza de esta complexión.",
+                "colour": "Color del pelo",
+                "ageGreys": "La edad aparente agrega canas a este color en 3D."
+            },
+            "hairStyles": {
+                "none": "Ninguno",
+                "buzzed": "Rapado",
+                "parted": "Con raya",
+                "long": "Largo",
+                "buns": "Moños"
+            },
+            "facialHairStyles": {
+                "none": "Ninguno",
+                "beard": "Barba"
+            },
+            "poseLabel": "Pose",
+            "poses": {
+                "relaxed": "Relajado",
+                "handsOnHips": "Manos en la cintura",
+                "armsCrossed": "Brazos cruzados",
+                "celebrate": "Celebración"
+            },
+            "outfit": {
+                "label": "Atuendo",
+                "primary": "Color principal",
+                "secondary": "Color secundario",
+                "hint": "La corbata, el cuello y las franjas."
+            },
+            "outfits": {
+                "suit": "Traje",
+                "polo": "Polo",
+                "tracksuit": "Deportivo"
+            },
+            "accessories": {
+                "label": "Accesorios",
+                "eyewearHint": "Los lentes deportivos y los lentes no van juntos."
+            },
+            "accessoryNames": {
+                "headband": "Cinta",
+                "armSleeve": "Manga",
+                "goggles": "Lentes deportivos",
+                "glasses": "Lentes"
+            },
+            "accessoryColours": {
+                "headband": "Color de la cinta",
+                "armSleeve": "Color de la manga",
+                "goggles": "Color de los lentes deportivos",
+                "glasses": "Color de los lentes"
+            },
+            "describe": {
+                "player": "Vista previa 3D de {name}: {frame}, {hair}, {facial}, {pose}",
+                "playerWearing": "Vista previa 3D de {name}: {frame}, {hair}, {facial}, {pose}, con {gear}",
+                "staff": "{look}, {age}, de {outfit}",
+                "frame": {
+                    "m": "complexión atlética masculina",
+                    "f": "complexión atlética femenina"
+                },
+                "hair": {
+                    "none": "sin pelo",
+                    "buzzed": "pelo rapado",
+                    "parted": "pelo con raya",
+                    "long": "pelo largo",
+                    "buns": "pelo con moños"
+                },
+                "facial": {
+                    "none": "sin vello facial",
+                    "beard": "barba"
+                },
+                "pose": {
+                    "relaxed": "relajado",
+                    "handsOnHips": "manos en la cintura",
+                    "armsCrossed": "brazos cruzados",
+                    "celebrate": "celebrando"
+                },
+                "gear": {
+                    "headband": "una cinta",
+                    "armSleeve": "una manga",
+                    "goggles": "lentes deportivos",
+                    "glasses": "lentes"
+                },
+                "age": {
+                    "young": "joven",
+                    "prime": "en plenitud",
+                    "veteran": "veterano"
+                },
+                "outfit": {
+                    "suit": "traje",
+                    "polo": "polo",
+                    "tracksuit": "conjunto deportivo"
+                }
+            }
+        },
+        "preview3d": {
+            "dragToOrbit": "Arrastra para girar",
+            "rotateLeft": "Girar a la izquierda",
+            "rotateRight": "Girar a la derecha",
+            "resetView": "Restablecer la vista",
+            "stale": "La vista previa no pudo mostrar este aspecto. Tus cambios igual se guardan.",
+            "paused": "Vista 3D en pausa"
+        },
+        "colourField": {
+            "custom": "Color personalizado ({label})",
+            "hex": "{label} en hexadecimal",
+            "invalid": "Usa #rrggbb",
+            "customColor": "Color personalizado"
+        },
+        "colours": {
+            "white": "Blanco",
+            "black": "Negro",
+            "red": "Rojo",
+            "royal": "Azul rey",
+            "royalBlue": "Azul rey",
+            "navy": "Azul marino",
+            "blue": "Azul",
+            "skyBlue": "Celeste",
+            "cyan": "Cian",
+            "teal": "Verde azulado",
+            "green": "Verde",
+            "purple": "Morado",
+            "gold": "Dorado",
+            "amber": "Ámbar",
+            "burntOrange": "Naranja quemado",
+            "teamOrange": "Naranja del equipo",
+            "crimson": "Carmesí",
+            "slate": "Pizarra",
+            "charcoal": "Gris carbón",
+            "grey": "Gris",
+            "warm": "Cálido",
+            "cool": "Frío",
+            "darkBrown": "Castaño oscuro",
+            "brown": "Castaño",
+            "auburn": "Caoba",
+            "blonde": "Rubio",
+            "platinum": "Platino",
+            "skinTone": "Tono de piel {n}"
+        },
+        "arenaEditor": {
+            "create": "Crear arena",
+            "edit": "Editar arena",
+            "save": "Guardar arena",
+            "description": "Tu arena aparece en el panel de arenas junto a las de la NBA.",
+            "tabs": {
+                "details": "Detalles",
+                "court": "Cancha",
+                "drawing": "Dibujo",
+                "seats": "Asientos",
+                "scoreboard": "Marcador",
+                "banners": "Estandartes",
+                "lighting": "Iluminación"
+            },
+            "preview": {
+                "seats": "Vista previa de las gradas de la arena",
+                "scoreboard": "Vista previa del marcador y la cinta LED de la arena",
+                "banners": "Vista previa de los estandartes en el techo de la arena",
+                "lighting": "Vista previa de la iluminación de la arena"
+            },
+            "name": "Nombre",
+            "namePlaceholder": "Pabellón del Puerto",
+            "city": "Ciudad",
+            "cityPlaceholder": "Monterrey, Nuevo León",
+            "capacity": "Capacidad",
+            "capacityHint": "Opcional. 1 – {max}",
+            "capacityInvalid": "Escribe un número entero del 1 al {max}.",
+            "opened": "Inauguración",
+            "openedHint": "Opcional. 1850 – 2100, se permiten años futuros",
+            "openedInvalid": "Escribe un año entre 1850 y 2100.",
+            "photo": {
+                "label": "Foto",
+                "hint": "Opcional. PNG, JPEG o WebP, se ajusta el tamaño en el navegador, 1 MB como máximo.",
+                "alt": "Foto de la arena",
+                "replace": "Cambiar la foto",
+                "remove": "Quitar la foto",
+                "preparing": "Preparando la foto…",
+                "drop": "Suelta una imagen o elige un archivo",
+                "where": "Se muestra en el panel y en la tarjeta de la arena.",
+                "unusable": "No se pudo usar esa foto."
+            },
+            "court": {
+                "remove": "Quitar la cancha",
+                "empty": "Esta arena todavía no tiene cancha. La cancha aparece detrás de tu quinteto inicial, en la página pública de tu equipo y en la tarjeta para compartir.",
+                "design": "Diseñar una cancha"
+            },
+            "drawing": {
+                "label": "Dibujo de la cancha",
+                "tooLarge": "Este dibujo pesa más de 1 MB y tiene demasiados detalles para guardarlo. Deshaz algunos trazos, o borra y prueba un diseño más simple.",
+                "templateError": "No se pudo cargar tu dibujo guardado, así que por ahora no se pueden guardar cambios. Vuelve a abrir este diálogo.",
+                "narrow": "Para dibujar en la cancha se necesita una pantalla más ancha.",
+                "narrowSaved": "Tu dibujo se sigue viendo aquí y puedes borrarlo.",
+                "clear": "Borrar el dibujo",
+                "needsCourt": "Primero diseña una cancha y luego dibuja aquí. El dibujo va sobre la cancha, así que puedes cambiar la cancha después sin perderlo.",
+                "goToCourt": "Ir a Cancha"
+            },
+            "seats": {
+                "remove": "Quitar el diseño de asientos",
+                "empty": "Esta arena usa los asientos estándar. Elige colores y un patrón para personalizar las gradas.",
+                "design": "Diseñar los asientos"
+            },
+            "colourNote": "Los colores de la arena se ven igual en modo claro y oscuro."
+        },
+        "courtDesign": {
+            "preview": "Vista previa de la cancha",
+            "floor": "Piso",
+            "paint": "Pintura (zonas y círculo central)",
+            "noPaint": "Sin pintura",
+            "apron": "Perímetro",
+            "matchPaint": "Como la pintura",
+            "stained": "Madera teñida",
+            "custom": "Otro",
+            "lines": "Líneas",
+            "centreLogo": "Logo central",
+            "logoNone": "Ninguno",
+            "logoTeam": "Logo del equipo",
+            "logoUpload": "Subir",
+            "teamLogoHint": "La opción Logo del equipo usa el logo del equipo que juegue aquí.",
+            "logoAlt": "Logo central",
+            "preparingLogo": "Preparando el logo…",
+            "replaceLogo": "Cambiar el logo",
+            "chooseImage": "Elegir imagen",
+            "removeLogo": "Quitar el logo",
+            "logoFormat": "PNG, JPEG o WebP. Se ajusta a 512 píxeles y se guarda como PNG.",
+            "logoMissing": "Elige una imagen, o selecciona Ninguno o Logo del equipo.",
+            "logoUnusable": "No se pudo usar ese logo.",
+            "baseline": "Texto de la línea de fondo",
+            "baselineHint": "{count}/{max}. El color se elige para contrastar con el perímetro.",
+            "sideline": "Texto lateral",
+            "sidelinePlaceholder": "Monterrey",
+            "woods": {
+                "maple": "Arce",
+                "honey": "Miel",
+                "walnut": "Nogal",
+                "ash": "Fresno",
+                "ebony": "Ébano"
+            }
+        },
+        "seatDesign": {
+            "pattern": "Patrón",
+            "patterns": {
+                "solid": "Liso",
+                "sections": "Secciones",
+                "rows": "Filas",
+                "gradient": "Degradado"
+            },
+            "secondaryHints": {
+                "solid": "Liso no lo usa.",
+                "sections": "Una sección sí y otra no.",
+                "rows": "Un par de filas sí y otro no.",
+                "gradient": "Las filas de arriba; el color principal va abajo."
+            },
+            "primary": "Color principal",
+            "secondary": "Color secundario",
+            "upperDeck": "Anillo superior",
+            "upperDeckHint": "Un segundo nivel sobre las gradas inferiores. {depth}",
+            "depthDefault": "La profundidad de las gradas sigue la capacidad de Detalles (no hay una, así que se calcula para {seats} asientos).",
+            "depth": "La profundidad de las gradas sigue la capacidad de Detalles: {seats} asientos."
+        },
+        "scoreboardDesign": {
+            "scoreboard": "Marcador",
+            "text": "Texto del marcador",
+            "textHint": "Hasta {max} caracteres, en las cuatro pantallas.",
+            "accent": "Color de acento",
+            "ribbon": "Cinta LED",
+            "ribbonText": "Texto de la cinta",
+            "ribbonHint": "Hasta {max} caracteres. Se desplaza alrededor de las gradas, salvo en pantallas táctiles o con Movimiento reducido activado.",
+            "ribbonColour": "Color de la cinta",
+            "welcome": "Bienvenidos",
+            "welcomeTo": "Bienvenidos a {name}"
+        },
+        "bannerDesign": {
+            "empty": "Todavía no hay estandartes. Cuelga estandartes de campeonatos o de números retirados en el techo.",
+            "name": "Estandarte {n}",
+            "kind": "Tipo",
+            "kinds": {
+                "title": "Campeonato",
+                "number": "Número retirado"
+            },
+            "title": "Título",
+            "titleHint": "Hasta {max} caracteres. Un año o un número se lee mejor de lejos.",
+            "subtitle": "Subtítulo",
+            "subtitleHint": "Hasta {max} caracteres.",
+            "colour": "Color del estandarte",
+            "moveUp": "Subir el estandarte {n}",
+            "moveDown": "Bajar el estandarte {n}",
+            "remove": "Quitar el estandarte {n}",
+            "up": "Subir",
+            "down": "Bajar",
+            "removeShort": "Quitar",
+            "add": "Agregar estandarte",
+            "count": "{count} de {max}",
+            "defaultTitle": "Campeones"
+        },
+        "lightingDesign": {
+            "preset": "Ajuste",
+            "presets": {
+                "broadcast": "Transmisión",
+                "theater": "Teatro"
+            },
+            "hints": {
+                "broadcast": "Clara y pareja, como un partido por TV.",
+                "theater": "Gradas a oscuras con la cancha bajo un reflector."
+            },
+            "tint": "Tono",
+            "tintHint": "Da color a las luces de la arena. La cancha sigue iluminada en blanco, y el marcador, la cinta y los estandartes conservan sus propios colores."
+        },
+        "drawing": {
+            "label": "Lienzo de dibujo",
+            "tooLarge": "Este dibujo tiene demasiados detalles para guardarlo. Borra y prueba un diseño más simple.",
+            "templateError": "No se pudo cargar el dibujo guardado, así que por ahora no se pueden guardar cambios. Vuelve a abrir este diálogo.",
+            "strokeColour": "Color del trazo",
+            "widths": {
+                "thin": "Fino",
+                "medium": "Medio",
+                "thick": "Grueso"
+            },
+            "undo": "Deshacer",
+            "clear": "Borrar",
+            "editingSaved": "Estás editando tu dibujo guardado. Deshacer solo cubre los trazos de esta sesión.",
+            "startOver": "Empezar de nuevo"
+        },
+        "customize": {
+            "title": "Personalización del equipo",
+            "description": "Descripción del equipo",
+            "descriptionPlaceholder": "Escribe una descripción del equipo...",
+            "historical": "Basarlo en un equipo histórico",
+            "historicalHint": "Al elegir un equipo se completan la Ciudad y el País de abajo; puedes editarlos después.",
+            "historicalSelect": "Elige un equipo histórico...",
+            "historicalSearch": "Busca nombres de equipos...",
+            "historicalNone": "No se encontró ningún equipo.",
+            "city": "Ciudad",
+            "cityPlaceholder": "Escribe una ciudad...",
+            "country": "País",
+            "countryPlaceholder": "Escribe un país...",
+            "logo": "Logo del equipo",
+            "existingLogo": "O elige el logo de un equipo existente:",
+            "current": "Actuales",
+            "allTime": "Históricos",
+            "jersey": "Camiseta del equipo",
+            "jerseyAlt": "Camiseta del equipo elegida",
+            "pickJersey": "Elegir una camiseta",
+            "drawJersey": "Dibujar la tuya",
+            "jerseyDrawing": "Dibujo de la camiseta",
+            "jerseyTemplateError": "No se pudo cargar el fondo de la camiseta, así que por ahora no se puede guardar el dibujo. Vuelve a abrir este diálogo.",
+            "uniform": "Colores del uniforme",
+            "shownIn3d": "Se muestran en la vista 3D y en la tarjeta 3D para compartir.",
+            "numbers": "Números de camiseta",
+            "noPlayers": "Agrega jugadores para darles números.",
+            "numberHint": "Del 0 al 99, o 00. Déjalo vacío para no poner número.",
+            "uniformFields": {
+                "primary": "Principal",
+                "secondary": "Secundario",
+                "trim": "Ribetes",
+                "primaryColour": "Color principal",
+                "secondaryColour": "Color secundario",
+                "trimColour": "Color de los ribetes",
+                "useJersey": "Usar los colores de la camiseta"
+            }
+        },
+        "pickers": {
+            "searchPlaceholder": "Equipo o franquicia...",
+            "league": "Liga",
+            "decade": "Década",
+            "allLeagues": "Ligas",
+            "allDecades": "Décadas",
+            "decadeName": "Años {decade}",
+            "expand": "Ampliar",
+            "logo": {
+                "title": "Logos históricos de equipos",
+                "collapse": "Contraer el explorador de logos",
+                "expand": "Ampliar el explorador de logos",
+                "count": "{count} logo | {count} de logos | {count} logos",
+                "countOf": "{count} logo de {total} | {count} de logos de {total} | {count} logos de {total}",
+                "none": "Ningún logo coincide con esa búsqueda.",
+                "alt": "Logo de {team}"
+            },
+            "jersey": {
+                "title": "Camisetas históricas de equipos",
+                "collapse": "Contraer el explorador de camisetas",
+                "expand": "Ampliar el explorador de camisetas",
+                "count": "{count} camiseta | {count} de camisetas | {count} camisetas",
+                "countOf": "{count} camiseta de {total} | {count} de camisetas de {total} | {count} camisetas de {total}",
+                "none": "Ninguna camiseta coincide con esa búsqueda.",
+                "alternate": "Alternativa",
+                "attribution": "Diseños de camisetas de la {source}.",
+                "source": "Basketball Jersey Database"
+            }
+        }
+    }
+}

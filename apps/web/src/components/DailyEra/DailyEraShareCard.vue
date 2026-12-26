@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ArrowDown, ArrowUp, Flame } from 'lucide-vue-next';
+import { useI18n } from 'vue-i18n';
 import { DAILY_ERA_MAX_ATTEMPTS } from '@/utils/dailyEra';
 import type { DailyEraShareResult, DailyEraShareTile } from '@/utils/dailyEraShare';
 
@@ -11,6 +12,10 @@ export interface DailyEraShareCardProps {
 }
 
 const props = defineProps<DailyEraShareCardProps>();
+const { t } = useI18n();
+
+const SITE = 'nba.yusufaf.dev/daily';
+const SOURCE = 'Basketball Jersey Database';
 
 const score = computed(
     () => `${props.result.solved ? props.result.attempts : 'X'}/${DAILY_ERA_MAX_ATTEMPTS}`,
@@ -37,8 +42,8 @@ const tileClass = (tile: DailyEraShareTile) => TILES[tile.hit ? 'hit' : tile.ban
              with whatever emoji font the OS has. -->
         <div class="flex min-w-0 flex-1 flex-col justify-between">
             <div class="flex flex-col gap-2">
-                <h1 class="text-6xl font-bold leading-tight">Which Era?</h1>
-                <p class="text-3xl text-muted-foreground">Daily #{{ result.puzzleNumber }}</p>
+                <h1 class="text-6xl font-bold leading-tight">{{ t('common.dailyGames.dailyEra.name') }}</h1>
+                <p class="text-3xl text-muted-foreground">{{ t('daily.number', { n: result.puzzleNumber }) }}</p>
             </div>
 
             <div class="flex items-end gap-8">
@@ -53,7 +58,7 @@ const tileClass = (tile: DailyEraShareTile) => TILES[tile.hit ? 'hit' : tile.ban
                 </span>
             </div>
 
-            <ol class="flex gap-4" aria-label="Guesses">
+            <ol class="flex gap-4" :aria-label="t('daily.era.card.guesses')">
                 <li
                     v-for="(tile, i) in result.tiles"
                     :key="i"
@@ -68,7 +73,7 @@ const tileClass = (tile: DailyEraShareTile) => TILES[tile.hit ? 'hit' : tile.ban
                 </li>
             </ol>
 
-            <p class="text-xl text-muted-foreground">nba.yusufaf.dev/daily</p>
+            <p class="text-xl text-muted-foreground">{{ SITE }}</p>
         </div>
 
         <div class="flex w-[520px] flex-col justify-between gap-3"><!-- style-guard-allow: px-unit -->
@@ -76,7 +81,7 @@ const tileClass = (tile: DailyEraShareTile) => TILES[tile.hit ? 'hit' : tile.ban
                 <img v-if="imageUrl" :src="imageUrl" alt="" class="size-full object-contain" />
                 <div v-else class="size-full" data-testid="share-card-image-fallback" />
             </div>
-            <p class="text-right text-sm text-muted-foreground">Jersey art: Basketball Jersey Database</p>
+            <p class="text-right text-sm text-muted-foreground">{{ t('daily.era.credit', { source: SOURCE }) }}</p>
         </div>
     </div>
 </template>

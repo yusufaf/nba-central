@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareText } from "@/i18n/format";
 import { ref, computed } from "vue";
 import type { GM, NBATeam, SortDirection, DrawerSide } from "@/models/types";
 import { CONFERENCE_FILTER_TEAMS } from "@/constants/constants";
@@ -7,6 +8,7 @@ import nbaTeamsData from "@/assets/data/nbaTeams.json";
 import { getRandomIndex, getWikipediaUrl } from "@/constants/utilities";
 import ExternalLinksMenu from "@/components/ExternalLinksMenu.vue";
 import { useCustomGMs } from "@/composables/useCustomGMs";
+import { staffUUID } from "@/composables/useTeamPersistence";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,14 +45,21 @@ import {
     Edit2,
     Trash,
 } from "lucide-vue-next";
-import CreateCustomGMModal from "./CreateCustomGMModal.vue";
+import CustomStaffCreator from "./creator/CustomStaffCreator.vue";
+import type { CustomGMPayload } from "./creator/types";
+import type { StaffAppearance } from "@/constants/appearance";
+import { track } from "@/lib/analytics";
 import ConfirmDialog from "@/components/ui/confirm-dialog/ConfirmDialog.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{
     selectedDrawerSide: DrawerSide;
 }>();
 
 const teamGM = defineModel<any>("teamGM");
+const emit = defineEmits<{ customStaffSaved: [saved: { uuid: string; name: string; appearance: StaffAppearance }] }>();
 const showGMDrawer = defineModel<boolean>("showGMDrawer");
 
 const typedGMData = gmData as GM[];
@@ -61,22 +70,26 @@ const search = ref<string>("");
 const { customGMs, createGM, updateGM, deleteGM: deleteCustomGM } = useCustomGMs();
 const showCreateGMModal = ref<boolean>(false);
 const editingGM = ref<GM | null>(null);
-const createGMModalRef = ref<any>(null);
+const creatorSaving = ref(false);
 const showDeleteDialog = ref<boolean>(false);
 const gmToDelete = ref<GM | null>(null);
 
-const sortOptions = ["Alphabetic"];
+// The values are ids: the sort and the filters keep them in any language.
+const sortOptions = computed(() => [{ value: "Alphabetic", label: t("teamBuilder.drawer.sort.alphabetic") }]);
 
 /* Sorting and Filtering */
 const selectedSort = ref<string | null>(null);
 const selectedFilters = ref<string[]>([]);
-const GM_FILTERS = ["Western Conference", "Eastern Conference"];
+const gmFilters = computed(() => [
+    { value: "Western Conference", label: t("teamBuilder.drawer.filter.west") },
+    { value: "Eastern Conference", label: t("teamBuilder.drawer.filter.east") },
+]);
 // A GM matches a selected conference if any team on their resume is in it;
 // multiple selected filters are OR-ed, same reasoning as ArenaSection.
 
 // GM.teams entries aren't full team names like Arena's - execs.json gives
 // "BOS (2003-21)" (Basketball-Reference abbreviation + year range) and
-// CreateCustomGMModal stores a bare abbreviation ("BOS"). Both need
+// the staff creator stores a bare abbreviation ("BOS"). Both need
 // resolving to a full name before they mean anything against
 // WESTERN_TEAMS/EASTERN_TEAMS.
 const ABBR_TO_FULL_NAME: Record<string, string> = Object.fromEntries(
@@ -102,7 +115,7 @@ const sortedGMData = computed(() => {
     switch (selectedSort.value) {
         case "Alphabetic":
             return copyGMData.sort((a: any, b: any) => {
-                return sortModifier * a.name.localeCompare(b.name);
+                return sortModifier * compareText(a.name, b.name);
             });
         default:
             return allGMs.value;
@@ -176,36 +189,25 @@ const openEditModal = (gm: GM) => {
     showCreateGMModal.value = true;
 };
 
-const handleCreateGM = async () => {
-    if (!createGMModalRef.value) return;
-
-    const name = createGMModalRef.value.getName();
-    const teams = createGMModalRef.value.getTeams();
-
-    createGMModalRef.value.setLoading(true);
-    const result = await createGM({ name, teams });
-    createGMModalRef.value.setLoading(false);
-
-    if (result) {
+const onCreatorSubmit = async (data: CustomGMPayload) => {
+    const gmUUID = editingGM.value?.gmUUID;
+    creatorSaving.value = true;
+    try {
+        const result = gmUUID ? await updateGM(gmUUID, data) : await createGM(data);
+        if (!result) return;
+        // Only a save that went through counts.
+        track("creator_saved", {
+            kind: "gm",
+            mode: gmUUID ? "edit" : "create",
+            frame: data.appearance.frame,
+            outfit: data.appearance.outfit.style,
+            age: data.appearance.ageLook,
+        });
+        if (gmUUID) emit("customStaffSaved", { uuid: gmUUID, name: data.name, appearance: data.appearance });
         showCreateGMModal.value = false;
-        createGMModalRef.value.reset();
-    }
-};
-
-const handleUpdateGM = async () => {
-    if (!createGMModalRef.value || !editingGM.value?.gmUUID) return;
-
-    const name = createGMModalRef.value.getName();
-    const teams = createGMModalRef.value.getTeams();
-
-    createGMModalRef.value.setLoading(true);
-    const result = await updateGM(editingGM.value.gmUUID, { name, teams });
-    createGMModalRef.value.setLoading(false);
-
-    if (result) {
-        showCreateGMModal.value = false;
-        createGMModalRef.value.reset();
         editingGM.value = null;
+    } finally {
+        creatorSaving.value = false;
     }
 };
 
@@ -226,7 +228,7 @@ const handleDeleteGM = async () => {
         gmToDelete.value = null;
 
         // Clear from team if currently selected
-        if (teamGM.value?.gmUUID === gmUUID) {
+        if (staffUUID(teamGM.value) === gmUUID) {
             teamGM.value = null;
         }
     }
@@ -239,7 +241,7 @@ const handleDeleteGM = async () => {
             <Card class="section-card border-0">
                 <CardContent class="pt-6">
                 <div class="card-title-section">
-                    <h3 class="card-title">General Manager</h3>
+                    <h3 class="card-title">{{ t('teamBuilder.gm.title') }}</h3>
                 </div>
                 <Separator class="mb-4" />
                 <div class="main-card-section">
@@ -249,8 +251,9 @@ const handleDeleteGM = async () => {
                         variant="outline"
                         class="rounded-full h-16 w-16"
                         @click="showGMDrawer = true"
+                        :aria-label="t('teamBuilder.gm.add')"
                     >
-                        <Plus class="h-8 w-8" />
+                        <Plus class="h-8 w-8" aria-hidden="true" />
                     </Button>
                     <template v-else>
                         <UserCircle2 class="h-16 w-16 text-muted-foreground" />
@@ -287,7 +290,7 @@ const handleDeleteGM = async () => {
                 class="w-[28rem] flex flex-col"
             >
                 <SheetHeader>
-                    <SheetTitle class="text-foreground text-xl">Add GM</SheetTitle>
+                    <SheetTitle class="text-foreground text-xl">{{ t('teamBuilder.gm.drawerTitle') }}</SheetTitle>
                 </SheetHeader>
 
                 <!-- Create Custom GM Button -->
@@ -297,7 +300,7 @@ const handleDeleteGM = async () => {
                     variant="default"
                 >
                     <Plus class="h-4 w-4 mr-2" />
-                    Create Custom GM
+                    {{ t('teamBuilder.gm.createCustom') }}
                 </Button>
 
                 <div class="drawer-header-controls">
@@ -305,7 +308,7 @@ const handleDeleteGM = async () => {
                     <div class="relative search-wrapper">
                         <Input
                             v-model="search"
-                            placeholder="Search for a GM"
+                            :placeholder="t('teamBuilder.gm.search')"
                             type="search"
                             class="pr-10 h-11 focus-visible:ring-offset-0 outline-offset-[-0.125rem]"
                         />
@@ -320,14 +323,14 @@ const handleDeleteGM = async () => {
                                 size="icon"
                                 variant="outline"
                                 class="sort-direction-btn"
-                                :title="sortDirection === 'asc' ? 'Ascending' : 'Descending'"
+                                :title="sortDirection === 'asc' ? t('teamBuilder.drawer.ascending') : t('teamBuilder.drawer.descending')"
                             >
                                 <ArrowUp v-if="sortDirection === 'asc'" class="h-4 w-4" />
                                 <ArrowDown v-else class="h-4 w-4" />
                             </Button>
                             <Select v-model="selectedSort">
                                 <SelectTrigger class="sort-select-trigger">
-                                    <SelectValue placeholder="Sort by..." />
+                                    <SelectValue :placeholder="t('teamBuilder.drawer.sortBy')" />
                                 </SelectTrigger>
                                 <SelectContent
                                     class="bg-surface-raised border-2 shadow-xl"
@@ -336,11 +339,11 @@ const handleDeleteGM = async () => {
                                 >
                                     <SelectItem
                                         v-for="option in sortOptions"
-                                        :key="option"
-                                        :value="option"
+                                        :key="option.value"
+                                        :value="option.value"
                                         class="cursor-pointer hover:!bg-accent focus:!bg-accent"
                                     >
-                                        {{ option }}
+                                        {{ option.label }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -352,7 +355,7 @@ const handleDeleteGM = async () => {
                         <DropdownMenu>
                             <DropdownMenuTrigger as-child>
                                 <Button variant="default" class="flex-1 h-11">
-                                    Filters
+                                    {{ t('teamBuilder.drawer.filters') }}
                                     <span v-if="selectedFilters.length > 0" class="ml-2 text-xs bg-primary-foreground text-primary rounded-full px-2 py-0.5">
                                         {{ selectedFilters.length }}
                                     </span>
@@ -363,13 +366,13 @@ const handleDeleteGM = async () => {
                                 :side-offset="8"
                             >
                                 <DropdownMenuCheckboxItem
-                                    v-for="filter in GM_FILTERS"
-                                    :key="filter"
-                                    :model-value="selectedFilters.includes(filter)"
-                                    @update:model-value="() => toggleFilter(filter)"
+                                    v-for="filter in gmFilters"
+                                    :key="filter.value"
+                                    :model-value="selectedFilters.includes(filter.value)"
+                                    @update:model-value="() => toggleFilter(filter.value)"
                                     class="cursor-pointer focus:!bg-accent"
                                 >
-                                    {{ filter }}
+                                    {{ filter.label }}
                                 </DropdownMenuCheckboxItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
@@ -377,7 +380,7 @@ const handleDeleteGM = async () => {
                         <Button
                             size="icon"
                             variant="default"
-                            title="Select random GM"
+                            :title="t('teamBuilder.gm.random')"
                             @click="selectRandomGM"
                             class="rounded-full shrink-0 w-11 h-11"
                         >
@@ -392,9 +395,9 @@ const handleDeleteGM = async () => {
                     <!-- Empty State -->
                     <div v-if="filteredGMData.length === 0" class="flex flex-col items-center justify-center py-12 px-4 text-center">
                         <UserCircle2 class="h-16 w-16 text-muted-foreground/50 mb-4" />
-                        <h3 class="text-lg font-semibold text-foreground mb-2">No GMs found</h3>
+                        <h3 class="text-lg font-semibold text-foreground mb-2">{{ t('teamBuilder.gm.none') }}</h3>
                         <p class="text-sm text-muted-foreground">
-                            Try adjusting your search or filters
+                            {{ t('teamBuilder.drawer.emptyHint') }}
                         </p>
                     </div>
 
@@ -412,31 +415,35 @@ const handleDeleteGM = async () => {
                                 <div class="flex items-center gap-2 flex-1">
                                     <div class="gm-name-improved font-bold text-base">{{ gm.name }}</div>
                                     <Badge v-if="gm.isCustom" variant="secondary" class="text-xs">
-                                        Custom
+                                        {{ t('teamBuilder.drawer.custom') }}
                                     </Badge>
                                 </div>
 
                                 <!-- Edit/Delete buttons for custom GMs -->
                                 <div
                                     v-if="gm.isCustom"
-                                    class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    class="flex items-center gap-1 opacity-100 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
                                     @click.stop
                                 >
+                                    <!-- Hidden until hover only where hovering is possible: touch
+                                         and keyboard users always need to reach them. -->
                                     <Button
                                         size="icon"
                                         variant="ghost"
                                         class="h-8 w-8 hover:bg-primary/20"
+                                        :aria-label="t('teamBuilder.drawer.edit', { name: gm.name })"
                                         @click="openEditModal(gm)"
                                     >
-                                        <Edit2 class="h-4 w-4" />
+                                        <Edit2 class="h-4 w-4" aria-hidden="true" />
                                     </Button>
                                     <Button
                                         size="icon"
                                         variant="ghost"
                                         class="h-8 w-8 hover:bg-destructive/20 hover:text-destructive-strong"
+                                        :aria-label="t('teamBuilder.drawer.delete', { name: gm.name })"
                                         @click="openDeleteDialog(gm)"
                                     >
-                                        <Trash class="h-4 w-4" />
+                                        <Trash class="h-4 w-4" aria-hidden="true" />
                                     </Button>
                                 </div>
                             </div>
@@ -446,21 +453,21 @@ const handleDeleteGM = async () => {
             </SheetContent>
         </Sheet>
 
-        <!-- Create/Edit GM Modal -->
-        <CreateCustomGMModal
-            ref="createGMModalRef"
+        <!-- Create/Edit GM: the creator in staff mode -->
+        <CustomStaffCreator
             v-model:open="showCreateGMModal"
-            :editing-g-m="editingGM"
-            @created="handleCreateGM"
-            @updated="handleUpdateGM"
+            kind="gm"
+            :editing="editingGM"
+            :saving="creatorSaving"
+            @submit="(data) => onCreatorSubmit(data as CustomGMPayload)"
         />
 
         <!-- Delete Confirmation Dialog -->
         <ConfirmDialog
             v-model:open="showDeleteDialog"
-            title="Delete Custom GM?"
-            :description="`Are you sure you want to delete ${gmToDelete?.name}? This action cannot be undone.`"
-            confirm-text="Delete"
+            :title="t('teamBuilder.gm.deleteDialog.title')"
+            :description="t('teamBuilder.gm.deleteDialog.body', { name: gmToDelete?.name ?? '' })"
+            :confirm-text="t('common.delete')"
             variant="destructive"
             @confirm="handleDeleteGM"
         />

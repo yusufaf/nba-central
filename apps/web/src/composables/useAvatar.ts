@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/composables/useCurrentUser';
 import { useProfilePreferences } from '@/composables/useProfilePreferences';
 import { settingsSync, useSettingsSync } from '@/composables/useSettingsSync';
 import { getApiErrorMessage } from '@/composables/useApiErrorMessage';
+import { i18n } from '@/i18n';
 import { profileApi } from '@/network/api';
 import {
     GENERATED_AVATAR_COUNT,
@@ -129,7 +130,7 @@ export const useAvatar = () => {
             choose('upload');
             return { ok: true };
         } catch (error) {
-            return { ok: false, message: getApiErrorMessage(error, "Couldn't upload your image.") };
+            return { ok: false, message: getApiErrorMessage(error, i18n.global.t('settings.avatar.uploadFailed')) };
         }
     };
 

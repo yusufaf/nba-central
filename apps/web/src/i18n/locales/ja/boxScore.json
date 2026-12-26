@@ -1,0 +1,12 @@
+{
+    "boxScore": {
+        "team": "チーム",
+        "total": "合計",
+        "player": "選手",
+        "starters": "スターター",
+        "bench": "ベンチ",
+        "didNotPlay": "出場なし（{count}）",
+        "dnp": "DNP",
+        "teamTotals": "チーム合計"
+    }
+}

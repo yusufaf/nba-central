@@ -11,12 +11,17 @@ import { toast } from 'vue-sonner';
 import { dailyEraApi } from '@/network/api';
 import { track } from '@/lib/analytics';
 import { useDailyEra } from '@/composables/useDailyEra';
+import { loadLocale } from '@/i18n';
+import dailyEn from '@/i18n/locales/en/daily.json';
+import { mergeEnglish } from '../helpers/i18n';
 import {
     DAILY_ERA_STORAGE_KEY,
     readDailyEraGame,
     writeDailyEraGame,
     type StoredDailyEraGame,
 } from '@/utils/dailyEra';
+
+mergeEnglish(dailyEn);
 
 const DAY = '2026-10-16';
 const puzzle = { puzzleNumber: 12, puzzleId: 'p1', imageUrl: 'https://cdn/x.webp' };
@@ -132,6 +137,16 @@ describe('useDailyEra guess', () => {
 
         await game.guess(1960);
         expect(guessApi.mock.calls[1]![0]).toMatchObject({ attempt: 1 });
+    });
+
+    it('warns in Spanish when a guess fails', async () => {
+        vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+        await loadLocale('es');
+        const game = await loaded();
+        guessApi.mockRejectedValueOnce(new Error('offline'));
+
+        await game.guess(1960);
+        expect(toast.error).toHaveBeenCalledWith('No se pudo comprobar ese intento. Inténtalo de nuevo.');
     });
 
     it('drops a score that lands after another day was loaded', async () => {

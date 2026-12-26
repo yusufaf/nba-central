@@ -1,5 +1,5 @@
 {
-  "app": "npx ts-node --prefer-ts-exts bin/team-builder-cdk.ts",
+  "app": "bunx --no-install tsc && bunx --no-install tsx bin/team-builder-cdk.ts",
   "watch": {
     "include": [
       "**"

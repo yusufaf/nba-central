@@ -2,6 +2,7 @@ import { Handler } from "aws-lambda";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { BatchWriteCommand, DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { XMLParser } from "fast-xml-parser";
+import { FETCH_ERROR } from "./logText";
 
 const { ESPN_NEWS_URL = "", MAIN_TABLE_NAME = "" } = process.env;
 
@@ -219,8 +220,10 @@ const normalizeUrl = (url: string): string =>
 export const handler: Handler = async (): Promise<any> => {
 	console.log("Fetching news from all sources...");
 
-	// One failed source shouldn't cost the others their articles: save what
-	// arrived, then fail the run below so the error alarm counts it.
+	// A source that errors or answers non-ok shouldn't cost the others their
+	// articles, or fail the run: one that stays dead would hold the error alarm
+	// in ALARM and hide a later outage (#278). It's logged as
+	// `<source> Fetch Error` and returned in `failedSources`.
 	const settled = await Promise.allSettled(NEWS_SOURCES.map((source) => source.fetch()));
 	const allNews: NormalizedArticle[][] = [];
 	const failedSources: string[] = [];
@@ -231,7 +234,7 @@ export const handler: Handler = async (): Promise<any> => {
 		}
 		const { name } = NEWS_SOURCES[i];
 		failedSources.push(name);
-		console.error(`${name} Fetch Error`, result.reason);
+		console.error(`${name} ${FETCH_ERROR}`, result.reason);
 	});
 
 	// Feed endpoints return a fixed page count regardless of recency, so an
@@ -311,7 +314,8 @@ export const handler: Handler = async (): Promise<any> => {
 		JSON.stringify(countsBySource),
 	);
 
-	if (failedSources.length || failedWrites) {
+	const everySourceFailed = failedSources.length === NEWS_SOURCES.length;
+	if (everySourceFailed || failedWrites) {
 		const problems = [
 			failedSources.length ? `failed sources ${failedSources.join(", ")}` : "",
 			failedWrites ? `${failedWrites} of ${totalWrites} writes failed` : "",
@@ -321,6 +325,10 @@ export const handler: Handler = async (): Promise<any> => {
 
 	return {
 		statusCode: 200,
-		body: JSON.stringify({ message: "News fetched successfully", count: successCount }),
+		body: JSON.stringify({
+			message: "News fetched successfully",
+			count: successCount,
+			failedSources,
+		}),
 	};
 };

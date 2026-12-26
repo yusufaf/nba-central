@@ -13,6 +13,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { HistoricalJersey } from '@/models/types';
 import historicalJerseysData from '@/assets/data/historicalJerseys.json';
 import { useExpandablePicker } from '@/composables/useExpandablePicker';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const jerseys = historicalJerseysData as HistoricalJersey[];
 
@@ -78,11 +81,11 @@ const handleJerseyClick = (jersey: HistoricalJersey) => {
     <Teleport to="body" :disabled="!expanded">
         <div ref="pickerRoot" class="historical-jersey-picker" :class="{ expanded }">
             <div v-if="expanded" class="picker-header">
-                <span class="picker-title">All-time team jerseys</span>
+                <span class="picker-title">{{ t('teamBuilder.pickers.jersey.title') }}</span>
                 <button
                     type="button"
                     class="picker-icon-button"
-                    aria-label="Collapse jersey browser"
+                    :aria-label="t('teamBuilder.pickers.jersey.collapse')"
                     @click="collapse"
                 >
                     <X class="h-4 w-4" />
@@ -93,7 +96,7 @@ const handleJerseyClick = (jersey: HistoricalJersey) => {
                 <div ref="searchField" class="relative flex-1">
                     <Input
                         v-model="search"
-                        placeholder="Search team or franchise..."
+                        :placeholder="t('teamBuilder.pickers.searchPlaceholder')"
                         type="search"
                         class="pl-9"
                     />
@@ -103,21 +106,21 @@ const handleJerseyClick = (jersey: HistoricalJersey) => {
                 </div>
                 <Select v-model="selectedLeague">
                     <SelectTrigger class="league-select">
-                        <SelectValue placeholder="League" />
+                        <SelectValue :placeholder="t('teamBuilder.pickers.league')" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem v-for="league in LEAGUES" :key="league" :value="league">
-                            {{ league === 'All' ? 'All leagues' : league }}
+                            {{ league === 'All' ? t('teamBuilder.pickers.allLeagues') : league }}
                         </SelectItem>
                     </SelectContent>
                 </Select>
                 <Select v-model="selectedDecade">
                     <SelectTrigger class="decade-select">
-                        <SelectValue placeholder="Decade" />
+                        <SelectValue :placeholder="t('teamBuilder.pickers.decade')" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem v-for="decade in DECADES" :key="decade" :value="decade">
-                            {{ decade === 'All' ? 'All decades' : decade }}
+                            {{ decade === 'All' ? t('teamBuilder.pickers.allDecades') : t('teamBuilder.pickers.decadeName', { decade: parseInt(decade, 10) }) }}
                         </SelectItem>
                     </SelectContent>
                 </Select>
@@ -125,8 +128,8 @@ const handleJerseyClick = (jersey: HistoricalJersey) => {
                     v-if="!expanded"
                     type="button"
                     class="picker-icon-button"
-                    aria-label="Expand jersey browser"
-                    title="Expand"
+                    :aria-label="t('teamBuilder.pickers.jersey.expand')"
+                    :title="t('teamBuilder.pickers.expand')"
                     @click="expanded = true"
                 >
                     <Maximize2 class="h-4 w-4" />
@@ -134,16 +137,16 @@ const handleJerseyClick = (jersey: HistoricalJersey) => {
             </div>
 
             <p class="picker-count">
-                {{ filteredJerseys.length }}
-                {{ filteredJerseys.length === 1 ? 'jersey' : 'jerseys' }}
-                <template v-if="filteredJerseys.length !== jerseys.length">
-                    of {{ jerseys.length }}
-                </template>
+                {{
+                    filteredJerseys.length === jerseys.length
+                        ? t('teamBuilder.pickers.jersey.count', { count: filteredJerseys.length }, filteredJerseys.length)
+                        : t('teamBuilder.pickers.jersey.countOf', { count: filteredJerseys.length, total: jerseys.length }, filteredJerseys.length)
+                }}
             </p>
 
             <ScrollArea class="picker-results">
                 <div v-if="filteredJerseys.length === 0" class="empty-state">
-                    No jerseys match that search.
+                    {{ t('teamBuilder.pickers.jersey.none') }}
                 </div>
                 <div v-else class="team-jerseys">
                     <button
@@ -165,7 +168,7 @@ const handleJerseyClick = (jersey: HistoricalJersey) => {
                                 loading="lazy"
                             />
                             <span v-if="jersey.slot === 'alternate'" class="team-jersey-badge">
-                                Alternate
+                                {{ t('teamBuilder.pickers.jersey.alternate') }}
                             </span>
                         </span>
                         <span v-if="jersey.jersey === teamJersey" class="team-jersey-check">
@@ -179,12 +182,11 @@ const handleJerseyClick = (jersey: HistoricalJersey) => {
                 </div>
             </ScrollArea>
 
-            <p class="picker-attribution">
-                Jersey artwork from the
-                <a href="https://www.bballjerseys.com" target="_blank" rel="noopener noreferrer">
-                    Basketball Jersey Database
-                </a>.
-            </p>
+            <i18n-t keypath="teamBuilder.pickers.jersey.attribution" tag="p" class="picker-attribution">
+                <template #source>
+                    <a href="https://www.bballjerseys.com" target="_blank" rel="noopener noreferrer">{{ t('teamBuilder.pickers.jersey.source') }}</a>
+                </template>
+            </i18n-t>
         </div>
     </Teleport>
 </template>

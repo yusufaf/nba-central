@@ -1,0 +1,35 @@
+{
+    "home": {
+        "getStarted": "Comece agora",
+        "hero": {
+            "goat": {
+                "sentence": "Monte o time {word}",
+                "word": "GOAT"
+            },
+            "best": {
+                "sentence": "Monte o {word} time",
+                "word": "melhor"
+            },
+            "greatest": {
+                "sentence": "Monte o time {word}",
+                "word": "lendário"
+            },
+            "coldest": {
+                "sentence": "Monte o time {word}",
+                "word": "mais letal"
+            },
+            "dopest": {
+                "sentence": "Monte o time {word}",
+                "word": "mais insano"
+            },
+            "coolest": {
+                "sentence": "Monte o time {word}",
+                "word": "mais estiloso"
+            },
+            "hottest": {
+                "sentence": "Monte o time {word}",
+                "word": "pegando fogo"
+            }
+        }
+    }
+}

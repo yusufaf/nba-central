@@ -1,0 +1,83 @@
+{
+    "scores": {
+        "games": "{count} match | {count} de matchs | {count} matchs",
+        "conference": {
+            "all": "TOUS",
+            "east": "EST",
+            "west": "OUEST",
+            "cross": "E c. O"
+        },
+        "manageNotifications": "Gérer les notifications",
+        "replays": {
+            "button": "REPLAYS",
+            "buttonTitle": "Lien secret",
+            "title": "Site web externe",
+            "body": "Tu vas être redirigé vers un site web externe pour accéder aux replays complets des matchs du jour. À consulter à tes risques et périls 🙂",
+            "continue": "Continuer"
+        },
+        "options": {
+            "more": "Plus",
+            "hideScores": "Masquer les scores",
+            "hideFinished": "Masquer les matchs terminés",
+            "shortNames": "Utiliser les noms courts"
+        },
+        "card": {
+            "follow": "Me notifier pour ce match",
+            "unfollow": "Ne plus me notifier pour ce match",
+            "homeRecord": "{record} dom.",
+            "awayRecord": "{record} ext.",
+            "overtime": "PROL",
+            "overtimeNumbered": "PROL{n}",
+            "total": "T",
+            "clockQuarter": "{clock} - Q{n}",
+            "clockOvertime": "{clock} - PROL{n}",
+            "halftime": "Mi-temps",
+            "playersToWatch": "Joueurs à suivre",
+            "topPerformers": "Meilleures performances"
+        },
+        "empty": {
+            "noGames": {
+                "title": "Aucun match programmé",
+                "body": "Il n’y a aucun match de NBA le {date}."
+            },
+            "conference": {
+                "east": "Aucun match de la Conférence Est",
+                "west": "Aucun match de la Conférence Ouest",
+                "cross": "Aucun match Est contre Ouest",
+                "other": "Aucun match correspondant",
+                "body": "Aucun match de ce jour ne correspond au filtre de conférence.",
+                "action": "Afficher tous les matchs"
+            },
+            "finished": {
+                "title": "Tous les matchs sont terminés",
+                "body": "« Masquer les matchs terminés » est activé, donc tous les résultats sont masqués.",
+                "action": "Afficher les matchs terminés"
+            }
+        },
+        "notifications": {
+            "description": "Reçois une notification du navigateur quand le score change dans les matchs que tu suis. Clique sur la cloche d’un match pour le suivre.",
+            "browser": "Notifications du navigateur :",
+            "enabled": "Activées",
+            "blocked": "Bloquées",
+            "notEnabled": "Désactivées",
+            "enable": "Activer les notifications",
+            "unsupported": "Ce navigateur ne prend pas en charge les notifications.",
+            "blockedHelp": "Les notifications sont bloquées. Modifie les autorisations du site dans ton navigateur pour les autoriser.",
+            "empty": "Tu ne suis encore aucun match.",
+            "permissionToast": "Modifie les autorisations de ton navigateur pour que nous puissions t’envoyer des notifications",
+            "unsupportedToast": "Ce navigateur ne prend pas en charge les notifications"
+        },
+        "tooltip": {
+            "east": "{ordinal} de la Conférence Est",
+            "west": "{ordinal} de la Conférence Ouest",
+            "streak": "Série : {streak}",
+            "seed": "Tête de série : {seed}",
+            "overall": "% de victoires global : {pct}",
+            "home": "% de victoires à domicile : {pct}",
+            "away": "% de victoires à l’extérieur : {pct}",
+            "gamesBehind": "Retard sur le 1er : {gamesBehind}",
+            "unavailable": "Classement indisponible.",
+            "loading": "Chargement..."
+        }
+    }
+}

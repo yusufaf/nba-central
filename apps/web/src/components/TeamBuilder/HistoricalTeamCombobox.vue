@@ -13,6 +13,9 @@ import {
 } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import historicalTeams from '@/assets/data/nbaHistoricalTeams.json';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface HistoricalTeam {
     name: string;
@@ -49,16 +52,16 @@ const handleSelect = (name: string) => {
                 class="combobox-trigger"
             >
                 <span :class="{ 'text-muted-foreground': !selectedName }">
-                    {{ selectedName || 'Select historical team...' }}
+                    {{ selectedName || t('teamBuilder.customize.historicalSelect') }}
                 </span>
                 <ChevronsUpDown class="h-4 w-4 shrink-0 opacity-50" />
             </Button>
         </PopoverTrigger>
         <PopoverContent class="combobox-content" align="start">
             <Command>
-                <CommandInput placeholder="Search team names..." />
+                <CommandInput :placeholder="t('teamBuilder.customize.historicalSearch')" />
                 <CommandList>
-                    <CommandEmpty>No team found.</CommandEmpty>
+                    <CommandEmpty>{{ t('teamBuilder.customize.historicalNone') }}</CommandEmpty>
                     <CommandGroup>
                         <CommandItem
                             v-for="team in teams"

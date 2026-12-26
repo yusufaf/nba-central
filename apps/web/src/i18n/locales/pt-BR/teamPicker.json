@@ -1,0 +1,33 @@
+{
+    "teamPicker": {
+        "real": {
+            "title": "Começar com um time real",
+            "description": "Escolha qualquer temporada da NBA, da BAA ou da ABA. O elenco, o técnico, a arena, o logo e a camisa dela preenchem o montador.",
+            "confirm": "Começar",
+            "replace": "Substituir time",
+            "replaceWarning": "Isso substitui o time que você está montando e não pode ser desfeito."
+        },
+        "play": {
+            "title": "Escolha um adversário",
+            "description": "Jogue com seu time contra qualquer time da NBA, da BAA ou da ABA, na temporada desse adversário.",
+            "confirm": "Jogar"
+        },
+        "team": {
+            "title": "Escolha seu time",
+            "description": "Jogue com qualquer time da NBA, da BAA ou da ABA, na própria temporada dele.",
+            "confirm": "Jogar"
+        },
+        "season": {
+            "title": "Escolha um time para substituir",
+            "description": "Seu time ocupa o lugar dele nessa temporada e joga contra o resto da liga.",
+            "confirm": "Jogar temporada"
+        },
+        "loading": "Carregando times…",
+        "loadFailed": "Não foi possível carregar os times.",
+        "franchiseLabel": "Franquia",
+        "chooseFranchise": "Escolha uma franquia…",
+        "searchFranchises": "Buscar franquias…",
+        "noFranchise": "Nenhuma franquia encontrada.",
+        "seasonLabel": "Temporada"
+    }
+}

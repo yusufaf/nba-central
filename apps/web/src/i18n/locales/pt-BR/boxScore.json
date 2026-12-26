@@ -1,0 +1,12 @@
+{
+    "boxScore": {
+        "team": "Time",
+        "total": "Total",
+        "player": "Jogador",
+        "starters": "Titulares",
+        "bench": "Banco",
+        "didNotPlay": "Não jogaram ({count})",
+        "dnp": "Não jogou",
+        "teamTotals": "Totais do time"
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "news": {
+        "searchPlaceholder": "Buscar titulares, resúmenes, autores...",
+        "clearSearch": "Borrar búsqueda",
+        "refreshLabel": "Actualizar noticias",
+        "refresh": "Actualizar",
+        "all": "Todas",
+        "showing": "Mostrando {count} artículo | Mostrando {count} de artículos | Mostrando {count} artículos",
+        "showingFor": "Mostrando {count} artículo para “{query}” | Mostrando {count} de artículos para “{query}” | Mostrando {count} artículos para “{query}”",
+        "loadFailed": "No se pudieron cargar las noticias. Inténtalo de nuevo.",
+        "retry": "Reintentar",
+        "noResults": "No hay resultados para “{query}”",
+        "emptyAll": "No se encontraron noticias",
+        "emptySource": "No se encontraron noticias de {source}"
+    }
+}

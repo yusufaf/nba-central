@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import BiggestPlays from '@/components/BoxScore/BiggestPlays.vue';
 import type { WpSwing } from '@/utils/winProbability';
+import gameEn from '@/i18n/locales/en/game.json';
+import { mergeEnglish } from '../helpers/i18n';
+
+mergeEnglish(gameEn);
 
 const swing = (rank: number, side: 'home' | 'away', actorDelta: number): WpSwing => ({
     rank,
@@ -51,5 +55,29 @@ describe('BiggestPlays', () => {
         expect(row.attributes('aria-pressed')).toBe('true');
         await row.trigger('click');
         expect(selected.emitted('select')).toEqual([[null]]);
+    });
+    it('offers a what-if flip only on shots it can flip, beside the row', async () => {
+        const swings = [{ ...SWINGS[0], point: { ...SWINGS[0].point, scoring: true } }, ...SWINGS.slice(1)];
+        const wrapper = mount(BiggestPlays, {
+            props: {
+                swings,
+                colors: COLORS,
+                teams: { home: 'NY', away: 'SA' },
+                activePlayId: null,
+                flippable: new Set(['p1', 'p3']),
+            },
+        });
+        const flips = wrapper.findAll('[data-testid="wp-flip"]');
+        expect(flips).toHaveLength(2);
+        expect(flips.map((f) => f.attributes('aria-label'))).toEqual(['What if it missed?', 'What if it went in?']);
+        expect(wrapper.find('[data-testid="wp-play"] [data-testid="wp-flip"]').exists()).toBe(false);
+
+        await flips[1].trigger('click');
+        expect(wrapper.emitted('flip')).toEqual([['p3']]);
+        expect(wrapper.emitted('select')).toBeUndefined();
+    });
+
+    it('has no flip buttons without flippable shots', () => {
+        expect(mountList().find('[data-testid="wp-flip"]').exists()).toBe(false);
     });
 });

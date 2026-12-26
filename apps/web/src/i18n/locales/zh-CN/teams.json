@@ -1,0 +1,28 @@
+{
+    "teams": {
+        "loading": "正在加载你的球队...",
+        "build": "组建球队",
+        "signedOut": {
+            "title": "登录后查看你的球队",
+            "body": "不用账号也可以组建球队。登录后才能保存和分享。",
+            "signIn": "登录"
+        },
+        "empty": {
+            "title": "还没有球队",
+            "body": "你还没有创建任何球队。去组建球队页面搭一支吧。"
+        },
+        "defaultDescription": "自定义 NBA 球队",
+        "playerCount": "{count} 名球员",
+        "public": "公开",
+        "updated": "更新于 {date}",
+        "open": "打开",
+        "copyPublicLink": "复制公开链接",
+        "delete": {
+            "label": "删除球队",
+            "title": "删除球队？",
+            "body": "确定要删除{name}吗？此操作无法撤销。",
+            "done": "已删除{name}",
+            "failed": "删除球队失败"
+        }
+    }
+}

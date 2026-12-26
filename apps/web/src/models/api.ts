@@ -1,5 +1,9 @@
 import type { NBA2KRating, Player, RatingSource } from './types';
 import type { SettingsMap } from '@/constants/settings';
+import type { StaffAppearance } from '@/constants/appearance';
+import type { VenueDesign } from '@/constants/venue';
+
+export type { VenueDesign };
 
 // #region File API Types
 export interface InitiateMultipartUploadPayload {
@@ -120,6 +124,8 @@ export type PlayerSnapshot = Player & { fullName: string };
 export interface TeamRosterEntry {
     slot: number;
     player: PlayerSnapshot;
+    // Owner-set jersey number, "0"-"99" or "00". It wins over a custom player's own (#291).
+    number?: string | null;
 }
 
 // Coaches/GMs from the checked-in JSON are only identified by name; custom
@@ -128,6 +134,12 @@ export interface EntityRef {
     name: string;
     isCustom: boolean;
     uuid?: string;
+}
+
+// What a load returns for a coach or GM: the stored ref with a custom one's
+// live name and look. Never sent back on a save.
+export interface ResolvedEntity extends EntityRef {
+    appearance?: StaffAppearance;
 }
 
 // Mirrors apps/cdk/models/api/teams-api.ts. Built-in arenas keep their full
@@ -149,11 +161,23 @@ export interface TeamArenaRef {
 // What getTeam and getPublicTeam return: the ref with the live arena.
 export interface ResolvedArena extends TeamArenaRef {
     court?: CourtDesign;
+    venue?: VenueDesign;
     photoUrl?: string;
     logoUrl?: string;
     drawingUrl?: string;
     // The arena was deleted: show the text copy alone.
     missing?: true;
+}
+
+// Which share card a published team uses. Absent = 2D.
+export type CardStyle = '2d' | '3d';
+
+// The owner's uniform colours for the 3D scene, each #rrggbb. Absent = the
+// colours sampled from the jersey image.
+export interface TeamUniform {
+    primary: string;
+    secondary: string;
+    trim: string;
 }
 
 export interface SaveTeamPayload {
@@ -167,6 +191,9 @@ export interface SaveTeamPayload {
     coach: EntityRef | null;
     gm: EntityRef | null;
     arena: TeamArenaRef | null;
+    // Absent leaves the stored value alone; a null uniform removes it.
+    cardStyle?: CardStyle;
+    uniform?: TeamUniform | null;
 }
 
 export interface UpdateTeamPayload extends SaveTeamPayload {
@@ -185,8 +212,8 @@ export interface SavedTeam {
     jerseyUrl: string;
     playerCount: number;
     roster: TeamRosterEntry[];
-    coach: EntityRef | null;
-    gm: EntityRef | null;
+    coach: ResolvedEntity | null;
+    gm: ResolvedEntity | null;
     arena: ResolvedArena | null;
     favorited: boolean;
     label: string;
@@ -195,6 +222,8 @@ export interface SavedTeam {
     public: boolean;
     publishedAt?: number;
     cardUrl?: string;
+    cardStyle?: CardStyle;
+    uniform?: TeamUniform;
     lastViewed: number;
     createdAt: number;
     updatedAt: number;
@@ -226,6 +255,8 @@ export interface PublishTeamPayload {
     // Base64 PNG (no data: prefix) from useShareCard; null when the render
     // failed or when unpublishing.
     cardPng?: string | null;
+    // The team's choice, stored even when this publish fell back to the 2D card.
+    cardStyle?: CardStyle;
 }
 
 export type PublishTeamResponse = ApiResult<SavedTeam>;
@@ -253,10 +284,13 @@ export interface CustomArenaPayload {
     capacity: number | null;
     openedYear: number | null;
     court: CourtDesign | null;
+    // Absent on update leaves the stored venue; null removes it.
+    venue?: VenueDesign | null;
 }
 
 export interface CustomArena extends CustomArenaPayload {
     arenaUUID: string;
+    venue?: VenueDesign;
     photoUrl?: string;
     logoUrl?: string;
     drawingUrl?: string;
