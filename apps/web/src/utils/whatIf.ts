@@ -33,7 +33,11 @@ const resultClause = (edited: Outcome, teams: WhatIfTeams): string => {
     return t('game.whatIf.result.win', { team, margin: Math.abs(edited.homeScore - edited.awayScore) });
 };
 
-/** "If that 3 goes in, NY win by 1." Each shot and direction is a whole message, so every language words its own. */
+/**
+ * "If that 3 goes in, NY win by 1." Each shot and direction is a whole message, so every language words its own.
+ * apps/cdk/utilities/what-if.ts words the English ones for link previews. Its test reads en/game.json, not this
+ * function or finalScore, so a change to either needs making there too.
+ */
 export const whatIfSentence = (result: RippleResult, teams: WhatIfTeams): string => {
     const { t } = i18n.global;
     const values = { result: resultClause(result.edited, teams) };

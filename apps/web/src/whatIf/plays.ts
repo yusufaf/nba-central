@@ -2,6 +2,9 @@ import type { ESPNGameSummary, ESPNPlay } from '../models/types';
 import { elapsedSeconds, parseClock } from '../utils/gameClock';
 import type { Side } from './winModel';
 
+// apps/cdk/utilities/what-if.ts mirrors these play rules for link previews,
+// and its test fails if the two drift.
+
 // trip: an ordinary shooting, bonus or and-one free throw.
 // technical: the ball stays where it was.
 // retain: the fouled team keeps the ball (flagrant, clear path, away from play, transition take).
