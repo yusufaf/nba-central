@@ -1,0 +1,1 @@
+var e={boxScore:{team:{t:0,b:{t:2,i:[{t:3}],s:`球队`}},total:{t:0,b:{t:2,i:[{t:3}],s:`总计`}},player:{t:0,b:{t:2,i:[{t:3}],s:`球员`}},starters:{t:0,b:{t:2,i:[{t:3}],s:`首发`}},bench:{t:0,b:{t:2,i:[{t:3}],s:`替补`}},didNotPlay:{t:0,b:{t:2,i:[{t:3,v:`未出场（`},{t:4,k:`count`},{t:3,v:`）`}]}},dnp:{t:0,b:{t:2,i:[{t:3}],s:`未出场`}},teamTotals:{t:0,b:{t:2,i:[{t:3}],s:`球队总计`}}}};export{e as default};
