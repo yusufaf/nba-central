@@ -26,6 +26,14 @@ jobs:
               - '.github/workflows/ci.yml'
             cdk:
               - 'apps/cdk/**'
+              # apps/cdk's what-if and og-html tests read these, and fail when
+              # its copy of the what-if rules or the share tags drifts.
+              - 'apps/web/src/whatIf/**'
+              - 'apps/web/src/utils/gameClock.ts'
+              - 'apps/web/src/i18n/locales/en/game.json'
+              - 'apps/web/tests/whatIf/**'
+              - 'apps/web/tests/fixtures/whatIf/**'
+              - 'apps/web/index.html'
               - 'bun.lock'
               # Both of these decide which esbuild gets hoisted, and dropping
               # either changes no lockfile. Without them here a PR that
