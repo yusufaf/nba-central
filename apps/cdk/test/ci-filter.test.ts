@@ -51,12 +51,12 @@ const cdkFilter = (): string[] => {
 describe("ci.yml's cdk filter", () => {
 	it("covers every apps/web file the cdk tests read", async () => {
 		const files = await webFilesRead();
-		// One per way of reading a file, so a collector that stops seeing one fails.
+		// Known reads, so a collector that stops finding files fails here.
 		expect(files).toEqual(
 			expect.arrayContaining([
 				"apps/web/src/utils/season.ts", // imported
 				"apps/web/src/utils/gameClock.ts", // imported by an imported file
-				"apps/web/index.html", // opened by its whole path
+				"apps/web/index.html", // opened by path, from both folders
 				"apps/web/src/i18n/locales/en/game.json", // opened from the apps/web root
 			]),
 		);
