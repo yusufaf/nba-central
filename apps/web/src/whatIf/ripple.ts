@@ -5,6 +5,8 @@ import { homeWinProbability, WIN_MODEL, type Side, type WinModelParams, type Win
 // Ripple: flip one shot, keep every later play as it happened, and shift the
 // score from that play on. It is a score shift, not a replayed game: later
 // plays still assume the real game state.
+// apps/cdk/utilities/what-if.ts mirrors the score shift for link previews, and
+// its test fails if the two drift.
 
 export interface ModelPoint {
     playId: string;
