@@ -1,7 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { App, Stack } from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
-import { GAME_PAGES_FUNCTION_CODE, TeamBuilderWeb } from "../../service/team-builder-stack/team-builder-web";
+import {
+	API_ORIGIN_ID,
+	GAME_ORIGIN_FUNCTION_CODE,
+	GAME_PAGES_FUNCTION_CODE,
+	TeamBuilderWeb,
+} from "../../service/team-builder-stack/team-builder-web";
 
 // Construct-level CDK assertion test, following the isolated-construct
 // pattern in test/stack/team-builder-dynamo.test.ts (dummy account/region,
@@ -196,6 +201,68 @@ describe("TeamBuilderWeb", () => {
 		expect(behavior.TargetOriginId).toBe(apiBehavior.TargetOriginId);
 	});
 
+	it("serves /game/* from S3, uncached, with a function that can pick the API origin", () => {
+		const template = buildTemplate();
+		const config = getDistributionConfig(template);
+		const behavior = (path: string) =>
+			config.CacheBehaviors.find((b: { PathPattern: string }) => b.PathPattern === path);
+		const game = behavior("/game/*");
+		expect(game.TargetOriginId).toBe(config.DefaultCacheBehavior.TargetOriginId);
+		expect(game.AllowedMethods).toEqual(["GET", "HEAD"]);
+		expect(game.ViewerProtocolPolicy).toBe("redirect-to-https");
+		// Managed "CachingDisabled" policy id.
+		expect(game.CachePolicyId).toBe("4135ea2d-6df8-44a3-9df3-4b5a84be39ad");
+
+		expect(game.FunctionAssociations).toHaveLength(1);
+		expect(game.FunctionAssociations[0].EventType).toBe("viewer-request");
+		const functionId = game.FunctionAssociations[0].FunctionARN["Fn::GetAtt"][0];
+		expect(template.findResources("AWS::CloudFront::Function")[functionId].Properties.FunctionCode).toBe(
+			GAME_ORIGIN_FUNCTION_CODE,
+		);
+
+		// Shared by both origins, so S3 gets nothing else from the viewer.
+		const policies = template.findResources("AWS::CloudFront::OriginRequestPolicy");
+		expect(policies[game.OriginRequestPolicyId.Ref].Properties.OriginRequestPolicyConfig).toMatchObject({
+			QueryStringsConfig: { QueryStringBehavior: "whitelist", QueryStrings: ["whatif"] },
+			HeadersConfig: { HeaderBehavior: "none" },
+			CookiesConfig: { CookieBehavior: "none" },
+		});
+	});
+
+	it("gives the API origin the id the /game/* function selects", () => {
+		const config = getDistributionConfig(buildTemplate());
+		const origin = config.Origins.find((o: { Id: string }) => o.Id === API_ORIGIN_ID);
+		expect(origin.DomainName).toBe(TEST_API_DOMAIN);
+		for (const path of ["/t/*", "/api/*"]) {
+			const behavior = config.CacheBehaviors.find((b: { PathPattern: string }) => b.PathPattern === path);
+			expect(behavior.TargetOriginId).toBe(API_ORIGIN_ID);
+		}
+	});
+
+	it("sends only a ?whatif= game link to the API, and any other to index.html", () => {
+		const [importLine, ...code] = GAME_ORIGIN_FUNCTION_CODE.split("\n");
+		expect(importLine).toBe("import cf from 'cloudfront';");
+		const selectRequestOriginById = vi.fn();
+		const handler = new Function("cf", `${code.join("\n")}; return handler;`)({ selectRequestOriginById });
+		const uriFor = (querystring: Record<string, { value: string }>) =>
+			handler({ request: { uri: "/game/401909296", querystring } }).uri;
+
+		expect(uriFor({})).toBe("/index.html");
+		expect(uriFor({ utm_source: { value: "x" } })).toBe("/index.html");
+		expect(selectRequestOriginById).not.toHaveBeenCalled();
+
+		expect(uriFor({ whatif: { value: "401909296718" } })).toBe("/game/401909296");
+		expect(selectRequestOriginById.mock.calls).toEqual([[API_ORIGIN_ID]]);
+
+		// A failed switch costs the preview, not the page.
+		selectRequestOriginById.mockImplementationOnce(() => {
+			throw new Error("no such origin");
+		});
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		expect(uriFor({ whatif: { value: "401909296718" } })).toBe("/index.html");
+		log.mockRestore();
+	});
+
 	it("caches /api/daily/era/* per the origin's Cache-Control, ahead of /api/*", () => {
 		const template = buildTemplate();
 		const behaviors = getDistributionConfig(template).CacheBehaviors;
@@ -261,8 +328,9 @@ describe("TeamBuilderWeb", () => {
 
 	it("serves /daily and /cap-five through one viewer-request function", () => {
 		const template = buildTemplate();
-		template.resourceCountIs("AWS::CloudFront::Function", 1);
+		template.resourceCountIs("AWS::CloudFront::Function", 2);
 		template.hasResourceProperties("AWS::CloudFront::Function", {
+			Name: "team-builder-test-daily-page",
 			FunctionConfig: { Runtime: "cloudfront-js-2.0" },
 		});
 

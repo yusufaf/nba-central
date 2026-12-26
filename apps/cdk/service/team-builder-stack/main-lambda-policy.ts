@@ -57,8 +57,8 @@ export const mainLambdaPolicyStatements = ({
 			],
 			resources: s3BucketResources,
 		}),
-		// getPublicTeamPage reads the deployed SPA shell. Scoped to that one
-		// object: the web bucket is otherwise CloudFront's alone.
+		// getPublicTeamPage and getGamePage read the deployed SPA shell. Scoped
+		// to that one object: the web bucket is otherwise CloudFront's alone.
 		new PolicyStatement({
 			effect: Effect.ALLOW,
 			actions: ["s3:GetObject"],

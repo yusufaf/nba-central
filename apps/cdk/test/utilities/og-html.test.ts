@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { buildOgTags, escapeHtml, injectOgTags } from "../../utilities/og-html";
+import { buildOgTags, escapeHtml, injectOgTags, injectWhatIfTags } from "../../utilities/og-html";
 import type { PublicTeam } from "../../models/api/teams-api";
 
 const team: PublicTeam = {
@@ -136,5 +136,48 @@ describe("injectOgTags", () => {
 		expect(out).toContain('<meta property="og:title" content="Bulls $` $&amp; $&#39; $$ 96">');
 		// The shell's own markup must not have been spliced into the title.
 		expect(out.match(/<meta charset="UTF-8">/g)).toHaveLength(1);
+	});
+});
+
+describe("injectWhatIfTags", () => {
+	const shell = readFileSync(resolve(__dirname, "../../../web/index.html"), "utf8");
+	const siteUrl = "https://nba.example";
+	const url = `${siteUrl}/game/401909296?whatif=401909296718`;
+	const inject = (title: string) => injectWhatIfTags(shell, { title, description: "Real final" }, { url, siteUrl });
+
+	it("replaces the real shell's share tags with the edit's, one of each, and no canonical", () => {
+		const out = inject("If Brunson's 3 goes in, NY win by 1");
+		for (const key of [
+			'name="description"',
+			'property="og:type"',
+			'property="og:title"',
+			'property="og:description"',
+			'property="og:image"',
+			'property="og:image:width"',
+			'property="og:image:height"',
+			'property="og:image:alt"',
+			'property="og:url"',
+			'name="twitter:card"',
+			'name="twitter:title"',
+			'name="twitter:description"',
+			'name="twitter:image"',
+		]) {
+			expect(out.split(key).length - 1, key).toBe(1);
+		}
+		expect(out).not.toContain('rel="canonical"');
+		expect(out).not.toContain("https://nba.yusufaf.dev/");
+		expect(out).toContain(`<meta property="og:url" content="${url}">`);
+		expect(out).toContain('<meta property="og:image" content="https://nba.example/og-image-home.jpg">');
+		expect(out).toContain('<meta property="og:title" content="If Brunson&#39;s 3 goes in, NY win by 1">');
+	});
+
+	it("keeps the shell's title", () => {
+		expect(/<title>.*<\/title>/.exec(inject("Edit"))?.[0]).toBe(/<title>.*<\/title>/.exec(shell)?.[0]);
+	});
+
+	it("escapes a name and inserts $-patterns literally", () => {
+		const out = inject('<"$&"> goes in');
+		expect(out).toContain('<meta property="og:title" content="&lt;&quot;$&amp;&quot;&gt; goes in">');
+		expect(out.split("</head>")).toHaveLength(2);
 	});
 });

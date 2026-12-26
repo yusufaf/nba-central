@@ -72,7 +72,9 @@ Production also gets **TeamBuilderWeb** (S3 + CloudFront for the SPA) and **Team
 TeamBuilderWeb's CloudFront distribution adds a `/t/*` behavior pointed at the
 API origin (`CACHING_DISABLED`, `ALL_VIEWER_EXCEPT_HOST_HEADER`) so a request
 for a published team's page reaches `getPublicTeamPage` — a shared team page
-Lambda, not Lambda@Edge — before the SPA shell ships. `/api/daily/era/*` and
+Lambda, not Lambda@Edge — before the SPA shell ships. `/game/*` goes to S3,
+unless its viewer-request function sees `?whatif=` and selects the API origin
+(hence that origin's fixed id), so only what-if links reach `getGamePage`. `/api/daily/era/*` and
 `/api/daily/cap-five/*` behaviors sit ahead of `/api/*` and honour the
 origin's `Cache-Control` (one shared cache policy, TTLs 0/0/1h) so the daily
 puzzles can be cached. `/api/scores/*` does the same with its own policy
@@ -148,6 +150,13 @@ Entry point: `bin/team-builder-cdk.ts` loads env vars from dotenv.
   stripped shell marked `noindex`, and a failed lookup a no-store 503. A new
   default tag in `apps/web/index.html`'s head has to be handled in
   `og-html.ts` too — `og-html.test.ts` checks every head tag of the real file
+- `getGamePage`: serves `/game/{gameId}?whatif=<playId>` — the SPA shell with
+  the edit's title and both finals as share tags, from our own cached
+  `/api/scores/game/{id}`. An edit that can't be made gets the shell as
+  deployed; plain game links stay on S3 and never reach it. The score math
+  (`apps/cdk/utilities/what-if.ts`) mirrors `apps/web/src/whatIf/`, and
+  `what-if.test.ts` compares the two. Web and cdk can deploy in either order,
+  but a hard load of a what-if link needs this Lambda
 - `getDailyEra`, `guessDailyEra`: the Daily Era game. The first returns a
   date's puzzle number, opaque id and image URL (never the answer); the
   second scores a season guess and reveals the answer only on a hit or the
@@ -331,11 +340,11 @@ shared identity provider also used by Quizaroni. No Cognito, no Clerk.
 
 A handful of routes (`/api/data/*`, `/api/news/get`,
 `/api/teams/public/{teamUUID}`, `/t/{teamUUID}`, `/api/daily/era/*`,
-`/api/daily/cap-five/*`, `/api/scores/*`) skip the authorizer entirely — the
-first two serve every visitor, signed in or not; the next two are how a
+`/api/daily/cap-five/*`, `/api/scores/*`, `/game/{gameId}`) skip the
+authorizer entirely — the first two serve every visitor, signed in or not; the next two are how a
 published team is viewed and unfurled by anyone, including crawlers with no
 session at all; the next two are the daily games, which need no account; the
-last backs the scores pages.
+last two back the scores pages and what-if links.
 
 ### Data Models
 
