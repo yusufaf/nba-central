@@ -27,8 +27,9 @@ jobs:
             cdk:
               - 'apps/cdk/**'
               # The cdk tests read these, mostly to check that apps/cdk's copies
-              # of shared rules match. test/ci-filter.test.ts fails when a web
-              # file they read is missing here.
+              # of shared rules match. test/ci-filter.test.ts fails when one it
+              # can see is missing here: an import, or a path written as one
+              # plain string in a test file.
               - 'apps/web/src/constants/appearance.ts'
               - 'apps/web/src/constants/capFive.ts'
               - 'apps/web/src/constants/dailyEra.ts'
