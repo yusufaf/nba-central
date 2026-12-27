@@ -1,1 +1,0 @@
-var e=async(e,t)=>{try{let t=await fetch(e,{mode:`cors`,cache:`no-store`});if(!t.ok)throw Error(`HTTP ${t.status}`);let n=await t.blob();return await new Promise((e,t)=>{let r=new FileReader;r.onload=()=>e(r.result),r.onerror=()=>t(r.error),r.readAsDataURL(n)})}catch(e){return console.warn(`${t} card: image failed to load`,e),null}};export{e as t};
