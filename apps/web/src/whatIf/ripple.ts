@@ -107,7 +107,7 @@ export const modelSeries = (
 
 // The editable play at `index` with its shot flipped, its team's score moved
 // by the shot's points and possession recomputed from the play before it.
-const flippedPlay = (timeline: GameTimeline, index: number): GamePlay => {
+export const flippedPlay = (timeline: GameTimeline, index: number): GamePlay => {
     const target = timeline.plays[index];
     const shot = target.shot!;
     const shift = shot.points * (shot.made ? -1 : 1);
