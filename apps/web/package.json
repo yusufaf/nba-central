@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage",
     "check:styles": "node scripts/check-styles.mjs",
     "calibrate:what-if": "bun scripts/what-if/calibrate.ts",
+    "calibrate:replay": "bun scripts/what-if/calibrate-replay.ts",
     "what-if:ripple": "bun scripts/what-if/ripple.ts",
     "render:og": "node scripts/render-og-image.mjs",
     "test:visual": "playwright test",
