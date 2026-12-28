@@ -27,10 +27,7 @@ const refuse = (statusCode: number, error: string) => respond(statusCode, { succ
 // Submitting again only reveals the answer to someone who has already seen it.
 export const handler: Handler = async (
 	event: APIGatewayProxyEventV2,
-	context,
 ): Promise<APIGatewayProxyResultV2> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
 	const parsed = parseRequestBody<CapFiveSubmitPayload>(event.body, {
 		date: "string",
 		picks: "array",

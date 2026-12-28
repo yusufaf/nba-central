@@ -86,9 +86,7 @@ const respond = async (playerId: string, stats: SeasonStats[] | null) => {
 	);
 };
 
-export const handler: Handler = async (event, context): Promise<any> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
+export const handler: Handler = async (event): Promise<any> => {
 	if (isHead(event)) return HEAD_RESPONSE;
 
 	try {

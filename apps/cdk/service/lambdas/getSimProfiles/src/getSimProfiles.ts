@@ -225,9 +225,7 @@ const handleSeason = async (query: Record<string, string | undefined>) => {
 	}
 };
 
-export const handler: Handler = async (event, context): Promise<any> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
+export const handler: Handler = async (event): Promise<any> => {
 	if (isHead(event)) return HEAD_RESPONSE;
 
 	if (event?.queryStringParameters?.season !== undefined) return handleSeason(event.queryStringParameters);

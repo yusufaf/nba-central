@@ -10,9 +10,7 @@ const docClient = DynamoDBDocumentClient.from(client);
 const NEWS_SOURCES = ["ESPN", "Bluesky", "CBS", "RealGM"];
 const PER_SOURCE_LIMIT = 25;
 
-export const handler: Handler = async (event, context): Promise<any> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
+export const handler: Handler = async (): Promise<any> => {
 	try {
 		// One query per source so a high-volume source cannot claim the whole
 		// result window and leave the other filters empty. Rows are keyed on

@@ -19,10 +19,7 @@ const docClient = DynamoDBDocumentClient.from(client);
 // read. Visibility is enforced by the query itself (SK2 = "public").
 export const handler: Handler = async (
 	event: APIGatewayProxyEventV2,
-	context,
 ): Promise<APIGatewayProxyResultV2> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
 	const teamUUID = event.pathParameters?.teamUUID || "";
 	if (!teamUUID) {
 		const response: GetPublicTeamResponse = {

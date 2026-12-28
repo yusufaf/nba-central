@@ -30,10 +30,7 @@ const refuse = (statusCode: number, error: string): APIGatewayProxyResultV2 => {
 // submitCapFive reveals them.
 export const handler: Handler = async (
 	event: APIGatewayProxyEventV2,
-	context,
 ): Promise<APIGatewayProxyResultV2> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
 	const date = event.pathParameters?.date ?? "";
 	// HEAD has its own route so API Gateway never 404s it, but CloudFront
 	// must not cache its empty body for the GET.
