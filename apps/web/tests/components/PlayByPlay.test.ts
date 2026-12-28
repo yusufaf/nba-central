@@ -129,4 +129,27 @@ describe('PlayByPlay', () => {
         expect(wrapper.find('[data-testid="pbp-flip"]').exists()).toBe(false);
         wrapper.unmount();
     });
+
+    it('offers to take away a turnover or a foul, but not a shot', async () => {
+        const plays = [...PLAYS, play('4', 'Home Two shooting foul', 'Shooting Foul')];
+        const wrapper = mount(PlayByPlay, {
+            props: {
+                plays,
+                competitors: [],
+                flippable: new Set(['1']),
+                replayable: new Map([['1', 'shot'], ['3', 'turnover'], ['4', 'foul']] as const),
+                replayedId: '3',
+            },
+            attachTo: document.body,
+        });
+        const buttons = wrapper.findAll('[data-testid="pbp-replay"]');
+        expect(buttons.map((b) => [b.attributes('aria-label'), b.attributes('aria-pressed')])).toEqual([
+            ['What if this foul never happened?', 'false'],
+            ['What if this turnover never happened?', 'true'],
+        ]);
+        expect(wrapper.findAll('[data-testid="pbp-flip"]')).toHaveLength(1);
+        await buttons[0].trigger('click');
+        expect(wrapper.emitted('playOut')).toEqual([['4']]);
+        wrapper.unmount();
+    });
 });

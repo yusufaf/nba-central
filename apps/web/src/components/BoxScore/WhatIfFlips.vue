@@ -32,6 +32,7 @@
                 </button>
             </li>
         </ol>
+        <p class="mt-1 text-[0.6875rem] text-muted-foreground">{{ t('game.whatIf.replay.hint') }}</p>
     </div>
 </template>
 

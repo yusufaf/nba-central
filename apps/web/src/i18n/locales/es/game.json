@@ -133,6 +133,42 @@
                 "tagline": "Nuestro modelo de probabilidad de victoria. Las jugadas posteriores, tal como ocurrieron.",
                 "realLine": "Partido real",
                 "editedLine": "Partido alternativo"
+            },
+            "replay": {
+                "playOut": "Jugar el resto",
+                "keepPlays": "Mantener las jugadas reales",
+                "noTurnover": "¿Y si esta pérdida no hubiera ocurrido?",
+                "noFoul": "¿Y si esta falta no hubiera ocurrido?",
+                "hint": "En Jugada a jugada también puedes quitar una pérdida o una falta.",
+                "running": "Jugando {runs} partidos...",
+                "failed": "La simulación no se completó. Recarga la página para intentarlo de nuevo.",
+                "result": "{team} gana el {share} de las simulaciones",
+                "sentence": {
+                    "twoOutFouled": "Si ese tiro de dos falla y la falta se mantiene, {result}.",
+                    "threeOutFouled": "Si ese triple falla y la falta se mantiene, {result}.",
+                    "turnover": "Si esa pérdida no ocurre, {result}.",
+                    "foul": "Si esa falta no ocurre, {result}."
+                },
+                "table": {
+                    "caption": "Probabilidad de victoria tras la jugada, según las simulaciones",
+                    "real": "Jugada real",
+                    "edited": "¿Y si?",
+                    "error": "Error est."
+                },
+                "overtime": "El {share} de las simulaciones alternativas va a la prórroga.",
+                "moreOvertime": "El {share} de las simulaciones alternativas va a otra prórroga.",
+                "margins": {
+                    "title": "Diferencias finales alternativas",
+                    "winBy": "{team} gana por",
+                    "bin": "{team} por {margin}: {share}",
+                    "peak": "Más común: {team} por {margin} ({share})",
+                    "summary": "Diferencias finales en las simulaciones alternativas: {away} gana el {awayShare}, {home} gana el {homeShare}. {peak}"
+                },
+                "caveat": "Cada fila juega el resto del partido {runs} veces con nuestro modelo, no el de ESPN: equipos promedio de la liga, ajustados por la línea previa al partido. Las jugadas que siguieron en realidad se descartan, así que ninguna fila coincidirá con el gráfico ni con el marcador final.",
+                "caveatNoLine": "Cada fila juega el resto del partido {runs} veces con nuestro modelo, no el de ESPN: dos equipos promedio de la liga, porque este partido no tiene línea previa. Las jugadas que siguieron en realidad se descartan, así que ninguna fila coincidirá con el gráfico ni con el marcador final.",
+                "otherVersion": "Este enlace se hizo con otra versión de la simulación, así que los números pueden diferir de los que se compartieron.",
+                "chartSummary": "Gráfico de probabilidad de victoria del partido real hasta la jugada modificada, {home} {homeWp} y {away} {awayWp}",
+                "chartSource": "Línea: nuestro modelo de probabilidad de victoria, no el de ESPN. Discontinua: lo que pasó después en realidad."
             }
         }
     }

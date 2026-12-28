@@ -14,7 +14,7 @@ import type { ESPNGameSummary } from '@/models/types';
 import gameEn from '@/i18n/locales/en/game.json';
 import { summaryWpSeries } from '@/utils/winProbability';
 import { mergeEnglish } from '../helpers/i18n';
-import { BRUNSON_MISSED_THREE, TOWNS_LAST_MISS, whatIfGameWithWp } from '../helpers/whatIf';
+import { BRUNSON_MISSED_THREE, TOWNS_LAST_MISS, TURNOVER, whatIfGameWithWp } from '../helpers/whatIf';
 
 mergeEnglish(gameEn);
 
@@ -127,7 +127,7 @@ const mountWhatIf = async (query: Record<string, string> = {}) => {
     });
     const gameSummary = whatIfGameWithWp();
     const Host = defineComponent({
-        emits: ['whatIfStart', 'flip', 'whatIfReset'],
+        emits: ['whatIfStart', 'flip', 'playOut', 'whatIfReset'],
         setup(_, { emit }) {
             const espn = computed(() => summaryWpSeries(gameSummary));
             const whatIf = reactive(useWhatIf(ref(gameSummary), espn));
@@ -142,6 +142,10 @@ const mountWhatIf = async (query: Record<string, string> = {}) => {
                     onFlip: (id: string, source: string) => {
                         emit('flip', id, source);
                         void whatIf.flip(id);
+                    },
+                    onPlayOut: (id: string) => {
+                        emit('playOut', id);
+                        void whatIf.playOut(id);
                     },
                     onWhatIfReset: () => {
                         emit('whatIfReset');
@@ -285,5 +289,35 @@ describe('WinProbabilityCard what-if', () => {
         await flushPromises();
         expect(document.body.querySelector('[role="dialog"] [data-testid="what-if-copy-link"]')).not.toBeNull();
         expect(document.body.querySelectorAll('[data-testid="what-if-copy-link"]')).toHaveLength(1);
+    });
+
+    it('plays a flip out and goes back, keeping focus on the panel', async () => {
+        setWide(true);
+        ({ wrapper } = await mountWhatIf({ whatif: BRUNSON_MISSED_THREE }));
+        const panel = () => wrapper!.get('[data-testid="wp-what-if-panel"]').element;
+        await wrapper.get('[data-testid="wp-play-out"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.emitted('playOut')).toEqual([[BRUNSON_MISSED_THREE]]);
+        await vi.waitFor(() => expect(wrapper!.find('[data-testid="replay-table"]').exists()).toBe(true));
+        expect(document.activeElement).toBe(panel());
+        expect(wrapper.text()).toContain("Line: our win probability model, not ESPN's. Dashed: what really happened next.");
+        expect(wrapper.find('[data-testid="what-if-copy-link"]').exists()).toBe(true);
+        expect(wrapper.find('[data-testid="what-if-download"]').exists()).toBe(false);
+        expect(wrapper.findAll('[data-testid="wp-flip-suggestion"][aria-pressed="true"]')).toHaveLength(0);
+
+        await wrapper.get('[data-testid="wp-keep-plays"]').trigger('click');
+        await flushPromises();
+        expect(wrapper.emitted('flip')).toEqual([[BRUNSON_MISSED_THREE, 'replay']]);
+        expect(wrapper.find('[data-testid="wp-what-if-result"]').exists()).toBe(true);
+        expect(document.activeElement).toBe(panel());
+    });
+
+    it('opens the sheet on a narrow screen for a replay link', async () => {
+        setWide(false);
+        ({ wrapper } = await mountWhatIf({ replay: TURNOVER, seed: '7', v: '1' }));
+        await vi.waitFor(() =>
+            expect(document.body.querySelector('[role="dialog"] [data-testid="replay-table"]')).not.toBeNull(),
+        );
+        expect(document.body.querySelectorAll('[data-testid="wp-what-if-panel"]')).toHaveLength(1);
     });
 });

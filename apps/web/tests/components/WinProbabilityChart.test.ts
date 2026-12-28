@@ -161,4 +161,28 @@ describe('WinProbabilityChart', () => {
         expect(labels).toContain('50\u00a0%');
         expect(wrapper.find('svg').attributes('aria-label')).toMatch(/^Gráfico de probabilidad de victoria, /);
     });
+
+    it('scrubs the dashed line past the end of the solid one only when asked', async () => {
+        const compare = SERIES;
+        const series = SERIES.slice(0, 4);
+        const hover = async (elapsed: number, scrubCompare?: boolean) => {
+            const wrapper = mountChart({ series, compare, swings: [], scrubCompare });
+            scrubber(wrapper);
+            await fire(wrapper, 'pointermove', { clientX: at(elapsed) });
+            return wrapper;
+        };
+        const after = await hover(6 * 360, true);
+        expect(after.get('[data-testid="wp-tooltip"]').text()).toContain('Play 6');
+        expect(after.find('[data-testid="wp-cursor"]').exists()).toBe(true);
+        expect(after.find('[data-testid="wp-tooltip-real"]').exists()).toBe(false);
+        expect(after.get('[role="img"]').attributes('aria-label')).toBe(
+            'Win probability chart of the real game up to the edited play, NY 45% to SA 55%',
+        );
+        const before = await hover(2 * 360, true);
+        expect(before.get('[data-testid="wp-tooltip"]').text()).toContain('Play 2');
+        expect(before.find('[data-testid="wp-tooltip-real"]').exists()).toBe(false);
+
+        expect((await hover(6 * 360)).find('[data-testid="wp-tooltip"]').exists()).toBe(false);
+        expect((await hover(2 * 360)).find('[data-testid="wp-tooltip-real"]').exists()).toBe(true);
+    });
 });

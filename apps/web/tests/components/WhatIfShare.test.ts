@@ -29,7 +29,7 @@ const card: WhatIfCardData = {
     editedScore: 'NY 107 – 106 IND',
     chart: { width: 1040, height: 160, inset: 8, real: 'M0 0', edited: 'M0 0', midY: 80, marker: null },
 };
-const props = { card, link: LINK };
+const props = { card, text: SENTENCE, link: LINK };
 
 const writeText = vi.fn();
 const render = vi.mocked(renderWhatIfCard);
@@ -141,5 +141,17 @@ describe('WhatIfShare', () => {
         (w.get('[data-testid="what-if-download"]').element as HTMLButtonElement).click();
         expect(downloadBlobAsFile).toHaveBeenCalledWith(expect.any(Blob), 'what-if-ny-at-ind.png');
         expect(track).toHaveBeenCalledWith('what_if_shared', { method: 'download' });
+    });
+
+    it('shares only the link and text without a card', async () => {
+        const share = vi.fn().mockResolvedValue(undefined);
+        Object.assign(navigator, { share, canShare: vi.fn(() => true) });
+        const w = mount(WhatIfShare, { props: { ...props, card: null } });
+        await flushPromises();
+        expect(render).not.toHaveBeenCalled();
+        expect(w.find('[data-testid="what-if-download"]').exists()).toBe(false);
+        await w.get('[data-testid="what-if-share"]').trigger('click');
+        await flushPromises();
+        expect(share).toHaveBeenCalledWith({ text: SENTENCE, url: LINK });
     });
 });

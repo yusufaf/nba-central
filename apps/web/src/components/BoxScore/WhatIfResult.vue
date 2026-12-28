@@ -8,6 +8,10 @@
             <p class="text-[0.75rem] font-semibold tabular-nums">{{ t('game.whatIf.editedScore', { score: finalScore(result.edited, teams) }) }}</p>
             <p class="mt-1 text-[0.6875rem] text-muted-foreground">{{ t('game.whatIf.caveat') }}</p>
         </div>
+        <Button size="sm" variant="outline" class="mt-2" data-testid="wp-play-out" @click="emit('playOut')">
+            <Play aria-hidden="true" />
+            {{ t('game.whatIf.replay.playOut') }}
+        </Button>
         <slot />
     </div>
 </template>
@@ -15,10 +19,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Play } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
 import { finalScore, whatIfSentence, type WhatIfTeams } from '@/utils/whatIf';
 import type { RippleResult } from '@/whatIf/ripple';
 
 const props = defineProps<{ result: RippleResult; teams: WhatIfTeams }>();
+const emit = defineEmits<{ playOut: [] }>();
 const { t } = useI18n();
 
 const sentence = computed(() => whatIfSentence(props.result, props.teams));
