@@ -26,6 +26,7 @@ const rosters = (teams: Record<string, string>, rostersAt: string | null = new D
 	});
 
 let headshots: string | null;
+let failingKey: string | null;
 
 const player = (id: string, first_name: string) => ({
 	id,
@@ -44,11 +45,13 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	now += CACHE_TTL_MS + 1;
 	headshots = rosters({ jordami01: "CHI", pippesc01: "GS" });
+	failingKey = null;
 	s3Send.mockReset();
 	vi.spyOn(console, "log").mockImplementation(() => {});
 	vi.spyOn(console, "warn").mockImplementation(() => {});
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	s3Send.mockImplementation(async (cmd: { input: { Key?: string } }) => {
+		if (cmd.input.Key === failingKey) throw new Error("SlowDown");
 		if (cmd.input.Key === "live/headshots.json") {
 			if (headshots === null) throw Object.assign(new Error("NoSuchKey"), { name: "NoSuchKey" });
 			const body = headshots;
@@ -64,7 +67,7 @@ beforeEach(() => {
 
 const call = async (queryStringParameters: Record<string, string>) => {
 	const res = await handler({ queryStringParameters } as any, {} as any, () => {});
-	return { statusCode: res.statusCode, ...JSON.parse(res.body) };
+	return { statusCode: res.statusCode, headers: res.headers, ...JSON.parse(res.body) };
 };
 
 describe("parseIds", () => {
@@ -96,6 +99,39 @@ describe("getPlayers ids", () => {
 	it("leaves an ordinary search alone", async () => {
 		const res = await call({ search: "scottie" });
 		expect(res.data.map((p: { id: string }) => p.id)).toEqual(["pippesc01"]);
+	});
+});
+
+describe("getPlayers Cache-Control", () => {
+	const FULL = "public, max-age=300, s-maxage=3600";
+	const PARTIAL = "public, max-age=60";
+
+	it.each([[{ search: "scottie" }], [{ ids: "pippesc01" }]])("lets the edge hold %j for an hour", async (query) => {
+		const res = await call(query);
+		expect(res.statusCode).toBe(200);
+		expect(res.headers).toEqual({ "content-type": "application/json", "cache-control": FULL });
+	});
+
+	it.each(["player-ratings.json", "live/headshots.json"])("holds an answer without %s for a minute", async (key) => {
+		failingKey = key;
+		for (const query of [{}, { ids: "pippesc01" }]) {
+			const res = await call(query);
+			expect(res.statusCode).toBe(200);
+			expect(res.headers["cache-control"]).toBe(PARTIAL);
+		}
+	});
+
+	it("never caches a failure", async () => {
+		failingKey = "players.json";
+		const res = await call({});
+		expect(res.statusCode).toBe(500);
+		expect(res.headers["cache-control"]).toBe("no-store");
+	});
+
+	it("answers HEAD uncached without reading anything", async () => {
+		const res = await handler({ requestContext: { http: { method: "HEAD" } } } as any, {} as any, () => {});
+		expect(res).toEqual({ statusCode: 200, headers: { "cache-control": "no-store" } });
+		expect(s3Send).not.toHaveBeenCalled();
 	});
 });
 

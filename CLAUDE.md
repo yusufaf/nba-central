@@ -70,7 +70,8 @@ Main stack (`service/team-builder-stack/team-builder.ts`) instantiates:
 Production also gets **TeamBuilderWeb** (S3 + CloudFront for the SPA) and **TeamBuilderDeployRole** (GitHub OIDC role for CI — its trust policy is scoped to this repo's name, see Deployment below).
 
 TeamBuilderWeb's CloudFront distribution adds a `/t/*` behavior pointed at the
-API origin (`CACHING_DISABLED`, `ALL_VIEWER_EXCEPT_HOST_HEADER`) so a request
+API origin (`ALL_VIEWER_EXCEPT_HOST_HEADER`, its own cache policy with TTLs
+0/0/5 min that honours the Lambda's `Cache-Control`) so a request
 for a published team's page reaches `getPublicTeamPage` — a shared team page
 Lambda, not Lambda@Edge — before the SPA shell ships. `/game/*` goes to S3,
 unless its viewer-request function sees `?whatif=` and selects the API origin
@@ -78,7 +79,8 @@ unless its viewer-request function sees `?whatif=` and selects the API origin
 `/api/daily/cap-five/*` behaviors sit ahead of `/api/*` and honour the
 origin's `Cache-Control` (one shared cache policy, TTLs 0/0/1h) so the daily
 puzzles can be cached. `/api/scores/*` does the same with its own policy
-(TTLs 0/0/1 day; see apps/cdk/CLAUDE.md). API refusals must never use
+(TTLs 0/0/1 day), and so does `/api/data/*` (TTLs 0/0/1h, keyed on the whole
+query string); see apps/cdk/CLAUDE.md for both. API refusals must never use
 403 or 404: the distribution's error pages turn those into an edge-cached
 `index.html` 200, for `/api/*` too. The assets CDN
 (`TeamBuilderAssetsCdn`) attaches the managed CORS-with-preflight

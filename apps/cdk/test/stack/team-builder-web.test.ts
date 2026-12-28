@@ -7,6 +7,7 @@ import {
 	GAME_PAGES_FUNCTION_CODE,
 	TeamBuilderWeb,
 } from "../../service/team-builder-stack/team-builder-web";
+import { DATA_CACHE_CONTROL, TEAM_PAGE_CACHE_CONTROL } from "../../utilities/public-cache";
 
 // Construct-level CDK assertion test, following the isolated-construct
 // pattern in test/stack/team-builder-dynamo.test.ts (dummy account/region,
@@ -188,13 +189,23 @@ describe("TeamBuilderWeb", () => {
 		).toThrow();
 	});
 
-	it("routes /t/* to the API origin uncached so OG pages come from the Lambda", () => {
-		const config = getDistributionConfig(buildTemplate());
+	it("routes /t/* to the API origin, cached per the page Lambda's Cache-Control", () => {
+		const template = buildTemplate();
+		const config = getDistributionConfig(template);
 		const behavior = config.CacheBehaviors.find((b: any) => b.PathPattern === "/t/*");
 		expect(behavior).toBeDefined();
 		expect(behavior.AllowedMethods).toEqual(["GET", "HEAD"]);
-		// Managed "CachingDisabled" policy id.
-		expect(behavior.CachePolicyId).toBe("4135ea2d-6df8-44a3-9df3-4b5a84be39ad");
+		expect(cachePolicies(template)[behavior.CachePolicyId.Ref]).toMatchObject({
+			Name: "team-builder-test-team-page",
+			DefaultTTL: 0,
+			MinTTL: 0,
+			MaxTTL: 300,
+			ParametersInCacheKeyAndForwardedToOrigin: {
+				QueryStringsConfig: { QueryStringBehavior: "none" },
+				CookiesConfig: { CookieBehavior: "none" },
+				HeadersConfig: { HeaderBehavior: "none" },
+			},
+		});
 		// Managed "AllViewerExceptHostHeader" policy id.
 		expect(behavior.OriginRequestPolicyId).toBe("b689b0a8-53d0-40ab-baf2-68738e2966ac");
 		const apiBehavior = config.CacheBehaviors.find((b: any) => b.PathPattern === "/api/*");
@@ -279,7 +290,7 @@ describe("TeamBuilderWeb", () => {
 		expect(behavior.OriginRequestPolicyId).toBe("b689b0a8-53d0-40ab-baf2-68738e2966ac");
 
 		const policies = cachePolicies(template);
-		expect(Object.keys(policies)).toHaveLength(2);
+		expect(Object.keys(policies)).toHaveLength(4);
 		const [policyId] = Object.entries(policies).find(([, config]) => config.Name.endsWith("-daily-era"))!;
 		expect(behavior.CachePolicyId).toEqual({ Ref: policyId });
 		expect(policies[policyId]).toMatchObject({
@@ -313,6 +324,45 @@ describe("TeamBuilderWeb", () => {
 				HeadersConfig: { HeaderBehavior: "none" },
 			},
 		});
+	});
+
+	it("caches /api/data/* per the origin's Cache-Control and whole query, ahead of /api/*", () => {
+		const template = buildTemplate();
+		const behaviors = getDistributionConfig(template).CacheBehaviors;
+		const index = (path: string) => behaviors.findIndex((b: { PathPattern: string }) => b.PathPattern === path);
+		expect(index("/api/data/*")).toBeGreaterThanOrEqual(0);
+		expect(index("/api/data/*")).toBeLessThan(index("/api/*"));
+
+		const behavior = behaviors[index("/api/data/*")];
+		expect(behavior.TargetOriginId).toBe(behaviors[index("/api/*")].TargetOriginId);
+		expect(behavior.AllowedMethods).toEqual(["GET", "HEAD"]);
+		expect(behavior.OriginRequestPolicyId).toBe("b689b0a8-53d0-40ab-baf2-68738e2966ac");
+
+		expect(cachePolicies(template)[behavior.CachePolicyId.Ref]).toMatchObject({
+			Name: "team-builder-test-data",
+			DefaultTTL: 0,
+			MinTTL: 0,
+			MaxTTL: 3600,
+			ParametersInCacheKeyAndForwardedToOrigin: {
+				// Anything less would serve one search's answer to another.
+				QueryStringsConfig: { QueryStringBehavior: "all" },
+				CookiesConfig: { CookieBehavior: "none" },
+				HeadersConfig: { HeaderBehavior: "none" },
+			},
+		});
+	});
+
+	it.each([
+		["/api/data/*", DATA_CACHE_CONTROL],
+		["/t/*", TEAM_PAGE_CACHE_CONTROL],
+	])("lets %s stay at the edge as long as its Lambdas ask", (path, cacheControl) => {
+		const template = buildTemplate();
+		const behavior = getDistributionConfig(template).CacheBehaviors.find(
+			(b: { PathPattern: string }) => b.PathPattern === path,
+		);
+		const policy = cachePolicies(template)[behavior.CachePolicyId.Ref] as unknown as { MaxTTL: number };
+		const sMaxAge = Number(/s-maxage=(\d+)/.exec(cacheControl)![1]);
+		expect(policy.MaxTTL).toBeGreaterThanOrEqual(sMaxAge);
 	});
 
 	it("caches /api/daily/cap-five/* like /api/daily/era/*, ahead of /api/*", () => {

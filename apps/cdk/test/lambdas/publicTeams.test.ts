@@ -138,7 +138,10 @@ describe("getPublicTeamPage", () => {
 		s3Send.mockResolvedValueOnce(shellObject());
 		const result: any = await pageHandler(anonymousEvent("t1"), {} as any, {} as any);
 		expect(result.statusCode).toBe(200);
-		expect(result.headers["content-type"]).toBe("text/html; charset=utf-8");
+		expect(result.headers).toEqual({
+			"content-type": "text/html; charset=utf-8",
+			"cache-control": "public, max-age=60, s-maxage=300",
+		});
 		expect(result.body).toContain('property="og:title" content="Sharers"');
 		expect(result.body).toContain("<title>Sharers — nba-central</title>");
 		expect(s3Send.mock.calls[0][0].input).toEqual({ Bucket: "team-builder-test-web", Key: "index.html" });
@@ -150,6 +153,20 @@ describe("getPublicTeamPage", () => {
 		const result: any = await pageHandler(anonymousEvent("nope"), {} as any, {} as any);
 		expect(result.statusCode).toBe(200);
 		expect(result.body).toBe(NOT_FOUND_PAGE);
+		// It may be published a moment later.
+		expect(result.headers["cache-control"]).toBe("no-store");
+	});
+
+	it("answers HEAD for a public team uncached", async () => {
+		send.mockResolvedValueOnce({ Items: [storedPublicTeam] });
+		s3Send.mockResolvedValueOnce(shellObject());
+		const event = { ...anonymousEvent("t1"), requestContext: { http: { method: "HEAD" } } };
+		const result: any = await pageHandler(event, {} as any, {} as any);
+		expect(result.statusCode).toBe(200);
+		expect(result.headers).toEqual({
+			"content-type": "text/html; charset=utf-8",
+			"cache-control": "no-store",
+		});
 	});
 
 	it("503s, uncached and without the home page's tags, when the team lookup fails", async () => {
@@ -216,7 +233,10 @@ describe("getPublicTeamPage", () => {
 		s3Send.mockRejectedValueOnce(new Error("NoSuchKey"));
 		const result: any = await pageHandler(anonymousEvent("t1"), {} as any, {} as any);
 		expect(result.statusCode).toBe(500);
-		expect(result.headers["content-type"]).toBe("text/plain; charset=utf-8");
+		expect(result.headers).toEqual({
+			"content-type": "text/plain; charset=utf-8",
+			"cache-control": "no-store",
+		});
 	});
 
 	it("500s plainly, without caching, when the shell body is empty", async () => {

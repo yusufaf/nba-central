@@ -10,6 +10,8 @@ import { queryPublicTeam } from "resources/dynamo/teams";
 import { loadShell } from "resources/s3/web-shell";
 import { injectOgTags, notFoundPage, stripShellDefaults } from "utilities/og-html";
 import { htmlPage, siteUnavailable, tryAgainLater } from "utilities/page-responses";
+import { NO_STORE } from "utilities/public-cache";
+import { isHead } from "utilities/scores";
 
 const { mainTable = "", webBucket = "", siteUrl = "" } = process.env;
 
@@ -35,9 +37,12 @@ export const handler: Handler = async (
 
 	try {
 		const team = teamUUID ? await queryPublicTeam(docClient, mainTable, teamUUID) : null;
-		// Unknown or private: the shell marked noindex, and the SPA shows its own 404.
-		if (!team) return htmlPage(notFoundPage(shell));
-		return htmlPage(injectOgTags(shell, team, siteUrl));
+		// Unknown or private: the shell marked noindex, and the SPA shows its own
+		// 404. Not cached, so a team published a moment later unfurls.
+		if (!team) return htmlPage(notFoundPage(shell), NO_STORE);
+		// Crawlers probe with HEAD, so it gets the real headers, but its empty
+		// body must not be stored for a GET.
+		return htmlPage(injectOgTags(shell, team, siteUrl), isHead(event) ? NO_STORE : undefined);
 	} catch (err) {
 		console.error("Error building public team page:", err);
 		return tryAgainLater(stripShellDefaults(shell));

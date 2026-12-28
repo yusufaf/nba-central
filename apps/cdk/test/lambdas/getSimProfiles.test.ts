@@ -127,7 +127,7 @@ const noSuchKey = () => Object.assign(new Error("missing"), { name: "NoSuchKey" 
 
 const call = async (queryStringParameters: Record<string, string> | undefined) => {
 	const res = await handler({ queryStringParameters } as any, {} as any, () => {});
-	return { status: res.statusCode, body: JSON.parse(res.body) };
+	return { status: res.statusCode, headers: res.headers, body: JSON.parse(res.body) };
 };
 
 const batchKeys = () => send.mock.calls.flatMap(([command]) => command.input.RequestItems["main-table"].Keys.map((k: { SK: string }) => k.SK));
@@ -267,6 +267,45 @@ describe("getSimProfiles season mode", () => {
 	});
 });
 
+describe("getSimProfiles Cache-Control", () => {
+	const FULL = "public, max-age=300, s-maxage=3600";
+	const players = "aa01,bb01,custom,dd01,ee01";
+
+	it.each([[{ opp: "GSW-2016", players }], [{ season: "CHI-1997", players }]])(
+		"lets the edge hold %j for an hour",
+		async (query) => {
+			const { status, headers } = await call(query);
+			expect(status).toBe(200);
+			expect(headers).toEqual({ "content-type": "application/json", "cache-control": FULL });
+		},
+	);
+
+	it("holds an answer missing a career for a minute", async () => {
+		// CHI-1996's roster has cc01, whom the snapshot hasn't reached.
+		const { status, headers } = await call({ opp: "CHI-1996", players });
+		expect(status).toBe(200);
+		expect(headers["cache-control"]).toBe("public, max-age=60");
+	});
+
+	it("never caches a refusal or a failure", async () => {
+		const refused = await call({ opp: "BOS-1996", players });
+		expect(refused.status).toBe(400);
+		expect(refused.headers["cache-control"]).toBe("no-store");
+
+		send.mockRejectedValue(new Error("throttled"));
+		const failure = await call({ opp: "GSW-2016", players });
+		expect(failure.status).toBe(500);
+		expect(failure.headers["cache-control"]).toBe("no-store");
+	});
+
+	it("answers HEAD uncached without reading anything", async () => {
+		const res = await handler({ requestContext: { http: { method: "HEAD" } } } as any, {} as any, () => {});
+		expect(res).toEqual({ statusCode: 200, headers: { "cache-control": "no-store" } });
+		expect(send).not.toHaveBeenCalled();
+		expect(s3Send).not.toHaveBeenCalled();
+	});
+});
+
 describe("getSimProfiles current season", () => {
 	const Y = currentSeasonEndYear();
 	const CURRENT_TEAMS = "assets/live/team-seasons/current.json";
@@ -283,7 +322,7 @@ describe("getSimProfiles current season", () => {
 	let fresh: typeof handler;
 	const callFresh = async (queryStringParameters: Record<string, string>) => {
 		const res = await fresh({ queryStringParameters } as any, {} as any, () => {});
-		return { status: res.statusCode, body: JSON.parse(res.body) };
+		return { status: res.statusCode, headers: res.headers, body: JSON.parse(res.body) };
 	};
 
 	beforeEach(async () => {
@@ -337,6 +376,18 @@ describe("getSimProfiles current season", () => {
 		const { status, body } = await callFresh({ opp: `SAS-${Y}`, players });
 		expect(status).toBe(200);
 		expect(body.env).toMatchObject({ year: 2016 });
+	});
+
+	it("holds an answer for a minute when the current file can't be read, not when there is none", async () => {
+		const absent = await callFresh({ opp: "GSW-2016", players });
+		expect(absent.headers["cache-control"]).toBe("public, max-age=300, s-maxage=3600");
+
+		vi.resetModules();
+		({ handler: fresh } = await import("lambdas/getSimProfiles/src/getSimProfiles"));
+		files[CURRENT_ENV] = "{not json";
+		const unreadable = await callFresh({ opp: "GSW-2016", players });
+		expect(unreadable.status).toBe(200);
+		expect(unreadable.headers["cache-control"]).toBe("public, max-age=60");
 	});
 
 	it("falls back when the current row builds an unusable env", async () => {

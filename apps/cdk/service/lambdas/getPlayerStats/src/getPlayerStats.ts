@@ -8,6 +8,8 @@ import {
 	SeasonStats,
 	servableStats,
 } from "utilities/player-stats";
+import { DATA_CACHE_CONTROL, DATA_PARTIAL_CACHE_CONTROL, dataResponse } from "utilities/public-cache";
+import { HEAD_RESPONSE, isHead } from "utilities/scores";
 
 // Careers come from the snapshot setPlayerStatsData keeps in the main table.
 // This Lambda never calls Basketball-Reference, so a traffic spike costs
@@ -70,29 +72,29 @@ const respond = async (playerId: string, stats: SeasonStats[] | null) => {
 	const ratings = await getRatings();
 	const entry = ratings?.data?.[playerId];
 
-	return {
-		statusCode: 200,
-		body: JSON.stringify({
+	return dataResponse(
+		200,
+		{
 			data: stats ?? [],
 			available: stats !== null,
 			rating: entry?.rating,
 			ratingSource: entry?.ratingSource,
 			ratingHistory: entry?.history,
 			gameVersion: ratings?.gameVersion,
-		}),
-	};
+		},
+		stats === null || ratings === null ? DATA_PARTIAL_CACHE_CONTROL : DATA_CACHE_CONTROL,
+	);
 };
 
 export const handler: Handler = async (event, context): Promise<any> => {
 	console.log(JSON.stringify({ event, context }, null, 4));
 
+	if (isHead(event)) return HEAD_RESPONSE;
+
 	try {
 		const playerId = (event?.queryStringParameters?.playerId || "").trim();
 		if (!playerId || !/^[a-z0-9.'-]+$/i.test(playerId)) {
-			return {
-				statusCode: 400,
-				body: JSON.stringify({ error: "valid playerId is required" }),
-			};
+			return dataResponse(400, { error: "valid playerId is required" });
 		}
 
 		const { Item } = await docClient.send(
@@ -104,9 +106,6 @@ export const handler: Handler = async (event, context): Promise<any> => {
 		return respond(playerId, servableStats(Item as PlayerStatsItem | undefined));
 	} catch (err) {
 		console.error(err);
-		return {
-			statusCode: 500,
-			body: JSON.stringify({ error: "Failed to fetch player stats" }),
-		};
+		return dataResponse(500, { error: "Failed to fetch player stats" });
 	}
 };
