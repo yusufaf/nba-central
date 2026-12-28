@@ -34,20 +34,15 @@
             </div>
         </CardHeader>
         <CardContent class="p-3">
-            <WhatIfResult
-                v-if="active && whatIf?.result && (wide || !sheetOpen)"
+            <WhatIfPanel
+                v-if="active && whatIf?.mode && (wide || !sheetOpen)"
                 class="mb-2"
-                :result="whatIf.result"
-                :teams="whatIf.teams"
-            >
-                <WhatIfShare
-                    v-if="shareCard && whatIf.link"
-                    :key="`${whatIf.playId}:${locale}`"
-                    class="mt-2"
-                    :card="shareCard"
-                    :link="whatIf.link"
-                />
-            </WhatIfResult>
+                :what-if="whatIf"
+                :card="shareCard"
+                :colors="colors"
+                @play-out="emit('playOut', $event)"
+                @keep-plays="emit('flip', $event, 'replay')"
+            />
             <div class="grid gap-4" :class="{ 'lg:grid-cols-[minmax(0,1fr)_18rem]': sideColumn }">
                 <div>
                     <WinProbabilityChart
@@ -59,6 +54,7 @@
                         :active-play-id="activePlayId"
                         :compare="compare"
                         :marker-play-id="active ? whatIf?.playId : null"
+                        :scrub-compare="whatIf?.mode === 'replay'"
                     />
                     <Button
                         v-if="active && !wide"
@@ -76,7 +72,7 @@
                     :flips="whatIf.flips"
                     :colors="colors"
                     :teams="teams"
-                    :active-play-id="whatIf.playId"
+                    :active-play-id="flippedId"
                     @flip="emit('flip', $event, 'suggested')"
                 />
                 <BiggestPlays
@@ -99,21 +95,20 @@
                     <SheetDescription>{{ t('game.whatIf.pick') }}</SheetDescription>
                 </SheetHeader>
                 <div class="space-y-3 px-4 pb-4">
-                    <WhatIfResult v-if="whatIf?.result" :result="whatIf.result" :teams="whatIf.teams">
-                        <WhatIfShare
-                            v-if="shareCard && whatIf.link"
-                            :key="`${whatIf.playId}:${locale}`"
-                            class="mt-2"
-                            :card="shareCard"
-                            :link="whatIf.link"
-                        />
-                    </WhatIfResult>
+                    <WhatIfPanel
+                        v-if="whatIf?.mode"
+                        :what-if="whatIf"
+                        :card="shareCard"
+                        :colors="colors"
+                        @play-out="emit('playOut', $event)"
+                        @keep-plays="emit('flip', $event, 'replay')"
+                    />
                     <WhatIfFlips
                         v-if="whatIf?.flips.length"
                         :flips="whatIf.flips"
                         :colors="colors"
                         :teams="teams"
-                        :active-play-id="whatIf.playId"
+                        :active-play-id="flippedId"
                         hide-hint
                         @flip="emit('flip', $event, 'suggested')"
                     />
@@ -137,13 +132,17 @@ import { REGULATION_PERIODS, biggestSwings, formatWp, pickWpColors, summaryWpSer
 import WinProbabilityChart from '@/components/BoxScore/WinProbabilityChart.vue';
 import BiggestPlays from '@/components/BoxScore/BiggestPlays.vue';
 import WhatIfFlips from '@/components/BoxScore/WhatIfFlips.vue';
-import WhatIfResult from '@/components/BoxScore/WhatIfResult.vue';
-import WhatIfShare from '@/components/BoxScore/WhatIfShare.vue';
+import WhatIfPanel from '@/components/BoxScore/WhatIfPanel.vue';
 import { whatIfCardData } from '@/utils/whatIfCard';
 
 const props = defineProps<{ gameSummary: ESPNGameSummary; whatIf?: WhatIfState }>();
-const emit = defineEmits<{ whatIfStart: []; flip: [playId: string, source: FlipSource]; whatIfReset: [] }>();
-const { t, locale } = useI18n();
+const emit = defineEmits<{
+    whatIfStart: [];
+    flip: [playId: string, source: FlipSource];
+    playOut: [playId: string];
+    whatIfReset: [];
+}>();
+const { t } = useI18n();
 
 const competition = computed(() => props.gameSummary.header?.competitions?.[0]);
 const home = computed(() => competition.value?.competitors?.find((c) => c.homeAway === 'home'));
@@ -170,7 +169,8 @@ const chartSwings = computed(() => (active.value ? [] : swings.value));
 const periods = computed(() =>
     Math.max(REGULATION_PERIODS, (active.value ? props.whatIf!.realSeries : series.value).at(-1)?.period ?? 0),
 );
-// The share card reads the page language, so the share block is keyed by it too.
+// null in a replay, so picking its shot from the list goes back to the flip
+const flippedId = computed(() => (props.whatIf?.mode === 'ripple' ? props.whatIf.playId : null));
 const shareCard = computed(() => {
     const whatIf = props.whatIf;
     if (!active.value || !whatIf?.result) return null;
@@ -178,6 +178,7 @@ const shareCard = computed(() => {
 });
 const credit = computed(() => {
     if (!active.value) return t('game.winProbability.source');
+    if (props.whatIf!.mode === 'replay') return t('game.whatIf.replay.chartSource');
     return compare.value ? t('game.whatIf.source') : t('game.whatIf.sourceAlone');
 });
 

@@ -536,6 +536,29 @@ test('route boxscore what-if link on mobile', async ({ page }, testInfo) => {
     await expect(page).toHaveScreenshot('boxscore-what-if-sheet.png');
 });
 
+// 401859965634 is a turnover with 4:57 left.
+const REPLAY_LINK = '/game/401859965?replay=401859965634&seed=7&v=1';
+
+test('route boxscore replay link', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'the mobile layout is the sheet test below');
+    await stubBoxScore(page);
+    await page.goto(REPLAY_LINK);
+    await settle(page);
+
+    await expect(page.getByTestId('replay-table')).toBeVisible();
+    await expect(page).toHaveScreenshot('boxscore-replay.png', { fullPage: true });
+});
+
+test('route boxscore replay link on mobile', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'the sheet is the narrow layout');
+    await stubBoxScore(page);
+    await page.goto(REPLAY_LINK);
+    await settle(page);
+
+    await expect(page.getByRole('dialog').getByTestId('replay-table')).toBeVisible();
+    await expect(page).toHaveScreenshot('boxscore-replay-sheet.png');
+});
+
 // Saves the result card and attaches it for review: the card is a PNG of
 // its own, so no page screenshot shows it.
 const downloadWhatIfCard = async (page: Page, testInfo: TestInfo, name: string) => {

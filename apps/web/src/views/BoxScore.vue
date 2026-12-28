@@ -55,6 +55,7 @@
                         :what-if="whatIf"
                         @what-if-start="onWhatIfStart"
                         @flip="onFlip"
+                        @play-out="onPlayOut"
                         @what-if-reset="whatIf.reset()"
                     />
 
@@ -98,8 +99,11 @@
                         :competitors="gameSummary.header?.competitions?.[0]?.competitors || []"
                         :wp-by-play-id="wpByPlayId"
                         :flippable="whatIf.flippable"
-                        :flipped-id="whatIf.playId"
+                        :flipped-id="whatIf.mode === 'ripple' ? whatIf.playId : null"
+                        :replayable="whatIf.replayable"
+                        :replayed-id="whatIf.mode === 'replay' ? whatIf.playId : null"
                         @flip="onPlayByPlayFlip"
+                        @play-out="onPlayByPlayPlayOut"
                     />
                     <div v-else class="text-center py-12 text-muted-foreground">
                         <p>{{ t('game.unavailable.plays') }}</p>
@@ -181,19 +185,25 @@ const onWhatIfStart = () => {
 
 const onFlip = async (playId: string, source: FlipSource) => {
     // Tapping the flip already shown changes nothing, so it isn't counted.
-    if (playId === whatIf.playId) return;
+    if (whatIf.mode === 'ripple' && playId === whatIf.playId) return;
     track('what_if_flipped', { source });
     await whatIf.flip(playId);
+};
+
+const onPlayOut = async (playId: string) => {
+    const edit = whatIf.replayable.get(playId);
+    if (!edit || (whatIf.mode === 'replay' && playId === whatIf.playId)) return;
+    track('what_if_replayed', { edit });
+    await whatIf.playOut(playId);
 };
 
 const scrollToCard = () =>
     wpCard.value?.$el?.scrollIntoView?.({ behavior: reduceMotion.value ? 'instant' : 'smooth', block: 'start' });
 
-// The chart and result are on the Box Score tab, so a flip from play-by-play
-// goes there. The route updates first, so the card mounts with the flip. The
+// The chart and result are on the Box Score tab, so an edit from play-by-play
+// goes there. The route updates first, so the card mounts with the edit. The
 // tab's content mounts a moment after the switch, so wait for the card.
-const onPlayByPlayFlip = async (playId: string) => {
-    await onFlip(playId, 'play_by_play');
+const showCard = async () => {
     tab.value = 'box-score';
     if (wpCard.value) {
         await nextTick();
@@ -201,6 +211,16 @@ const onPlayByPlayFlip = async (playId: string) => {
         return;
     }
     watch(wpCard, (card) => card && nextTick(scrollToCard), { once: true });
+};
+
+const onPlayByPlayFlip = async (playId: string) => {
+    await onFlip(playId, 'play_by_play');
+    await showCard();
+};
+
+const onPlayByPlayPlayOut = async (playId: string) => {
+    await onPlayOut(playId);
+    await showCard();
 };
 
 // Carries the game's date back to /scores so the scoreboard reopens on the

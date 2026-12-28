@@ -144,6 +144,8 @@ const props = defineProps<{
     compare?: WpPoint[];
     // the flipped play in the what-if
     markerPlayId?: string | null;
+    // the solid line is only the start of `compare`, so scrub all of `compare`
+    scrubCompare?: boolean;
 }>();
 const { t } = useI18n();
 
@@ -227,19 +229,21 @@ const onPointerUp = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') hoverElapsed.value = null;
 };
 
+const scrubbed = computed(() => (props.scrubCompare && props.compare) || props.series);
 const hoverIndex = computed(() => {
-    const last = props.series.at(-1);
+    const last = scrubbed.value.at(-1);
     if (hoverElapsed.value === null || !last) return null;
     // Past the end of a live game's line: nothing to show yet.
     if (hoverElapsed.value > last.elapsed + 0.02 * totalSeconds.value) return null;
-    return pointIndexAt(props.series, hoverElapsed.value);
+    return pointIndexAt(scrubbed.value, hoverElapsed.value);
 });
-const hoverPoint = computed(() => (hoverIndex.value === null ? null : props.series[hoverIndex.value]));
+const hoverPoint = computed(() => (hoverIndex.value === null ? null : scrubbed.value[hoverIndex.value]));
 
 const activeSwing = computed(() => props.swings.find((s) => s.point.playId === props.activePlayId) ?? null);
 const tooltipPoint = computed(() => hoverPoint.value ?? activeSwing.value?.point ?? null);
 const comparePoint = computed(() => {
-    if (!props.compare || !tooltipPoint.value) return null;
+    // already the point in the tooltip when scrubbing `compare`
+    if (!props.compare || props.scrubCompare || !tooltipPoint.value) return null;
     const index = pointIndexAt(props.compare, tooltipPoint.value.elapsed);
     return index === null ? null : props.compare[index];
 });
@@ -257,12 +261,15 @@ const tooltipStyle = computed(() => {
 const ariaLabel = computed(() => {
     const last = props.series.at(-1);
     if (!last) return t('game.winProbability.chart');
-    return t('game.winProbability.chartSummary', {
+    const values = {
         home: props.teams.home,
         homeWp: formatWp(last.homeWp),
         away: props.teams.away,
         awayWp: formatWp(1 - last.homeWp),
-    });
+    };
+    return props.scrubCompare
+        ? t('game.whatIf.replay.chartSummary', values)
+        : t('game.winProbability.chartSummary', values);
 });
 </script>
 

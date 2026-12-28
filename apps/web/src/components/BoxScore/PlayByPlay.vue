@@ -109,6 +109,19 @@
                                         >
                                             <ArrowLeftRight class="size-4" />
                                         </Button>
+                                        <Button
+                                            v-else-if="removeLabel(play)"
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            class="-my-1.5"
+                                            data-testid="pbp-replay"
+                                            :aria-label="removeLabel(play)!"
+                                            :title="removeLabel(play)!"
+                                            :aria-pressed="play.id === replayedId"
+                                            @click="emit('playOut', play.id)"
+                                        >
+                                            <Undo2 class="size-4" />
+                                        </Button>
                                     </div>
                                 </div>
 
@@ -127,7 +140,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ArrowLeftRight } from 'lucide-vue-next';
+import { ArrowLeftRight, Undo2 } from 'lucide-vue-next';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -136,6 +149,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { ESPNPlay, ESPNCompetitor } from '@/models/types';
 import { useReducedMotion } from '@/composables/useDisplayPreferences';
 import { formatDelta, isBigSwing, periodLabel } from '@/utils/winProbability';
+import type { ReplayEditKind } from '@/whatIf/replayEdits';
 
 interface Props {
     plays: ESPNPlay[];
@@ -145,10 +159,13 @@ interface Props {
     // shots the what-if can flip, and the one it has flipped
     flippable?: Set<string>;
     flippedId?: string | null;
+    // plays a replay can start from, and the one it has started from
+    replayable?: Map<string, ReplayEditKind>;
+    replayedId?: string | null;
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits<{ flip: [playId: string] }>();
+const emit = defineEmits<{ flip: [playId: string]; playOut: [playId: string] }>();
 const { t } = useI18n();
 
 const selectedFilter = ref<string>('all');
@@ -168,6 +185,13 @@ const emptyText = computed(() => {
             return t('game.playByPlay.empty.all');
     }
 });
+
+// Only turnovers and fouls: a shot is flipped first, and played out from its result.
+const removeLabel = (play: ESPNPlay) => {
+    const kind = props.replayable?.get(play.id);
+    if (kind === 'turnover') return t('game.whatIf.replay.noTurnover');
+    return kind === 'foul' ? t('game.whatIf.replay.noFoul') : null;
+};
 
 const swingOf = (play: ESPNPlay) => props.wpByPlayId?.get(play.id);
 const bigSwing = (play: ESPNPlay) => isBigSwing(swingOf(play) ?? 0);

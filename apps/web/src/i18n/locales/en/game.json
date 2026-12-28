@@ -133,6 +133,42 @@
                 "tagline": "Our win probability model. Every later play kept as it happened.",
                 "realLine": "Real game",
                 "editedLine": "What if"
+            },
+            "replay": {
+                "playOut": "Play out the rest",
+                "keepPlays": "Keep the real plays",
+                "noTurnover": "What if this turnover never happened?",
+                "noFoul": "What if this foul never happened?",
+                "hint": "In Play-by-Play you can also take away a turnover or a foul.",
+                "running": "Playing out {runs} games...",
+                "failed": "The replay didn't run. Reload the page to try again.",
+                "result": "{team} win {share} of replays",
+                "sentence": {
+                    "twoOutFouled": "If that 2 misses and the foul stands, {result}.",
+                    "threeOutFouled": "If that 3 misses and the foul stands, {result}.",
+                    "turnover": "If that turnover never happens, {result}.",
+                    "foul": "If that foul never happens, {result}."
+                },
+                "table": {
+                    "caption": "Win probability after the play, from the replays",
+                    "real": "Real play",
+                    "edited": "What if",
+                    "error": "Std. error"
+                },
+                "overtime": "{share} of the what-if replays go to overtime.",
+                "moreOvertime": "{share} of the what-if replays go to another overtime.",
+                "margins": {
+                    "title": "What-if final margins",
+                    "winBy": "{team} win by",
+                    "bin": "{team} by {margin}: {share}",
+                    "peak": "Most common: {team} by {margin} ({share})",
+                    "summary": "Final margins in the what-if replays: {away} win {awayShare}, {home} win {homeShare}. {peak}"
+                },
+                "caveat": "Each row plays the rest of the game {runs} times with our model, not ESPN's: league-average teams, adjusted for the pregame line. The plays that really followed are dropped, so neither row will match the chart or the final score.",
+                "caveatNoLine": "Each row plays the rest of the game {runs} times with our model, not ESPN's: two league-average teams, since this game has no pregame line. The plays that really followed are dropped, so neither row will match the chart or the final score.",
+                "otherVersion": "This link was made with a different version of the replay, so the numbers may differ from the ones that were shared.",
+                "chartSummary": "Win probability chart of the real game up to the edited play, {home} {homeWp} to {away} {awayWp}",
+                "chartSource": "Line: our win probability model, not ESPN's. Dashed: what really happened next."
             }
         }
     }
