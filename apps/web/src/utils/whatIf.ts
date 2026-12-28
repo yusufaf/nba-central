@@ -2,6 +2,7 @@ import { i18n } from '@/i18n';
 import { appUrl, type AppUrlOptions } from '@/utils/appUrl';
 import type { WpPoint } from '@/utils/winProbability';
 import type { GamePlay } from '@/whatIf/plays';
+import { replayQuery } from '@/whatIf/replayLink';
 import type { ModelPoint, Outcome, RippleResult } from '@/whatIf/ripple';
 
 export interface WhatIfTeams {
@@ -61,3 +62,7 @@ export const finalScore = (outcome: Outcome, teams: WhatIfTeams): string =>
 /** The game page opened on this edit. Only `whatif`, so a shared link carries no other page state. */
 export const whatIfLink = (gameId: string, playId: string, options?: AppUrlOptions): string =>
     appUrl(`/game/${encodeURIComponent(gameId)}?whatif=${encodeURIComponent(playId)}`, options);
+
+/** The game page opened on this replay. Always today's version: it stands for the numbers on screen. */
+export const replayLink = (gameId: string, playId: string, seed: number, options?: AppUrlOptions): string =>
+    appUrl(`/game/${encodeURIComponent(gameId)}?${new URLSearchParams(replayQuery(playId, seed))}`, options);
