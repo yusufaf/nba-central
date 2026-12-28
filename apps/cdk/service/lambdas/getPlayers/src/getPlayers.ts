@@ -152,9 +152,7 @@ const teamsFrom = (headshots: unknown): Map<string, PlayerTeam> => {
 	return lastTeams.teams;
 };
 
-export const handler: Handler = async (event, context): Promise<any> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
+export const handler: Handler = async (event): Promise<any> => {
 	if (isHead(event)) return HEAD_RESPONSE;
 
 	try {

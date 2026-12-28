@@ -180,6 +180,10 @@ itself reads `/api/teams/public/*`, which isn't cached.
 - HEAD answers `no-store`, so check `x-cache` with a GET
   (`curl -s -o /dev/null -D - <url>`), not `curl -I`.
 
+Lambdas behind `PUBLIC_ROUTES` don't log their event: it scales with traffic,
+and a signed-in visitor's carries their `Authorization` header. The API access
+log has each request's method, path, status and IP.
+
 ## Monitoring
 
 Scheduled Lambdas pass `monitor` to `TeamBuilderLambda`. Each gets an

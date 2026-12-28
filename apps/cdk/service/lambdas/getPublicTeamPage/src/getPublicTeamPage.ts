@@ -21,10 +21,7 @@ const s3Client = new S3Client({});
 // The SPA shell with a published team's OG tags, for /t/:teamUUID.
 export const handler: Handler = async (
 	event: APIGatewayProxyEventV2,
-	context,
 ): Promise<APIGatewayProxyResultV2> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
 	const teamUUID = event.pathParameters?.teamUUID || "";
 
 	let shell: string;

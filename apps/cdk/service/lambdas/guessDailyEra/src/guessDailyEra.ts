@@ -38,10 +38,7 @@ const refuse = (statusCode: number, error: string) => respond(statusCode, { succ
 // looking it up.
 export const handler: Handler = async (
 	event: APIGatewayProxyEventV2,
-	context,
 ): Promise<APIGatewayProxyResultV2> => {
-	console.log(JSON.stringify({ event, context }, null, 4));
-
 	const parsed = parseRequestBody<DailyEraGuessPayload>(event.body, {
 		puzzleId: "string",
 		season: "number",
