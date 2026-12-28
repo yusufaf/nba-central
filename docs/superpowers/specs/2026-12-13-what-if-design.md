@@ -315,6 +315,13 @@ Game page (`/game/:id`), Box Score tab, #392.
 - A result banner carries the sentence and the edited final score, with the
   score-shift caveat in small print.
 - Mobile opens the flip list and result in a sheet.
+- A flipped shot's result offers "Play out the rest"; turnovers and fouls
+  start their replay from play-by-play (#395). The replay takes the result's
+  place: real and what-if win % side by side, both from the replay and each
+  with its standard error, the overtime share, and the what-if final margins
+  in fixed 3-point bins (22+ folded), so one-point bars needn't fit a phone.
+- In a replay the solid line stops at the edited play and the real game goes
+  on dashed. No replay number is drawn on the chart: it is another model.
 - Strings go in the `game` area, en and es (`area:i18n`).
 
 ## Sharing
