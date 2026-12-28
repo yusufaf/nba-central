@@ -61,7 +61,18 @@ jobs:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-west-2
 
-      - run: aws s3 sync apps/web/dist/ s3://${{ vars.AWS_WEB_BUCKET_NAME }} --delete
+      # Only assets/ has hashed names, so only it can be immutable. The HTML's
+      # s-maxage keeps the edge copy for a day (the invalidation below clears
+      # it) while browsers always revalidate. New assets go up before the HTML
+      # that names them, and the old build's are deleted last.
+      - run: |
+          aws s3 sync apps/web/dist/assets/ "s3://$BUCKET/assets" --cache-control "$ASSETS"
+          aws s3 sync apps/web/dist/ "s3://$BUCKET" --delete --exclude "assets/*" --exclude "*.html" --cache-control "public, max-age=3600, s-maxage=86400"
+          aws s3 sync apps/web/dist/ "s3://$BUCKET" --delete --exclude "*" --include "*.html" --cache-control "public, max-age=0, s-maxage=86400, must-revalidate"
+          aws s3 sync apps/web/dist/assets/ "s3://$BUCKET/assets" --delete --cache-control "$ASSETS"
+        env:
+          BUCKET: ${{ vars.AWS_WEB_BUCKET_NAME }}
+          ASSETS: public, max-age=31536000, immutable
 
       - run: |
           aws cloudfront create-invalidation \

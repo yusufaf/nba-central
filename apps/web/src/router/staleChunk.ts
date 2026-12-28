@@ -23,8 +23,9 @@ const browserDeps: StaleChunkDeps = {
     // The failed navigation never changed the URL, so push the target first,
     // unless it is already the URL (a failed first load). reload(), not
     // assign(): under the preview's hash history the href only differs by its
-    // fragment, which assign() treats as an in-page jump, and the shell is
-    // served without Cache-Control, so only reload() is sure to revalidate it.
+    // fragment, which assign() treats as an in-page jump, and some shells may
+    // still be fresh in the browser's cache (a /t/* page for a minute, a
+    // preview on GitHub Pages), so only reload() is sure to revalidate it.
     reload: (href) => {
         if (new URL(href, location.href).href !== location.href) history.pushState(null, '', href);
         location.reload();

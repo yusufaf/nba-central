@@ -80,7 +80,9 @@ unless its viewer-request function sees `?whatif=` and selects the API origin
 origin's `Cache-Control` (one shared cache policy, TTLs 0/0/1h) so the daily
 puzzles can be cached. `/api/scores/*` does the same with its own policy
 (TTLs 0/0/1 day), and so does `/api/data/*` (TTLs 0/0/1h, keyed on the whole
-query string); see apps/cdk/CLAUDE.md for both. API refusals must never use
+query string); see apps/cdk/CLAUDE.md for both. `deploy.yml` sets the web
+files' own `Cache-Control`: hashed `assets/` are immutable, HTML is always
+revalidated by browsers, anything else lasts an hour. API refusals must never use
 403 or 404: the distribution's error pages turn those into an edge-cached
 `index.html` 200, for `/api/*` too. The assets CDN
 (`TeamBuilderAssetsCdn`) attaches the managed CORS-with-preflight
