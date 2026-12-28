@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -6,7 +6,7 @@ import { useWhatIf } from '@/composables/useWhatIf';
 import type { ESPNGameSummary } from '@/models/types';
 import type { WpPoint } from '@/utils/winProbability';
 import { gameTimeline } from '@/whatIf/plays';
-import { BRUNSON_MISSED_THREE, TOWNS_LAST_MISS, TURNOVER, whatIfGame } from '../helpers/whatIf';
+import { BRUNSON_MISSED_THREE, NESMITH_AND_ONE, TOWNS_LAST_MISS, TURNOVER, whatIfGame } from '../helpers/whatIf';
 
 const espnPoint = (playId: string, homeWp: number): WpPoint => ({
     playId,
@@ -128,5 +128,107 @@ describe('useWhatIf', () => {
             expect(state.result.value).toBeNull();
             expect(state.flippable.value.size).toBe(0);
         }
+    });
+
+    describe('replay', () => {
+        const replayAt = async (query: Record<string, string>, options?: Parameters<typeof mountAt>[1]) => {
+            const mounted = await mountAt(query, options);
+            await vi.waitFor(() => expect(mounted.state.replay.value?.status).toBe('done'));
+            return mounted;
+        };
+        const SEEDED = { replay: TURNOVER, seed: '7', v: '1' };
+        const SUBSTITUTION = whatIfGame().plays!.find((play) => play.type.text === 'Substitution')!.id;
+
+        it('knows what each play can be replayed as', async () => {
+            const { state } = await mountAt();
+            expect(state.replayable.value.get(TURNOVER)).toBe('turnover');
+            expect(state.replayable.value.get(BRUNSON_MISSED_THREE)).toBe('shot');
+            expect(state.replayable.value.has(SUBSTITUTION)).toBe(false);
+            for (const options of [{ summary: live() }, { espn: [espnPoint('a', 0.5)] }]) {
+                expect((await mountAt(SEEDED, options)).state.replayable.value.size).toBe(0);
+            }
+        });
+
+        it('plays the replay a link names', async () => {
+            const { state } = await replayAt(SEEDED);
+            expect(state.mode.value).toBe('replay');
+            expect(state.active.value).toBe(true);
+            expect(state.playId.value).toBe(TURNOVER);
+            expect(state.result.value).toBeNull();
+            expect(state.replay.value).toMatchObject({
+                edit: { kind: 'turnover', shot: null, andOne: false, period: 4 },
+                spreadKnown: true,
+                otherVersion: false,
+            });
+            const { edited, real } = state.replay.value!.outcome!;
+            expect([edited.homeWins, real.homeWins]).toEqual([9945, 6926]);
+        });
+
+        it('ends the edited line at the edited play', async () => {
+            const { state } = await replayAt(SEEDED);
+            const index = state.realSeries.value.findIndex((point) => point.playId === TURNOVER);
+            expect(state.editedSeries.value).toEqual(state.realSeries.value.slice(0, index + 1));
+            expect(state.editedSeries.value.at(-1)!.playId).toBe(TURNOVER);
+        });
+
+        it('replays the same numbers from its own link', async () => {
+            const { state } = await replayAt({ ...SEEDED, tab: 'x' });
+            const url = new URL(state.link.value!);
+            expect(Object.fromEntries(url.searchParams)).toEqual(SEEDED);
+            const reopened = await replayAt(Object.fromEntries(url.searchParams));
+            expect(reopened.state.replay.value!.outcome).toEqual(state.replay.value!.outcome);
+        });
+
+        it('writes a seed when the link has none', async () => {
+            const { state, router } = await replayAt({ replay: TURNOVER, tab: 'x' });
+            const { query } = router.currentRoute.value;
+            expect(query).toEqual({ replay: TURNOVER, tab: 'x', seed: expect.stringMatching(/^\d+$/), v: '1' });
+            expect(state.link.value).toContain(`seed=${query.seed}`);
+        });
+
+        it('ignores a play it cannot replay', async () => {
+            for (const replay of ['nope', SUBSTITUTION]) {
+                const { state, router } = await mountAt({ replay });
+                expect(state.mode.value).toBeNull();
+                expect(state.replay.value).toBeNull();
+                expect(router.currentRoute.value.query).toEqual({ replay });
+            }
+        });
+
+        it('lets a valid flip win over a replay', async () => {
+            const { state } = await mountAt({ ...SEEDED, whatif: BRUNSON_MISSED_THREE });
+            expect(state.mode.value).toBe('ripple');
+            expect(state.replay.value).toBeNull();
+            expect((await mountAt({ ...SEEDED, whatif: 'nope' })).state.mode.value).toBe('replay');
+        });
+
+        it('keeps one edit in the query at a time', async () => {
+            const { state, router } = await mountAt({ whatif: BRUNSON_MISSED_THREE, tab: 'x' });
+            const keys = () => Object.keys(router.currentRoute.value.query).sort();
+            await state.playOut(BRUNSON_MISSED_THREE);
+            expect(state.mode.value).toBe('replay');
+            expect(keys()).toEqual(['replay', 'seed', 'tab', 'v']);
+            await state.flip(BRUNSON_MISSED_THREE);
+            expect(state.mode.value).toBe('ripple');
+            expect(keys()).toEqual(['tab', 'whatif']);
+            await state.playOut(SUBSTITUTION);
+            expect(keys()).toEqual(['tab', 'whatif']);
+            await state.playOut(TURNOVER);
+            await state.reset();
+            expect(keys()).toEqual(['tab']);
+            expect(state.active.value).toBe(false);
+        });
+
+        it('says when a link is from another version', async () => {
+            const { state } = await replayAt({ ...SEEDED, v: '99' });
+            expect(state.replay.value!.otherVersion).toBe(true);
+            expect(new URL(state.link.value!).searchParams.get('v')).toBe('1');
+            expect((await replayAt({ replay: TURNOVER, seed: '7' })).state.replay.value!.otherVersion).toBe(false);
+        });
+
+        it('knows a flipped and-one', async () => {
+            const { state } = await replayAt({ ...SEEDED, replay: NESMITH_AND_ONE });
+            expect(state.replay.value!.edit).toMatchObject({ kind: 'shot', andOne: true, shot: { made: true } });
+        });
     });
 });
