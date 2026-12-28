@@ -12,6 +12,6 @@ describe("public route Lambdas", () => {
 			join(__dirname, `../../service/lambdas/${name}/src/${name}.ts`),
 			"utf8",
 		);
-		expect(source).not.toMatch(/console\.log\(\s*JSON\.stringify\(\s*\{\s*event/);
+		expect(source).not.toMatch(/console\.\w+\([^;]*\b(event|headers)\b/);
 	});
 });
