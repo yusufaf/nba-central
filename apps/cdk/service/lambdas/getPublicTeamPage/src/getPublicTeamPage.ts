@@ -37,8 +37,7 @@ export const handler: Handler = async (
 		// Unknown or private: the shell marked noindex, and the SPA shows its own
 		// 404. Not cached, so a team published a moment later unfurls.
 		if (!team) return htmlPage(notFoundPage(shell), NO_STORE);
-		// Crawlers probe with HEAD, so it gets the real headers, but its empty
-		// body must not be stored for a GET.
+		// HEAD is no-store, so its empty body is never kept for a GET.
 		return htmlPage(injectOgTags(shell, team, siteUrl), isHead(event) ? NO_STORE : undefined);
 	} catch (err) {
 		console.error("Error building public team page:", err);
