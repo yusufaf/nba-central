@@ -131,21 +131,23 @@ export const PAGE_ROUTES: ApiRoute[] = [
 	},
 ];
 
+// CloudFront caches these (see team-builder-web.ts), so refusals are 400/500,
+// never 403/404. HEAD for the same reason as DAILY_ERA_ROUTES.
 export const DATA_ROUTES: ApiRoute[] = [
 	{
 		route: `${DATA_PREFIX}/get-players`,
 		lambdaName: "getPlayers",
-		methods: [HttpMethod.GET],
+		methods: [HttpMethod.GET, HttpMethod.HEAD],
 	},
 	{
 		route: `${DATA_PREFIX}/get-player-stats`,
 		lambdaName: "getPlayerStats",
-		methods: [HttpMethod.GET],
+		methods: [HttpMethod.GET, HttpMethod.HEAD],
 	},
 	{
 		route: `${DATA_PREFIX}/get-sim-profiles`,
 		lambdaName: "getSimProfiles",
-		methods: [HttpMethod.GET],
+		methods: [HttpMethod.GET, HttpMethod.HEAD],
 	},
 ];
 

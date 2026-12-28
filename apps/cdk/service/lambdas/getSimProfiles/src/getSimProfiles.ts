@@ -13,6 +13,8 @@ import {
 	qualifyingCurrentRow,
 	teamRatingsResolver,
 } from "utilities/sim-profiles";
+import { DATA_CACHE_CONTROL, DATA_PARTIAL_CACHE_CONTROL, dataResponse } from "utilities/public-cache";
+import { HEAD_RESPONSE, isHead } from "utilities/scores";
 import { buildSeason, parseSeasonQuery, seasonCareerIds } from "utilities/sim-season";
 import {
 	buildExhibition,
@@ -59,12 +61,16 @@ const readJsonIfAny = <T>(bucket: string, key: string): Promise<T | null> =>
 		throw err;
 	});
 
-// Optional input: anything wrong with it only costs the current season its own env.
-const readCurrentEnv = (): Promise<CurrentLeagueEnvFile | null> =>
-	readJsonIfAny<CurrentLeagueEnvFile>(staticDataBucket, CURRENT_LEAGUE_ENV_KEY).catch((err) => {
-		console.error(`Ignoring ${CURRENT_LEAGUE_ENV_KEY}`, err);
-		return null;
-	});
+// Optional input: anything wrong with it only costs the current season its own
+// env. `failed` is a read that may work next time, not a file that isn't there.
+const readCurrentEnv = (): Promise<{ file: CurrentLeagueEnvFile | null; failed: boolean }> =>
+	readJsonIfAny<CurrentLeagueEnvFile>(staticDataBucket, CURRENT_LEAGUE_ENV_KEY).then(
+		(file) => ({ file, failed: false }),
+		(err) => {
+			console.error(`Ignoring ${CURRENT_LEAGUE_ENV_KEY}`, err);
+			return { file: null, failed: true };
+		},
+	);
 
 // Both calls sit inside the try: a throw here would reject loadShared and fail
 // every request until the file changed.
@@ -85,6 +91,7 @@ interface Shared {
 	people: Map<string, { name: string; position: string | null }>;
 	index: TeamSeasonsIndex;
 	current: TeamSeasonFile | null;
+	currentEnvFailed: boolean;
 }
 
 const loadShared = async (): Promise<Shared> => {
@@ -111,12 +118,13 @@ const loadShared = async (): Promise<Shared> => {
 		]),
 	);
 	return {
-		envFor: envResolver(simEnvs(leagueEnv, currentEnv)),
+		envFor: envResolver(simEnvs(leagueEnv, currentEnv.file)),
 		teamFor: teamRatingsResolver(ratings),
 		abaSeasons,
 		people,
 		index,
 		current,
+		currentEnvFailed: currentEnv.failed,
 	};
 };
 
@@ -157,7 +165,17 @@ const readCareers = async (ids: string[]): Promise<Map<string, SeasonStats[] | n
 	return careers;
 };
 
-const badRequest = (error: string) => ({ statusCode: 400, body: JSON.stringify({ error }) });
+const badRequest = (error: string) => dataResponse(400, { error });
+
+// A player the career snapshot hasn't reached yet may be there next time.
+const cacheControlFor = (
+	{ currentEnvFailed }: Shared,
+	ids: string[],
+	careers: ExhibitionData["careers"],
+): string =>
+	currentEnvFailed || ids.some((id) => (careers.get(id) ?? null) === null)
+		? DATA_PARTIAL_CACHE_CONTROL
+		: DATA_CACHE_CONTROL;
 
 /**
  * A team-season and its file. `files` holds one read per file for the
@@ -187,7 +205,7 @@ const exhibitionData = (
 
 const failed = (err: unknown) => {
 	console.error(err);
-	return { statusCode: 500, body: JSON.stringify({ error: "Failed to build the sim profiles" }) };
+	return dataResponse(500, { error: "Failed to build the sim profiles" });
 };
 
 const handleSeason = async (query: Record<string, string | undefined>) => {
@@ -198,9 +216,10 @@ const handleSeason = async (query: Record<string, string | undefined>) => {
 		const data = await getShared();
 		const replaced = await readSeason(data, new Map(), request.code, request.year);
 		if (!replaced) return badRequest(`No team-season ${request.code}-${request.year}`);
-		const careers = await readCareers(seasonCareerIds(request, replaced.file, replaced.team.code));
+		const ids = seasonCareerIds(request, replaced.file, replaced.team.code);
+		const careers = await readCareers(ids);
 		const body = buildSeason(request, replaced.file, replaced.team, exhibitionData(data, careers));
-		return { statusCode: 200, body: JSON.stringify(body) };
+		return dataResponse(200, body, cacheControlFor(data, ids, careers));
 	} catch (err) {
 		return failed(err);
 	}
@@ -208,6 +227,8 @@ const handleSeason = async (query: Record<string, string | undefined>) => {
 
 export const handler: Handler = async (event, context): Promise<any> => {
 	console.log(JSON.stringify({ event, context }, null, 4));
+
+	if (isHead(event)) return HEAD_RESPONSE;
 
 	if (event?.queryStringParameters?.season !== undefined) return handleSeason(event.queryStringParameters);
 
@@ -226,16 +247,16 @@ export const handler: Handler = async (event, context): Promise<any> => {
 
 		// One key per player: DynamoDB refuses a batch that names one twice, and
 		// the two sides can share players.
-		const ids = new Set([
+		const ids = [...new Set([
 			...request.tokens.filter((t) => t !== CUSTOM_TOKEN),
 			...opp.team.roster,
 			...opp.team.alternates,
 			...(visitor?.team.roster ?? []),
 			...(visitor?.team.alternates ?? []),
-		]);
-		const careers = await readCareers([...ids]);
+		])];
+		const careers = await readCareers(ids);
 		const body = buildExhibition(request, opp.file, opp.team, exhibitionData(data, careers), visitor);
-		return { statusCode: 200, body: JSON.stringify(body) };
+		return dataResponse(200, body, cacheControlFor(data, ids, careers));
 	} catch (err) {
 		return failed(err);
 	}

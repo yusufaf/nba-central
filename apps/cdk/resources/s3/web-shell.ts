@@ -10,7 +10,8 @@ import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 // content (not revalidated) can outlive the assets it references and 404 a
 // warm Lambda's callers. A conditional GET is cheap, so instead of a TTL we
 // revalidate by ETag on every call and only pay for a fresh body on a real
-// change (a 304 skips the download).
+// change (a 304 skips the download). CloudFront also holds a /t/* page for up
+// to 5 minutes; the deploy's /* invalidation clears it.
 let shellCache: { html: string; etag: string } | null = null;
 
 export const __resetShellCache = () => {

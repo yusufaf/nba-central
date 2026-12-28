@@ -6,6 +6,7 @@ import {
 	CacheCookieBehavior,
 	CacheHeaderBehavior,
 	CachePolicy,
+	CachePolicyProps,
 	CacheQueryStringBehavior,
 	Distribution,
 	Function as CloudFrontFunction,
@@ -24,6 +25,7 @@ import { CloudFrontTarget } from "aws-cdk-lib/aws-route53-targets";
 import { Construct } from "constructs";
 import { ExtendedStackProps } from "models/stack";
 import { WEB_DOMAIN_NAME } from "../../constants";
+import { DATA_EDGE_MAX_AGE_SECONDS, TEAM_PAGE_EDGE_MAX_AGE_SECONDS } from "../../utilities/public-cache";
 import { SCORES_CACHE_MAX_TTL_SECONDS } from "../../utilities/scores-cache";
 
 // Each daily game's path and the page it's served from: its own copy of the
@@ -60,6 +62,17 @@ function handler(event) {
 	request.uri = '/index.html';
 	return request;
 }`;
+
+// Shared by the policies that honour an origin's Cache-Control. defaultTtl must
+// be 0 (CDK's default is a day) so a response without one is never cached.
+const HONOUR_ORIGIN: CachePolicyProps = {
+	defaultTtl: Duration.seconds(0),
+	minTtl: Duration.seconds(0),
+	cookieBehavior: CacheCookieBehavior.none(),
+	headerBehavior: CacheHeaderBehavior.none(),
+	enableAcceptEncodingGzip: true,
+	enableAcceptEncodingBrotli: true,
+};
 
 export interface TeamBuilderWebProps extends ExtendedStackProps {
 	// Regional domain name of the production HttpApi (no scheme, no path),
@@ -123,39 +136,51 @@ export class TeamBuilderWeb extends Construct {
 
 		// Honours the daily games' Cache-Control (Daily Era and Cap Five share
 		// it; its name and comment stay Daily Era's so CloudFront keeps the
-		// existing policy rather than replacing it). defaultTtl must be 0
-		// (CDK's default is a day) so a response without one is never cached;
-		// maxTtl backs up the Lambda's own 1-hour cap. The date is in the path,
-		// so nothing else goes in the cache key.
+		// existing policy rather than replacing it). maxTtl backs up the
+		// Lambda's own 1-hour cap. The date is in the path, so nothing else goes
+		// in the cache key.
 		const dailyEraCachePolicy = new CachePolicy(this, `${appName}-${deploymentType}-daily-era-cache`, {
 			cachePolicyName: `${appName}-${deploymentType}-daily-era`,
 			comment: "Honours the Daily Era Lambda's Cache-Control (max-age <= 1h); nothing cached without one",
-			defaultTtl: Duration.seconds(0),
-			minTtl: Duration.seconds(0),
+			...HONOUR_ORIGIN,
 			maxTtl: Duration.hours(1),
-			cookieBehavior: CacheCookieBehavior.none(),
-			headerBehavior: CacheHeaderBehavior.none(),
 			queryStringBehavior: CacheQueryStringBehavior.none(),
-			enableAcceptEncodingGzip: true,
-			enableAcceptEncodingBrotli: true,
 		});
 
 		// Honours the scores Lambdas' Cache-Control, which follows game state
 		// (10 s while a game is on, a day once a past day is final). Its own
 		// policy because the daily games' 1-hour max TTL would cap both that
-		// and stale-if-error. Like the daily games, defaultTtl 0 and nothing
-		// but the path in the cache key.
+		// and stale-if-error. Like the daily games, nothing but the path in the
+		// cache key.
 		const scoresCachePolicy = new CachePolicy(this, `${appName}-${deploymentType}-scores-cache`, {
 			cachePolicyName: `${appName}-${deploymentType}-scores`,
 			comment: "Honours the scores Lambdas' Cache-Control (10 s live to 1 day settled); nothing cached without one",
-			defaultTtl: Duration.seconds(0),
-			minTtl: Duration.seconds(0),
+			...HONOUR_ORIGIN,
 			maxTtl: Duration.seconds(SCORES_CACHE_MAX_TTL_SECONDS),
-			cookieBehavior: CacheCookieBehavior.none(),
-			headerBehavior: CacheHeaderBehavior.none(),
 			queryStringBehavior: CacheQueryStringBehavior.none(),
-			enableAcceptEncodingGzip: true,
-			enableAcceptEncodingBrotli: true,
+		});
+
+		// The whole query string is the key: the data Lambdas read 13 params
+		// between them, over CloudFront's quota of 10 names per policy, and one
+		// forwarded but left out of the key would serve one search's answer to
+		// another.
+		const dataCachePolicy = new CachePolicy(this, `${appName}-${deploymentType}-data-cache`, {
+			cachePolicyName: `${appName}-${deploymentType}-data`,
+			comment: "Honours the data Lambdas' Cache-Control (s-maxage <= 1h); nothing cached without one",
+			...HONOUR_ORIGIN,
+			maxTtl: Duration.seconds(DATA_EDGE_MAX_AGE_SECONDS),
+			queryStringBehavior: CacheQueryStringBehavior.all(),
+		});
+
+		// Its own policy so maxTtl caps how long an unpublished team's page can
+		// last. The team is in the path and the Lambda reads no query, so
+		// ?utm_... links share one copy.
+		const teamPageCachePolicy = new CachePolicy(this, `${appName}-${deploymentType}-team-page-cache`, {
+			cachePolicyName: `${appName}-${deploymentType}-team-page`,
+			comment: "Honours getPublicTeamPage's Cache-Control (s-maxage <= 5 min); nothing cached without one",
+			...HONOUR_ORIGIN,
+			maxTtl: Duration.seconds(TEAM_PAGE_EDGE_MAX_AGE_SECONDS),
+			queryStringBehavior: CacheQueryStringBehavior.none(),
 		});
 
 		// Still named daily-page from when it served /daily alone: renaming it
@@ -237,6 +262,15 @@ export class TeamBuilderWeb extends Construct {
 					cachePolicy: scoresCachePolicy,
 					originRequestPolicy: OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
 				},
+				// Also ahead of /api/*. The answer never depends on who asks, so
+				// a signed-in viewer shares the copy. Refusals are 400/500.
+				"/api/data/*": {
+					origin: apiOrigin,
+					viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+					allowedMethods: AllowedMethods.ALLOW_GET_HEAD,
+					cachePolicy: dataCachePolicy,
+					originRequestPolicy: OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+				},
 				"/api/*": {
 					origin: apiOrigin,
 					viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -258,13 +292,12 @@ export class TeamBuilderWeb extends Construct {
 				...Object.fromEntries(Object.keys(GAME_PAGES).map((path) => [path, gamePageBehavior])),
 				// Public team pages. The Lambda returns index.html with OG tags
 				// injected, so crawlers unfurl a published team; the browser
-				// then boots the SPA from that same shell. Uncached at the edge
-				// because the body varies per team.
+				// then boots the SPA from that same shell.
 				"/t/*": {
 					origin: apiOrigin,
 					viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
 					allowedMethods: AllowedMethods.ALLOW_GET_HEAD,
-					cachePolicy: CachePolicy.CACHING_DISABLED,
+					cachePolicy: teamPageCachePolicy,
 					originRequestPolicy: OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
 				},
 				// Game pages: index.html, or getGamePage's copy of it with the

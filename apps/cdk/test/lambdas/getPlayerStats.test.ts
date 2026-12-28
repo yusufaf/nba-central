@@ -38,7 +38,7 @@ const call = async (playerId: string) => {
 		{} as any,
 		() => {},
 	);
-	return { status: res.statusCode, body: JSON.parse(res.body) };
+	return { status: res.statusCode, headers: res.headers, body: JSON.parse(res.body) };
 };
 
 const stubItem = (item?: Record<string, unknown>) =>
@@ -137,18 +137,61 @@ describe("getPlayerStats", () => {
 		expect(send.mock.calls.every(([cmd]) => cmd instanceof GetCommand)).toBe(true);
 	});
 
+	it("lets the edge hold a snapshot career for an hour", async () => {
+		stubItem({ PK: "PLAYERSTATS", SK: "jamesle01", stats: STATS, checkedAt: nowS });
+
+		const { headers } = await call("jamesle01");
+
+		expect(headers).toEqual({
+			"content-type": "application/json",
+			"cache-control": "public, max-age=300, s-maxage=3600",
+		});
+	});
+
+	it("holds a player the snapshot hasn't reached for a minute", async () => {
+		stubItem(undefined);
+
+		const { headers } = await call("jamesle01");
+
+		expect(headers["cache-control"]).toBe("public, max-age=60");
+	});
+
+	it("holds an answer without ratings for a minute", async () => {
+		stubItem({ PK: "PLAYERSTATS", SK: "jamesle01", stats: STATS, checkedAt: nowS });
+		s3Send.mockRejectedValue(new Error("SlowDown"));
+		// The ratings are cached in the module, so load one that has none yet.
+		vi.resetModules();
+		const { handler: fresh } = await import("lambdas/getPlayerStats/src/getPlayerStats");
+
+		const res = await fresh({ queryStringParameters: { playerId: "jamesle01" } } as any, {} as any, () => {});
+
+		expect(res.statusCode).toBe(200);
+		expect(res.headers["cache-control"]).toBe("public, max-age=60");
+	});
+
+	it("answers HEAD uncached without reading anything", async () => {
+		s3Send.mockClear();
+		const res = await handler({ requestContext: { http: { method: "HEAD" } } } as any, {} as any, () => {});
+
+		expect(res).toEqual({ statusCode: 200, headers: { "cache-control": "no-store" } });
+		expect(send).not.toHaveBeenCalled();
+		expect(s3Send).not.toHaveBeenCalled();
+	});
+
 	it("rejects an invalid playerId", async () => {
-		const { status } = await call("../x");
+		const { status, headers } = await call("../x");
 
 		expect(status).toBe(400);
+		expect(headers["cache-control"]).toBe("no-store");
 		expect(send).not.toHaveBeenCalled();
 	});
 
 	it("returns 500 when the snapshot read fails", async () => {
 		send.mockRejectedValue(new Error("throttled"));
 
-		const { status } = await call("jamesle01");
+		const { status, headers } = await call("jamesle01");
 
 		expect(status).toBe(500);
+		expect(headers["cache-control"]).toBe("no-store");
 	});
 });

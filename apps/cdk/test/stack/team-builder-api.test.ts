@@ -223,6 +223,14 @@ describe("team-builder-api-routes", () => {
 		expect(pageRoute?.methods).toEqual(["GET", "HEAD"]);
 	});
 
+	it("serves the data routes for GET and HEAD, so CloudFront never caches an unrouted HEAD", () => {
+		expect(DATA_ROUTES.map((r) => [r.route, r.lambdaName, r.methods])).toEqual([
+			["/api/data/get-players", "getPlayers", ["GET", "HEAD"]],
+			["/api/data/get-player-stats", "getPlayerStats", ["GET", "HEAD"]],
+			["/api/data/get-sim-profiles", "getSimProfiles", ["GET", "HEAD"]],
+		]);
+	});
+
 	it("serves the scores routes (GET, HEAD) without an authorizer", () => {
 		expect(SCORES_ROUTES.map((r) => [r.route, r.lambdaName, r.methods])).toEqual([
 			["/api/scores/day/{date}", "getScoreboardDay", ["GET", "HEAD"]],

@@ -159,6 +159,27 @@ together. The web auto-deploys on merge, so a change here that the web
 depends on has to be `cdk deploy`ed first, or `/api/scores/*` falls through to
 `/api/*` and the SPA's `index.html`.
 
+### Caching /api/data/* and /t/*
+
+CloudFront honours the `Cache-Control` of the public data Lambdas
+(`getPlayers`, `getPlayerStats`, `getSimProfiles`) and of `getPublicTeamPage`.
+The lifetimes live in `utilities/public-cache.ts`, which also sets the cache
+policies' max TTLs: data is held an hour at the edge and 5 minutes in a
+browser, a published team's page 5 minutes and 1 minute. So an unpublished,
+deleted or edited team's old link preview can last about 5 minutes; the app
+itself reads `/api/teams/public/*`, which isn't cached.
+
+- Build data responses with `dataResponse`, which defaults to `no-store`. An
+  answer missing something a later request may have (ratings that failed to
+  load, a player the career snapshot hasn't reached) gets
+  `DATA_PARTIAL_CACHE_CONTROL`, a minute.
+- A new data route needs HEAD as well as GET, and a `cdk deploy` before the web
+  that calls it. Otherwise it 404s, and CloudFront can keep `index.html` for it
+  until the next `/*` invalidation.
+- To see a data change at once, invalidate `/api/data/*`.
+- HEAD answers `no-store`, so check `x-cache` with a GET
+  (`curl -s -o /dev/null -D - <url>`), not `curl -I`.
+
 ## Monitoring
 
 Scheduled Lambdas pass `monitor` to `TeamBuilderLambda`. Each gets an

@@ -2,6 +2,8 @@ import { Handler } from "aws-lambda";
 import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { HEADSHOTS_KEY, MAX_ROSTERS_AGE_MS } from "utilities/live-data";
 import { NO_TEAM, teamFor, type PlayerTeam } from "utilities/nba-teams";
+import { DATA_CACHE_CONTROL, DATA_PARTIAL_CACHE_CONTROL, dataResponse } from "utilities/public-cache";
+import { HEAD_RESPONSE, isHead } from "utilities/scores";
 import { isRecord } from "utilities/type-guards";
 
 const { staticDataBucket = "", assetsBucket = "" } = process.env;
@@ -153,6 +155,8 @@ const teamsFrom = (headshots: unknown): Map<string, PlayerTeam> => {
 export const handler: Handler = async (event, context): Promise<any> => {
 	console.log(JSON.stringify({ event, context }, null, 4));
 
+	if (isHead(event)) return HEAD_RESPONSE;
+
 	try {
 		const params = event?.queryStringParameters || {};
 		const search = foldName((params.search || "").trim());
@@ -173,12 +177,12 @@ export const handler: Handler = async (event, context): Promise<any> => {
 			assetsBucket ? readJson<unknown>(assetsBucket, HEADSHOTS_KEY) : Promise.resolve(null),
 		]);
 
-		if (!playersFile) {
-			return {
-				statusCode: 500,
-				body: JSON.stringify({ error: "Failed to fetch players" }),
-			};
-		}
+		if (!playersFile) return dataResponse(500, { error: "Failed to fetch players" });
+
+		// A failed overlay read must not keep ratings or teams off the edge's
+		// copy for the full hour.
+		const cacheControl =
+			!ratingsFile || (assetsBucket && !headshotsFile) ? DATA_PARTIAL_CACHE_CONTROL : DATA_CACHE_CONTROL;
 
 		const ratings = ratingsFile?.data || {};
 		const teams = teamsFrom(headshotsFile);
@@ -200,15 +204,11 @@ export const handler: Handler = async (event, context): Promise<any> => {
 		if (ids) {
 			const byId = new Map(players.map((p) => [String(p.id), p]));
 			const data = ids.flatMap((id) => byId.get(id) ?? []);
-			return {
-				statusCode: 200,
-				body: JSON.stringify({
-					data,
-					nextCursor: null,
-					total: data.length,
-					gameVersion: ratingsFile?.gameVersion,
-				}),
-			};
+			return dataResponse(
+				200,
+				{ data, nextCursor: null, total: data.length, gameVersion: ratingsFile?.gameVersion },
+				cacheControl,
+			);
 		}
 
 		if (search) {
@@ -259,20 +259,13 @@ export const handler: Handler = async (event, context): Promise<any> => {
 		const page = players.slice(cursor, cursor + limit);
 		const nextCursor = cursor + limit < total ? String(cursor + limit) : null;
 
-		return {
-			statusCode: 200,
-			body: JSON.stringify({
-				data: page,
-				nextCursor,
-				total,
-				gameVersion: ratingsFile?.gameVersion,
-			}),
-		};
+		return dataResponse(
+			200,
+			{ data: page, nextCursor, total, gameVersion: ratingsFile?.gameVersion },
+			cacheControl,
+		);
 	} catch (err) {
 		console.error(err);
-		return {
-			statusCode: 500,
-			body: JSON.stringify({ error: "Failed to fetch players" }),
-		};
+		return dataResponse(500, { error: "Failed to fetch players" });
 	}
 };
