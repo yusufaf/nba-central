@@ -128,6 +128,39 @@
             "card": {
                 "tiers": "レーティング帯別の選択"
             }
+        },
+        "bankShot": {
+            "tagline": "全5問、1問につきチップ10枚",
+            "rules": "10枚すべてを置き、少なくとも1つの答えは空けてください。正解に5枚で7点、10枚で10点です。",
+            "progress": "第{n}問 / 全{total}問",
+            "points": "得点：{points}",
+            "plus": "+{points}",
+            "ask": {
+                "coach": "{season}の{team}のヘッドコーチは？",
+                "player": "{season}に{team}でプレーしたのは？",
+                "wins": "この中で{season}に最も多く勝ったチームは？",
+                "height": "登録身長が高いのは？"
+            },
+            "optionLabel": "{option}、チップ：{total}枚中{chips}枚",
+            "add": "{option}にチップを1枚追加",
+            "remove": "{option}からチップを1枚戻す",
+            "rest": "残りをここに",
+            "restLabel": "残りを{option}に置く",
+            "pays": "{points}点",
+            "left": "残りチップ：{left}",
+            "ready": "すべて置きました。",
+            "allIn": "答えは2つなので、10枚すべてを一方に置きます。",
+            "lockIn": "確定",
+            "reveal": "{answer}。獲得点：{points}",
+            "next": "次の問題",
+            "seeScore": "得点を見る",
+            "wins": "{wins}勝",
+            "yourScore": "あなたの得点",
+            "answers": "今日の答え",
+            "average": "平均",
+            "late": "当日を過ぎて終えたゲームは連続記録に含まれません。",
+            "unavailable": "今日のBank Shotはありません。他のデイリーゲームをどうぞ：",
+            "credit": "ロスター・コーチ・成績：{source}"
         }
     }
 }

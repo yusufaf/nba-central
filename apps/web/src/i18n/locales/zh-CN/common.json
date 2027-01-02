@@ -27,6 +27,11 @@
             "capFive": {
                 "name": "Cap Five",
                 "blurb": "在评分上限内选出五名球员"
+            },
+            "bankShot": {
+                "name": "Bank Shot",
+                "blurb": "把十枚筹码分配给各个答案",
+                "play": "玩今天的五道题"
             }
         },
         "theme": {

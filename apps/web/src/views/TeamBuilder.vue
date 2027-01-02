@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import PageTitle from "@/components/PageTitle.vue";
 import PageShell from "@/layouts/PageShell.vue";
 import TeamBuilderHeader from "@/components/TeamBuilder/TeamBuilderHeader.vue";
+import BankShotLink from "@/components/BankShot/BankShotLink.vue";
 import RosterSection from "@/components/TeamBuilder/RosterSection.vue";
 import TeamScene3DDialog from "@/components/TeamBuilder/TeamScene3DDialog.vue";
 import { scenePeople } from "@/components/scene3d/people";
@@ -1569,6 +1570,7 @@ watch(
                     />
                 </div>
             </div>
+            <BankShotLink class="mt-6" />
         </PageShell>
 
         <ConfirmDialog

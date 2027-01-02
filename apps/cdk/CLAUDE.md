@@ -24,6 +24,7 @@ bun run refresh-historical-logos # rewrite historicalLogos.json, upload images t
 bun run refresh-historical-jerseys # rewrite historicalJerseys.json, upload images to S3/CloudFront
 bun run refresh-current-logos  # rewrite currentTeamLogos.json, upload images to S3/CloudFront
 bun run refresh-daily-era      # crop Daily Era puzzle images, append them to the puzzle list
+bun run refresh-bank-shot      # append 30 days of Bank Shot questions to apps/web's bankShotPuzzles.json (--cache DIR keeps the fetched pages)
 bun run refresh-team-seasons   # publish finished seasons' rosters to S3 (only seasons not yet published)
 bun run refresh-league-env     # publish finished seasons' league averages to static-data, for the game sim
 bun run refresh-team-ratings   # publish finished seasons' team records and ratings to static-data, for the game sim
@@ -40,6 +41,7 @@ bun run upload-hero-video --check      # validate the local file, upload nothing
 access - they only fetch/parse. A real (non-`--check`) run of any of them but
 `refresh-league-env` uploads to the `assets` S3 bucket and needs `TeamBuilderAssetsCdn` already
 deployed (`cdk deploy`) plus AWS credentials able to write to that bucket.
+`refresh-bank-shot` uploads nothing and never needs AWS.
 Those uploaders share that upload/CloudFront-lookup logic via
 `scripts/lib/assetsCdn.ts`. `refresh-daily-era` also reads and writes
 `daily-era-puzzles.json` in the `static-data` bucket. `refresh-league-env`

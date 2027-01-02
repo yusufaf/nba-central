@@ -27,6 +27,11 @@
             "capFive": {
                 "name": "Cap Five",
                 "blurb": "レーティング上限内で5人を選ぼう"
+            },
+            "bankShot": {
+                "name": "Bank Shot",
+                "blurb": "10枚のチップを答えに振り分けよう",
+                "play": "今日の5問に挑戦"
             }
         },
         "theme": {

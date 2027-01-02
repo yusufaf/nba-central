@@ -128,6 +128,39 @@
             "card": {
                 "tiers": "按评分档次统计的选择"
             }
+        },
+        "bankShot": {
+            "tagline": "五道题，每题十枚筹码",
+            "rules": "放完十枚筹码，并至少留空一个答案。正确答案上有五枚得 7 分，十枚得 10 分。",
+            "progress": "第 {n} 题，共 {total} 题",
+            "points": "得分：{points}",
+            "plus": "+{points}",
+            "ask": {
+                "coach": "{season} 赛季谁执教{team}？",
+                "player": "{season} 赛季谁效力于{team}？",
+                "wins": "以下球队中，{season} 赛季哪支胜场最多？",
+                "height": "谁的登记身高更高？"
+            },
+            "optionLabel": "{option}，筹码：{chips}/{total}",
+            "add": "给{option}加一枚筹码",
+            "remove": "从{option}拿回一枚筹码",
+            "rest": "剩下的放这里",
+            "restLabel": "把剩下的放在{option}",
+            "pays": "得 {points} 分",
+            "left": "剩余筹码：{left}",
+            "ready": "筹码已全部放好。",
+            "allIn": "只有两个答案，十枚筹码都放在其中一个上。",
+            "lockIn": "确认",
+            "reveal": "{answer}。得分：{points}",
+            "next": "下一题",
+            "seeScore": "查看得分",
+            "wins": "{wins} 胜",
+            "yourScore": "你的得分",
+            "answers": "今天的答案",
+            "average": "平均",
+            "late": "当天之后完成的游戏不计入连续记录。",
+            "unavailable": "今天没有 Bank Shot。试试其他每日游戏：",
+            "credit": "阵容、教练与战绩：{source}"
         }
     }
 }

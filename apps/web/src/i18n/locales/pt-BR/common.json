@@ -21,7 +21,12 @@
         },
         "dailyGames": {
             "dailyEra": { "name": "Qual época?", "blurb": "Adivinhe a temporada de uma camisa clássica" },
-            "capFive": { "name": "Cap Five", "blurb": "Escolha cinco jogadores sem passar do limite de nota" }
+            "capFive": { "name": "Cap Five", "blurb": "Escolha cinco jogadores sem passar do limite de nota" },
+            "bankShot": {
+                "name": "Bank Shot",
+                "blurb": "Divida dez fichas entre as respostas",
+                "play": "Jogue as cinco perguntas de hoje"
+            }
         },
         "theme": { "label": "Tema", "system": "Sistema", "light": "Claro", "dark": "Escuro" },
         "header": {

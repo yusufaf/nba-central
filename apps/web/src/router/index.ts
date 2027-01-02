@@ -79,6 +79,12 @@ const router = createRouter({
             component: () => import('@/views/CapFive.vue'),
         },
         {
+            path: '/bank-shot',
+            name: 'bankShot',
+            meta: { indexable: true },
+            component: () => import('@/views/BankShot.vue'),
+        },
+        {
             path: '/teams',
             name: 'teams',
             component: () => import('@/views/Teams.vue'),

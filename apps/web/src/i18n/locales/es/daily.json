@@ -128,6 +128,39 @@
             "card": {
                 "tiers": "Elegidos por nivel de valoración"
             }
+        },
+        "bankShot": {
+            "tagline": "Cinco preguntas, diez fichas en cada una",
+            "rules": "Coloca las diez fichas y deja al menos una respuesta vacía. Cinco fichas en la respuesta correcta dan 7 puntos; las diez dan 10.",
+            "progress": "Pregunta {n} de {total}",
+            "points": "Puntos: {points}",
+            "plus": "+{points}",
+            "ask": {
+                "coach": "¿Quién entrenó a {team} en {season}?",
+                "player": "¿Quién jugó en {team} en {season}?",
+                "wins": "¿Cuál de estos equipos ganó más partidos en {season}?",
+                "height": "¿Quién figura como más alto?"
+            },
+            "optionLabel": "{option}, fichas: {chips} de {total}",
+            "add": "Añadir una ficha a {option}",
+            "remove": "Quitar una ficha de {option}",
+            "rest": "El resto aquí",
+            "restLabel": "Poner el resto en {option}",
+            "pays": "Da {points}",
+            "left": "Fichas por colocar: {left}",
+            "ready": "Todas las fichas colocadas.",
+            "allIn": "Solo hay dos respuestas: las diez fichas van a una.",
+            "lockIn": "Confirmar",
+            "reveal": "{answer}. Puntos ganados: {points}",
+            "next": "Siguiente pregunta",
+            "seeScore": "Ver tu puntuación",
+            "wins": "Victorias: {wins}",
+            "yourScore": "Tu puntuación",
+            "answers": "Respuestas de hoy",
+            "average": "Media",
+            "late": "Un reto terminado después de su día no cuenta para tu racha.",
+            "unavailable": "Hoy no hay Bank Shot. Prueba otro juego diario:",
+            "credit": "Plantillas, entrenadores y balances: {source}"
         }
     }
 }

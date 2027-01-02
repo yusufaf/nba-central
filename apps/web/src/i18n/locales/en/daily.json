@@ -128,6 +128,39 @@
             "card": {
                 "tiers": "Picks by rating tier"
             }
+        },
+        "bankShot": {
+            "tagline": "Five questions, ten chips each",
+            "rules": "Place all ten chips and leave at least one answer empty. Five chips on the right answer pay 7 points, all ten pay 10.",
+            "progress": "Question {n} of {total}",
+            "points": "Points: {points}",
+            "plus": "+{points}",
+            "ask": {
+                "coach": "Who coached the {season} {team}?",
+                "player": "Who played for the {season} {team}?",
+                "wins": "Which of these teams won the most games in {season}?",
+                "height": "Who is listed as taller?"
+            },
+            "optionLabel": "{option}, chips: {chips} of {total}",
+            "add": "Add a chip to {option}",
+            "remove": "Remove a chip from {option}",
+            "rest": "Rest here",
+            "restLabel": "Put the rest on {option}",
+            "pays": "Pays {points}",
+            "left": "Chips left to place: {left}",
+            "ready": "All chips placed.",
+            "allIn": "Two answers, so all ten chips go on one.",
+            "lockIn": "Lock in",
+            "reveal": "{answer}. Points won: {points}",
+            "next": "Next question",
+            "seeScore": "See your score",
+            "wins": "Wins: {wins}",
+            "yourScore": "Your score",
+            "answers": "Today's answers",
+            "average": "Average",
+            "late": "A game finished after its day doesn't count toward your streak.",
+            "unavailable": "No Bank Shot today. Try another daily game:",
+            "credit": "Rosters, coaches and records: {source}"
         }
     }
 }

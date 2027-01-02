@@ -128,6 +128,39 @@
             "card": {
                 "tiers": "Escolhas por faixa de nota"
             }
+        },
+        "bankShot": {
+            "tagline": "Cinco perguntas, dez fichas em cada",
+            "rules": "Coloque as dez fichas e deixe pelo menos uma resposta vazia. Cinco fichas na resposta certa valem 7 pontos; as dez valem 10.",
+            "progress": "Pergunta {n} de {total}",
+            "points": "Pontos: {points}",
+            "plus": "+{points}",
+            "ask": {
+                "coach": "Quem treinou o {team} em {season}?",
+                "player": "Quem jogou no {team} em {season}?",
+                "wins": "Qual destes times venceu mais jogos em {season}?",
+                "height": "Quem aparece como mais alto?"
+            },
+            "optionLabel": "{option}, fichas: {chips} de {total}",
+            "add": "Adicionar uma ficha em {option}",
+            "remove": "Tirar uma ficha de {option}",
+            "rest": "O resto aqui",
+            "restLabel": "Colocar o resto em {option}",
+            "pays": "Vale {points}",
+            "left": "Fichas a colocar: {left}",
+            "ready": "Todas as fichas colocadas.",
+            "allIn": "São duas respostas: as dez fichas vão em uma só.",
+            "lockIn": "Confirmar",
+            "reveal": "{answer}. Pontos ganhos: {points}",
+            "next": "Próxima pergunta",
+            "seeScore": "Ver sua pontuação",
+            "wins": "Vitórias: {wins}",
+            "yourScore": "Sua pontuação",
+            "answers": "Respostas de hoje",
+            "average": "Média",
+            "late": "Um desafio terminado depois do seu dia não conta para sua sequência.",
+            "unavailable": "Hoje não tem Bank Shot. Tente outro jogo diário:",
+            "credit": "Elencos, técnicos e campanhas: {source}"
         }
     }
 }
