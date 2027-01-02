@@ -1,0 +1,1 @@
+import{a as e,c as t,s as n}from"./date-D879nhwB.js";import{n as r}from"./useDisplayPreferences-BCY6ZqNC.js";var i=()=>{let{preferences:i}=r();return{formatDate:(t,n)=>e(t,n,i.value.dateFormat),formatTime:e=>t(e,i.value.timeFormat),formatDateTime:e=>n(e,i.value.dateFormat,i.value.timeFormat)}};export{i as t};
