@@ -29,6 +29,12 @@ export const DAILY_GAMES = [
         nameKey: "common.dailyGames.capFive.name",
         blurbKey: "common.dailyGames.capFive.blurb",
     },
+    {
+        id: "bankShot",
+        path: "/bank-shot",
+        nameKey: "common.dailyGames.bankShot.name",
+        blurbKey: "common.dailyGames.bankShot.blurb",
+    },
 ];
 
 // Ids of Home's hero words: each has a whole-sentence message in home.hero.

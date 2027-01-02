@@ -18,6 +18,7 @@ import SeasonSchedule, { type SeasonScheduleGame } from '@/components/Sim/Season
 import SeasonPlayoffs, { type PlayoffSeriesView, type PlayoffSide } from '@/components/Sim/SeasonPlayoffs.vue';
 import SeasonShare from '@/components/Sim/SeasonShare.vue';
 import SeasonSummary from '@/components/Sim/SeasonSummary.vue';
+import BankShotLink from '@/components/BankShot/BankShotLink.vue';
 import { useBuilderBack } from '@/composables/useBuilderBack';
 import { dataApi } from '@/network/api';
 import { track } from '@/lib/analytics';
@@ -863,6 +864,7 @@ const playoffNoteText = (note: PlayoffNote): string => {
                 <!-- The card is rendered once, so the summary and the language are in the key. -->
                 <SeasonShare :key="`${JSON.stringify(summary)}:${locale}`" :summary />
             </SeasonSummary>
+            <BankShotLink v-if="summary" class="mb-4" />
             <SeasonPlayoffs v-if="playoffRounds.length" class="mb-4" :rounds="playoffRounds" />
 
             <div class="@container">

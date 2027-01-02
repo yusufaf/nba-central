@@ -27,6 +27,11 @@
             "capFive": {
                 "name": "Cap Five",
                 "blurb": "Choisis cinq joueurs sans dépasser le plafond de notes"
+            },
+            "bankShot": {
+                "name": "Bank Shot",
+                "blurb": "Répartis dix jetons entre les réponses",
+                "play": "Jouer les cinq questions du jour"
             }
         },
         "theme": {

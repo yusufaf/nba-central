@@ -19,6 +19,7 @@
         "refresh-historical-jerseys": "tsx scripts/refresh-historical-jerseys.ts",
         "refresh-current-logos": "tsx scripts/refresh-current-logos.ts",
         "refresh-daily-era": "tsx scripts/refresh-daily-era.ts",
+        "refresh-bank-shot": "tsx scripts/refresh-bank-shot.ts",
         "refresh-team-seasons": "tsx scripts/refresh-team-seasons.ts",
         "refresh-league-env": "tsx scripts/refresh-league-env.ts",
         "refresh-team-ratings": "tsx scripts/refresh-team-ratings.ts",

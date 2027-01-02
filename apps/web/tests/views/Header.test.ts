@@ -252,16 +252,18 @@ describe('Header Daily menu', () => {
         expect(links.map((link) => [link.querySelector('span')?.textContent, link.getAttribute('href')])).toEqual([
             ['Which Era?', '/daily'],
             ['Cap Five', '/cap-five'],
+            ['Bank Shot', '/bank-shot'],
         ]);
     });
 
-    it('lists both games in the mobile menu', async () => {
+    it('lists every game in the mobile menu', async () => {
         const header = await mountHeader();
         header.find<HTMLElement>('[data-testid="mobile-menu-trigger"]').element.click();
         await flushPromises();
 
         expect(body().byText('.mobile-nav a', 'Which Era?')?.getAttribute('href')).toBe('/daily');
         expect(body().byText('.mobile-nav a', 'Cap Five')?.getAttribute('href')).toBe('/cap-five');
+        expect(body().byText('.mobile-nav a', 'Bank Shot')?.getAttribute('href')).toBe('/bank-shot');
     });
 
     it('underlines the trigger only while a daily game is open', async () => {
@@ -297,6 +299,7 @@ describe('Header mobile menu', () => {
         ['News', '/news'],
         ['Which Era?', '/daily'],
         ['Cap Five', '/cap-five'],
+        ['Bank Shot', '/bank-shot'],
     ];
     const links = {
         'signed out': [...sharedLinks, ['Login', '/login']],

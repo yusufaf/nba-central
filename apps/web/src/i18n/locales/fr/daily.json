@@ -128,6 +128,39 @@
             "card": {
                 "tiers": "Choix par niveau de note"
             }
+        },
+        "bankShot": {
+            "tagline": "Cinq questions, dix jetons chacune",
+            "rules": "Place les dix jetons et laisse au moins une réponse vide. Cinq jetons sur la bonne réponse rapportent 7 points, les dix en rapportent 10.",
+            "progress": "Question {n} sur {total}",
+            "points": "Points : {points}",
+            "plus": "+{points}",
+            "ask": {
+                "coach": "Qui entraînait les {team} en {season} ?",
+                "player": "Qui jouait pour les {team} en {season} ?",
+                "wins": "Laquelle de ces équipes a gagné le plus de matchs en {season} ?",
+                "height": "Qui est annoncé comme le plus grand ?"
+            },
+            "optionLabel": "{option}, jetons : {chips} sur {total}",
+            "add": "Ajouter un jeton à {option}",
+            "remove": "Retirer un jeton de {option}",
+            "rest": "Le reste ici",
+            "restLabel": "Mettre le reste sur {option}",
+            "pays": "Rapporte {points}",
+            "left": "Jetons à placer : {left}",
+            "ready": "Tous les jetons sont placés.",
+            "allIn": "Deux réponses : les dix jetons vont sur une seule.",
+            "lockIn": "Valider",
+            "reveal": "{answer}. Points gagnés : {points}",
+            "next": "Question suivante",
+            "seeScore": "Voir ton score",
+            "wins": "Victoires : {wins}",
+            "yourScore": "Ton score",
+            "answers": "Réponses du jour",
+            "average": "Moyenne",
+            "late": "Un défi terminé après son jour ne compte pas dans ta série.",
+            "unavailable": "Pas de Bank Shot aujourd’hui. Essaie un autre jeu du jour :",
+            "credit": "Effectifs, entraîneurs et bilans : {source}"
         }
     }
 }

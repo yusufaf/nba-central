@@ -21,7 +21,12 @@
         },
         "dailyGames": {
             "dailyEra": { "name": "Which Era?", "blurb": "Guess the season of a classic jersey" },
-            "capFive": { "name": "Cap Five", "blurb": "Pick five players under the rating cap" }
+            "capFive": { "name": "Cap Five", "blurb": "Pick five players under the rating cap" },
+            "bankShot": {
+                "name": "Bank Shot",
+                "blurb": "Split ten chips across the answers",
+                "play": "Play today's five questions"
+            }
         },
         "theme": { "label": "Theme", "system": "System", "light": "Light", "dark": "Dark" },
         "header": {
